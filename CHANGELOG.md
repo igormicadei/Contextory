@@ -1,5 +1,132 @@
 # Changelog
 
+## 0.12.0 (2026-11-30)
+
+### Commits
+
+- 61e4068351857d158e6e4a76b4ea7a5c4c46dc2b: chore: qualify 0.11.0 documentation and VSIX
+- 7083c09d0a958f65def97cf731973f30554d924c: feat: add audited native approval workflows
+
+### Project decisions, features and rules recorded in this interval
+
+These ledger entries are associated by recording interval, not verified commit inclusion. Refer to their immutable revisions for provenance.
+
+- DEC-38b8a610@1 (decision, active): Human review by default with explicit agent delegation
+- DEC-9ab9e0d1@1 (decision, active): Publish a minor release with immutable assets and preserve the pinned documentation build
+- ISS-3181b904@2 (finding, deferred): Release documentation workflow is blocked by the GitHub account billing lock
+- KCH-011783a3@2 (knowledge_change, auto_approved): revise: Human review by default with explicit agent delegation
+- KCH-172383a6@2 (knowledge_change, auto_approved): revise: Conversation-scoped review response queue
+- KCH-184a8129@2 (knowledge_change, auto_approved): revise: Project-owned application and tool dispatch
+- KCH-5757eeeb@2 (knowledge_change, auto_approved): revise: Knowledge catalog review and source freshness
+- KCH-5df5c711@2 (knowledge_change, auto_approved): revise: Portable tool schemas and project scope
+- KCH-d30437d1@2 (knowledge_change, auto_approved): revise: Native lifecycle hook launcher
+- KCH-e1ae6307@2 (knowledge_change, auto_approved): revise: Authenticated service transport and scoped dispatch
+- KCH-e8c35792@2 (knowledge_change, approved): revise: Process and outcome conflicts wait for human review before implementation
+- KCH-ed009bb0@2 (knowledge_change, auto_approved): revise: Native approval decision policy
+- KN-02832820@3 (knowledge, observed): Audited automatic approval of implementation maintenance and conflicts
+- KN-03b14e11@2 (knowledge, observed): Patch 0.5.1 release notes
+- KN-053f4a2f@3 (knowledge, observed): Version 0.10.0 local package and source qualification
+- KN-060204e8@3 (knowledge, approved): Human review by default with explicit agent delegation
+- KN-07312e93@3 (knowledge, observed): Focused workspace console in sidebar and horizontal panel
+- KN-0b720aa8@2 (knowledge, observed): Native connection user guidance
+- KN-12a7fd3e@2 (knowledge, observed): Bounded native hook metadata and answer extraction
+- KN-14c2f9cd@3 (knowledge, observed): Project-scoped managed hook recovery
+- KN-17b55d4f@2 (knowledge, observed): Project agent approval policy switch
+- KN-18a8306b@5 (knowledge, observed): Native approval decision policy
+- KN-20f55f67@2 (knowledge, observed): Locked package metadata
+- KN-28afc132@2 (knowledge, observed): 0.5.1 IBM Bob package qualification
+- KN-2a8cccd9@2 (knowledge, observed): Extension package metadata
+- KN-2cde575f@3 (knowledge, observed): Contextory follows English or Brazilian Portuguese editor language
+- KN-2d08b05c@2 (knowledge, observed): Service-owned hook repair and retained results
+- KN-2d6ce110@3 (knowledge, observed): Sidebar connection rendering and actions
+- KN-35acc3de@2 (knowledge, observed): Project-owned tracked workflow lifecycle
+- KN-3d9c6b50@4 (knowledge, observed): Persistent pending knowledge review attention and deduplicated editor alerts
+- KN-3f2dc92e@2 (knowledge, observed): Native stdio MCP proxy and service handshake
+- KN-411757ef@3 (knowledge, observed): Shared native and headless project workflow guidance
+- KN-43f52b52@4 (knowledge, observed): Conversation-scoped review response queue
+- KN-44d4ab8a@2 (knowledge, observed): Native connection qualification documentation
+- KN-4b4fb23d@2 (knowledge, observed): Version 0.6.0 release notes
+- KN-4b871155@5 (knowledge, observed): Audited conversation continuity and bilingual agent review guidance
+- KN-4c82c869@2 (knowledge, observed): Correlated native approval decisions and durable audit
+- KN-4e288e67@5 (knowledge, observed): Native lifecycle hook launcher
+- KN-525e8f49@2 (knowledge, observed): Exact-session native conversation recovery
+- KN-55b13738@3 (knowledge, observed): Independent documentation and Carbon runtime linked to project changes
+- KN-58e45c09@2 (knowledge, observed): Native MCP startup readiness
+- KN-6202b69f@5 (knowledge, observed): Portable tool schemas and project scope
+- KN-63e3ce90@2 (knowledge, observed): Version 0.7.0 extracted VS Code qualification
+- KN-66e941b0@3 (knowledge, observed): Rebuild hooks from the selected project
+- KN-67330941@2 (knowledge, observed): Current release overview and installation
+- KN-69f4cad3@2 (knowledge, observed): Versioned qualification record
+- KN-6a6ce93a@2 (knowledge, observed): Workspace isolation and coordination qualification
+- KN-6d548c6a@2 (knowledge, observed): Version 0.11.0 package, release notes and publication qualification
+- KN-71fd416e@3 (knowledge, observed): Within-spec recorded progress and provenance
+- KN-77e7df33@3 (knowledge, observed): Project explanations in Documentation with contextual entry points
+- KN-787dd5ed@3 (knowledge, observed): Native hook reload is distinct from service health and managed-file repair
+- KN-79441e4a@3 (knowledge, observed): Multi-folder editor services and project-scoped navigation
+- KN-79bd55f9@3 (knowledge, observed): Native-agent footer retries gray connections
+- KN-7b091862@5 (knowledge, observed): Automatic review snapshots without comments or implicit approval
+- KN-7d9e9bf7@2 (knowledge, observed): Managed project changelog
+- KN-803cc5e9@3 (knowledge, observed): Review notification navigation is confined to the workspace console
+- KN-84afac00@4 (knowledge, observed): Required review counts and visible agent auto-approval provenance
+- KN-85279736@5 (knowledge, observed): Knowledge catalog review and source freshness
+- KN-85f84837@3 (knowledge, observed): Project selector, ownership badges and cross-project branch navigation
+- KN-8a572b8d@3 (knowledge, observed): Human source refresh without implicit knowledge approval
+- KN-8adaabd9@2 (knowledge, observed): Workspace membership and coordinated request routing
+- KN-937bb419@2 (knowledge, observed): Bounded native approval waiting
+- KN-95fe96fe@2 (knowledge, observed): Tracked implementation and catalog reports
+- KN-9a6d5517@3 (knowledge, observed): Later failed checks revoke earlier passing progress for their recipe
+- KN-9cb331fd@3 (knowledge, observed): Source-linked history for regression investigation
+- KN-a0ed7942@2 (knowledge, observed): Version 0.7.0 hook recovery release notes
+- KN-a37f3ea2@3 (knowledge, observed): Recoverable cross-project requests with independently verified local branches
+- KN-a4b4c4b4@2 (knowledge, observed): Brazilian Portuguese runtime message catalog
+- KN-ad8c24fe@2 (knowledge, observed): Portable project documentation workflow
+- KN-b65188ed@2 (knowledge, observed): Version 0.6.0 documentation and upgrade guidance
+- KN-ba31325c@3 (knowledge, observed): Timeout-aware service diagnostics and usable panel work actions
+- KN-bae604bf@2 (knowledge, observed): Automatic recovery when the native client starts before Contextory
+- KN-bb9f9beb@5 (knowledge, observed): Project-owned application and tool dispatch
+- KN-bc4d1927@2 (knowledge, observed): Owned native provider registration and setup guidance
+- KN-bd31c018@3 (knowledge, observed): New agent-authored UI content uses the project editor language
+- KN-beae20ae@3 (knowledge, observed): New specifications retrieve relevant explanations before record linking
+- KN-bf321cfd@4 (knowledge, observed): Plain-language approval and requested changes
+- KN-c131d930@2 (knowledge, observed): Project documentation presentation
+- KN-c3298ff0@4 (knowledge, observed): Primary Approvals queue separate from Knowledge browsing
+- KN-cbcd54c3@3 (knowledge, observed): Catalog pending-only query before pagination
+- KN-cd597472@2 (knowledge, observed): Sidebar connection action regression coverage
+- KN-cdbd1f84@2 (knowledge, observed): Recorded specification progress projection
+- KN-d0bb2583@5 (knowledge, observed): Authenticated service transport and scoped dispatch
+- KN-d0bf74d2@2 (knowledge, observed): Localized controls around unchanged historical project entries
+- KN-d2cc8346@4 (knowledge, observed): Recoverable knowledge review with pending items first
+- KN-d42a6f6a@3 (knowledge, observed): Version 0.9.0 release assembly and qualification
+- KN-d9a7e2ef@2 (knowledge, observed): Native provider approval capabilities
+- KN-daf148c0@3 (knowledge, observed): Native connection setup feedback
+- KN-dba05cbb@3 (knowledge, observed): Runtime version and shared model contracts
+- KN-dd938bd3@3 (knowledge, observed): Hook repair preserves client trust and verifies observations separately
+- KN-e0cb1ae9@2 (knowledge, observed): Owner-scoped approval gate and feedback revision loop
+- KN-e58031b2@3 (knowledge, observed): Automatic editor service recovery and independent recipe validation
+- KN-e63e7f8e@2 (knowledge, observed): Version 0.7.0 package qualification
+- KN-e7fc261e@3 (knowledge, observed): Explicit project scope preserves independent ownership and native roles
+- KN-e9a1c43e@3 (knowledge, observed): Delayed dashboard restores cannot change a settled project selection
+- KN-eb29cdfa@2 (knowledge, observed): Headless CLI and explicit project selection
+- KN-eeee8127@2 (knowledge, observed): Native chat approval question and free-text review
+- KN-f02b97a0@2 (knowledge, observed): Patch 0.5.1 package checksum
+- KN-f5ad8faa@2 (knowledge, observed): Patch 0.5.1 package inspection
+- KN-f6d011ed@2 (knowledge, observed): 0.5.1 VS Code package qualification
+- KN-f976a9dd@2 (knowledge, observed): Bounded atomic file replacement
+- KN-fab5cebc@3 (knowledge, observed): Project knowledge review presentation
+- KN-fd09867e@3 (knowledge, observed): Visibility-independent background startup and readiness recovery
+- KN-fd94848d@2 (knowledge, observed): Workspace selector and cross-project request UI qualification
+- KN-ff771f7c@4 (knowledge, observed): Collapsible optional baseline review
+- OUT-6ea6f1c1@1 (outcome, submitted): Released Contextory 0.11.0 with conversational approvals and collapsible optional baseline review. Rebuilt and verified the VSIX/checksum, committed and pushed main and the immutable tag, published ma
+- OUT-91199707@1 (outcome, submitted): Implemented owner-scoped native approval questions with an audited Other-feedback revision loop, safe provider fallbacks, and delegated auto-approval policy.
+- OUT-e1ee8b32@1 (outcome, submitted): Implemented owner-scoped native approval questions with an audited Other-feedback revision loop, safe provider fallbacks, and delegated auto-approval policy.
+- REQ-993d8d6a@2 (request, completed): Native approval prompts, agent-scoped gating, and delegated auto-approval
+- REQ-a520d533@1 (request, active): Release Contextory 0.12.0 with conversational approvals
+- REQ-fc01e7dd@2 (request, completed): Release Contextory 0.11.0 with conversational approvals and collapsible optional review
+- SPEC-2dae3395@4 (spec, completed): Collapse optional baselines and publish the verified minor release
+- SPEC-6506c435@16 (spec, completed): Capture native user decisions and preserve auditable approval controls
+- SPEC-b1604fe8@3 (spec, implementing): Version, package, commit and publish 0.12.0
+
+
 ## 0.11.0 (2026-11-28)
 
 ### Commits
