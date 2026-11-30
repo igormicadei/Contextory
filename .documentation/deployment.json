@@ -8,18 +8,22 @@
   "branch": "gh-pages",
   "path": "/",
   "url": "https://igormicadei.github.io/Contextory/",
-  "commit": "be1e8f0351ad9fd7c5538ced6cd2b885e77d4d87",
-  "previousCommit": "48f2a018d2bd539cb4bbdf86e7a57a560ff9730a",
+  "commit": "86c1dd333cda731e3c83bfcbc7ba0237c5d4b3d1",
+  "previousCommit": "27ee6642d3bdfd760822b961ed05d4e9d59aaecf",
   "historyRoot": "4087fdd5b6fd9dc44d3ffc8963dd37627e01b8ff",
-  "sourceCommit": "63e0eee9f865626da3fb6d8e45b386d2f51adf09",
-  "artifactDigest": "350c0007c34106cd62589b44dee41edceefe929504f0e4db785be13efdd5b42c",
-  "inputFingerprint": "549c480d918026b31b3dbc0f2bccb39ad4a447cf94cc852da860d7bd931cb303",
+  "sourceCommit": "269c6f4ba1bc1e5ce529ac11fea8a269d912a2e1",
+  "artifactDigest": "522abf959942ec27609aac4b50ac4a0579f8aeb1063d9f392b974cbf3b2c7dbc",
+  "inputFingerprint": "6b41103858d7ec748cdfbe9019489f1f3a06ee558e2958b1d566a4d825ec11fd",
   "method": "normal fast-forward publication preserving the existing orphan history",
   "buildStatus": "built",
-  "verification": "GitHub Pages built the published commit. The live manifest fingerprint and root index SHA-256 match the verified artifact; the root redirects to the English overview without language choices.",
+  "verification": "GitHub Pages built commit 86c1dd333cda731e3c83bfcbc7ba0237c5d4b3d1. Live SHA-256 values for documentation.json, manifest.json, index.html and docs/releases/v0.12.0.html match the verified local build. The release-publication runner verified the v0.12.0 assets, 119-page manifest and live release documentation. The original gh-pages orphan root remains intact.",
   "liveSmokeChecks": [
     {
       "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/documentation.json",
       "status": 200
     },
     {
@@ -39,7 +43,19 @@
       "status": 200
     },
     {
-      "path": "/search-index.json",
+      "path": "/docs/CODEBASE-INTELLIGENCE.html",
+      "status": 200
+    },
+    {
+      "path": "/docs/releases/v0.12.0.html",
+      "status": 200
+    },
+    {
+      "path": "/llms.txt",
+      "status": 200
+    },
+    {
+      "path": "/en/llms-full.txt",
       "status": 200
     },
     {
@@ -47,7 +63,11 @@
       "status": 200
     },
     {
-      "path": "/assets/site.js",
+      "path": "/corpus.json",
+      "status": 200
+    },
+    {
+      "path": "/api.json",
       "status": 200
     }
   ]
