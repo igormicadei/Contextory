@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "cd3b4fe8251767e697083508853f838c7273b3466cd36ba95017a0ed114ab886"
+    "reviewedSourceFingerprint": "8e7e904e8d7228751a21483b1c2c6ee7dba0ce496352b6ba4cb087c78e61c023"
   },
   "features": [
     {
@@ -222,8 +222,8 @@
     {
       "id": "approvals",
       "name": {
-        "pt-BR": "Revise conhecimento pendente em Approvals",
-        "en": "Review pending knowledge in Approvals"
+        "pt-BR": "Revise propostas no chat nativo ou em Approvals",
+        "en": "Review proposals in native chat or Approvals"
       },
       "sources": [
         {
@@ -231,6 +231,42 @@
         },
         {
           "path": "src/knowledge/catalog.ts"
+        },
+        {
+          "path": "src/hooks/approval.ts"
+        },
+        {
+          "path": "src/hooks/launcher.ts"
+        },
+        {
+          "path": "src/hooks/observation.ts"
+        },
+        {
+          "path": "src/core/conversations.ts"
+        },
+        {
+          "path": "src/service/application.ts"
+        },
+        {
+          "path": "src/service/server.ts"
+        },
+        {
+          "path": "src/providers/clients.ts"
+        },
+        {
+          "path": "src/webview/main.ts"
+        },
+        {
+          "path": "tests/integration/approval-conversations.test.ts"
+        },
+        {
+          "path": "tests/integration/approval-policy.test.ts"
+        },
+        {
+          "path": "tests/integration/registration.test.ts"
+        },
+        {
+          "path": "tests/ui/catalog.spec.ts"
         }
       ],
       "pages": [
@@ -365,8 +401,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Este guia descreve o Contextory 0.11.0, uma prévia qualificada no Windows com pastas locais confiáveis no VS Code e IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
-                "en": "This guide describes Contextory 0.11.0, a preview qualified on Windows with trusted local folders in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
+                "pt-BR": "Este guia descreve o Contextory 0.12.0, uma prévia qualificada no Windows com pastas locais confiáveis no VS Code e IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
+                "en": "This guide describes Contextory 0.12.0, a preview qualified on Windows with trusted local folders in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
               }
             },
             {
@@ -656,8 +692,8 @@
               "type": "steps",
               "items": [
                 {
-                  "en": "Download contextory-workspace-0.11.0.vsix and its .sha256 from the v0.11.0 GitHub release.",
-                  "pt-BR": "Baixe contextory-workspace-0.11.0.vsix e seu .sha256 na release v0.11.0 do GitHub."
+                  "en": "Download contextory-workspace-0.12.0.vsix and its .sha256 from the v0.12.0 GitHub release.",
+                  "pt-BR": "Baixe contextory-workspace-0.12.0.vsix e seu .sha256 na release v0.12.0 do GitHub."
                 },
                 {
                   "en": "Compare the package SHA-256 with the accompanying checksum.",
@@ -675,10 +711,10 @@
             },
             {
               "type": "link",
-              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.11.0",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.12.0",
               "text": {
-                "en": "Download version 0.11.0",
-                "pt-BR": "Baixar a versão 0.11.0"
+                "en": "Download version 0.12.0",
+                "pt-BR": "Baixar a versão 0.12.0"
               }
             },
             {
@@ -688,7 +724,7 @@
                 "en": "Verify and install the release package",
                 "pt-BR": "Verificar e instalar o pacote da release"
               },
-              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.11.0.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.11.0.sha256\ncode --install-extension .\\contextory-workspace-0.11.0.vsix"
+              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.12.0.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.12.0.sha256\ncode --install-extension .\\contextory-workspace-0.12.0.vsix"
             },
             {
               "type": "paragraph",
@@ -1188,6 +1224,36 @@
         },
         {
           "path": "tests/integration/catalog.test.ts"
+        },
+        {
+          "path": "src/hooks/approval.ts"
+        },
+        {
+          "path": "src/hooks/launcher.ts"
+        },
+        {
+          "path": "src/hooks/observation.ts"
+        },
+        {
+          "path": "src/core/conversations.ts"
+        },
+        {
+          "path": "src/service/application.ts"
+        },
+        {
+          "path": "src/service/server.ts"
+        },
+        {
+          "path": "src/providers/clients.ts"
+        },
+        {
+          "path": "tests/integration/approval-conversations.test.ts"
+        },
+        {
+          "path": "tests/integration/approval-policy.test.ts"
+        },
+        {
+          "path": "tests/integration/registration.test.ts"
         }
       ],
       "sections": [
@@ -1345,6 +1411,19 @@
                 "pt-BR": "Entender planos de release e publicação",
                 "en": "Understand release planning and publication"
               }
+            },
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "In compatible Claude Code sessions, the proposal owner receives the approval question in chat with Other available for free-text feedback. Feedback sends the owner into revision work on the same proposal and requires a fresh approval question. Other providers and uncertain sessions use the Approvals tab.",
+                  "pt-BR": "Em sessões compatíveis do Claude Code, o agente responsável recebe a pergunta de aprovação no chat, com Other disponível para enviar instruções em texto livre. O feedback coloca o agente de volta no trabalho de revisão da mesma proposta e exige uma nova pergunta de aprovação. Outros provedores e sessões incertas usam a aba Approvals."
+                },
+                {
+                  "en": "The project-scoped agent auto-approval switch is off by default and controlled by the human UI. Contextory records delegated decisions with separate agent/policy provenance. It never skips the revision loop or the fresh human approval required after free-text feedback.",
+                  "pt-BR": "A opção de aprovação automática pelo agente é específica do projeto, fica desativada por padrão e só pode ser alterada pela interface humana. O Contextory registra decisões delegadas com proveniência separada de agente/política. Ela nunca elimina a revisão e a nova aprovação humana exigidas após feedback em texto livre."
+                }
+              ]
             }
           ]
         },
@@ -2027,6 +2106,21 @@
         },
         {
           "path": "tests/integration/approval-conversations.test.ts"
+        },
+        {
+          "path": "src/hooks/observation.ts"
+        },
+        {
+          "path": "src/providers/clients.ts"
+        },
+        {
+          "path": "src/agents/instructions.ts"
+        },
+        {
+          "path": "tests/integration/registration.test.ts"
+        },
+        {
+          "path": "src/service/application.ts"
         }
       ],
       "sections": [
@@ -2157,6 +2251,23 @@
                 "en": "Human review in Approvals approves exact process/outcome changes and optional baselines. Agents use the leased auto-approval path for implementation maintenance/conflicts and cannot borrow human credentials. Pending proposals and stale affected approved definitions block completion. A compatible source refresh preserves the original human review and approved behavioral text; a changed file hash alone does not require changing the contract.",
                 "pt-BR": "A revisão humana em Approvals aprova mudanças exatas de processo/resultado e linhas de base opcionais. Agentes usam o fluxo com lease para aprovação automática de manutenção/conflitos de implementação e não podem usar credenciais humanas. Propostas pendentes e definições aprovadas afetadas e obsoletas bloqueiam a conclusão. Atualizar fontes de forma compatível preserva a revisão humana e o texto comportamental aprovado; alterar um hash não exige mudar o contrato."
               }
+            },
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "When a pending proposal has a compatible Claude Code hook and its owner can be verified, that agent asks the built-in AskUserQuestion in its chat. Contextory replaces the question with the exact proposal and Approve/Reject choices; Claude Code keeps its built-in Other free-text option.",
+                  "pt-BR": "Quando uma proposta pendente tem suporte de hooks compatíveis do Claude Code e a identidade de quem a propôs pode ser verificada, esse agente faz a pergunta integrada AskUserQuestion no próprio chat. O Contextory substitui a pergunta pela proposta exata e pelas opções Aprovar/Rejeitar; o Claude Code mantém sua opção integrada Other para texto livre."
+                },
+                {
+                  "en": "Approve or Reject records the decision. Choosing Other means review feedback, not approval: the proposal stays pending while its owner focuses on the instructions, revises the same proposal and explanation, then asks a fresh approval question. Repeat for more feedback; implementation stays blocked even when agent auto-approval is enabled.",
+                  "pt-BR": "Aprovar ou Rejeitar registra a decisão. Escolher Other significa enviar instruções de revisão, não aprovar: a proposta continua pendente enquanto o agente responsável atende às instruções, revisa a mesma proposta e explicação e faz uma nova pergunta de aprovação. Repita se houver mais comentários; a implementação continua bloqueada mesmo quando a aprovação automática pelo agente está ativada."
+                },
+                {
+                  "en": "Native questions require trusted supported hooks, a correlated structured answer and unambiguous agent identity. Codex, Bob, Generic MCP, unsupported clients, unavailable hooks or uncertain identity use this Approvals queue. A cancelled or unanswered question, timeout or terminated session never counts as approval. A verified Claude sibling can continue unrelated work.",
+                  "pt-BR": "As perguntas nativas exigem hooks compatíveis e confiáveis, uma resposta estruturada correlacionada e uma identidade de agente sem ambiguidade. Codex, Bob, MCP genérico, clientes sem suporte, hooks indisponíveis ou identidade incerta usam esta fila de Approvals. Uma pergunta cancelada ou sem resposta, um timeout ou uma sessão encerrada nunca contam como aprovação. Um agente irmão verificado do Claude pode continuar outro trabalho sem relação com a proposta."
+                }
+              ]
             }
           ]
         },
@@ -2719,6 +2830,14 @@
               "text": {
                 "pt-BR": "Implementar software ou reescrever documentação não autoriza lançar o repositório. Publicação de release e instalação em um editor ativo continuam sendo ações separadas do usuário.",
                 "en": "Implementing software or rewriting documentation does not authorize releasing the repository. Release publication and a live editor installation remain separate user actions."
+              }
+            },
+            {
+              "type": "link",
+              "href": "release-v0-12-0",
+              "text": {
+                "en": "Read the 0.12.0 release notes",
+                "pt-BR": "Leia as notas da versão 0.12.0"
               }
             }
           ]
@@ -4995,15 +5114,15 @@
         {
           "id": "current-version",
           "title": {
-            "en": "Current documented version: 0.11.0",
-            "pt-BR": "Versão documentada atual: 0.11.0"
+            "en": "Current documented version: 0.12.0",
+            "pt-BR": "Versão documentada atual: 0.12.0"
           },
           "blocks": [
             {
               "type": "paragraph",
               "text": {
-                "en": "Version 0.11.0 delivers plain-language approval cards, automatic source snapshots, requested changes, exact-conversation response delivery and recovery, and collapsible optional baseline review. It includes the English/Brazilian Portuguese UI and audited approval policy introduced in the 0.10.0 source line. Earlier release pages remain preserved below.",
-                "pt-BR": "A versão 0.11.0 entrega cartões de aprovação em linguagem natural, snapshots automáticos das fontes, solicitações de ajuste, retorno de respostas à conversa exata, recuperação de conversas e revisão opcional recolhível. Inclui a interface inglês/português brasileiro e a política auditada de aprovação introduzidas na linha de código 0.10.0. As notas históricas permanecem preservadas abaixo."
+                "en": "Version 0.12.0 adds compatible native approval questions in Claude Code, keeps free-text feedback in a revision loop on the same pending proposal, scopes enforcement to its owner agent, and retains the Approvals UI fallback for unsupported clients. The optional project-scoped agent auto-approval switch is off by default and records policy decisions separately from human approval. Earlier release pages remain preserved below.",
+                "pt-BR": "A versão 0.12.0 adiciona perguntas nativas de aprovação no Claude Code, mantém comentários em texto livre em um ciclo de revisão na mesma proposta pendente, limita o bloqueio ao agente responsável e preserva a interface de Aprovações como alternativa para clientes incompatíveis. A opção de aprovação automática por agente e projeto fica desativada por padrão e registra decisões da política separadamente das aprovações humanas. As versões anteriores permanecem preservadas abaixo."
               }
             },
             {
@@ -5012,6 +5131,14 @@
               "text": {
                 "pt-BR": "Instalar a release atual",
                 "en": "Install the current release"
+              }
+            },
+            {
+              "type": "link",
+              "href": "release-v0-12-0",
+              "text": {
+                "en": "Read the 0.12.0 release notes",
+                "pt-BR": "Leia as notas da versão 0.12.0"
               }
             }
           ]
@@ -5101,7 +5228,7 @@
               "type": "paragraph",
               "text": {
                 "pt-BR": "O Contextory 0.11.0 define 39 ferramentas. Os schemas Zod a seguir foram extraídos pelo analisador TypeScript do código salvo sem executar a aplicação. Eles preservam obrigatoriedade, opcionais, padrões e intervalos. tools/list do MCP em execução é autoritativo para a versão instalada. contextory_catalog_review é exclusivo da interface humana mesmo quando seu contrato está visível.",
-                "en": "Contextory 0.11.0 defines 39 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
+                "en": "Contextory 0.12.0 defines 39 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
               }
             },
             {
@@ -6125,6 +6252,154 @@
                 "pt-BR": "Schema de entrada · src/contracts/tools.ts:116"
               },
               "code": "z.object({\n      operationId,\n      ...lease,\n      pageId: id,\n      sectionId: id,\n      corpusFingerprint: z.string().length(64),\n      recordIds: z.array(id).max(30),\n      reason: text,\n    })"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "release-v0-12-0",
+      "title": {
+        "en": "Release v0.12.0",
+        "pt-BR": "Release v0.12.0"
+      },
+      "sources": [
+        {
+          "path": "package.json"
+        },
+        {
+          "path": "src/agents/instructions.ts"
+        },
+        {
+          "path": "src/contracts/model.ts"
+        },
+        {
+          "path": "src/contracts/tools.ts"
+        },
+        {
+          "path": "src/core/conversations.ts"
+        },
+        {
+          "path": "src/hooks/approval.ts"
+        },
+        {
+          "path": "src/hooks/launcher.ts"
+        },
+        {
+          "path": "src/hooks/observation.ts"
+        },
+        {
+          "path": "src/hooks/review-wait.ts"
+        },
+        {
+          "path": "src/knowledge/catalog.ts"
+        },
+        {
+          "path": "src/providers/clients.ts"
+        },
+        {
+          "path": "src/service/application.ts"
+        },
+        {
+          "path": "src/webview/catalog.ts"
+        },
+        {
+          "path": "tests/integration/approval-conversations.test.ts"
+        },
+        {
+          "path": "tests/integration/approval-policy.test.ts"
+        },
+        {
+          "path": "tests/ui/catalog.spec.ts"
+        }
+      ],
+      "sections": [
+        {
+          "id": "approval-conversation",
+          "title": {
+            "en": "Ask for approval in the agent chat",
+            "pt-BR": "Peça aprovação no chat do agente"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "When trusted Claude Code hooks can identify the proposal owner and correlate the structured answer, Contextory presents the pending proposal through the agent's built-in question tool. The question includes the exact proposal and approval choices, and always leaves the built-in **Other** free-text field available for review instructions.",
+                "pt-BR": "Quando hooks confiáveis do Claude Code identificam o agente responsável pela proposta e correlacionam a resposta estruturada, o Contextory apresenta a proposta pendente pela ferramenta nativa de perguntas do agente. A pergunta inclui a proposta exata e as opções de aprovação, e sempre mantém disponível o campo de texto livre **Other** para instruções da revisão."
+              }
+            }
+          ]
+        },
+        {
+          "id": "feedback-revision-loop",
+          "title": {
+            "en": "Keep feedback in the review loop",
+            "pt-BR": "Mantenha o feedback no ciclo de revisão"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Writing feedback in **Other** does not answer or approve the proposal. The same proposal stays pending while its owner focuses on the user's review, revises that proposal and its explanation under the original spec, then asks for fresh approval. Further feedback repeats that cycle. Implementation remains blocked even when auto-approval is enabled; verified sibling agents can still handle unrelated work.",
+                "pt-BR": "Escrever feedback em **Other** não responde nem aprova a proposta. A mesma proposta continua pendente enquanto seu responsável se concentra na revisão do usuário, atualiza a proposta e sua explicação sob a especificação original e solicita uma nova aprovação. Novos comentários repetem esse ciclo. A implementação continua bloqueada mesmo com a aprovação automática ativada; subagentes irmãos verificados ainda podem cuidar de trabalhos sem relação com a proposta."
+              }
+            }
+          ]
+        },
+        {
+          "id": "fallback-and-audit",
+          "title": {
+            "en": "Keep fallbacks and approval provenance",
+            "pt-BR": "Preserve alternativas e a origem das aprovações"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Native questions require a trusted provider hook, a verified caller identity and a correlated structured answer. Codex, Bob, Generic MCP and unsupported or unavailable hook sessions continue using Contextory's **Approvals** UI. The optional project-scoped agent auto-approval switch is off by default and controlled in Contextory. When enabled, each agent/policy decision remains in the audit history as a distinct non-human decision; it never erases proposal history or turns feedback into approval.",
+                "pt-BR": "Perguntas nativas exigem um hook confiável do provedor, a identidade verificada de quem chamou e uma resposta estruturada correlacionada. Codex, Bob, Generic MCP e sessões sem hook compatível ou disponível continuam usando a interface **Approvals** do Contextory. A opção opcional de aprovação automática por agente e projeto fica desativada por padrão e é controlada no Contextory. Quando ativada, cada decisão do agente/política permanece no histórico de auditoria como uma decisão não humana distinta; ela nunca apaga o histórico da proposta nem transforma feedback em aprovação."
+              }
+            }
+          ]
+        },
+        {
+          "id": "install",
+          "title": {
+            "en": "Install and verify",
+            "pt-BR": "Instale e verifique"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Download contextory-workspace-0.12.0.vsix and its matching .sha256 from the v0.12.0 GitHub release.",
+                  "pt-BR": "Baixe contextory-workspace-0.12.0.vsix e seu .sha256 correspondente na release v0.12.0 do GitHub."
+                },
+                {
+                  "en": "Compare the package SHA-256 with the accompanying checksum.",
+                  "pt-BR": "Compare o SHA-256 do pacote com o checksum correspondente."
+                },
+                {
+                  "en": "Use Extensions > Install from VSIX, install the package, then reload the editor and native agent integrations when prompted.",
+                  "pt-BR": "Use Extensions > Install from VSIX, instale o pacote e recarregue o editor e as integrações do agente nativo quando solicitado."
+                }
+              ]
+            },
+            {
+              "type": "link",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.12.0",
+              "text": {
+                "en": "Download the 0.12.0 release",
+                "pt-BR": "Baixe a release 0.12.0"
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "The focused approval run passed 32 integration tests and 9 catalog UI tests; the VS Code host smoke passed 21 checks. The host smoke did not simulate an authenticated live Claude Code response; hook and question behavior is covered by integration tests. Use the Contextory Approvals interface when native questioning is unavailable.",
+                "pt-BR": "A execução focada de aprovações passou em 32 testes de integração e 9 testes de interface do catálogo; o smoke test do host VS Code passou em 21 verificações. O smoke test do host não simulou uma resposta autenticada e ao vivo do Claude Code; o comportamento dos hooks e das perguntas está coberto pelos testes de integração. Use a interface de Aprovações do Contextory quando as perguntas nativas não estiverem disponíveis."
+              }
             }
           ]
         }

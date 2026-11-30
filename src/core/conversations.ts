@@ -7,6 +7,7 @@ export interface Conversation {
   specId: string;
   sessionId: string;
   nativeSessionId?: string;
+  agentScope?: string;
 }
 export interface ReviewMessage {
   id: string;
@@ -39,6 +40,7 @@ export function reviewMessages(
   ledger: Ledger,
   provider: Provider,
   nativeSession: string,
+  agentScope?: string,
 ): ReviewMessage[] {
   if (!nativeSession || nativeSession === "unknown") return [];
   return ledger.db
@@ -47,10 +49,17 @@ export function reviewMessages(
     AND json_extract(data,'$.origin.projectId')=?
     AND json_extract(data,'$.origin.provider')=?
     AND json_extract(data,'$.origin.nativeSessionId')=?
+    AND ((? IS NULL AND json_extract(data,'$.origin.agentScope') IS NULL) OR json_extract(data,'$.origin.agentScope')=?)
     AND NOT EXISTS (SELECT 1 FROM meta WHERE key='review-delivered:' || json_extract(audit.data,'$.id'))
     ORDER BY sequence LIMIT 20`,
     )
-    .all(ledger.projectId, provider, nativeSession)
+    .all(
+      ledger.projectId,
+      provider,
+      nativeSession,
+      agentScope ?? null,
+      agentScope ?? null,
+    )
     .map((row) => JSON.parse(String(row.data)) as ReviewMessage)
     .filter((message) => !ledger.meta(`review-delivered:${message.id}`))
     .slice(0, 20);
@@ -76,8 +85,9 @@ export function acknowledgeReviews(
   provider: Provider,
   nativeSession: string,
   ids: string[] = [],
+  agentScope?: string,
 ) {
-  const pending = reviewMessages(ledger, provider, nativeSession);
+  const pending = reviewMessages(ledger, provider, nativeSession, agentScope);
   for (const message of pending.filter((message) => ids.includes(message.id))) {
     ledger.db
       .prepare("INSERT OR IGNORE INTO meta VALUES (?,?)")
@@ -94,7 +104,7 @@ export function reviewInstruction(messages: ReviewMessage[]) {
             ? "The reviewed change was approved. Re-read the current catalog and continue within the approved scope."
             : m.action === "reject"
               ? "Do not implement the rejected proposal. Preserve established behavior and adjust the plan."
-              : "Revise this proposal and its natural-language explanation using contextory_catalog_change with its ID and current revision. Keep implementation waiting for a new decision."
+              : "Focus on addressing these user review instructions. Inspect relevant sources and checks, then revise this same proposal and its natural-language explanation using contextory_catalog_change with its ID, current revision and original spec. Keep implementation blocked; after revising, ask a fresh approval question. If the user requests more changes, repeat this cycle."
         }`,
     )
     .join("\n");

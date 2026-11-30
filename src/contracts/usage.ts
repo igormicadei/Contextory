@@ -23,6 +23,28 @@ export const hookObservation = z.object({
   model: z.string().min(1).max(200).optional(),
   turnId: z.string().max(200).optional(),
   agentId: z.string().max(200).optional(),
+  agentIdentityVerified: z.boolean().optional(),
+  toolUseId: z.string().max(200).optional(),
+  toolInputHash: z
+    .string()
+    .regex(/^[\da-f]{64}$/)
+    .optional(),
+  nativeProposal: z
+    .object({
+      id: z.string().min(1).max(160),
+      revision: z.number().int().positive(),
+      specId: z.string().min(1).max(160).optional(),
+      targetId: z.string().min(1).max(160).optional(),
+      targetRevision: z.number().int().positive().optional(),
+      state: z.string().max(100),
+    })
+    .optional(),
+  nativeAnswer: z
+    .object({
+      question: z.string().min(1).max(2000),
+      answer: z.string().min(1).max(4000),
+    })
+    .optional(),
   status: z.enum(["completed", "failed", "cancelled"]).optional(),
   usage: tokenUsage.optional(),
   reviewAck: z.array(z.string().min(1).max(200)).max(50).optional(),

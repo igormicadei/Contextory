@@ -5,7 +5,13 @@ import {
   reviewDelivery,
   type ReviewMessage,
 } from "../core/conversations";
-import type { Actor, Entity, SourceRef } from "../contracts/model";
+import type {
+  Actor,
+  ApprovalPolicy,
+  Entity,
+  Provider,
+  SourceRef,
+} from "../contracts/model";
 import { ContextoryError } from "../contracts/model";
 import type { Input } from "../contracts/tools";
 import type { Workflow } from "../core/workflow";
@@ -14,6 +20,15 @@ import { workspaceFiles, workspacePath } from "../verification/workspace";
 
 type Content = NonNullable<Input<"contextory_catalog_change">["content"]>;
 type Fingerprint = { path: string; hash: string };
+type NativeApprovalSource = {
+  provider: string;
+  nativeSession: string;
+  agentScope: string;
+  toolUseId: string;
+  proposalRevision: number;
+  targetRevision: number;
+  answer: string;
+};
 const sourceId = (s: SourceRef) =>
   `source:${s.path}${s.symbol ? `#${s.symbol}` : ""}`;
 const normalized = (path: string) =>
@@ -32,6 +47,63 @@ export class Catalog {
     if (record.kind !== kind)
       throw new ContextoryError("WRONG_KIND", `Expected ${kind}.`);
     return record;
+  }
+  approvalPolicy(): ApprovalPolicy {
+    try {
+      const value = JSON.parse(
+        this.ledger.meta("approval.policy") ?? "{}",
+      ) as Partial<ApprovalPolicy>;
+      return {
+        enabled: value.enabled === true,
+        revision:
+          Number.isSafeInteger(value.revision) && Number(value.revision) >= 0
+            ? Number(value.revision)
+            : 0,
+        changedAt:
+          typeof value.changedAt === "string" ? value.changedAt : undefined,
+      };
+    } catch {
+      return { enabled: false, revision: 0 };
+    }
+  }
+  changeApprovalPolicy(
+    enabled: boolean,
+    expectedRevision: number,
+    operationId: string,
+    actor: Actor,
+  ) {
+    if (!actor.human)
+      throw new ContextoryError(
+        "FORBIDDEN",
+        "Only the authenticated project UI can change delegated approval policy.",
+      );
+    return this.ledger.transaction(
+      operationId,
+      actor,
+      "approval.policy_change",
+      { enabled, expectedRevision },
+      () => {
+        const before = this.approvalPolicy();
+        if (before.revision !== expectedRevision)
+          throw new ContextoryError(
+            "REVISION_CONFLICT",
+            `Approval policy changed. Reload revision ${before.revision} before updating it.`,
+          );
+        const after: ApprovalPolicy = {
+          enabled,
+          revision: before.revision + 1,
+          changedAt: new Date().toISOString(),
+        };
+        this.ledger.setMeta("approval.policy", JSON.stringify(after));
+        this.ledger.audit(
+          "approval.policy_changed",
+          this.ledger.projectId,
+          actor,
+          { before, after },
+        );
+        return after;
+      },
+    );
   }
   private async fingerprint(path: string): Promise<Fingerprint> {
     const absolute = await workspacePath(this.ledger.root, path);
@@ -82,13 +154,15 @@ export class Catalog {
     return {
       entries: records.length,
       approved: records.filter((e) => e.state === "approved").length,
+      policyApproved: records.filter((e) => e.state === "policy_approved")
+        .length,
       observed: records.filter((e) => e.state === "observed").length,
       retired: records.filter((e) => e.state === "retired").length,
       pendingChanges: this.ledger
         .all("knowledge_change")
         .filter((e) => ["pending", "changes_requested"].includes(e.state))
         .length,
-      note: "Observations have optional baseline review. Compatible maintenance and implementation conflicts may be agent auto-approved with an explicit rationale; process/outcome conflicts and changed approved behavior require human review before implementation. Page catalog/history for provenance and coverage; auto-approval and test links are not execution evidence.",
+      note: "Observations have optional baseline review. Compatible implementation maintenance may be agent auto-approved with an explicit rationale. Process/outcome conflicts and changed approved behavior require human review unless a human enables the project-scoped delegated approval policy. Every delegated decision remains marked as agent/policy provenance. Page catalog/history for provenance and coverage; auto-approval and test links are not execution evidence.",
     };
   }
   pending() {
@@ -121,7 +195,8 @@ export class Catalog {
   private async currentSnapshot(record: Entity) {
     if (
       !(
-        (record.kind === "knowledge" && record.state === "observed") ||
+        (record.kind === "knowledge" &&
+          ["observed", "policy_approved"].includes(record.state)) ||
         (record.kind === "knowledge_change" &&
           ["pending", "changes_requested"].includes(record.state))
       ) ||
@@ -187,7 +262,9 @@ export class Catalog {
     const paths = ((this.ledger.get(specId).data.paths as string[]) ?? []).map(
       normalized,
     );
-    for (const e of entries.filter((e) => e.state === "approved")) {
+    for (const e of entries.filter((e) =>
+      ["approved", "policy_approved"].includes(e.state),
+    )) {
       const content = e.data.content as Content;
       const affected =
         review.recordIds.includes(e.id) ||
@@ -321,6 +398,70 @@ export class Catalog {
         : undefined,
     };
   }
+  private applyDelegatedProposal(
+    proposal: Entity,
+    target: Entity,
+    actor: Actor,
+    policy: ApprovalPolicy,
+  ) {
+    if (!this.targetMatches(proposal))
+      throw new ContextoryError(
+        "REVISION_CONFLICT",
+        "The definition changed after this proposal. Re-read the current target before continuing.",
+      );
+    const content = proposal.data.content as Content;
+    if (proposal.data.action !== "retire") this.uniqueFile(content, target.id);
+    const decision = {
+      mode: "delegated-policy",
+      actor: actor.id,
+      provider: actor.provider,
+      reason: String(proposal.data.reason),
+      time: new Date().toISOString(),
+      policyRevision: policy.revision,
+      proposalId: proposal.id,
+      proposalRevision: proposal.revision,
+      targetId: target.id,
+      targetRevision: target.revision,
+      action: proposal.data.action,
+    };
+    const appliedTarget = this.ledger.update(target, target.revision, {
+      title: content.title,
+      state: proposal.data.action === "retire" ? "retired" : "policy_approved",
+      data: {
+        ...target.data,
+        content,
+        fingerprints: proposal.data.fingerprints,
+        lastChangeId: proposal.id,
+        review: undefined,
+        policyApproval: decision,
+        approvalBaselineRevision:
+          target.data.approvalBaselineRevision ??
+          (target.state === "approved" ? target.revision : undefined),
+      },
+    });
+    if (proposal.data.action !== "retire") this.links(appliedTarget, content);
+    const appliedProposal = this.ledger.update(proposal, proposal.revision, {
+      state: "auto_approved",
+      data: {
+        ...proposal.data,
+        review: decision,
+        policyDecision: decision,
+        approvalRequired: false,
+        appliedRevision: appliedTarget.revision,
+      },
+    });
+    this.ledger.audit(
+      "catalog.policy_auto_approved",
+      appliedProposal.id,
+      actor,
+      decision,
+    );
+    this.ledger.audit("catalog.policy_applied", appliedTarget.id, actor, {
+      ...decision,
+      revision: appliedTarget.revision,
+    });
+    return appliedProposal;
+  }
   private links(record: Entity, content: Content) {
     this.ledger.db
       .prepare(
@@ -432,6 +573,13 @@ export class Catalog {
             },
           });
           this.links(updated, content);
+          const policy = this.approvalPolicy();
+          if (
+            policy.enabled &&
+            !actor.human &&
+            updated.data.reviewAfterFeedback !== true
+          )
+            return this.applyDelegatedProposal(updated, target, actor, policy);
           this.ledger.audit("catalog.proposal_updated", updated.id, actor, {
             beforeRevision: existing.revision,
             revision: updated.revision,
@@ -491,6 +639,8 @@ export class Catalog {
           (p.compatibility === "preserved" || implementationConflict) &&
           (before.category === "file" ||
             digest(behavior(before)) === digest(behavior(p.content!)));
+        const policy = this.approvalPolicy();
+        const delegated = policy.enabled && !actor.human;
         const review = auto
           ? {
               actor: actor.id,
@@ -500,7 +650,17 @@ export class Catalog {
               compatibility: p.compatibility,
               impact: p.impact,
             }
-          : undefined;
+          : delegated
+            ? {
+                actor: actor.id,
+                mode: "delegated-policy",
+                reason: p.reason,
+                time: new Date().toISOString(),
+                policyRevision: policy.revision,
+                compatibility: p.compatibility,
+                impact: p.impact,
+              }
+            : undefined;
         const proposal = this.ledger.create(
           "knowledge_change",
           `${p.action}: ${old.title}`,
@@ -521,7 +681,8 @@ export class Catalog {
             autoApproveRequested: p.autoApprove,
             decisionIds: p.decisionIds,
             review,
-            approvalRequired: !auto,
+            policyDecision: delegated ? review : undefined,
+            approvalRequired: !auto && !delegated,
           },
           p.specId,
           auto ? "auto_approved" : "pending",
@@ -530,6 +691,8 @@ export class Catalog {
         this.links(proposal, proposal.data.content as Content);
         for (const id of p.decisionIds)
           this.ledger.edge(proposal.id, id, "considers_decision", p.reason);
+        if (delegated)
+          return this.applyDelegatedProposal(proposal, old, actor, policy);
         if (auto) {
           this.uniqueFile(p.content!, old.id);
           const target = this.ledger.update(old, old.revision, {
@@ -631,7 +794,11 @@ export class Catalog {
         "Revise the existing file description instead of hiding it behind a duplicate.",
       );
   }
-  async review(p: Input<"contextory_catalog_review">, actor: Actor) {
+  async review(
+    p: Input<"contextory_catalog_review">,
+    actor: Actor,
+    nativeSource?: NativeApprovalSource,
+  ) {
     if (!actor.human)
       throw new ContextoryError(
         "FORBIDDEN",
@@ -647,7 +814,7 @@ export class Catalog {
         p.operationId,
         actor,
         "catalog.review",
-        p,
+        nativeSource ? { ...p, nativeSource } : p,
         () => null,
       );
     const candidate = this.ledger.get(p.id);
@@ -712,7 +879,7 @@ export class Catalog {
       p.operationId,
       actor,
       "catalog.review",
-      p,
+      nativeSource ? { ...p, nativeSource } : p,
       () => {
         const current = this.ledger.get(p.id);
         assertReviewable(current);
@@ -721,17 +888,35 @@ export class Catalog {
           mode: "human",
           reason: p.reason,
           time: new Date().toISOString(),
+          nativeSource,
         };
         if (p.action !== "refresh") {
+          const existingOrigin = current.data.origin as
+            | ReviewMessage["origin"]
+            | undefined;
+          const origin = nativeSource
+            ? {
+                ...existingOrigin,
+                projectId: this.ledger.projectId,
+                provider: nativeSource.provider as Provider,
+                specId: current.parentId ?? "",
+                sessionId:
+                  existingOrigin?.sessionId ??
+                  `native:${nativeSource.nativeSession}`,
+                nativeSessionId: nativeSource.nativeSession,
+                agentScope: nativeSource.agentScope,
+              }
+            : existingOrigin;
           const response: ReviewMessage = {
             id: p.operationId,
             recordId: current.id,
             action: p.action,
             instruction: p.reason,
-            origin: current.data.origin as ReviewMessage["origin"],
+            origin: origin!,
           };
           this.ledger.audit("catalog.response", current.id, actor, {
             ...response,
+            nativeSource,
           });
         }
         if (p.action === "feedback") {
@@ -740,7 +925,11 @@ export class Catalog {
               current.kind === "knowledge_change"
                 ? "changes_requested"
                 : current.state,
-            data: { ...current.data, feedback: review },
+            data: {
+              ...current.data,
+              feedback: review,
+              reviewAfterFeedback: true,
+            },
           });
           this.ledger.audit("catalog.changes_requested", updated.id, actor, {
             review,

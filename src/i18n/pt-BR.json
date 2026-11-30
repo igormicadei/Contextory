@@ -736,5 +736,14 @@
   "Resume the agent and ask it to read this item's feedback.": "Retome o agente e peça para ler o feedback deste item.",
   "Recorded approval response": "Resposta de aprovação registrada",
   "Requested proposal updates": "Ajustes na proposta solicitados",
-  "Updated proposal for review": "Proposta atualizada para revisão"
+  "Updated proposal for review": "Proposta atualizada para revisão",
+  "Agent approval policy": "Política de aprovação do agente",
+  "Agent auto-approval": "Aprovação automática pelo agente",
+  "Agent/policy approved by {0} under policy revision {1}: {2}. This is not a human approval. Change: {3}.": "Aprovado pelo agente/política por {0} na revisão de política {1}: {2}. Esta não é uma aprovação humana. Alteração: {3}.",
+  "Let the agent decide": "Deixar o agente decidir",
+  "Let the agent decide on proposals": "Deixar o agente decidir sobre propostas",
+  "Off by default. Pending proposals wait for a human decision. Turn this on only when you want the agent to decide; Contextory will keep the proposal and approval history.": "Desativado por padrão. Propostas pendentes aguardam uma decisão humana. Ative esta opção somente se quiser que o agente decida; o Contextory manterá o histórico das propostas e aprovações.",
+  "The agent can approve new proposals. Contextory records each decision as agent/policy approved, never as a human approval. User feedback still requires the agent to revise and ask again.": "O agente pode aprovar novas propostas. O Contextory registra cada decisão como aprovada pelo agente/política, nunca como aprovação humana. O feedback do usuário ainda exige que o agente revise a proposta e pergunte novamente.",
+  "Turn off": "Desativar",
+  "{0} entries &middot; {1} human-approved &middot; {2} agent/policy approved &middot; {3} observed &middot; {4} retired.": "{0} itens &middot; {1} aprovados por humanos &middot; {2} aprovados pelo agente/política &middot; {3} observados &middot; {4} aposentados."
 }

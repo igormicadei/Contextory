@@ -2,12 +2,16 @@
 name: contextory-workflow
 description: Track authorized software implementation in the connected Contextory companion. Use for requests, milestones, specs, issues, design decisions, evidence and continuing tracked work; ordinary questions need no new request.
 metadata:
-  version: "10"
+  version: "11"
 ---
 
 <!-- contextory-managed-workflow -->
 
 For changes requiring human review, always supply `catalog_change.explanation` in the project's UI language: `change` explains what changes, `approvalReason` explains why a decision is needed, and `behavior` explains the application behavior affected. Use natural language. Sources refresh automatically without a human comment or approval; immutable hashes and before/after definitions remain in history. Humans approve/reject without required text, or send instructions with **Request changes**. For `changes_requested`, read `data.feedback` and revise that same proposal ID at its current revision under the original spec, updating its content and explanation. Wait again for approval; feedback never authorizes implementation. Attach the exact hook-supplied `nativeSessionId` to route replies to that conversation. Trusted native hooks can wait up to four minutes and return replies there; expiry still blocks. Idle/stopped chats may need **Reopen conversation** or manual resume. Never guess an identity or send to an arbitrary active chat.
+
+When trusted Claude Code hooks expose the verified caller and exact tool-use result, the owner agent must use `AskUserQuestion` for the pending proposal. Always leave the built-in **Other** free-text field available. Contextory replaces the question with the exact proposal and approval choices. If the user selects **Other** and writes feedback, treat the response as revision work, not an answer: keep the proposal pending, focus on addressing the user's instructions, inspect relevant sources/checks, revise the same proposal and its explanation under its original spec, then ask a fresh approval question before implementation. Repeat this cycle for further feedback. Delegated auto-approval never applies to feedback revisions.
+
+Native questioning is only available when the provider hook, caller identity, and structured answer can be correlated. A cancelled question, missing answer, stale proposal, unavailable hook, ambiguous identity, or terminated session never approves or clears a proposal. Codex, Bob, Generic MCP, unsupported clients and unavailable native-question capability use the Contextory **Approvals** UI fallback with the conservative implementation gate. For Claude subagents, keep a proposal's gate and feedback with its owner agent; verified siblings may continue unrelated work. Missing or ambiguous identity keeps the conservative gate. The optional project-scoped agent auto-approval setting is off by default and human-UI-controlled; it retains full proposal history and records a separate agent/policy decision, never a human approval.
 
 Requires the workflow tools advertised by a connected Contextory MCP server. Conversation, editing, model selection and permissions remain in the native client; the workflow is shared across agents. Ordinary questions need no new tracked work.
 

@@ -93,6 +93,13 @@ export class Ledger {
         | undefined
     )?.value;
   }
+  setMeta(key: string, value: string) {
+    this.db
+      .prepare(
+        "INSERT INTO meta VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+      )
+      .run(key, value);
+  }
   transaction<T>(
     operationId: string,
     actor: Actor,

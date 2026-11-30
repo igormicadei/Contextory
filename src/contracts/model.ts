@@ -122,10 +122,12 @@ export interface Connection {
 }
 export interface Dashboard {
   uiLanguage?: import("../i18n").UiLanguage;
+  approvalPolicy?: ApprovalPolicy;
   catalog?: {
     observed: number;
     pendingChanges: number;
     approved: number;
+    policyApproved?: number;
     entries: number;
   };
   checks?: { id: string; specId: string; name: string; state: string }[];
@@ -143,6 +145,12 @@ export interface Dashboard {
   connections: Connection[];
   recipes: CheckRecipe[];
   semantic: { ready: boolean; model: string; detail: string };
+}
+
+export interface ApprovalPolicy {
+  enabled: boolean;
+  revision: number;
+  changedAt?: string;
 }
 export interface WorkspaceProject {
   id: string;

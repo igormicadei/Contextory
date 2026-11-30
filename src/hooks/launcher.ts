@@ -25,92 +25,159 @@ for await (const part of process.stdin) {
     process.exit(2);
   }
 }
-try {
-  const raw = JSON.parse(input) as Record<string, unknown>;
-  const observation = normalizeHook(raw, provider);
-  event = observation.event;
-  tool = observation.tool;
-  const observe = () =>
-    rpc<ReviewBrief>(process.argv[2], "hook", observation, 3000);
-  let brief = await observe();
-  if ((event === "Stop" || event === "PreToolUse") && !brief.approvalGate)
-    throw new Error(
-      "Approval gate contract unavailable; reload the service/runtime together.",
-    );
-  if (brief.approvalGate?.blocked) {
-    const configured = Number(process.env.CONTEXTORY_REVIEW_WAIT_MS ?? 240000);
-    const attempts = Number.isFinite(configured)
-      ? Math.max(0, Math.min(240, Math.floor(configured / 1000)))
-      : 240;
-    brief = await waitForReview(brief, observe, undefined, attempts);
-  }
-  const messages = brief.reviewMessages ?? [];
-  const replies = reviewInstruction(messages);
-  if (
-    brief.approvalGate?.blocked ||
-    (messages.length &&
-      (event === "Stop" ||
-        (event === "PreToolUse" &&
-          messages.some((m) => m.action !== "approve") &&
-          !approvalSafeTool(tool))))
-  ) {
-    block(
-      replies +
-        "\n" +
-        brief.approvalGate!.reason +
-        "\n" +
-        contentLanguageInstruction(normalizeLanguage(brief.uiLanguage)),
-    );
-  } else if (
-    (messages.length > 0 ||
-      [
-        "SessionStart",
-        "UserPromptSubmit",
-        "PostCompact",
-        "PreToolUse",
-      ].includes(event)) &&
-    (messages.length > 0 || !observation.tool?.includes("contextory_"))
-  ) {
-    const context = `${replies}\nContextory companion: ${contentLanguageInstruction(normalizeLanguage(brief.uiLanguage))} ${retrievalReminder} ${completionNote}\nCurrent tracked specs: ${JSON.stringify(
-      (brief.specs ?? []).map((s: unknown) => {
-        const spec = s as { id: string; title: string; state: string };
-        return { id: spec.id, title: spec.title, state: spec.state };
-      }),
-    ).slice(
-      0,
-      4000,
-    )}\nUse contextory_context_get for current contracts and configured checks.${observation.nativeSession !== "unknown" ? ` When attaching this session, use nativeSessionId=${JSON.stringify(observation.nativeSession)} so native model/usage observations can be correlated with leased specs.` : ""} This reminder grants no permissions.`;
-    if (clients[provider].contextFormat === "plain")
-      process.stdout.write(context + "\n");
-    else
+async function run() {
+  try {
+    const raw = JSON.parse(input) as Record<string, unknown>;
+    const observation = normalizeHook(raw, provider);
+    event = observation.event;
+    tool = observation.tool;
+    const observe = () =>
+      rpc<ReviewBrief>(process.argv[2], "hook", observation, 3000);
+    let brief = await observe();
+    if ((event === "Stop" || event === "PreToolUse") && !brief.approvalGate)
+      throw new Error(
+        "Approval gate contract unavailable; reload the service/runtime together.",
+      );
+    if (
+      event === "PreToolUse" &&
+      provider === "claude" &&
+      tool === "AskUserQuestion" &&
+      brief.approvalPrompt
+    ) {
       process.stdout.write(
         JSON.stringify({
           hookSpecificOutput: {
-            hookEventName: event,
-            additionalContext: context,
+            hookEventName: "PreToolUse",
+            permissionDecision: "allow",
+            updatedInput: {
+              // Claude Code appends its built-in Other free-text field when choices exist.
+              questions: [
+                {
+                  question: brief.approvalPrompt.question,
+                  header: brief.approvalPrompt.header,
+                  options: brief.approvalPrompt.options,
+                  multiSelect: false,
+                },
+              ],
+            },
           },
         }) + "\n",
       );
+      return;
+    }
+    if (
+      event === "PreToolUse" &&
+      provider === "claude" &&
+      brief.nativePermit &&
+      raw.tool_input &&
+      typeof raw.tool_input === "object" &&
+      !Array.isArray(raw.tool_input)
+    ) {
+      process.stdout.write(
+        JSON.stringify({
+          hookSpecificOutput: {
+            hookEventName: "PreToolUse",
+            permissionDecision: "allow",
+            updatedInput: {
+              ...(raw.tool_input as Record<string, unknown>),
+              __contextoryNativePermit: brief.nativePermit,
+            },
+          },
+        }) + "\n",
+      );
+      return;
+    }
+    if (brief.nativeApprovalInstruction && event === "PostToolUse") {
+      process.stdout.write(
+        JSON.stringify({
+          hookSpecificOutput: {
+            hookEventName: "PostToolUse",
+            additionalContext: brief.nativeApprovalInstruction,
+          },
+        }) + "\n",
+      );
+      return;
+    }
+    if (brief.approvalGate?.blocked) {
+      const configured = Number(
+        process.env.CONTEXTORY_REVIEW_WAIT_MS ?? 240000,
+      );
+      const attempts = Number.isFinite(configured)
+        ? Math.max(0, Math.min(240, Math.floor(configured / 1000)))
+        : 240;
+      if (!brief.approvalGate.nativeOwner)
+        brief = await waitForReview(brief, observe, undefined, attempts);
+    }
+    const messages = brief.reviewMessages ?? [];
+    const replies = reviewInstruction(messages);
+    if (
+      brief.approvalGate?.blocked ||
+      (messages.length &&
+        (event === "Stop" ||
+          (event === "PreToolUse" &&
+            messages.some((m) => m.action !== "approve") &&
+            !approvalSafeTool(tool))))
+    ) {
+      block(
+        replies +
+          "\n" +
+          brief.approvalGate!.reason +
+          "\n" +
+          contentLanguageInstruction(normalizeLanguage(brief.uiLanguage)),
+      );
+    } else if (
+      (messages.length > 0 ||
+        [
+          "SessionStart",
+          "UserPromptSubmit",
+          "PostCompact",
+          "PreToolUse",
+        ].includes(event)) &&
+      (messages.length > 0 || !observation.tool?.includes("contextory_"))
+    ) {
+      const context = `${replies}\nContextory companion: ${contentLanguageInstruction(normalizeLanguage(brief.uiLanguage))} ${retrievalReminder} ${completionNote}\nCurrent tracked specs: ${JSON.stringify(
+        (brief.specs ?? []).map((s: unknown) => {
+          const spec = s as { id: string; title: string; state: string };
+          return { id: spec.id, title: spec.title, state: spec.state };
+        }),
+      ).slice(
+        0,
+        4000,
+      )}\nUse contextory_context_get for current contracts and configured checks.${observation.nativeSession !== "unknown" ? ` When attaching this session, use nativeSessionId=${JSON.stringify(observation.nativeSession)} so native model/usage observations can be correlated with leased specs.` : ""} This reminder grants no permissions.`;
+      if (clients[provider].contextFormat === "plain")
+        process.stdout.write(context + "\n");
+      else
+        process.stdout.write(
+          JSON.stringify({
+            hookSpecificOutput: {
+              hookEventName: event,
+              additionalContext: context,
+            },
+          }) + "\n",
+        );
+    }
+    if (messages.length) {
+      await rpc(
+        process.argv[2],
+        "hook",
+        { ...observation, reviewAck: messages.map((m) => m.id) },
+        3000,
+      ).catch(() => {});
+    }
+  } catch {
+    if (
+      event === "Stop" ||
+      (event === "PreToolUse" && !approvalSafeTool(tool)) ||
+      event === "unknown"
+    )
+      block(
+        "Contextory approval status unavailable. Wait and restore the project service before implementation or completion; read-only recovery tools remain available. No approval was granted.",
+      );
+    else
+      process.stderr.write(
+        "Contextory observation unavailable. Restore the project service to check approval status before implementation.\n",
+      );
   }
-  if (messages.length) {
-    await rpc(
-      process.argv[2],
-      "hook",
-      { ...observation, reviewAck: messages.map((m) => m.id) },
-      3000,
-    ).catch(() => {});
-  }
-} catch {
-  if (
-    event === "Stop" ||
-    (event === "PreToolUse" && !approvalSafeTool(tool)) ||
-    event === "unknown"
-  )
-    block(
-      "Contextory approval status unavailable. Wait and restore the project service before implementation or completion; read-only recovery tools remain available. No approval was granted.",
-    );
-  else
-    process.stderr.write(
-      "Contextory observation unavailable. Restore the project service to check approval status before implementation.\n",
-    );
 }
+
+void run();

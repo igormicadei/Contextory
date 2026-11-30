@@ -4,7 +4,14 @@ import { writeFile, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import { application, fixture, claimed, human, operationId } from "../helpers";
+import {
+  agent,
+  application,
+  fixture,
+  claimed,
+  human,
+  operationId,
+} from "../helpers";
 import { startService } from "../../src/service/server";
 import { rpc } from "../../src/service/rpc";
 import type { Entity } from "../../src/contracts/model";
@@ -613,5 +620,138 @@ test("a later human decision replaces current maintenance attribution without er
   assert.equal(
     (f.ledger.get(entry.id, 2).data.maintenanceReview as { mode: string }).mode,
     "agent-auto",
+  );
+});
+
+test("delegated approval policy is off by default, human-controlled and project-scoped", async (t) => {
+  const f = await fixture(t);
+  const service = await startService(f);
+  f.cleanups.push(() => service.close());
+  assert.equal(service.app.catalog.approvalPolicy().enabled, false);
+  assert.equal(service.app.catalog.approvalPolicy().revision, 0);
+  await assert.rejects(
+    rpc(join(f.storage, "codex.json"), "approvalPolicy.change", {
+      enabled: true,
+      expectedRevision: 0,
+      operationId: operationId(),
+    }),
+    { code: "FORBIDDEN" },
+  );
+  const enabled = (await rpc(
+    join(f.storage, "ui.json"),
+    "approvalPolicy.change",
+    {
+      enabled: true,
+      expectedRevision: 0,
+      operationId: operationId(),
+    },
+  )) as { enabled: boolean; revision: number; changedAt?: string };
+  assert.equal(enabled.enabled, true);
+  assert.equal(enabled.revision, 1);
+  assert.equal(typeof enabled.changedAt, "string");
+  const disabled = (await rpc(
+    join(f.storage, "ui.json"),
+    "approvalPolicy.change",
+    {
+      enabled: false,
+      expectedRevision: 1,
+      operationId: operationId(),
+    },
+  )) as { enabled: boolean; revision: number };
+  assert.equal(disabled.enabled, false);
+  assert.equal(disabled.revision, 2);
+  assert.equal(
+    service.app.ledger
+      .events()
+      .filter((event) => event.type === "approval.policy_changed").length,
+    2,
+  );
+
+  const other = await application(t);
+  assert.equal(other.app.catalog.approvalPolicy().enabled, false);
+  assert.equal(other.app.catalog.approvalPolicy().revision, 0);
+  assert.throws(
+    () => other.app.catalog.changeApprovalPolicy(true, 0, operationId(), agent),
+    { code: "FORBIDDEN" },
+  );
+});
+
+test("delegated decisions retain exact target and source provenance as non-human approval", async (t) => {
+  const f = await application(t);
+  const w = await claimed(f.call);
+  const lease = { specId: w.spec.id, leaseId: w.leaseId };
+  const entry = (await f.call("contextory_catalog_change", {
+    operationId: operationId(),
+    ...lease,
+    action: "create",
+    content,
+    reason: "Observe the original behavior.",
+  })) as Entity;
+  const approved = (await f.call(
+    "contextory_catalog_review",
+    {
+      operationId: operationId(),
+      id: entry.id,
+      expectedRevision: 1,
+      action: "approve",
+    },
+    human,
+  )) as Entity;
+  await f.app.catalog.changeApprovalPolicy(true, 0, operationId(), human);
+  const nextContent = {
+    ...content,
+    description: "Returns 43 under the delegated policy.",
+  };
+  const proposal = (await f.call("contextory_catalog_change", {
+    operationId: operationId(),
+    ...lease,
+    action: "revise",
+    id: entry.id,
+    expectedRevision: approved.revision,
+    content: nextContent,
+    impact: "outcome",
+    compatibility: "changed",
+    reason: "The project owner delegated this decision to the agent.",
+  })) as Entity;
+  assert.equal(proposal.state, "auto_approved");
+  assert.deepEqual(proposal.data.before, approved.data.content);
+  assert.deepEqual(
+    proposal.data.beforeFingerprints,
+    approved.data.fingerprints,
+  );
+  assert.deepEqual(proposal.data.content, nextContent);
+  const decision = proposal.data.policyDecision as {
+    mode: string;
+    actor: string;
+    policyRevision: number;
+    proposalRevision: number;
+    targetId: string;
+    targetRevision: number;
+  };
+  assert.equal(decision.mode, "delegated-policy");
+  assert.equal(decision.actor, agent.id);
+  assert.equal(decision.policyRevision, 1);
+  assert.equal(decision.proposalRevision, proposal.revision - 1);
+  assert.equal(decision.targetId, entry.id);
+  assert.equal(decision.targetRevision, approved.revision);
+  const target = f.ledger.get(entry.id);
+  assert.equal(target.state, "policy_approved");
+  assert.equal(
+    (target.data.policyApproval as { mode: string }).mode,
+    "delegated-policy",
+  );
+  assert.equal(target.data.review, undefined);
+  assert.ok(
+    f.ledger
+      .events()
+      .some(
+        (event) =>
+          event.entityId === proposal.id &&
+          event.type === "catalog.policy_auto_approved",
+      ),
+  );
+  assert.match(
+    renderReport(f.ledger, "markdown", w.request.id),
+    /delegated-policy/,
   );
 });

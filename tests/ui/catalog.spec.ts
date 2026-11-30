@@ -1,6 +1,41 @@
 import { openTool } from "./navigation";
 import { test, expect } from "@playwright/test";
 
+test("delegated auto-approval is visibly off by default and changes through the human UI", async ({
+  page,
+}) => {
+  await page.goto("/sidebar.html");
+  await page.getByRole("button", { name: "Approvals", exact: true }).click();
+  const policy = page.locator(".approval-policy");
+  const toggle = page.getByRole("switch", {
+    name: "Let the agent decide on proposals",
+  });
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+  await expect(policy).toContainText("Off by default");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
+  await expect(policy).toContainText("never as a human approval");
+  const calls = await page.evaluate(
+    () =>
+      (
+        window as unknown as {
+          contextoryMessages: {
+            type?: string;
+            enabled?: boolean;
+            expectedRevision?: number;
+          }[];
+        }
+      ).contextoryMessages,
+  );
+  expect(calls).toContainEqual(
+    expect.objectContaining({
+      type: "approvalPolicy",
+      enabled: true,
+      expectedRevision: 0,
+    }),
+  );
+});
+
 test("optional baselines collapse accessibly and retain the chosen state", async ({
   page,
 }) => {

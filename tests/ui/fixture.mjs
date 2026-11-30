@@ -13,6 +13,7 @@ const entity = (id, kind, title, data, parentId, state = "active") => ({
 const dashboard = {
   references: [],
   catalog: { observed: 1, pendingChanges: 1, approved: 1, entries: 2 },
+  approvalPolicy: { enabled: false, revision: 0 },
   checks: [],
   root: "C:/Projects/Checkout",
   projectId: "demo",
@@ -723,6 +724,13 @@ window.acquireVsCodeApi = () => ({
       }
       if (message.type === "ready" || message.type === "refresh")
         send({ type: "restore", dashboard, automation });
+      if (message.type === "approvalPolicy") {
+        dashboard.approvalPolicy = {
+          enabled: message.enabled,
+          revision: dashboard.approvalPolicy.revision + 1,
+        };
+        send({ type: "restore", dashboard, automation });
+      }
       if (message.type === "autoConnect") {
         automation.enabled = message.enabled;
         send({ type: "automation", automation });

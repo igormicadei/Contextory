@@ -1,5 +1,5 @@
 import { ui, tx } from "../i18n";
-import type { Entity, SourceRef } from "../contracts/model";
+import type { ApprovalPolicy, Entity, SourceRef } from "../contracts/model";
 import { badge, button, escape, sourceButton } from "./html";
 
 export type CatalogRecord = Entity & {
@@ -15,6 +15,7 @@ export interface CatalogFeedback {
 export interface CatalogPage {
   entries: number;
   approved: number;
+  policyApproved?: number;
   observed: number;
   retired: number;
   pendingChanges: number;
@@ -30,6 +31,9 @@ export interface CatalogPage {
     files: { path: string; described: boolean }[];
     nextOffset: number | null;
   };
+}
+function approvalPolicyToggle(policy: ApprovalPolicy) {
+  return ui`<button type="button" data-action="approvalPolicy" role="switch" aria-checked="${policy.enabled}" aria-label="${tx("Let the agent decide on proposals")}" data-enabled="${!policy.enabled}" data-revision="${policy.revision}" class="automation-toggle"><span>${tx(policy.enabled ? "Turn off" : "Let the agent decide")}</span><span class="toggle-track" aria-hidden="true"></span></button>`;
 }
 function definition(value: unknown) {
   const content = value as {
@@ -99,7 +103,10 @@ function recordView(
   const maintenance = r.data.maintenanceReview as
     | { actor: string; reason: string }
     | undefined;
-  return ui`<article class="record" data-catalog-id="${r.id}">${badge(r.state)} ${badge(r.freshness?.state ?? "unknown")}<p>${escape(r.id)} &middot; revision ${r.revision}</p>${definition(r.data.content)}${maintenance ? ui`<p class="catalog-provenance">Implementation change auto-approved by ${escape(maintenance.actor)}: ${escape(maintenance.reason)}. Human reviews remain in the definition history. Change: ${escape(r.data.lastChangeId)}.</p>` : ""}${allowReview && r.state === "observed" ? review(r, drafts, status) : feedback(status)}${button("history", tx("Definition history"), `data-id="${r.id}"`, "text-button")}${button("impact", tx("Relationships"), `data-id="${r.id}"`, "text-button")}</article>`;
+  const policyApproval = r.data.policyApproval as
+    | { actor: string; reason: string; policyRevision: number }
+    | undefined;
+  return ui`<article class="record" data-catalog-id="${r.id}">${badge(r.state)} ${badge(r.freshness?.state ?? "unknown")}<p>${escape(r.id)} &middot; revision ${r.revision}</p>${definition(r.data.content)}${maintenance ? ui`<p class="catalog-provenance">Implementation change auto-approved by ${escape(maintenance.actor)}: ${escape(maintenance.reason)}. Human reviews remain in the definition history. Change: ${escape(r.data.lastChangeId)}.</p>` : ""}${policyApproval ? ui`<p class="catalog-provenance">Agent/policy approved by ${escape(policyApproval.actor)} under policy revision ${policyApproval.policyRevision}: ${escape(policyApproval.reason)}. This is not a human approval. Change: ${escape(r.data.lastChangeId)}.</p>` : ""}${allowReview && r.state === "observed" ? review(r, drafts, status) : feedback(status)}${button("history", tx("Definition history"), `data-id="${r.id}"`, "text-button")}${button("impact", tx("Relationships"), `data-id="${r.id}"`, "text-button")}</article>`;
 }
 export type ApprovalsPage = Omit<CatalogPage, "inventory">;
 
@@ -132,10 +139,11 @@ export function approvalsView(
   drafts: Record<string, string>,
   offset: number,
   statuses: Record<string, CatalogFeedback> = {},
+  policy: ApprovalPolicy = { enabled: false, revision: 0 },
 ) {
   const baselines = page?.records.filter((r) => r.state === "observed") ?? [];
   const proposals = page?.proposals ?? [];
-  return ui`<section class="approvals-view"><div class="section-heading"><h1>Approvals</h1>${button("catalogRefresh", tx("Refresh"), "", "small")}</div><p>Review the changes that need your decision.</p>${
+  return ui`<section class="approvals-view"><div class="section-heading"><h1>Approvals</h1>${button("catalogRefresh", tx("Refresh"), "", "small")}</div><p>Review the changes that need your decision.</p><section class="approval-policy" aria-label="Agent approval policy"><div class="section-heading"><h2>${tx("Agent auto-approval")}</h2>${approvalPolicyToggle(policy)}</div><p>${policy.enabled ? tx("The agent can approve new proposals. Contextory records each decision as agent/policy approved, never as a human approval. User feedback still requires the agent to revise and ask again.") : tx("Off by default. Pending proposals wait for a human decision. Turn this on only when you want the agent to decide; Contextory will keep the proposal and approval history.")}</p></section>${
     !page
       ? ui('<p role="status">Loading pending approvals...</p>')
       : ui`<p class="approval-summary">${page.pendingChanges} ${page.pendingChanges === 1 ? tx("change") : tx("changes")} awaiting approval</p>${
@@ -166,6 +174,6 @@ export function catalogView(
     )}</select></label><button type="submit">Search knowledge</button></form></details>${
     !page
       ? ui('<p role="status">Loading project knowledge...</p>')
-      : ui`<p>${page.entries} entries &middot; ${page.approved} approved &middot; ${page.observed} observed &middot; ${page.retired} retired.</p><p class="muted">Test references describe intended validation. Execution evidence remains in the specification. File counts do not prove complete rule or interface coverage.</p><h2>Definitions</h2>${page.records.map((r) => recordView(r, drafts)).join("") || ui("<p>No definitions match.</p>")}<details class="catalog-inventory"><summary>Source coverage & file inventory</summary><p>${page.inventory.described} of ${page.inventory.total} files have a catalog entry in this path scope. Generated descriptions still need semantic review.</p><ul>${page.inventory.files.map((f) => ui`<li>${sourceButton({ path: f.path })} &middot; ${f.described ? "indexed" : "description missing"}</li>`).join("")}</ul></details>${pagination(offset, page.nextOffset !== null || page.inventory.nextOffset !== null)}`
+      : ui`<p>${page.entries} entries &middot; ${page.approved} human-approved &middot; ${page.policyApproved ?? 0} agent/policy approved &middot; ${page.observed} observed &middot; ${page.retired} retired.</p><p class="muted">Test references describe intended validation. Execution evidence remains in the specification. File counts do not prove complete rule or interface coverage.</p><h2>Definitions</h2>${page.records.map((r) => recordView(r, drafts)).join("") || ui("<p>No definitions match.</p>")}<details class="catalog-inventory"><summary>Source coverage & file inventory</summary><p>${page.inventory.described} of ${page.inventory.total} files have a catalog entry in this path scope. Generated descriptions still need semantic review.</p><ul>${page.inventory.files.map((f) => ui`<li>${sourceButton({ path: f.path })} &middot; ${f.described ? "indexed" : "description missing"}</li>`).join("")}</ul></details>${pagination(offset, page.nextOffset !== null || page.inventory.nextOffset !== null)}`
   }</section>`;
 }

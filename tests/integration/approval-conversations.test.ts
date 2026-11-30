@@ -11,6 +11,7 @@ import { reviewMessages } from "../../src/core/conversations";
 import { conversationRecovery } from "../../src/providers/conversations";
 import { waitForReview } from "../../src/hooks/review-wait";
 import { approvalGate } from "../../src/hooks/approval";
+import { normalizeHook } from "../../src/hooks/observation";
 
 const content = {
   category: "feature",
@@ -25,6 +26,80 @@ const explanation = {
   approvalReason: "The returned result is an established contract.",
   behavior: "Callers receive 43 instead of 42.",
 };
+
+test("native approval normalization keeps only Claude proposal and structured answer fields", () => {
+  const proposal = normalizeHook(
+    {
+      hook_event_name: "PostToolUse",
+      session_id: "native-session",
+      agent_id: "proposal-owner",
+      cwd: "/project",
+      tool_name: "mcp__contextory__contextory_catalog_change",
+      tool_use_id: "proposal-call",
+      tool_input: { secret: "INPUT_SECRET" },
+      tool_response: {
+        kind: "knowledge_change",
+        id: "proposal-id",
+        revision: 4,
+        parentId: "spec-id",
+        state: "pending",
+        data: {
+          targetId: "target-id",
+          targetRevision: 2,
+          description: "RESPONSE_SECRET",
+        },
+      },
+    },
+    "claude",
+  );
+  assert.equal(proposal.agentIdentityVerified, true);
+  assert.deepEqual(proposal.nativeProposal, {
+    id: "proposal-id",
+    revision: 4,
+    specId: "spec-id",
+    targetId: "target-id",
+    targetRevision: 2,
+    state: "pending",
+  });
+  assert.doesNotMatch(JSON.stringify(proposal), /INPUT_SECRET|RESPONSE_SECRET/);
+
+  const answer = normalizeHook(
+    {
+      hook_event_name: "PostToolUse",
+      session_id: "native-session",
+      agent_id: "proposal-owner",
+      cwd: "/project",
+      tool_name: "AskUserQuestion",
+      tool_use_id: "question-call",
+      tool_input: { secret: "QUESTION_SECRET" },
+      tool_response: {
+        answers: { "Exact approval question": "Keep 42 as the default." },
+      },
+    },
+    "claude",
+  );
+  assert.deepEqual(answer.nativeAnswer, {
+    question: "Exact approval question",
+    answer: "Keep 42 as the default.",
+  });
+  assert.doesNotMatch(JSON.stringify(answer), /QUESTION_SECRET/);
+  assert.equal(
+    normalizeHook(
+      {
+        hook_event_name: "PostToolUse",
+        session_id: "native-session",
+        cwd: "/project",
+        tool_name: "AskUserQuestion",
+        tool_use_id: "question-call",
+        tool_response: {
+          answers: { "Exact approval question": "Forged Codex answer" },
+        },
+      },
+      "codex",
+    ).nativeAnswer,
+    undefined,
+  );
+});
 
 test("automatic snapshot bookkeeping does not invalidate an otherwise unchanged proposal target", async (t) => {
   const f = await application(t),
@@ -302,6 +377,285 @@ test("waiting hooks wake for responses and expiration never permits a blocked op
   assert.equal(expired.approvalGate?.blocked, true);
 });
 
+test("Claude Other feedback stays pending through focused revision and a fresh approval question", async (t) => {
+  const f = await application(t);
+  const claude = { id: "claude", provider: "claude", human: false } as const;
+  const call = (name: string, args: object) => f.call(name, args, claude);
+  const w = await claimed(call);
+  const lease = { specId: w.spec.id, leaseId: w.leaseId };
+  const entry = (await call("contextory_catalog_change", {
+    operationId: operationId(),
+    ...lease,
+    action: "create",
+    content,
+    reason: "Baseline",
+  })) as Entity;
+  const proposal = (await call("contextory_catalog_change", {
+    operationId: operationId(),
+    ...lease,
+    action: "revise",
+    id: entry.id,
+    expectedRevision: 1,
+    content: { ...content, description: "Return 43 by default." },
+    explanation,
+    impact: "outcome",
+    reason: "Change the default greeting.",
+  })) as Entity;
+  const hook = (
+    event: string,
+    tool: string,
+    toolUseId: string,
+    extra: Record<string, unknown> = {},
+  ) =>
+    normalizeHook(
+      {
+        hook_event_name: event,
+        session_id: "native-session",
+        cwd: f.root,
+        agent_id: "proposal-owner",
+        tool_name: tool,
+        tool_use_id: toolUseId,
+        ...extra,
+      },
+      "claude",
+    );
+
+  await f.app.hook(
+    "claude",
+    hook("PostToolUse", "contextory_catalog_change", "proposal-call", {
+      tool_response: proposal,
+    }),
+  );
+  const prompt = await f.app.hook(
+    "claude",
+    hook("PreToolUse", "AskUserQuestion", "cancelled-question", {
+      tool_input: { questions: [{ question: "Untrusted model text?" }] },
+    }),
+  );
+  assert.equal(prompt.approvalGate?.nativeQuestionRequired, true);
+  assert.match(prompt.approvalPrompt?.question ?? "", /Other/);
+  assert.match(prompt.approvalPrompt?.question ?? "", new RegExp(proposal.id));
+  assert.deepEqual(
+    prompt.approvalPrompt?.options.map((option) => option.label),
+    ["Approve", "Reject"],
+  );
+  await f.app.hook(
+    "claude",
+    hook("PostToolUseFailure", "AskUserQuestion", "cancelled-question"),
+  );
+  assert.equal(f.ledger.get(proposal.id).state, "pending");
+
+  const missingPrompt = await f.app.hook(
+    "claude",
+    hook("PreToolUse", "AskUserQuestion", "missing-answer-question"),
+  );
+  assert.equal(missingPrompt.approvalGate?.nativeQuestionRequired, true);
+  await f.app.hook(
+    "claude",
+    hook("PostToolUse", "AskUserQuestion", "missing-answer-question", {
+      tool_response: { answers: {} },
+    }),
+  );
+  assert.equal(f.ledger.get(proposal.id).state, "pending");
+
+  const feedbackPrompt = await f.app.hook(
+    "claude",
+    hook("PreToolUse", "AskUserQuestion", "feedback-question"),
+  );
+  const feedbackText = "Keep 42 as the default and make 43 opt-in.";
+  const mismatched = await f.app.hook(
+    "claude",
+    hook("PostToolUse", "AskUserQuestion", "feedback-question", {
+      tool_response: { answers: { "different question": feedbackText } },
+    }),
+  );
+  assert.equal(mismatched.nativeApprovalInstruction, undefined);
+  assert.equal(f.ledger.get(proposal.id).state, "pending");
+
+  const answered = await f.app.hook(
+    "claude",
+    hook("PostToolUse", "AskUserQuestion", "feedback-question", {
+      tool_response: {
+        answers: { [feedbackPrompt.approvalPrompt!.question]: feedbackText },
+      },
+    }),
+  );
+  const changesRequested = f.ledger.get(proposal.id);
+  assert.equal(changesRequested.state, "changes_requested");
+  assert.match(answered.nativeApprovalInstruction ?? "", /Focus your work/);
+  assert.match(
+    answered.nativeApprovalInstruction ?? "",
+    /fresh approval question/,
+  );
+  assert.equal(
+    reviewMessages(f.ledger, "claude", "native-session", "proposal-owner")
+      .length,
+    1,
+  );
+  assert.equal(
+    reviewMessages(f.ledger, "claude", "native-session", "sibling-agent")
+      .length,
+    0,
+  );
+
+  const feedbackGateHook = await f.app.hook(
+    "claude",
+    hook("PreToolUse", "Edit", "owner-edit"),
+  );
+  const feedbackGate = feedbackGateHook.approvalGate!;
+  assert.equal(feedbackGate.blocked, true);
+  assert.equal(feedbackGate.feedbackPending, true);
+  assert.match(feedbackGate.reason, /Focus on addressing those instructions/);
+  const siblingHook = await f.app.hook(
+    "claude",
+    hook("PreToolUse", "Edit", "sibling-edit", { agent_id: "sibling-agent" }),
+  );
+  const siblingGate = siblingHook.approvalGate;
+  assert.equal(siblingGate?.blocked, false);
+  assert.equal(siblingGate?.siblingAgent, true);
+  assert.equal(siblingHook.reviewMessages.length, 0);
+
+  const siblingRequest = {
+    operationId: operationId(),
+    action: "create",
+    title: "Sibling task",
+    description: "An unrelated agent request.",
+  };
+  const invalidPermit = await f.app.hook(
+    "claude",
+    hook("PreToolUse", "contextory_request_change", "sibling-request-1", {
+      agent_id: "sibling-agent",
+      tool_input: siblingRequest,
+    }),
+  );
+  assert.ok(invalidPermit.nativePermit);
+  await assert.rejects(
+    f.app.call(
+      "contextory_request_change",
+      {
+        ...siblingRequest,
+        title: "Changed after the hook",
+        __contextoryNativePermit: invalidPermit.nativePermit,
+      },
+      claude,
+    ),
+    { code: "APPROVAL_REQUIRED" },
+  );
+  const siblingRequestPermit = await f.app.hook(
+    "claude",
+    hook("PreToolUse", "contextory_request_change", "sibling-request-2", {
+      agent_id: "sibling-agent",
+      tool_input: siblingRequest,
+    }),
+  );
+  const siblingCreated = (await f.app.call(
+    "contextory_request_change",
+    {
+      ...siblingRequest,
+      __contextoryNativePermit: siblingRequestPermit.nativePermit,
+    },
+    claude,
+  )) as Entity;
+  assert.equal(siblingCreated.title, siblingRequest.title);
+  await assert.rejects(
+    f.app.call(
+      "contextory_request_change",
+      {
+        ...siblingRequest,
+        operationId: operationId(),
+        __contextoryNativePermit: siblingRequestPermit.nativePermit,
+      },
+      claude,
+    ),
+    { code: "APPROVAL_REQUIRED" },
+  );
+
+  await f.app.catalog.changeApprovalPolicy(true, 0, operationId(), human);
+  const feedbackMessage = reviewMessages(
+    f.ledger,
+    "claude",
+    "native-session",
+    "proposal-owner",
+  )[0];
+  const ownerReminder = await f.app.hook(
+    "claude",
+    hook("PreToolUse", "contextory_catalog_change", "revision-call", {
+      tool_input: { id: proposal.id },
+    }),
+  );
+  assert.equal(ownerReminder.reviewMessages[0].action, "feedback");
+  assert.equal(ownerReminder.approvalGate?.blocked, false);
+  await f.app.hook("claude", {
+    ...hook("PreToolUse", "contextory_catalog_change", "revision-call-ack"),
+    reviewAck: [feedbackMessage.id],
+  });
+
+  const revised = (await call("contextory_catalog_change", {
+    operationId: operationId(),
+    ...lease,
+    action: "revise",
+    id: proposal.id,
+    expectedRevision: changesRequested.revision,
+    content: { ...content, description: "Return 42 by default; 43 is opt-in." },
+    explanation: {
+      ...explanation,
+      change: "Keep 42 by default; make 43 opt-in.",
+      behavior: "42 remains the default; 43 is opt-in.",
+    },
+    impact: "implementation",
+    compatibility: "preserved",
+    autoApprove: true,
+    reason: "Address the requested default and opt-in behavior.",
+  })) as Entity;
+  assert.equal(revised.state, "pending");
+  assert.equal(revised.data.policyDecision, undefined);
+  await f.app.hook(
+    "claude",
+    hook("PostToolUse", "contextory_catalog_change", "revision-result", {
+      tool_response: revised,
+    }),
+  );
+  const freshPrompt = await f.app.hook(
+    "claude",
+    hook("PreToolUse", "AskUserQuestion", "fresh-question"),
+  );
+  assert.equal(
+    freshPrompt.approvalPrompt?.question.includes(
+      `revision ${revised.revision}`,
+    ),
+    true,
+  );
+  assert.match(
+    freshPrompt.approvalPrompt?.question ?? "",
+    /42 by default; make 43 opt-in/,
+  );
+  await f.app.hook(
+    "claude",
+    hook("PostToolUse", "AskUserQuestion", "fresh-question", {
+      tool_response: {
+        answers: { [freshPrompt.approvalPrompt!.question]: "Approve" },
+      },
+    }),
+  );
+  assert.equal(f.ledger.get(proposal.id).state, "approved");
+  assert.equal(f.ledger.get(entry.id).state, "approved");
+  assert.equal(
+    (f.ledger.get(proposal.id).data.review as { mode: string }).mode,
+    "human",
+  );
+  assert.equal(f.app.catalog.pending().length, 0);
+
+  await f.app.hook(
+    "claude",
+    hook("PostToolUse", "AskUserQuestion", "fresh-question", {
+      tool_response: {
+        answers: { [freshPrompt.approvalPrompt!.question]: "Approve" },
+      },
+    }),
+  );
+  assert.equal(f.ledger.get(proposal.id).state, "approved");
+});
+
 test("conversation recovery is exact, project-bound and never interpolates shell instructions", () => {
   const origin = {
     projectId: "p",
@@ -435,3 +789,134 @@ for (const action of ["approve", "reject", "feedback"] as const)
       action === "feedback" ? 1 : 0,
     );
   });
+
+test("Claude launcher rewrites the native question and keeps free-text feedback in the revision workflow", async (t) => {
+  const f = await fixture(t);
+  const service = await startService(f);
+  f.cleanups.push(() => service.close());
+  const claude = { id: "claude", provider: "claude", human: false } as const;
+  const call = (name: string, args: object) =>
+    service.app.call(name, args, claude);
+  const w = await claimed(call);
+  const lease = { specId: w.spec.id, leaseId: w.leaseId };
+  const entry = (await call("contextory_catalog_change", {
+    operationId: operationId(),
+    ...lease,
+    action: "create",
+    content,
+    reason: "Baseline",
+  })) as Entity;
+  const proposal = (await call("contextory_catalog_change", {
+    operationId: operationId(),
+    ...lease,
+    action: "revise",
+    id: entry.id,
+    expectedRevision: 1,
+    content: { ...content, description: "Return 43 by default." },
+    explanation,
+    impact: "outcome",
+    reason: "Change the default greeting.",
+  })) as Entity;
+  const launch = (raw: Record<string, unknown>) =>
+    new Promise<{ code: number | null; out: string; err: string }>(
+      (resolveResult, reject) => {
+        const child = spawn(
+          process.execPath,
+          [
+            resolve("dist/contextory-hook.mjs"),
+            join(f.storage, "claude-hook.json"),
+            "claude",
+          ],
+          {
+            windowsHide: true,
+            env: { ...process.env, CONTEXTORY_REVIEW_WAIT_MS: "0" },
+            stdio: ["pipe", "pipe", "pipe"],
+          },
+        );
+        let out = "";
+        let err = "";
+        child.stdout.on("data", (part) => (out += part));
+        child.stderr.on("data", (part) => (err += part));
+        child.on("error", reject);
+        child.on("close", (code) => resolveResult({ code, out, err }));
+        child.stdin.end(JSON.stringify(raw));
+      },
+    );
+  const native = (
+    event: string,
+    tool: string,
+    toolUseId: string,
+    extra = {},
+  ) => ({
+    hook_event_name: event,
+    session_id: "native-session",
+    agent_id: "proposal-owner",
+    cwd: f.root,
+    tool_name: tool,
+    tool_use_id: toolUseId,
+    ...extra,
+  });
+
+  await launch(
+    native("PostToolUse", "contextory_catalog_change", "proposal-call", {
+      tool_response: proposal,
+    }),
+  );
+  const question = await launch(
+    native("PreToolUse", "AskUserQuestion", "approval-question", {
+      tool_input: {
+        questions: [{ question: "Untrusted model question", options: [] }],
+      },
+    }),
+  );
+  assert.equal(question.code, 0, question.err);
+  const allow = JSON.parse(question.out);
+  assert.equal(allow.hookSpecificOutput.permissionDecision, "allow");
+  const updatedQuestion = allow.hookSpecificOutput.updatedInput.questions[0];
+  assert.match(updatedQuestion.question, new RegExp(proposal.id));
+  assert.match(updatedQuestion.question, /Other/);
+  assert.deepEqual(
+    updatedQuestion.options.map((option: { label: string }) => option.label),
+    ["Approve", "Reject"],
+  );
+
+  const cancelled = await launch(
+    native("PostToolUseFailure", "AskUserQuestion", "approval-question"),
+  );
+  assert.equal(cancelled.code, 0, cancelled.err);
+  assert.equal(service.app.ledger.get(proposal.id).state, "pending");
+
+  const retry = await launch(
+    native("PreToolUse", "AskUserQuestion", "approval-retry"),
+  );
+  const retryQuestion = JSON.parse(retry.out).hookSpecificOutput.updatedInput
+    .questions[0].question;
+  const feedback = "Keep 42 as the default and make 43 opt-in.";
+  const answered = await launch(
+    native("PostToolUse", "AskUserQuestion", "approval-retry", {
+      tool_response: { answers: { [retryQuestion]: feedback } },
+    }),
+  );
+  assert.equal(answered.code, 0, answered.err);
+  const additionalContext = JSON.parse(answered.out).hookSpecificOutput
+    .additionalContext;
+  assert.match(additionalContext, /Focus your work on addressing this review/);
+  assert.match(additionalContext, /fresh approval question/);
+  assert.equal(service.app.ledger.get(proposal.id).state, "changes_requested");
+
+  const blockedEdit = await launch(
+    native("PreToolUse", "Edit", "implementation-attempt"),
+  );
+  assert.equal(blockedEdit.code, 2);
+  const denial = JSON.parse(blockedEdit.out);
+  assert.equal(denial.hookSpecificOutput.permissionDecision, "deny");
+  assert.match(
+    denial.hookSpecificOutput.permissionDecisionReason,
+    /Focus on addressing these user review instructions/,
+  );
+  assert.match(
+    denial.hookSpecificOutput.permissionDecisionReason,
+    /fresh approval question/,
+  );
+  assert.equal(service.app.ledger.get(proposal.id).state, "changes_requested");
+});

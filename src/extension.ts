@@ -1065,6 +1065,25 @@ export async function activate(context: vscode.ExtensionContext) {
           if (typeof message.enabled === "boolean")
             await setAutoConnect(message.enabled);
           break;
+        case "approvalPolicy": {
+          if (
+            typeof message.enabled !== "boolean" ||
+            !Number.isInteger(message.expectedRevision)
+          )
+            break;
+          const client = await service();
+          const policy = await client.call<Dashboard["approvalPolicy"]>(
+            "approvalPolicy.change",
+            {
+              enabled: message.enabled,
+              expectedRevision: Number(message.expectedRevision),
+              operationId: randomUUID(),
+            },
+          );
+          if (policy) postProject(client, { type: "approvalPolicy", policy });
+          await refresh();
+          break;
+        }
         case "rebuildHooks":
           await rebuildHooks(message.provider);
           break;

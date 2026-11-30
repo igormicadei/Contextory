@@ -6,6 +6,13 @@ export interface ReviewBrief {
   approvalGate?: ApprovalGate;
   uiLanguage?: string;
   reviewMessages?: ReviewMessage[];
+  approvalPrompt?: {
+    question: string;
+    header: string;
+    options: { label: string; description: string }[];
+  };
+  nativePermit?: string;
+  nativeApprovalInstruction?: string;
 }
 // A bounded native hook can resume immediately after a decision. Expiry never
 // permits the operation: the caller still emits the blocking gate result.

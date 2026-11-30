@@ -303,6 +303,28 @@ export async function startService(options: ServiceOptions) {
           "This operation belongs to the editor UI.",
         );
       switch (method) {
+        case "approvalPolicy.change":
+          if (!actor.human)
+            throw new ContextoryError(
+              "FORBIDDEN",
+              "Only the authenticated editor UI can change delegated approval policy.",
+            );
+          if (
+            typeof params.enabled !== "boolean" ||
+            !Number.isInteger(params.expectedRevision) ||
+            typeof params.operationId !== "string" ||
+            params.operationId.length < 8
+          )
+            throw new ContextoryError(
+              "INVALID_ARGUMENT",
+              "Supply enabled, the current policy revision and a unique operationId.",
+            );
+          return app.catalog.changeApprovalPolicy(
+            params.enabled,
+            Number(params.expectedRevision),
+            params.operationId,
+            actor,
+          );
         case "client.attach":
           clients.set(String(params.id), Date.now());
           return { attached: true };

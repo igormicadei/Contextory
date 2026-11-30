@@ -215,7 +215,7 @@ export const tools = {
   },
   contextory_catalog_change: {
     description:
-      "Under a spec lease, create an observed source-backed entry or revise/retire an exact revision. autoApprove=true with compatibility=preserved and impact=implementation records compatible maintenance without another human decision. Implementation conflicts may also auto-approve with compatibility=conflicting and impact=implementation; explain the conflict, rationale and validation in reason. Preserve behavioral descriptions/UI contracts; file-purpose prose may be corrected without attributing it to an earlier human review. Process/outcome conflicts, changed behavior, retirements and uncertain conflicts require human review BEFORE implementation. decisionIds links prior decisions; process/outcome or unclassified conflicts cannot be auto-overridden. Pending proposals block native implementation and completion; new observations have optional review. Supply explanation.change, explanation.approvalReason and explanation.behavior in the UI language for human review. For changes_requested, revise the same proposal ID/current revision under its original spec and wait again. Every change retains before/after, hashes, spec, actor and approval provenance.",
+      "Under a spec lease, create an observed source-backed entry or revise/retire an exact revision. autoApprove=true with compatibility=preserved and impact=implementation records compatible maintenance without another human decision. Implementation conflicts may also auto-approve with compatibility=conflicting and impact=implementation; explain the conflict, rationale and validation in reason. Preserve behavioral descriptions/UI contracts; file-purpose prose may be corrected without attributing it to an earlier human review. Process/outcome conflicts, changed behavior, retirements and uncertain conflicts require human review BEFORE implementation. decisionIds links prior decisions; process/outcome or unclassified conflicts cannot be auto-overridden. Pending proposals block native implementation and completion; new observations have optional review. Supply explanation.change, explanation.approvalReason and explanation.behavior in the UI language for human review. For changes_requested, focus on the user's feedback and revise the same proposal ID/current revision under its original spec, updating content and explanation. Keep implementation blocked and present a fresh approval question; repeat the cycle for further feedback even when delegated auto-approval is enabled. Every change retains before/after, hashes, spec, actor and approval provenance.",
     schema: z.object({
       operationId,
       ...lease,
@@ -244,7 +244,7 @@ export const tools = {
   },
   contextory_catalog_review: {
     description:
-      "Human UI only: approve/reject an exact observed baseline or pending catalog change without a required comment, or action=feedback with required reason containing instructions for the agent. Feedback preserves the proposal as changes_requested and blocks implementation until the agent revises it and receives a new decision. Replies are durable and routed only to the linked native conversation. Source snapshots refresh automatically; refresh remains a legacy compatibility action, never approval. Native agents cannot review. Original revisions and reviewer identity remain in history.",
+      "Human UI only: approve/reject an exact observed baseline or pending catalog change without a required comment, or action=feedback with required reason containing instructions for the agent. Feedback preserves the proposal as changes_requested and blocks implementation until the agent focuses on the requested revision, updates the same proposal and its explanation, and presents it for a new decision. Feedback never counts as approval, including under delegated auto-approval. Replies are durable and routed only to the linked native conversation. Source snapshots refresh automatically; refresh remains a legacy compatibility action, never approval. Native agents cannot review. Original revisions and reviewer identity remain in history.",
     schema: z
       .object({
         operationId,
@@ -612,6 +612,13 @@ export function toolDefinitions() {
           ...schema.properties,
           projectId: { type: "string", minLength: 1, maxLength: 160 },
           workspaceId: { type: "string", minLength: 1, maxLength: 160 },
+          __contextoryNativePermit: {
+            type: "string",
+            minLength: 36,
+            maxLength: 36,
+            description:
+              "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually.",
+          },
         },
       };
     })(),

@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { normalizeLanguage, contentLanguageInstruction } from "../i18n";
 import { readFile, mkdir, writeFile, realpath } from "node:fs/promises";
 import { join, relative, isAbsolute, dirname } from "node:path";
@@ -23,7 +23,12 @@ import { renderReport } from "../core/report";
 import { historyPage } from "../core/history";
 import { recordUsage, usageSummary } from "../core/usage";
 import { hookObservation } from "../contracts/usage";
-import { approvalGate, approvalSafeTool } from "../hooks/approval";
+import {
+  approvalGate,
+  approvalSafeTool,
+  type NativeApprovalScope,
+} from "../hooks/approval";
+import { hashNativeToolInput } from "../hooks/observation";
 import { acknowledgeReviews, reviewMessages } from "../core/conversations";
 import { AnalysisManager } from "../analysis/manager";
 import { Knowledge, Embeddings } from "../knowledge/search";
@@ -58,6 +63,18 @@ export class Application {
   readonly workspace: WorkspaceProjects;
   readonly documentation: DocumentationManager;
   private readonly observations = new Set<string>();
+  private readonly nativeHookPermits = new Map<
+    string,
+    {
+      provider: Provider;
+      nativeSession: string;
+      agentScope: string;
+      tool: string;
+      toolUseId: string;
+      inputHash: string;
+      expiresAt: number;
+    }
+  >();
   readonly releases: ReleaseManager;
   readonly workflow: Workflow;
   readonly knowledge: Knowledge;
@@ -104,6 +121,397 @@ export class Application {
       [],
     );
   }
+  private approvalPending() {
+    return this.catalog.pending().map((proposal) => {
+      const row = this.ledger.db
+        .prepare(
+          "SELECT data FROM audit WHERE type='approval.native_origin' AND entity_id=? ORDER BY sequence DESC LIMIT 1",
+        )
+        .get(proposal.id) as { data: string } | undefined;
+      const nativeApprovalOrigin = row
+        ? (JSON.parse(row.data) as Record<string, unknown>)
+        : undefined;
+      return {
+        ...proposal,
+        data: { ...proposal.data, nativeApprovalOrigin },
+      };
+    });
+  }
+  private nativeScope(
+    provider: Provider,
+    event: ReturnType<typeof hookObservation.parse>,
+  ): NativeApprovalScope | undefined {
+    if (
+      provider !== "claude" ||
+      event.agentIdentityVerified !== true ||
+      event.nativeSession === "unknown"
+    )
+      return undefined;
+    return {
+      provider,
+      nativeSession: event.nativeSession,
+      agentScope: event.agentId ?? "main",
+      identityVerified: true,
+    };
+  }
+  private captureNativeProposal(
+    provider: Provider,
+    event: ReturnType<typeof hookObservation.parse>,
+  ) {
+    const proposalRef = event.nativeProposal;
+    if (
+      provider !== "claude" ||
+      event.agentIdentityVerified !== true ||
+      !event.toolUseId ||
+      !proposalRef ||
+      !["pending", "auto_approved"].includes(proposalRef.state)
+    )
+      return;
+    let proposal: import("../contracts/model").Entity;
+    try {
+      proposal = this.ledger.get(proposalRef.id);
+    } catch {
+      return;
+    }
+    if (
+      proposal.kind !== "knowledge_change" ||
+      proposal.state !== proposalRef.state ||
+      proposal.revision !== proposalRef.revision ||
+      (proposalRef.specId && proposal.parentId !== proposalRef.specId) ||
+      (proposalRef.targetId &&
+        proposal.data.targetId !== proposalRef.targetId) ||
+      (proposalRef.targetRevision &&
+        proposal.data.targetRevision !== proposalRef.targetRevision)
+    )
+      return;
+    const policyDecision = proposal.data.policyDecision as
+      | { mode?: string; policyRevision?: number; targetRevision?: number }
+      | undefined;
+    const delegatedPolicyDecision =
+      proposal.state === "auto_approved" &&
+      policyDecision?.mode === "delegated-policy";
+    if (proposal.state === "auto_approved" && !delegatedPolicyDecision) return;
+    this.ledger.audit(
+      delegatedPolicyDecision
+        ? "catalog.policy_agent_attributed"
+        : "approval.native_origin",
+      proposal.id,
+      { id: "hook:claude", provider, human: false },
+      {
+        provider,
+        nativeSession: event.nativeSession,
+        agentScope: event.agentId ?? "main",
+        agentId: event.agentId,
+        toolUseId: event.toolUseId,
+        proposalRevision: proposal.revision,
+        targetId: proposal.data.targetId,
+        targetRevision:
+          policyDecision?.targetRevision ?? proposal.data.targetRevision,
+        policyRevision: policyDecision?.policyRevision,
+      },
+    );
+    this.ledger.onChange();
+  }
+  private makeNativeApprovalPrompt(
+    event: ReturnType<typeof hookObservation.parse>,
+    scope: NativeApprovalScope | undefined,
+    pending: import("../contracts/model").Entity[],
+  ) {
+    if (
+      !scope ||
+      event.event !== "PreToolUse" ||
+      event.tool !== "AskUserQuestion" ||
+      !event.toolUseId
+    )
+      return undefined;
+    const proposal = pending.find((item) => {
+      const origin = item.data.nativeApprovalOrigin as
+        | { provider?: string; nativeSession?: string; agentScope?: string }
+        | undefined;
+      return (
+        item.state === "pending" &&
+        origin?.provider === scope.provider &&
+        origin.nativeSession === scope.nativeSession &&
+        origin.agentScope === scope.agentScope
+      );
+    });
+    if (!proposal) return undefined;
+    const pt = this.uiLanguage === "pt-BR";
+    const labels = pt
+      ? { approve: "Aprovar", reject: "Rejeitar" }
+      : { approve: "Approve", reject: "Reject" };
+    const content = proposal.data.content as {
+      title?: string;
+      description?: string;
+    };
+    const explanation = proposal.data.explanation as
+      | { change?: string; approvalReason?: string; behavior?: string }
+      | undefined;
+    const title = (content.title ?? proposal.title).slice(0, 160);
+    const change = String(
+      explanation?.change ?? content.description ?? proposal.data.reason,
+    ).slice(0, 500);
+    const question = pt
+      ? `Revisão do Contextory: ${proposal.id}, revisão ${proposal.revision}, alvo ${proposal.data.targetId} revisão ${proposal.data.targetRevision}. Proposta do agente: ${title}. ${change}. Escolha Aprovar ou Rejeitar. Sempre mostre o campo “Other” para que o usuário possa escrever instruções de revisão. Essas instruções deixam a proposta pendente; o agente deve revisá-la e perguntar novamente antes de implementar.`
+      : `Contextory review: ${proposal.id}, proposal revision ${proposal.revision}, target ${proposal.data.targetId} revision ${proposal.data.targetRevision}. Agent proposal: ${title}. ${change}. Choose Approve or Reject. Always show the “Other” field so the user can write review instructions. Those instructions keep the proposal pending; the agent must revise it and ask again before implementing.`;
+    const prompt = {
+      question: question.slice(0, 2000),
+      header: pt ? "Revisão" : "Review",
+      options: [
+        {
+          label: labels.approve,
+          description: pt
+            ? "Aprovar esta revisão exata da proposta."
+            : "Approve this exact proposal revision.",
+        },
+        {
+          label: labels.reject,
+          description: pt
+            ? "Rejeitar esta revisão exata da proposta."
+            : "Reject this exact proposal revision.",
+        },
+      ],
+      approveLabel: labels.approve,
+      rejectLabel: labels.reject,
+    };
+    const previousChallenge = this.nativeAnswerChallenge(event.toolUseId);
+    if (previousChallenge?.proposalId === proposal.id)
+      return {
+        question: String(previousChallenge.data.question),
+        header: pt ? "Revisão" : "Review",
+        options: [
+          {
+            label: String(previousChallenge.data.approveLabel),
+            description: pt
+              ? "Aprovar esta revisão exata da proposta."
+              : "Approve this exact proposal revision.",
+          },
+          {
+            label: String(previousChallenge.data.rejectLabel),
+            description: pt
+              ? "Rejeitar esta revisão exata da proposta."
+              : "Reject this exact proposal revision.",
+          },
+        ],
+      };
+    this.ledger.audit(
+      "approval.native_prompted",
+      proposal.id,
+      { id: "hook:claude", provider: scope.provider, human: false },
+      {
+        provider: scope.provider,
+        nativeSession: scope.nativeSession,
+        agentScope: scope.agentScope,
+        toolUseId: event.toolUseId,
+        question: prompt.question,
+        approveLabel: prompt.approveLabel,
+        rejectLabel: prompt.rejectLabel,
+        proposalRevision: proposal.revision,
+        targetRevision: proposal.data.targetRevision,
+        uiLanguage: this.uiLanguage,
+      },
+    );
+    this.ledger.onChange();
+    return {
+      question: prompt.question,
+      header: prompt.header,
+      options: prompt.options,
+    };
+  }
+  private nativeAnswerChallenge(toolUseId: string) {
+    const rows = this.ledger.db
+      .prepare(
+        "SELECT entity_id,data FROM audit WHERE type='approval.native_prompted' ORDER BY sequence DESC LIMIT 500",
+      )
+      .all() as { entity_id: string; data: string }[];
+    for (const row of rows) {
+      const data = JSON.parse(row.data) as Record<string, unknown>;
+      if (data.toolUseId === toolUseId)
+        return { proposalId: row.entity_id, data };
+    }
+    return undefined;
+  }
+  private hasNativeAnswer(toolUseId: string) {
+    const rows = this.ledger.db
+      .prepare(
+        "SELECT data FROM audit WHERE type='approval.native_answer' ORDER BY sequence DESC LIMIT 500",
+      )
+      .all() as { data: string }[];
+    return rows.some(
+      (row) =>
+        (JSON.parse(row.data) as Record<string, unknown>).toolUseId ===
+        toolUseId,
+    );
+  }
+  private async captureNativeAnswer(
+    provider: Provider,
+    event: ReturnType<typeof hookObservation.parse>,
+  ) {
+    if (
+      provider !== "claude" ||
+      event.event !== "PostToolUse" ||
+      event.tool !== "AskUserQuestion" ||
+      event.agentIdentityVerified !== true ||
+      !event.toolUseId ||
+      !event.nativeAnswer
+    )
+      return undefined;
+    const challenge = this.nativeAnswerChallenge(event.toolUseId);
+    if (!challenge || this.hasNativeAnswer(event.toolUseId)) return undefined;
+    const scope = {
+      provider,
+      nativeSession: event.nativeSession,
+      agentScope: event.agentId ?? "main",
+    };
+    if (
+      challenge.data.provider !== scope.provider ||
+      challenge.data.nativeSession !== scope.nativeSession ||
+      challenge.data.agentScope !== scope.agentScope ||
+      challenge.data.question !== event.nativeAnswer.question
+    ) {
+      this.ledger.audit(
+        "approval.native_answer_ignored",
+        challenge.proposalId,
+        { id: "hook:claude", provider, human: false },
+        { toolUseId: event.toolUseId, reason: "mismatched-caller-or-question" },
+      );
+      return undefined;
+    }
+    const actor = {
+      id: "claude-native-user",
+      provider,
+      human: true,
+    } as const;
+    const answer = event.nativeAnswer.answer.trim();
+    let action: "approve" | "reject" | "feedback";
+    let reason: string;
+    if (answer === challenge.data.approveLabel) {
+      action = "approve";
+      reason = "Approved from Claude Code's native user question.";
+    } else if (answer === challenge.data.rejectLabel) {
+      action = "reject";
+      reason = "Rejected from Claude Code's native user question.";
+    } else if (answer && answer !== "Other") {
+      action = "feedback";
+      reason = answer;
+    } else {
+      return undefined;
+    }
+    let proposal: import("../contracts/model").Entity;
+    try {
+      proposal = this.ledger.get(challenge.proposalId);
+      if (
+        proposal.kind !== "knowledge_change" ||
+        proposal.state !== "pending" ||
+        proposal.revision !== challenge.data.proposalRevision ||
+        proposal.data.targetRevision !== challenge.data.targetRevision
+      )
+        throw new ContextoryError(
+          "REVISION_CONFLICT",
+          "The proposal changed after this question was opened.",
+        );
+      const operationId = `native-review-${createHash("sha256")
+        .update(`${provider}:${event.nativeSession}:${event.toolUseId}`)
+        .digest("hex")
+        .slice(0, 32)}`;
+      await this.catalog.review(
+        {
+          operationId,
+          id: proposal.id,
+          expectedRevision: proposal.revision,
+          action,
+          reason,
+        },
+        actor,
+        {
+          provider,
+          nativeSession: event.nativeSession,
+          agentScope: event.agentId ?? "main",
+          toolUseId: event.toolUseId,
+          proposalRevision: proposal.revision,
+          targetRevision: Number(proposal.data.targetRevision),
+          answer: action === "feedback" ? answer : action,
+        },
+      );
+      this.ledger.audit("approval.native_answer", proposal.id, actor, {
+        provider,
+        nativeSession: event.nativeSession,
+        agentScope: event.agentId ?? "main",
+        toolUseId: event.toolUseId,
+        proposalRevision: proposal.revision,
+        targetRevision: proposal.data.targetRevision,
+        action,
+        answer: action === "feedback" ? answer : action,
+      });
+      this.ledger.onChange();
+      if (action === "feedback")
+        return this.uiLanguage === "pt-BR"
+          ? `O usuário pediu alterações na proposta ${proposal.id}, agora na revisão ${this.ledger.get(proposal.id).revision}, sob a especificação ${proposal.parentId}, e deixou estas instruções: ${answer}. Concentre o trabalho em atender a revisão: confira as fontes e verificações relevantes e atualize essa mesma proposta e sua explicação com contextory_catalog_change. A proposta continua pendente; não implemente a mudança. Depois de revisar, faça uma nova pergunta de aprovação. Se o usuário pedir mais alterações, repita este ciclo.`
+          : `The user requested changes to proposal ${proposal.id}, now at revision ${this.ledger.get(proposal.id).revision}, under spec ${proposal.parentId}, and left these instructions: ${answer}. Focus your work on addressing this review: inspect the relevant sources and checks, then update this same proposal and its explanation with contextory_catalog_change. The proposal remains pending; do not implement it. After revising, ask a fresh approval question. If the user requests more changes, repeat this cycle.`;
+      return undefined;
+    } catch (error) {
+      this.ledger.audit(
+        "approval.native_answer_ignored",
+        challenge.proposalId,
+        { id: "hook:claude", provider, human: false },
+        {
+          toolUseId: event.toolUseId,
+          reason:
+            error instanceof ContextoryError ? error.code : "review-failed",
+        },
+      );
+      this.ledger.onChange();
+      return this.uiLanguage === "pt-BR"
+        ? "A pergunta nativa não alterou a proposta porque sua revisão mudou ou suas fontes estão desatualizadas. Consulte a fila Aprovações no Contextory e deixe a proposta pendente até uma revisão válida."
+        : "The native answer did not change this proposal because its revision changed or its sources are stale. Use Contextory's Approvals queue and keep the proposal pending until it can be reviewed safely.";
+    }
+  }
+  private consumeNativePermit(
+    token: string | undefined,
+    actor: Actor,
+    tool: string,
+    input: unknown,
+  ) {
+    if (!token) return false;
+    const permit = this.nativeHookPermits.get(token);
+    this.nativeHookPermits.delete(token);
+    return Boolean(
+      permit &&
+        permit.expiresAt >= Date.now() &&
+        actor.provider === permit.provider &&
+        tool === permit.tool &&
+        hashNativeToolInput(input) === permit.inputHash,
+    );
+  }
+  private makeNativePermit(
+    event: ReturnType<typeof hookObservation.parse>,
+    scope: NativeApprovalScope | undefined,
+    gate: ReturnType<typeof approvalGate>,
+  ) {
+    if (
+      !scope ||
+      !gate.siblingAgent ||
+      event.event !== "PreToolUse" ||
+      !event.tool?.startsWith("contextory_") ||
+      !event.toolUseId ||
+      !event.toolInputHash
+    )
+      return undefined;
+    const now = Date.now();
+    for (const [key, permit] of this.nativeHookPermits)
+      if (permit.expiresAt < now) this.nativeHookPermits.delete(key);
+    const token = randomUUID();
+    this.nativeHookPermits.set(token, {
+      provider: scope.provider,
+      nativeSession: scope.nativeSession,
+      agentScope: scope.agentScope,
+      tool: event.tool,
+      toolUseId: event.toolUseId,
+      inputHash: event.toolInputHash,
+      expiresAt: now + 30000,
+    });
+    return token;
+  }
   dashboard(): Dashboard {
     const attemptStartedAt: Record<string, string> = {};
     for (const row of this.ledger.db
@@ -114,6 +522,7 @@ export class Application {
       attemptStartedAt[String(row.entity_id)] = String(row.time);
     return {
       uiLanguage: this.uiLanguage,
+      approvalPolicy: this.catalog.approvalPolicy(),
       catalog: this.catalog.summary(),
       attemptStartedAt,
       checks: [...this.checks.running.keys()].map((id) => {
@@ -204,10 +613,27 @@ export class Application {
     };
   }
   async call(name: string, raw: unknown, actor: Actor): Promise<unknown> {
-    const scope =
+    const rawRecord =
       raw && typeof raw === "object"
-        ? (raw as { projectId?: unknown; workspaceId?: unknown })
+        ? ({ ...(raw as Record<string, unknown>) } as Record<string, unknown>)
         : {};
+    const nativePermit =
+      typeof rawRecord.__contextoryNativePermit === "string"
+        ? rawRecord.__contextoryNativePermit
+        : undefined;
+    delete rawRecord.__contextoryNativePermit;
+    const permitValid = this.consumeNativePermit(
+      nativePermit,
+      actor,
+      name,
+      rawRecord,
+    );
+    if (nativePermit && !permitValid)
+      throw new ContextoryError(
+        "APPROVAL_REQUIRED",
+        "The native hook permission is invalid or expired. Retry through the trusted Claude Code hook.",
+      );
+    const scope = rawRecord as { projectId?: unknown; workspaceId?: unknown };
     for (const value of [scope.projectId, scope.workspaceId])
       if (
         value !== undefined &&
@@ -231,7 +657,7 @@ export class Application {
     if (!(name in tools))
       throw new ContextoryError("UNKNOWN_TOOL", `Unknown tool: ${name}`);
     const key = name as ToolName;
-    const parsed = tools[key].schema.safeParse(raw);
+    const parsed = tools[key].schema.safeParse(rawRecord);
     if (!parsed.success)
       throw new ContextoryError(
         "INVALID_ARGUMENT",
@@ -252,8 +678,8 @@ export class Application {
         (a as Input<"contextory_spec_change">).action === "complete"
       )
     ) {
-      const gate = approvalGate(this.catalog.pending(), "PreToolUse", key);
-      if (gate.blocked)
+      const gate = approvalGate(this.approvalPending(), "PreToolUse", key);
+      if (gate.blocked && !permitValid)
         throw new ContextoryError("APPROVAL_REQUIRED", gate.reason);
     }
     if (
@@ -752,24 +1178,6 @@ export class Application {
   }
   async hook(provider: Provider, raw: unknown) {
     const event = hookObservation.parse(raw);
-    const response = () => ({
-      ...(["SessionStart", "UserPromptSubmit", "PostCompact"].includes(
-        event.event,
-      )
-        ? this.brief()
-        : { observed: true }),
-      uiLanguage: this.uiLanguage,
-      reviewMessages: reviewMessages(
-        this.ledger,
-        provider,
-        event.nativeSession,
-      ),
-      approvalGate: approvalGate(
-        this.catalog.pending(),
-        event.event,
-        event.tool,
-      ),
-    });
     if (!isAbsolute(event.cwd))
       throw new ContextoryError(
         "WRONG_WORKSPACE",
@@ -781,11 +1189,66 @@ export class Application {
         "WRONG_WORKSPACE",
         "Hook cwd belongs to a different workspace.",
       );
+    this.captureNativeProposal(provider, event);
+    if (
+      provider === "claude" &&
+      event.tool === "AskUserQuestion" &&
+      event.toolUseId &&
+      (event.event === "PostToolUseFailure" ||
+        (event.event === "PostToolUse" && !event.nativeAnswer))
+    ) {
+      this.ledger.audit(
+        event.event === "PostToolUseFailure"
+          ? "approval.native_question_failed"
+          : "approval.native_answer_missing",
+        this.ledger.projectId,
+        { id: "hook:claude", provider, human: false },
+        {
+          provider,
+          nativeSession: event.nativeSession,
+          agentScope: event.agentId ?? "main",
+          toolUseId: event.toolUseId,
+          reason:
+            event.event === "PostToolUseFailure"
+              ? "question-cancelled-or-failed"
+              : "host-returned-no-structured-answer",
+        },
+      );
+      this.ledger.onChange();
+    }
+    const nativeApprovalInstruction = await this.captureNativeAnswer(
+      provider,
+      event,
+    );
+    const scope = this.nativeScope(provider, event);
+    const pending = this.approvalPending();
+    const gate = approvalGate(pending, event.event, event.tool, scope);
+    const approvalPrompt = this.makeNativeApprovalPrompt(event, scope, pending);
+    const nativePermit = this.makeNativePermit(event, scope, gate);
+    const response = () => ({
+      ...(["SessionStart", "UserPromptSubmit", "PostCompact"].includes(
+        event.event,
+      )
+        ? this.brief()
+        : { observed: true }),
+      uiLanguage: this.uiLanguage,
+      reviewMessages: reviewMessages(
+        this.ledger,
+        provider,
+        event.nativeSession,
+        scope?.agentScope,
+      ),
+      approvalGate: gate,
+      approvalPrompt,
+      nativePermit,
+      nativeApprovalInstruction,
+    });
     acknowledgeReviews(
       this.ledger,
       provider,
       event.nativeSession,
       event.reviewAck,
+      scope?.agentScope,
     );
     if (event.tool?.includes("contextory_")) return response();
     const now = new Date().toISOString();

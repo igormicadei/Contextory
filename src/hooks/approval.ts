@@ -5,6 +5,23 @@ export interface ApprovalGate {
   pending: number;
   items: { id: string; specId?: string; title: string }[];
   reason: string;
+  nativeQuestionRequired?: boolean;
+  nativeOwner?: boolean;
+  siblingAgent?: boolean;
+  feedbackPending?: boolean;
+}
+
+export interface NativeApprovalScope {
+  provider: Provider;
+  nativeSession: string;
+  agentScope: string;
+  identityVerified: boolean;
+}
+
+function proposalOwner(pending: Entity) {
+  return pending.data.nativeApprovalOrigin as
+    | { provider?: string; nativeSession?: string; agentScope?: string }
+    | undefined;
 }
 
 // Exact tool identities only. A shell, browser or wrapper can write even when
@@ -53,9 +70,44 @@ export function approvalGate(
   pending: Entity[],
   event: string,
   tool?: string,
+  scope?: NativeApprovalScope,
 ): ApprovalGate {
+  const siblingAgent = Boolean(
+    pending.length &&
+      scope?.provider === "claude" &&
+      scope.identityVerified &&
+      scope.nativeSession !== "unknown" &&
+      pending.every((proposal) => {
+        const owner = proposalOwner(proposal);
+        return (
+          owner?.provider === scope.provider &&
+          owner.nativeSession === scope.nativeSession &&
+          typeof owner.agentScope === "string" &&
+          owner.agentScope !== scope.agentScope
+        );
+      }),
+  );
+  const ownedPending = pending.filter((proposal) => {
+    const owner = proposalOwner(proposal);
+    return (
+      scope?.provider === "claude" &&
+      scope.identityVerified &&
+      owner?.provider === scope.provider &&
+      owner.nativeSession === scope.nativeSession &&
+      owner.agentScope === scope.agentScope
+    );
+  });
+  const nativeOwner = ownedPending.length > 0;
+  const feedbackPending = ownedPending.some(
+    (proposal) => proposal.state === "changes_requested",
+  );
+  const nativeQuestionRequired = Boolean(
+    ownedPending.some((proposal) => proposal.state === "pending") &&
+      (event === "Stop" || (event === "PreToolUse" && !approvalSafeTool(tool))),
+  );
   const blocked =
     pending.length > 0 &&
+    !siblingAgent &&
     (event === "Stop" || (event === "PreToolUse" && !approvalSafeTool(tool)));
   return {
     blocked,
@@ -63,13 +115,17 @@ export function approvalGate(
     items: pending
       .slice(0, 20)
       .map((p) => ({ id: p.id, specId: p.parentId, title: p.title })),
+    nativeQuestionRequired,
+    nativeOwner,
+    siblingAgent,
+    feedbackPending,
     reason: pending.length
       ? `Approval required for ${pending.length} pending change(s): ${pending
           .slice(0, 10)
           .map((p) => p.id)
           .join(
             ", ",
-          )}. Wait for the human decision in Contextory > Approvals. A changes_requested item contains human instructions: revise that proposal and its natural-language explanation with contextory_catalog_change, then wait again. Do not implement the proposal, use another tool to perform it, or claim completion. Read context/catalog/history to check status; independent checks and lease renewal remain available. After rejection, preserve or restore the established behavior and validate it before continuing.`
+          )}.${feedbackPending ? " The user provided review instructions for this proposal. Focus on addressing those instructions: inspect the relevant sources and checks, revise the same proposal and its explanation with contextory_catalog_change, and then ask a fresh approval question. Feedback is not approval; keep implementation blocked until the revised proposal is explicitly approved." : nativeQuestionRequired ? " Use AskUserQuestion now; Contextory will replace its input with the exact pending proposal and choices. Its built-in Other field must remain available for free-text review. If the user declines or the native question is unavailable, leave the proposal pending." : " Wait for the human decision in Contextory > Approvals. A changes_requested item contains human instructions: revise that proposal and its natural-language explanation with contextory_catalog_change, then wait again."} Do not implement the proposal, use another tool to perform it, or claim completion. Read context/catalog/history to check status; independent checks and lease renewal remain available. After rejection, preserve or restore the established behavior and validate it before continuing.`
       : "No pending change requires approval.",
   };
 }

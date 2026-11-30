@@ -9,6 +9,7 @@ export const clients = {
     skillsPath: ".agents/skills",
     contextFormat: "structured",
     extraEvents: ["PostModelRequest"],
+    nativeApproval: undefined,
   },
   claude: {
     label: "Claude Code",
@@ -19,7 +20,12 @@ export const clients = {
     hooksPath: ".claude/settings.local.json",
     skillsPath: ".claude/skills",
     contextFormat: "structured",
-    extraEvents: ["PostModelSwitch"],
+    extraEvents: ["PostModelSwitch", "PostToolUseFailure"],
+    nativeApproval: {
+      questionTool: "AskUserQuestion",
+      agentIdentity: "agent_id",
+      answerEvent: "PostToolUse",
+    },
   },
   bob: {
     label: "IBM Bob",
@@ -31,6 +37,7 @@ export const clients = {
     skillsPath: ".bob/skills",
     contextFormat: "plain",
     extraEvents: [],
+    nativeApproval: undefined,
   },
   generic: {
     label: "Generic MCP",
@@ -42,6 +49,7 @@ export const clients = {
     skillsPath: ".contextory/skills",
     contextFormat: "none",
     extraEvents: [],
+    nativeApproval: undefined,
   },
 } as const;
 export type ClientId = keyof typeof clients;
