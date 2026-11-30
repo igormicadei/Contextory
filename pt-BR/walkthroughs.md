@@ -42,6 +42,9 @@ Versions capturado da aplicação.
 
 [Entender planos de release e publicação](releases.md)
 
+1. Em sessões compatíveis do Claude Code, o agente responsável recebe a pergunta de aprovação no chat, com Other disponível para enviar instruções em texto livre. O feedback coloca o agente de volta no trabalho de revisão da mesma proposta e exige uma nova pergunta de aprovação. Outros provedores e sessões incertas usam a aba Approvals.
+2. A opção de aprovação automática pelo agente é específica do projeto, fica desativada por padrão e só pode ser alterada pela interface humana. O Contextory registra decisões delegadas com proveniência separada de agente/política. Ela nunca elimina a revisão e a nova aprovação humana exigidas após feedback em texto livre.
+
 ## Histórico, layout e uso do teclado
 
 1. Abra Tools > History ou o histórico do pedido/especificação selecionados. Filtre o escopo e use Load older activity para consultar eventos anteriores.
@@ -72,4 +75,14 @@ Redimensionar ou mover preserva seleção, rascunhos, detalhes expandidos e rola
 - scripts/verify-background-startup.mjs
 - src/knowledge/catalog.ts
 - tests/integration/catalog.test.ts
+- src/hooks/approval.ts
+- src/hooks/launcher.ts
+- src/hooks/observation.ts
+- src/core/conversations.ts
+- src/service/application.ts
+- src/service/server.ts
+- src/providers/clients.ts
+- tests/integration/approval-conversations.test.ts
+- tests/integration/approval-policy.test.ts
+- tests/integration/registration.test.ts
 

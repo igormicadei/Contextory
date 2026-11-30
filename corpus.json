@@ -3,7 +3,7 @@
   "name": "Contextory",
   "slug": "contextory",
   "kind": "plugin",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "pages": [
     {
       "id": "overview",
@@ -61,8 +61,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Este guia descreve o Contextory 0.11.0, uma prévia qualificada no Windows com pastas locais confiáveis no VS Code e IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
-                "en": "This guide describes Contextory 0.11.0, a preview qualified on Windows with trusted local folders in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
+                "pt-BR": "Este guia descreve o Contextory 0.12.0, uma prévia qualificada no Windows com pastas locais confiáveis no VS Code e IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
+                "en": "This guide describes Contextory 0.12.0, a preview qualified on Windows with trusted local folders in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
               }
             },
             {
@@ -352,8 +352,8 @@
               "type": "steps",
               "items": [
                 {
-                  "en": "Download contextory-workspace-0.11.0.vsix and its .sha256 from the v0.11.0 GitHub release.",
-                  "pt-BR": "Baixe contextory-workspace-0.11.0.vsix e seu .sha256 na release v0.11.0 do GitHub."
+                  "en": "Download contextory-workspace-0.12.0.vsix and its .sha256 from the v0.12.0 GitHub release.",
+                  "pt-BR": "Baixe contextory-workspace-0.12.0.vsix e seu .sha256 na release v0.12.0 do GitHub."
                 },
                 {
                   "en": "Compare the package SHA-256 with the accompanying checksum.",
@@ -371,10 +371,10 @@
             },
             {
               "type": "link",
-              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.11.0",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.12.0",
               "text": {
-                "en": "Download version 0.11.0",
-                "pt-BR": "Baixar a versão 0.11.0"
+                "en": "Download version 0.12.0",
+                "pt-BR": "Baixar a versão 0.12.0"
               }
             },
             {
@@ -384,7 +384,7 @@
                 "en": "Verify and install the release package",
                 "pt-BR": "Verificar e instalar o pacote da release"
               },
-              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.11.0.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.11.0.sha256\ncode --install-extension .\\contextory-workspace-0.11.0.vsix"
+              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.12.0.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.12.0.sha256\ncode --install-extension .\\contextory-workspace-0.12.0.vsix"
             },
             {
               "type": "paragraph",
@@ -884,6 +884,36 @@
         },
         {
           "path": "tests/integration/catalog.test.ts"
+        },
+        {
+          "path": "src/hooks/approval.ts"
+        },
+        {
+          "path": "src/hooks/launcher.ts"
+        },
+        {
+          "path": "src/hooks/observation.ts"
+        },
+        {
+          "path": "src/core/conversations.ts"
+        },
+        {
+          "path": "src/service/application.ts"
+        },
+        {
+          "path": "src/service/server.ts"
+        },
+        {
+          "path": "src/providers/clients.ts"
+        },
+        {
+          "path": "tests/integration/approval-conversations.test.ts"
+        },
+        {
+          "path": "tests/integration/approval-policy.test.ts"
+        },
+        {
+          "path": "tests/integration/registration.test.ts"
         }
       ],
       "sections": [
@@ -1041,6 +1071,19 @@
                 "pt-BR": "Entender planos de release e publicação",
                 "en": "Understand release planning and publication"
               }
+            },
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "In compatible Claude Code sessions, the proposal owner receives the approval question in chat with Other available for free-text feedback. Feedback sends the owner into revision work on the same proposal and requires a fresh approval question. Other providers and uncertain sessions use the Approvals tab.",
+                  "pt-BR": "Em sessões compatíveis do Claude Code, o agente responsável recebe a pergunta de aprovação no chat, com Other disponível para enviar instruções em texto livre. O feedback coloca o agente de volta no trabalho de revisão da mesma proposta e exige uma nova pergunta de aprovação. Outros provedores e sessões incertas usam a aba Approvals."
+                },
+                {
+                  "en": "The project-scoped agent auto-approval switch is off by default and controlled by the human UI. Contextory records delegated decisions with separate agent/policy provenance. It never skips the revision loop or the fresh human approval required after free-text feedback.",
+                  "pt-BR": "A opção de aprovação automática pelo agente é específica do projeto, fica desativada por padrão e só pode ser alterada pela interface humana. O Contextory registra decisões delegadas com proveniência separada de agente/política. Ela nunca elimina a revisão e a nova aprovação humana exigidas após feedback em texto livre."
+                }
+              ]
             }
           ]
         },
@@ -1723,6 +1766,21 @@
         },
         {
           "path": "tests/integration/approval-conversations.test.ts"
+        },
+        {
+          "path": "src/hooks/observation.ts"
+        },
+        {
+          "path": "src/providers/clients.ts"
+        },
+        {
+          "path": "src/agents/instructions.ts"
+        },
+        {
+          "path": "tests/integration/registration.test.ts"
+        },
+        {
+          "path": "src/service/application.ts"
         }
       ],
       "sections": [
@@ -1853,6 +1911,23 @@
                 "en": "Human review in Approvals approves exact process/outcome changes and optional baselines. Agents use the leased auto-approval path for implementation maintenance/conflicts and cannot borrow human credentials. Pending proposals and stale affected approved definitions block completion. A compatible source refresh preserves the original human review and approved behavioral text; a changed file hash alone does not require changing the contract.",
                 "pt-BR": "A revisão humana em Approvals aprova mudanças exatas de processo/resultado e linhas de base opcionais. Agentes usam o fluxo com lease para aprovação automática de manutenção/conflitos de implementação e não podem usar credenciais humanas. Propostas pendentes e definições aprovadas afetadas e obsoletas bloqueiam a conclusão. Atualizar fontes de forma compatível preserva a revisão humana e o texto comportamental aprovado; alterar um hash não exige mudar o contrato."
               }
+            },
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "When a pending proposal has a compatible Claude Code hook and its owner can be verified, that agent asks the built-in AskUserQuestion in its chat. Contextory replaces the question with the exact proposal and Approve/Reject choices; Claude Code keeps its built-in Other free-text option.",
+                  "pt-BR": "Quando uma proposta pendente tem suporte de hooks compatíveis do Claude Code e a identidade de quem a propôs pode ser verificada, esse agente faz a pergunta integrada AskUserQuestion no próprio chat. O Contextory substitui a pergunta pela proposta exata e pelas opções Aprovar/Rejeitar; o Claude Code mantém sua opção integrada Other para texto livre."
+                },
+                {
+                  "en": "Approve or Reject records the decision. Choosing Other means review feedback, not approval: the proposal stays pending while its owner focuses on the instructions, revises the same proposal and explanation, then asks a fresh approval question. Repeat for more feedback; implementation stays blocked even when agent auto-approval is enabled.",
+                  "pt-BR": "Aprovar ou Rejeitar registra a decisão. Escolher Other significa enviar instruções de revisão, não aprovar: a proposta continua pendente enquanto o agente responsável atende às instruções, revisa a mesma proposta e explicação e faz uma nova pergunta de aprovação. Repita se houver mais comentários; a implementação continua bloqueada mesmo quando a aprovação automática pelo agente está ativada."
+                },
+                {
+                  "en": "Native questions require trusted supported hooks, a correlated structured answer and unambiguous agent identity. Codex, Bob, Generic MCP, unsupported clients, unavailable hooks or uncertain identity use this Approvals queue. A cancelled or unanswered question, timeout or terminated session never counts as approval. A verified Claude sibling can continue unrelated work.",
+                  "pt-BR": "As perguntas nativas exigem hooks compatíveis e confiáveis, uma resposta estruturada correlacionada e uma identidade de agente sem ambiguidade. Codex, Bob, MCP genérico, clientes sem suporte, hooks indisponíveis ou identidade incerta usam esta fila de Approvals. Uma pergunta cancelada ou sem resposta, um timeout ou uma sessão encerrada nunca contam como aprovação. Um agente irmão verificado do Claude pode continuar outro trabalho sem relação com a proposta."
+                }
+              ]
             }
           ]
         },
@@ -2415,6 +2490,14 @@
               "text": {
                 "pt-BR": "Implementar software ou reescrever documentação não autoriza lançar o repositório. Publicação de release e instalação em um editor ativo continuam sendo ações separadas do usuário.",
                 "en": "Implementing software or rewriting documentation does not authorize releasing the repository. Release publication and a live editor installation remain separate user actions."
+              }
+            },
+            {
+              "type": "link",
+              "href": "release-v0-12-0",
+              "text": {
+                "en": "Read the 0.12.0 release notes",
+                "pt-BR": "Leia as notas da versão 0.12.0"
               }
             }
           ]
@@ -4691,15 +4774,15 @@
         {
           "id": "current-version",
           "title": {
-            "en": "Current documented version: 0.11.0",
-            "pt-BR": "Versão documentada atual: 0.11.0"
+            "en": "Current documented version: 0.12.0",
+            "pt-BR": "Versão documentada atual: 0.12.0"
           },
           "blocks": [
             {
               "type": "paragraph",
               "text": {
-                "en": "Version 0.11.0 delivers plain-language approval cards, automatic source snapshots, requested changes, exact-conversation response delivery and recovery, and collapsible optional baseline review. It includes the English/Brazilian Portuguese UI and audited approval policy introduced in the 0.10.0 source line. Earlier release pages remain preserved below.",
-                "pt-BR": "A versão 0.11.0 entrega cartões de aprovação em linguagem natural, snapshots automáticos das fontes, solicitações de ajuste, retorno de respostas à conversa exata, recuperação de conversas e revisão opcional recolhível. Inclui a interface inglês/português brasileiro e a política auditada de aprovação introduzidas na linha de código 0.10.0. As notas históricas permanecem preservadas abaixo."
+                "en": "Version 0.12.0 adds compatible native approval questions in Claude Code, keeps free-text feedback in a revision loop on the same pending proposal, scopes enforcement to its owner agent, and retains the Approvals UI fallback for unsupported clients. The optional project-scoped agent auto-approval switch is off by default and records policy decisions separately from human approval. Earlier release pages remain preserved below.",
+                "pt-BR": "A versão 0.12.0 adiciona perguntas nativas de aprovação no Claude Code, mantém comentários em texto livre em um ciclo de revisão na mesma proposta pendente, limita o bloqueio ao agente responsável e preserva a interface de Aprovações como alternativa para clientes incompatíveis. A opção de aprovação automática por agente e projeto fica desativada por padrão e registra decisões da política separadamente das aprovações humanas. As versões anteriores permanecem preservadas abaixo."
               }
             },
             {
@@ -4708,6 +4791,14 @@
               "text": {
                 "pt-BR": "Instalar a release atual",
                 "en": "Install the current release"
+              }
+            },
+            {
+              "type": "link",
+              "href": "release-v0-12-0",
+              "text": {
+                "en": "Read the 0.12.0 release notes",
+                "pt-BR": "Leia as notas da versão 0.12.0"
               }
             }
           ]
@@ -4797,7 +4888,7 @@
               "type": "paragraph",
               "text": {
                 "pt-BR": "O Contextory 0.11.0 define 39 ferramentas. Os schemas Zod a seguir foram extraídos pelo analisador TypeScript do código salvo sem executar a aplicação. Eles preservam obrigatoriedade, opcionais, padrões e intervalos. tools/list do MCP em execução é autoritativo para a versão instalada. contextory_catalog_review é exclusivo da interface humana mesmo quando seu contrato está visível.",
-                "en": "Contextory 0.11.0 defines 39 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
+                "en": "Contextory 0.12.0 defines 39 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
               }
             },
             {
@@ -6128,6 +6219,154 @@
               "text": {
                 "pt-BR": "Executa mapa/validação/build/export/preview sem publicar nem aprovar fontes.",
                 "en": "Run mapping/validation/build/export/preview without publishing or approving sources."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "release-v0-12-0",
+      "title": {
+        "en": "Release v0.12.0",
+        "pt-BR": "Release v0.12.0"
+      },
+      "sources": [
+        {
+          "path": "package.json"
+        },
+        {
+          "path": "src/agents/instructions.ts"
+        },
+        {
+          "path": "src/contracts/model.ts"
+        },
+        {
+          "path": "src/contracts/tools.ts"
+        },
+        {
+          "path": "src/core/conversations.ts"
+        },
+        {
+          "path": "src/hooks/approval.ts"
+        },
+        {
+          "path": "src/hooks/launcher.ts"
+        },
+        {
+          "path": "src/hooks/observation.ts"
+        },
+        {
+          "path": "src/hooks/review-wait.ts"
+        },
+        {
+          "path": "src/knowledge/catalog.ts"
+        },
+        {
+          "path": "src/providers/clients.ts"
+        },
+        {
+          "path": "src/service/application.ts"
+        },
+        {
+          "path": "src/webview/catalog.ts"
+        },
+        {
+          "path": "tests/integration/approval-conversations.test.ts"
+        },
+        {
+          "path": "tests/integration/approval-policy.test.ts"
+        },
+        {
+          "path": "tests/ui/catalog.spec.ts"
+        }
+      ],
+      "sections": [
+        {
+          "id": "approval-conversation",
+          "title": {
+            "en": "Ask for approval in the agent chat",
+            "pt-BR": "Peça aprovação no chat do agente"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "When trusted Claude Code hooks can identify the proposal owner and correlate the structured answer, Contextory presents the pending proposal through the agent's built-in question tool. The question includes the exact proposal and approval choices, and always leaves the built-in **Other** free-text field available for review instructions.",
+                "pt-BR": "Quando hooks confiáveis do Claude Code identificam o agente responsável pela proposta e correlacionam a resposta estruturada, o Contextory apresenta a proposta pendente pela ferramenta nativa de perguntas do agente. A pergunta inclui a proposta exata e as opções de aprovação, e sempre mantém disponível o campo de texto livre **Other** para instruções da revisão."
+              }
+            }
+          ]
+        },
+        {
+          "id": "feedback-revision-loop",
+          "title": {
+            "en": "Keep feedback in the review loop",
+            "pt-BR": "Mantenha o feedback no ciclo de revisão"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Writing feedback in **Other** does not answer or approve the proposal. The same proposal stays pending while its owner focuses on the user's review, revises that proposal and its explanation under the original spec, then asks for fresh approval. Further feedback repeats that cycle. Implementation remains blocked even when auto-approval is enabled; verified sibling agents can still handle unrelated work.",
+                "pt-BR": "Escrever feedback em **Other** não responde nem aprova a proposta. A mesma proposta continua pendente enquanto seu responsável se concentra na revisão do usuário, atualiza a proposta e sua explicação sob a especificação original e solicita uma nova aprovação. Novos comentários repetem esse ciclo. A implementação continua bloqueada mesmo com a aprovação automática ativada; subagentes irmãos verificados ainda podem cuidar de trabalhos sem relação com a proposta."
+              }
+            }
+          ]
+        },
+        {
+          "id": "fallback-and-audit",
+          "title": {
+            "en": "Keep fallbacks and approval provenance",
+            "pt-BR": "Preserve alternativas e a origem das aprovações"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Native questions require a trusted provider hook, a verified caller identity and a correlated structured answer. Codex, Bob, Generic MCP and unsupported or unavailable hook sessions continue using Contextory's **Approvals** UI. The optional project-scoped agent auto-approval switch is off by default and controlled in Contextory. When enabled, each agent/policy decision remains in the audit history as a distinct non-human decision; it never erases proposal history or turns feedback into approval.",
+                "pt-BR": "Perguntas nativas exigem um hook confiável do provedor, a identidade verificada de quem chamou e uma resposta estruturada correlacionada. Codex, Bob, Generic MCP e sessões sem hook compatível ou disponível continuam usando a interface **Approvals** do Contextory. A opção opcional de aprovação automática por agente e projeto fica desativada por padrão e é controlada no Contextory. Quando ativada, cada decisão do agente/política permanece no histórico de auditoria como uma decisão não humana distinta; ela nunca apaga o histórico da proposta nem transforma feedback em aprovação."
+              }
+            }
+          ]
+        },
+        {
+          "id": "install",
+          "title": {
+            "en": "Install and verify",
+            "pt-BR": "Instale e verifique"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Download contextory-workspace-0.12.0.vsix and its matching .sha256 from the v0.12.0 GitHub release.",
+                  "pt-BR": "Baixe contextory-workspace-0.12.0.vsix e seu .sha256 correspondente na release v0.12.0 do GitHub."
+                },
+                {
+                  "en": "Compare the package SHA-256 with the accompanying checksum.",
+                  "pt-BR": "Compare o SHA-256 do pacote com o checksum correspondente."
+                },
+                {
+                  "en": "Use Extensions > Install from VSIX, install the package, then reload the editor and native agent integrations when prompted.",
+                  "pt-BR": "Use Extensions > Install from VSIX, instale o pacote e recarregue o editor e as integrações do agente nativo quando solicitado."
+                }
+              ]
+            },
+            {
+              "type": "link",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.12.0",
+              "text": {
+                "en": "Download the 0.12.0 release",
+                "pt-BR": "Baixe a release 0.12.0"
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "The focused approval run passed 32 integration tests and 9 catalog UI tests; the VS Code host smoke passed 21 checks. The host smoke did not simulate an authenticated live Claude Code response; hook and question behavior is covered by integration tests. Use the Contextory Approvals interface when native questioning is unavailable.",
+                "pt-BR": "A execução focada de aprovações passou em 32 testes de integração e 9 testes de interface do catálogo; o smoke test do host VS Code passou em 21 verificações. O smoke test do host não simulou uma resposta autenticada e ao vivo do Claude Code; o comportamento dos hooks e das perguntas está coberto pelos testes de integração. Use a interface de Aprovações do Contextory quando as perguntas nativas não estiverem disponíveis."
               }
             }
           ]
@@ -7644,8 +7883,8 @@
     {
       "id": "approvals",
       "name": {
-        "pt-BR": "Revise conhecimento pendente em Approvals",
-        "en": "Review pending knowledge in Approvals"
+        "pt-BR": "Revise propostas no chat nativo ou em Approvals",
+        "en": "Review proposals in native chat or Approvals"
       },
       "sources": [
         {
@@ -7653,6 +7892,42 @@
         },
         {
           "path": "src/knowledge/catalog.ts"
+        },
+        {
+          "path": "src/hooks/approval.ts"
+        },
+        {
+          "path": "src/hooks/launcher.ts"
+        },
+        {
+          "path": "src/hooks/observation.ts"
+        },
+        {
+          "path": "src/core/conversations.ts"
+        },
+        {
+          "path": "src/service/application.ts"
+        },
+        {
+          "path": "src/service/server.ts"
+        },
+        {
+          "path": "src/providers/clients.ts"
+        },
+        {
+          "path": "src/webview/main.ts"
+        },
+        {
+          "path": "tests/integration/approval-conversations.test.ts"
+        },
+        {
+          "path": "tests/integration/approval-policy.test.ts"
+        },
+        {
+          "path": "tests/integration/registration.test.ts"
+        },
+        {
+          "path": "tests/ui/catalog.spec.ts"
         }
       ],
       "pages": [
@@ -7730,8 +8005,8 @@
     }
   ],
   "hasUserInterface": true,
-  "sourceRevision": "61e4068351857d158e6e4a76b4ea7a5c4c46dc2b",
-  "sourceFingerprint": "cd3b4fe8251767e697083508853f838c7273b3466cd36ba95017a0ed114ab886",
+  "sourceRevision": "7d58537d256d53178d5678aed1e7aa6e411dff7b",
+  "sourceFingerprint": "8ddbfa0a63baff7b567e124b8e7e8186a18fcbd96f05555aa6f405cb98e2d432",
   "sources": [
     {
       "path": "scripts/documentation/build.py",
@@ -8066,14 +8341,14 @@
       },
       {
         "path": ".documentation/markdown-targets.json",
-        "sha256": "b309d2411066227b8b0b6391f073fb0c978dc3921010deedb57e915cd4d0d355",
-        "bytes": 629,
+        "sha256": "7569291c3932716f8a63bf80ec42dbb58793a46bb5de981404064e751caf757b",
+        "bytes": 678,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": ".documentation/redirects.json",
-        "sha256": "2033271ea23df5c3e248b9b36e30b136c4930972c0e7c27db038cba180f32fd3",
-        "bytes": 1751,
+        "sha256": "5ccda30af8e18844cf67f6e977b03203725e49e7032df0ced512cf08169673bc",
+        "bytes": 1802,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -8102,8 +8377,8 @@
       },
       {
         "path": "CHANGELOG.md",
-        "sha256": "e6f97fd6d45c45cd41bab3a351606a13f74fb973b16a23af4f95fda11cdbac0b",
-        "bytes": 45483,
+        "sha256": "578d324bb1e2b810d0ee1cbbd14fe0478daa6a56c51bee7932786033548ed463",
+        "bytes": 56684,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -8210,7 +8485,7 @@
       },
       {
         "path": "package.json",
-        "sha256": "619e78a01b40136d9510f13e32a6993038d95da409d5ada60108316d875699c1",
+        "sha256": "1345381e6e7c488d3f744e8e7349f139ddd38e21a1ee279d018f998a9cf2bf3e",
         "bytes": 9897,
         "reason": "cited outside source ownership roots"
       },
@@ -8318,8 +8593,8 @@
       },
       {
         "path": "skills/contextory-workflow/SKILL.md",
-        "sha256": "7358caf6c6a2e3cc0b13762ed015c4c83fcd0f620fb5b0b7cb4e1e6bb76af6f5",
-        "bytes": 8395,
+        "sha256": "b2449086f767a2f45d102ed929dc7448b8959a9c3311f381dd960915c5daee2d",
+        "bytes": 9964,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -8336,8 +8611,8 @@
       },
       {
         "path": "src/agents/instructions.ts",
-        "sha256": "867fbdef5689cf8b7594f39ff501473aae590b35618fdb2e58917fed142fb0c5",
-        "bytes": 13319,
+        "sha256": "b5b17eda5c39504f1216363472bf7550521ea88604e5795a156eace5eead6db1",
+        "bytes": 14953,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -8438,26 +8713,26 @@
       },
       {
         "path": "src/contracts/model.ts",
-        "sha256": "04d584085edadf616496487460debf9b6030cafa49d3a3043e703b59a4a2991d",
-        "bytes": 5829,
+        "sha256": "900d432586b1516ca7b2fc455c3c4b6001300cb56e599a76abe14023a3164a44",
+        "bytes": 5992,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/contracts/tools.ts",
-        "sha256": "30aa644c7a8abd7e0a0edbfd24d1664654aa2624a19a61c2e236a8bb5000f451",
-        "bytes": 33258,
+        "sha256": "d9166ee5c0f339d52358810aa9e2b43e287dade0120d2ea6ca4aef825dee6f31",
+        "bytes": 33883,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/contracts/usage.ts",
-        "sha256": "4f578e7ae3f4305f5b86c47663ce4b39ffd1967a37f373d21a4cac08cee3aa58",
-        "bytes": 1787,
+        "sha256": "7309b82b1f5fd36332e113e0ac09d7f2245128cd98ab39861d94589a7200490e",
+        "bytes": 2448,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/core/conversations.ts",
-        "sha256": "5b1fcc5e7acc256e5ebf1a1ea306324db4433c40b7709d0caefdcc8c54716494",
-        "bytes": 3669,
+        "sha256": "b38dcf96d4197fb4d31a89632d2c053491e8609006734dc159f691c68c938199",
+        "bytes": 4144,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -8510,32 +8785,32 @@
       },
       {
         "path": "src/extension.ts",
-        "sha256": "478a6970a12f5feef07c15d1a579e2f106cb775e240061b95fffbc9a0b67c9a2",
-        "bytes": 53450,
+        "sha256": "ce7f18641b031334d509d1cf1085e5003dca264ac8ff5212d32e85dcfaf7326e",
+        "bytes": 54111,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/hooks/approval.ts",
-        "sha256": "de85f9bbb67bc3f675fe8eedb6a2f2c38c19b0b7daf3d4626a92257a9df85214",
-        "bytes": 3241,
+        "sha256": "5d8ec042559ef96819e6c6dff36f52fe5a59d9ed356a6f437ea733494ec2acab",
+        "bytes": 5675,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/hooks/launcher.ts",
-        "sha256": "98242a0beb5a6bbe9c59e65cf137e0f5ef0138a8e5f4d292a4cb2bf9d4a0c12c",
-        "bytes": 4357,
+        "sha256": "7750a2f815c03594e58861117bdbfa89b799f3c9c018fd3f61926449a5ca75e5",
+        "bytes": 6359,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/hooks/observation.ts",
-        "sha256": "38cc45e396f52d8795ff42f992b5dc730c911372f1570e78160f75f742b2dd2f",
-        "bytes": 2414,
+        "sha256": "0a0b09a4f3514cc8683c4e8495891b989e948db9966e631a07551fd9799cc1e6",
+        "bytes": 7157,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/hooks/review-wait.ts",
-        "sha256": "dbe69842882b1ac483a3468668021f87929fd70eedfa587974f38d0dc792a6f3",
-        "bytes": 1018,
+        "sha256": "c8ff086b920400cbc2efa909bf876ce5bdec5160052b0ba1dade8f4b810b44d1",
+        "bytes": 1204,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -8546,14 +8821,14 @@
       },
       {
         "path": "src/i18n/pt-BR.json",
-        "sha256": "29e06c720d2f04e216226f8828641aac793cac41006d1f95ef355e742e1aea4b",
-        "bytes": 55426,
+        "sha256": "8b43547f06d661a7cd22e1a67578ceb6fec6e45a06318b4976345b91eb9e82ff",
+        "bytes": 56286,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/knowledge/catalog.ts",
-        "sha256": "bacf5ada32af05123d240ea549842cd9ff1e3f18d39782d67bef8fffa0d0d8e9",
-        "bytes": 34504,
+        "sha256": "e63054ac47ece038d77cd14de66c31edb3e7429d09ee145e08504c2c75f33bf8",
+        "bytes": 40591,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -8588,8 +8863,8 @@
       },
       {
         "path": "src/providers/clients.ts",
-        "sha256": "5718f74aa6420c1304fa2fc507c2e68636d8549e93a0962a7b6a3d911bef9eb4",
-        "bytes": 1721,
+        "sha256": "32c85162171c6578b64cb967f3e76d6b40b31cdfeba2ed75d0d15c7ac5da6f9b",
+        "bytes": 1971,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -8618,8 +8893,8 @@
       },
       {
         "path": "src/providers/skill-content.ts",
-        "sha256": "325db9bcd83b4b962896ed1bb0141df6c581a5f8e9566480979a5f0482107fa1",
-        "bytes": 51623,
+        "sha256": "9e748c24370efec6a224984c14e83bccd85e41bbe2d000144e6d742385aa9418",
+        "bytes": 53196,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -8654,8 +8929,8 @@
       },
       {
         "path": "src/service/application.ts",
-        "sha256": "1b25047aedbac9c4f414d4c131d548bf26f29ea9db3fa940f8939c11a686ae76",
-        "bytes": 32809,
+        "sha256": "1323e59a1fbf399f42562821075d9c6aefcc352ede8509bb45e3179b70b9b42c",
+        "bytes": 50371,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -8684,8 +8959,8 @@
       },
       {
         "path": "src/service/server.ts",
-        "sha256": "920d16ca40732b1b7681c4ac721ecf9386557fd6f7dc5f207353f6fbc11205a2",
-        "bytes": 18684,
+        "sha256": "c42b6f734480c071a60b0b7a994d4eb725e848d3a9c51741bb9eb04b5a77ad28",
+        "bytes": 19514,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -8702,8 +8977,8 @@
       },
       {
         "path": "src/storage/ledger.ts",
-        "sha256": "1dc9ad020dcc4fdb4ea93c55b0a226aa638f031820d4337d915e0002e9301771",
-        "bytes": 13584,
+        "sha256": "300675fc96462f6757b91aa336dd016652d4df65d7517830ae2bb3916343f8d9",
+        "bytes": 13781,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -8732,8 +9007,8 @@
       },
       {
         "path": "src/webview/catalog.ts",
-        "sha256": "be67a5bda9c04ddb34f78066592ddb799025b89855d3d292687e91a7dd2f575b",
-        "bytes": 11286,
+        "sha256": "293953793c4c40b08172a1af59688ae317b92a065e73d5ecf1f9ed1a22650801",
+        "bytes": 12898,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -8768,8 +9043,8 @@
       },
       {
         "path": "src/webview/main.ts",
-        "sha256": "eb5ee3d0858b8e5f8d6b5d7f3f0a1df1a1fcccceba9e7c50f44c9ad26e051d2a",
-        "bytes": 78780,
+        "sha256": "5d492c6cfa49a4b20b7a913ec45d22ac8a519a78853821ce05799311afd3e73a",
+        "bytes": 79038,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -8828,14 +9103,14 @@
       },
       {
         "path": "tests/integration/approval-conversations.test.ts",
-        "sha256": "6a3363edbe1a9bb55596efa8ff14cfff14c4ca12868f7d6237beae8f3df863e8",
-        "bytes": 13324,
+        "sha256": "6d28dc9f84b028d5e19013215b86e482c2b7ecff29db9f53bcf2835db14432a2",
+        "bytes": 28754,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "tests/integration/approval-policy.test.ts",
-        "sha256": "c0bc0810829475e24417c02e32978d4ac0493c3a944c02ddeb767cd39f22d9d4",
-        "bytes": 18861,
+        "sha256": "90227a68cba698aeacfb4871a089d995c90f5d2438da8ac0afb26fc03cac0336",
+        "bytes": 23089,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -8906,8 +9181,8 @@
       },
       {
         "path": "tests/ui/catalog.spec.ts",
-        "sha256": "1e793b1c4e34dcd0444be02971e1c6d2f7575ae96cc81d08d7c9bbda2b4d8a80",
-        "bytes": 7749,
+        "sha256": "ba3317ee6cf8e3e1fdedd223ac118e011a3d6388fbe7efbf2e7acbe213b29ddf",
+        "bytes": 8834,
         "reason": "cited outside source ownership roots"
       },
       {

@@ -1,10 +1,12 @@
 # Release history and preserved documents
 
-## Current documented version: 0.11.0
+## Current documented version: 0.12.0
 
-Version 0.11.0 delivers plain-language approval cards, automatic source snapshots, requested changes, exact-conversation response delivery and recovery, and collapsible optional baseline review. It includes the English/Brazilian Portuguese UI and audited approval policy introduced in the 0.10.0 source line. Earlier release pages remain preserved below.
+Version 0.12.0 adds compatible native approval questions in Claude Code, keeps free-text feedback in a revision loop on the same pending proposal, scopes enforcement to its owner agent, and retains the Approvals UI fallback for unsupported clients. The optional project-scoped agent auto-approval switch is off by default and records policy decisions separately from human approval. Earlier release pages remain preserved below.
 
 [Install the current release](install.md)
+
+[Read the 0.12.0 release notes](release-v0-12-0.md)
 
 ## Read historical material as history
 

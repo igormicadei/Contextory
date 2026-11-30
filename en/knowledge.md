@@ -27,6 +27,10 @@ Approvals rendered by the production webview with isolated example records; no r
 
 Human review in Approvals approves exact process/outcome changes and optional baselines. Agents use the leased auto-approval path for implementation maintenance/conflicts and cannot borrow human credentials. Pending proposals and stale affected approved definitions block completion. A compatible source refresh preserves the original human review and approved behavioral text; a changed file hash alone does not require changing the contract.
 
+1. When a pending proposal has a compatible Claude Code hook and its owner can be verified, that agent asks the built-in AskUserQuestion in its chat. Contextory replaces the question with the exact proposal and Approve/Reject choices; Claude Code keeps its built-in Other free-text option.
+2. Approve or Reject records the decision. Choosing Other means review feedback, not approval: the proposal stays pending while its owner focuses on the instructions, revises the same proposal and explanation, then asks a fresh approval question. Repeat for more feedback; implementation stays blocked even when agent auto-approval is enabled.
+3. Native questions require trusted supported hooks, a correlated structured answer and unambiguous agent identity. Codex, Bob, Generic MCP, unsupported clients, unavailable hooks or uncertain identity use this Approvals queue. A cancelled or unanswered question, timeout or terminated session never counts as approval. A verified Claude sibling can continue unrelated work.
+
 ## Browse Knowledge independently
 
 1. Choose Tools > Knowledge to browse current and historical definitions, their source/test links and history.
@@ -153,4 +157,9 @@ Use Reopen conversation on an approval or a specification’s Contract tab. Clau
 - src/hooks/review-wait.ts
 - src/service/server.ts
 - tests/integration/approval-conversations.test.ts
+- src/hooks/observation.ts
+- src/providers/clients.ts
+- src/agents/instructions.ts
+- tests/integration/registration.test.ts
+- src/service/application.ts
 

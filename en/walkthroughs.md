@@ -42,6 +42,9 @@ Versions captured from the application.
 
 [Understand release planning and publication](releases.md)
 
+1. In compatible Claude Code sessions, the proposal owner receives the approval question in chat with Other available for free-text feedback. Feedback sends the owner into revision work on the same proposal and requires a fresh approval question. Other providers and uncertain sessions use the Approvals tab.
+2. The project-scoped agent auto-approval switch is off by default and controlled by the human UI. Contextory records delegated decisions with separate agent/policy provenance. It never skips the revision loop or the fresh human approval required after free-text feedback.
+
 ## History, layout and keyboard use
 
 1. Open Tools > History, or the selected request/specification history. Filter its scope and use Load older activity to page earlier events.
@@ -72,4 +75,14 @@ Resizing or docking preserves selection, drafts, expanded details and scroll wit
 - scripts/verify-background-startup.mjs
 - src/knowledge/catalog.ts
 - tests/integration/catalog.test.ts
+- src/hooks/approval.ts
+- src/hooks/launcher.ts
+- src/hooks/observation.ts
+- src/core/conversations.ts
+- src/service/application.ts
+- src/service/server.ts
+- src/providers/clients.ts
+- tests/integration/approval-conversations.test.ts
+- tests/integration/approval-policy.test.ts
+- tests/integration/registration.test.ts
 

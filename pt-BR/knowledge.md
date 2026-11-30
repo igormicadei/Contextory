@@ -27,6 +27,10 @@ Approvals renderizado pela webview de produção com exemplos isolados; nenhuma 
 
 A revisão humana em Approvals aprova mudanças exatas de processo/resultado e linhas de base opcionais. Agentes usam o fluxo com lease para aprovação automática de manutenção/conflitos de implementação e não podem usar credenciais humanas. Propostas pendentes e definições aprovadas afetadas e obsoletas bloqueiam a conclusão. Atualizar fontes de forma compatível preserva a revisão humana e o texto comportamental aprovado; alterar um hash não exige mudar o contrato.
 
+1. Quando uma proposta pendente tem suporte de hooks compatíveis do Claude Code e a identidade de quem a propôs pode ser verificada, esse agente faz a pergunta integrada AskUserQuestion no próprio chat. O Contextory substitui a pergunta pela proposta exata e pelas opções Aprovar/Rejeitar; o Claude Code mantém sua opção integrada Other para texto livre.
+2. Aprovar ou Rejeitar registra a decisão. Escolher Other significa enviar instruções de revisão, não aprovar: a proposta continua pendente enquanto o agente responsável atende às instruções, revisa a mesma proposta e explicação e faz uma nova pergunta de aprovação. Repita se houver mais comentários; a implementação continua bloqueada mesmo quando a aprovação automática pelo agente está ativada.
+3. As perguntas nativas exigem hooks compatíveis e confiáveis, uma resposta estruturada correlacionada e uma identidade de agente sem ambiguidade. Codex, Bob, MCP genérico, clientes sem suporte, hooks indisponíveis ou identidade incerta usam esta fila de Approvals. Uma pergunta cancelada ou sem resposta, um timeout ou uma sessão encerrada nunca contam como aprovação. Um agente irmão verificado do Claude pode continuar outro trabalho sem relação com a proposta.
+
 ## Consulte Knowledge separadamente
 
 1. Escolha Tools > Knowledge para consultar definições atuais e históricas, seus vínculos com fontes/testes e seu histórico.
@@ -153,4 +157,9 @@ Use Reabrir conversa em uma aprovação ou na aba Contrato da especificação. C
 - src/hooks/review-wait.ts
 - src/service/server.ts
 - tests/integration/approval-conversations.test.ts
+- src/hooks/observation.ts
+- src/providers/clients.ts
+- src/agents/instructions.ts
+- tests/integration/registration.test.ts
+- src/service/application.ts
 

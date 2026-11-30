@@ -1,8 +1,8 @@
 # Contextory (pt-BR)
 
-Version: 0.11.0
-Source revision: 61e4068351857d158e6e4a76b4ea7a5c4c46dc2b
-Source fingerprint: cd3b4fe8251767e697083508853f838c7273b3466cd36ba95017a0ed114ab886
+Version: 0.12.0
+Source revision: 7d58537d256d53178d5678aed1e7aa6e411dff7b
+Source fingerprint: 8ddbfa0a63baff7b567e124b8e7e8186a18fcbd96f05555aa6f405cb98e2d432
 
 # Contextory
 
@@ -10,7 +10,7 @@ Source fingerprint: cd3b4fe8251767e697083508853f838c7273b3466cd36ba95017a0ed114a
 
 O Contextory conecta pedidos, especificações, código, decisões e evidências de verificação em um registro local do projeto. Trabalhe no chat nativo do Codex, Claude Code ou IBM Bob e use o Contextory para recuperar o que foi pedido, o que mudou e por quê.
 
-Este guia descreve o Contextory 0.11.0, uma prévia qualificada no Windows com pastas locais confiáveis no VS Code e IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.
+Este guia descreve o Contextory 0.12.0, uma prévia qualificada no Windows com pastas locais confiáveis no VS Code e IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.
 
 [Instalar o Contextory](install.md)
 
@@ -82,19 +82,19 @@ python --version
 
 ## Instale o VSIX
 
-1. Baixe contextory-workspace-0.11.0.vsix e seu .sha256 na release v0.11.0 do GitHub.
+1. Baixe contextory-workspace-0.12.0.vsix e seu .sha256 na release v0.12.0 do GitHub.
 2. Compare o SHA-256 do pacote com o checksum que o acompanha.
 3. Em Extensions, abra o menu …, selecione Install from VSIX… e escolha o arquivo baixado. Recarregue se solicitado.
 4. Abra um projeto local confiável. O serviço e os agentes configurados iniciam em segundo plano; abra o Contextory quando quiser inspecionar o trabalho. O projeto inicial não contém pedidos.
 
-[Baixar a versão 0.11.0](https://github.com/igormicadei/Contextory/releases/tag/v0.11.0)
+[Baixar a versão 0.12.0](https://github.com/igormicadei/Contextory/releases/tag/v0.12.0)
 
 Verificar e instalar o pacote da release
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.11.0.vsix).Hash.ToLowerInvariant()
-Get-Content .\contextory-workspace-0.11.0.sha256
-code --install-extension .\contextory-workspace-0.11.0.vsix
+(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.12.0.vsix).Hash.ToLowerInvariant()
+Get-Content .\contextory-workspace-0.12.0.sha256
+code --install-extension .\contextory-workspace-0.12.0.vsix
 ```
 
 Usuários finais não precisam de npm, Rust, servidor de banco de dados ou modelo de embeddings. Instale e autentique o agente nativo pela interface dele. Reinicie o editor após instalar o Node se o PATH ainda não tiver sido atualizado.
@@ -278,6 +278,9 @@ Versions capturado da aplicação.
 
 [Entender planos de release e publicação](releases.md)
 
+1. Em sessões compatíveis do Claude Code, o agente responsável recebe a pergunta de aprovação no chat, com Other disponível para enviar instruções em texto livre. O feedback coloca o agente de volta no trabalho de revisão da mesma proposta e exige uma nova pergunta de aprovação. Outros provedores e sessões incertas usam a aba Approvals.
+2. A opção de aprovação automática pelo agente é específica do projeto, fica desativada por padrão e só pode ser alterada pela interface humana. O Contextory registra decisões delegadas com proveniência separada de agente/política. Ela nunca elimina a revisão e a nova aprovação humana exigidas após feedback em texto livre.
+
 ## Histórico, layout e uso do teclado
 
 1. Abra Tools > History ou o histórico do pedido/especificação selecionados. Filtre o escopo e use Load older activity para consultar eventos anteriores.
@@ -308,6 +311,16 @@ Redimensionar ou mover preserva seleção, rascunhos, detalhes expandidos e rola
 - scripts/verify-background-startup.mjs
 - src/knowledge/catalog.ts
 - tests/integration/catalog.test.ts
+- src/hooks/approval.ts
+- src/hooks/launcher.ts
+- src/hooks/observation.ts
+- src/core/conversations.ts
+- src/service/application.ts
+- src/service/server.ts
+- src/providers/clients.ts
+- tests/integration/approval-conversations.test.ts
+- tests/integration/approval-policy.test.ts
+- tests/integration/registration.test.ts
 
 
 ---
@@ -533,6 +546,10 @@ Approvals renderizado pela webview de produção com exemplos isolados; nenhuma 
 
 A revisão humana em Approvals aprova mudanças exatas de processo/resultado e linhas de base opcionais. Agentes usam o fluxo com lease para aprovação automática de manutenção/conflitos de implementação e não podem usar credenciais humanas. Propostas pendentes e definições aprovadas afetadas e obsoletas bloqueiam a conclusão. Atualizar fontes de forma compatível preserva a revisão humana e o texto comportamental aprovado; alterar um hash não exige mudar o contrato.
 
+1. Quando uma proposta pendente tem suporte de hooks compatíveis do Claude Code e a identidade de quem a propôs pode ser verificada, esse agente faz a pergunta integrada AskUserQuestion no próprio chat. O Contextory substitui a pergunta pela proposta exata e pelas opções Aprovar/Rejeitar; o Claude Code mantém sua opção integrada Other para texto livre.
+2. Aprovar ou Rejeitar registra a decisão. Escolher Other significa enviar instruções de revisão, não aprovar: a proposta continua pendente enquanto o agente responsável atende às instruções, revisa a mesma proposta e explicação e faz uma nova pergunta de aprovação. Repita se houver mais comentários; a implementação continua bloqueada mesmo quando a aprovação automática pelo agente está ativada.
+3. As perguntas nativas exigem hooks compatíveis e confiáveis, uma resposta estruturada correlacionada e uma identidade de agente sem ambiguidade. Codex, Bob, MCP genérico, clientes sem suporte, hooks indisponíveis ou identidade incerta usam esta fila de Approvals. Uma pergunta cancelada ou sem resposta, um timeout ou uma sessão encerrada nunca contam como aprovação. Um agente irmão verificado do Claude pode continuar outro trabalho sem relação com a proposta.
+
 ## Consulte Knowledge separadamente
 
 1. Escolha Tools > Knowledge para consultar definições atuais e históricas, seus vínculos com fontes/testes e seu histórico.
@@ -659,6 +676,11 @@ Use Reabrir conversa em uma aprovação ou na aba Contrato da especificação. C
 - src/hooks/review-wait.ts
 - src/service/server.ts
 - tests/integration/approval-conversations.test.ts
+- src/hooks/observation.ts
+- src/providers/clients.ts
+- src/agents/instructions.ts
+- tests/integration/registration.test.ts
+- src/service/application.ts
 
 
 ---
@@ -746,6 +768,8 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 ```
 
 > Implementar software ou reescrever documentação não autoriza lançar o repositório. Publicação de release e instalação em um editor ativo continuam sendo ações separadas do usuário.
+
+[Leia as notas da versão 0.12.0](release-v0-12-0.md)
 
 ## Configure adaptadores de versão
 
@@ -1383,11 +1407,13 @@ As verificações cobrem normalização/fallback de idioma, cobertura de mensage
 
 # Histórico de releases e documentos preservados
 
-## Versão documentada atual: 0.11.0
+## Versão documentada atual: 0.12.0
 
-A versão 0.11.0 entrega cartões de aprovação em linguagem natural, snapshots automáticos das fontes, solicitações de ajuste, retorno de respostas à conversa exata, recuperação de conversas e revisão opcional recolhível. Inclui a interface inglês/português brasileiro e a política auditada de aprovação introduzidas na linha de código 0.10.0. As notas históricas permanecem preservadas abaixo.
+A versão 0.12.0 adiciona perguntas nativas de aprovação no Claude Code, mantém comentários em texto livre em um ciclo de revisão na mesma proposta pendente, limita o bloqueio ao agente responsável e preserva a interface de Aprovações como alternativa para clientes incompatíveis. A opção de aprovação automática por agente e projeto fica desativada por padrão e registra decisões da política separadamente das aprovações humanas. As versões anteriores permanecem preservadas abaixo.
 
 [Instalar a release atual](install.md)
+
+[Leia as notas da versão 0.12.0](release-v0-12-0.md)
 
 ## Leia o material histórico como histórico
 
@@ -2355,6 +2381,52 @@ Executa mapa/validação/build/export/preview sem publicar nem aprovar fontes.
 
 ---
 
+# Release v0.12.0
+
+## Peça aprovação no chat do agente
+
+Quando hooks confiáveis do Claude Code identificam o agente responsável pela proposta e correlacionam a resposta estruturada, o Contextory apresenta a proposta pendente pela ferramenta nativa de perguntas do agente. A pergunta inclui a proposta exata e as opções de aprovação, e sempre mantém disponível o campo de texto livre **Other** para instruções da revisão.
+
+## Mantenha o feedback no ciclo de revisão
+
+Escrever feedback em **Other** não responde nem aprova a proposta. A mesma proposta continua pendente enquanto seu responsável se concentra na revisão do usuário, atualiza a proposta e sua explicação sob a especificação original e solicita uma nova aprovação. Novos comentários repetem esse ciclo. A implementação continua bloqueada mesmo com a aprovação automática ativada; subagentes irmãos verificados ainda podem cuidar de trabalhos sem relação com a proposta.
+
+## Preserve alternativas e a origem das aprovações
+
+Perguntas nativas exigem um hook confiável do provedor, a identidade verificada de quem chamou e uma resposta estruturada correlacionada. Codex, Bob, Generic MCP e sessões sem hook compatível ou disponível continuam usando a interface **Approvals** do Contextory. A opção opcional de aprovação automática por agente e projeto fica desativada por padrão e é controlada no Contextory. Quando ativada, cada decisão do agente/política permanece no histórico de auditoria como uma decisão não humana distinta; ela nunca apaga o histórico da proposta nem transforma feedback em aprovação.
+
+## Instale e verifique
+
+1. Baixe contextory-workspace-0.12.0.vsix e seu .sha256 correspondente na release v0.12.0 do GitHub.
+2. Compare o SHA-256 do pacote com o checksum correspondente.
+3. Use Extensions > Install from VSIX, instale o pacote e recarregue o editor e as integrações do agente nativo quando solicitado.
+
+[Baixe a release 0.12.0](https://github.com/igormicadei/Contextory/releases/tag/v0.12.0)
+
+A execução focada de aprovações passou em 32 testes de integração e 9 testes de interface do catálogo; o smoke test do host VS Code passou em 21 verificações. O smoke test do host não simulou uma resposta autenticada e ao vivo do Claude Code; o comportamento dos hooks e das perguntas está coberto pelos testes de integração. Use a interface de Aprovações do Contextory quando as perguntas nativas não estiverem disponíveis.
+
+## Fontes
+
+- package.json
+- src/agents/instructions.ts
+- src/contracts/model.ts
+- src/contracts/tools.ts
+- src/core/conversations.ts
+- src/hooks/approval.ts
+- src/hooks/launcher.ts
+- src/hooks/observation.ts
+- src/hooks/review-wait.ts
+- src/knowledge/catalog.ts
+- src/providers/clients.ts
+- src/service/application.ts
+- src/webview/catalog.ts
+- tests/integration/approval-conversations.test.ts
+- tests/integration/approval-policy.test.ts
+- tests/ui/catalog.spec.ts
+
+
+---
+
 # Release v0.11.0
 
 ## Decida a partir de uma explicação clara
@@ -3110,9 +3182,9 @@ Static mapping does not prove runtime feature coverage. Review routes, commands,
 
 # Contextory (en)
 
-Version: 0.11.0
-Source revision: 61e4068351857d158e6e4a76b4ea7a5c4c46dc2b
-Source fingerprint: cd3b4fe8251767e697083508853f838c7273b3466cd36ba95017a0ed114ab886
+Version: 0.12.0
+Source revision: 7d58537d256d53178d5678aed1e7aa6e411dff7b
+Source fingerprint: 8ddbfa0a63baff7b567e124b8e7e8186a18fcbd96f05555aa6f405cb98e2d432
 
 # Contextory
 
@@ -3120,7 +3192,7 @@ Source fingerprint: cd3b4fe8251767e697083508853f838c7273b3466cd36ba95017a0ed114a
 
 Contextory connects requests, specifications, source code, decisions and verification evidence in a local project ledger. Work in the native Codex, Claude Code or IBM Bob chat, then use Contextory to recover what was requested, what changed and why.
 
-This guide describes Contextory 0.11.0, a preview qualified on Windows with trusted local folders in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation.
+This guide describes Contextory 0.12.0, a preview qualified on Windows with trusted local folders in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation.
 
 [Install Contextory](install.md)
 
@@ -3192,19 +3264,19 @@ python --version
 
 ## Install the VSIX
 
-1. Download contextory-workspace-0.11.0.vsix and its .sha256 from the v0.11.0 GitHub release.
+1. Download contextory-workspace-0.12.0.vsix and its .sha256 from the v0.12.0 GitHub release.
 2. Compare the package SHA-256 with the accompanying checksum.
 3. In Extensions, open the … menu, select Install from VSIX… and choose the downloaded file. Reload if prompted.
 4. Open a trusted local project. The service and configured startup agents prepare in the background; open Contextory whenever you want to inspect work. The initial project has no requests.
 
-[Download version 0.11.0](https://github.com/igormicadei/Contextory/releases/tag/v0.11.0)
+[Download version 0.12.0](https://github.com/igormicadei/Contextory/releases/tag/v0.12.0)
 
 Verify and install the release package
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.11.0.vsix).Hash.ToLowerInvariant()
-Get-Content .\contextory-workspace-0.11.0.sha256
-code --install-extension .\contextory-workspace-0.11.0.vsix
+(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.12.0.vsix).Hash.ToLowerInvariant()
+Get-Content .\contextory-workspace-0.12.0.sha256
+code --install-extension .\contextory-workspace-0.12.0.vsix
 ```
 
 End users do not need npm, Rust, a database server or an embedding model. Install and sign in to the native agent through its own interface. Restart the editor after installing Node if its PATH has not refreshed.
@@ -3388,6 +3460,9 @@ Versions captured from the application.
 
 [Understand release planning and publication](releases.md)
 
+1. In compatible Claude Code sessions, the proposal owner receives the approval question in chat with Other available for free-text feedback. Feedback sends the owner into revision work on the same proposal and requires a fresh approval question. Other providers and uncertain sessions use the Approvals tab.
+2. The project-scoped agent auto-approval switch is off by default and controlled by the human UI. Contextory records delegated decisions with separate agent/policy provenance. It never skips the revision loop or the fresh human approval required after free-text feedback.
+
 ## History, layout and keyboard use
 
 1. Open Tools > History, or the selected request/specification history. Filter its scope and use Load older activity to page earlier events.
@@ -3418,6 +3493,16 @@ Resizing or docking preserves selection, drafts, expanded details and scroll wit
 - scripts/verify-background-startup.mjs
 - src/knowledge/catalog.ts
 - tests/integration/catalog.test.ts
+- src/hooks/approval.ts
+- src/hooks/launcher.ts
+- src/hooks/observation.ts
+- src/core/conversations.ts
+- src/service/application.ts
+- src/service/server.ts
+- src/providers/clients.ts
+- tests/integration/approval-conversations.test.ts
+- tests/integration/approval-policy.test.ts
+- tests/integration/registration.test.ts
 
 
 ---
@@ -3643,6 +3728,10 @@ Approvals rendered by the production webview with isolated example records; no r
 
 Human review in Approvals approves exact process/outcome changes and optional baselines. Agents use the leased auto-approval path for implementation maintenance/conflicts and cannot borrow human credentials. Pending proposals and stale affected approved definitions block completion. A compatible source refresh preserves the original human review and approved behavioral text; a changed file hash alone does not require changing the contract.
 
+1. When a pending proposal has a compatible Claude Code hook and its owner can be verified, that agent asks the built-in AskUserQuestion in its chat. Contextory replaces the question with the exact proposal and Approve/Reject choices; Claude Code keeps its built-in Other free-text option.
+2. Approve or Reject records the decision. Choosing Other means review feedback, not approval: the proposal stays pending while its owner focuses on the instructions, revises the same proposal and explanation, then asks a fresh approval question. Repeat for more feedback; implementation stays blocked even when agent auto-approval is enabled.
+3. Native questions require trusted supported hooks, a correlated structured answer and unambiguous agent identity. Codex, Bob, Generic MCP, unsupported clients, unavailable hooks or uncertain identity use this Approvals queue. A cancelled or unanswered question, timeout or terminated session never counts as approval. A verified Claude sibling can continue unrelated work.
+
 ## Browse Knowledge independently
 
 1. Choose Tools > Knowledge to browse current and historical definitions, their source/test links and history.
@@ -3769,6 +3858,11 @@ Use Reopen conversation on an approval or a specification’s Contract tab. Clau
 - src/hooks/review-wait.ts
 - src/service/server.ts
 - tests/integration/approval-conversations.test.ts
+- src/hooks/observation.ts
+- src/providers/clients.ts
+- src/agents/instructions.ts
+- tests/integration/registration.test.ts
+- src/service/application.ts
 
 
 ---
@@ -3856,6 +3950,8 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 ```
 
 > Implementing software or rewriting documentation does not authorize releasing the repository. Release publication and a live editor installation remain separate user actions.
+
+[Read the 0.12.0 release notes](release-v0-12-0.md)
 
 ## Configure version adapters
 
@@ -4493,11 +4589,13 @@ Checks cover locale normalization/fallback, static message and manifest coverage
 
 # Release history and preserved documents
 
-## Current documented version: 0.11.0
+## Current documented version: 0.12.0
 
-Version 0.11.0 delivers plain-language approval cards, automatic source snapshots, requested changes, exact-conversation response delivery and recovery, and collapsible optional baseline review. It includes the English/Brazilian Portuguese UI and audited approval policy introduced in the 0.10.0 source line. Earlier release pages remain preserved below.
+Version 0.12.0 adds compatible native approval questions in Claude Code, keeps free-text feedback in a revision loop on the same pending proposal, scopes enforcement to its owner agent, and retains the Approvals UI fallback for unsupported clients. The optional project-scoped agent auto-approval switch is off by default and records policy decisions separately from human approval. Earlier release pages remain preserved below.
 
 [Install the current release](install.md)
+
+[Read the 0.12.0 release notes](release-v0-12-0.md)
 
 ## Read historical material as history
 
@@ -4519,7 +4617,7 @@ The original changelog, release notes, implementation plans, validation records 
 
 ## Read the advertised contract
 
-Contextory 0.11.0 defines 39 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible.
+Contextory 0.12.0 defines 39 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible.
 
 Every tool additionally accepts optional projectId and workspaceId. Omitted/current project scope stays on that server’s project. Source tools additionally accept optional codebaseId where their schema/advertised contract permits it. Lines/characters in product tool source references are zero-based; documentation citation lines are one-based.
 
@@ -5461,6 +5559,52 @@ Run mapping/validation/build/export/preview without publishing or approving sour
 - tests/core/i18n.test.ts
 - tests/integration/i18n.test.ts
 - tests/ui/i18n.spec.ts
+
+
+---
+
+# Release v0.12.0
+
+## Ask for approval in the agent chat
+
+When trusted Claude Code hooks can identify the proposal owner and correlate the structured answer, Contextory presents the pending proposal through the agent's built-in question tool. The question includes the exact proposal and approval choices, and always leaves the built-in **Other** free-text field available for review instructions.
+
+## Keep feedback in the review loop
+
+Writing feedback in **Other** does not answer or approve the proposal. The same proposal stays pending while its owner focuses on the user's review, revises that proposal and its explanation under the original spec, then asks for fresh approval. Further feedback repeats that cycle. Implementation remains blocked even when auto-approval is enabled; verified sibling agents can still handle unrelated work.
+
+## Keep fallbacks and approval provenance
+
+Native questions require a trusted provider hook, a verified caller identity and a correlated structured answer. Codex, Bob, Generic MCP and unsupported or unavailable hook sessions continue using Contextory's **Approvals** UI. The optional project-scoped agent auto-approval switch is off by default and controlled in Contextory. When enabled, each agent/policy decision remains in the audit history as a distinct non-human decision; it never erases proposal history or turns feedback into approval.
+
+## Install and verify
+
+1. Download contextory-workspace-0.12.0.vsix and its matching .sha256 from the v0.12.0 GitHub release.
+2. Compare the package SHA-256 with the accompanying checksum.
+3. Use Extensions > Install from VSIX, install the package, then reload the editor and native agent integrations when prompted.
+
+[Download the 0.12.0 release](https://github.com/igormicadei/Contextory/releases/tag/v0.12.0)
+
+The focused approval run passed 32 integration tests and 9 catalog UI tests; the VS Code host smoke passed 21 checks. The host smoke did not simulate an authenticated live Claude Code response; hook and question behavior is covered by integration tests. Use the Contextory Approvals interface when native questioning is unavailable.
+
+## Sources
+
+- package.json
+- src/agents/instructions.ts
+- src/contracts/model.ts
+- src/contracts/tools.ts
+- src/core/conversations.ts
+- src/hooks/approval.ts
+- src/hooks/launcher.ts
+- src/hooks/observation.ts
+- src/hooks/review-wait.ts
+- src/knowledge/catalog.ts
+- src/providers/clients.ts
+- src/service/application.ts
+- src/webview/catalog.ts
+- tests/integration/approval-conversations.test.ts
+- tests/integration/approval-policy.test.ts
+- tests/ui/catalog.spec.ts
 
 
 ---

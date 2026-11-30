@@ -1,10 +1,12 @@
 # Histórico de releases e documentos preservados
 
-## Versão documentada atual: 0.11.0
+## Versão documentada atual: 0.12.0
 
-A versão 0.11.0 entrega cartões de aprovação em linguagem natural, snapshots automáticos das fontes, solicitações de ajuste, retorno de respostas à conversa exata, recuperação de conversas e revisão opcional recolhível. Inclui a interface inglês/português brasileiro e a política auditada de aprovação introduzidas na linha de código 0.10.0. As notas históricas permanecem preservadas abaixo.
+A versão 0.12.0 adiciona perguntas nativas de aprovação no Claude Code, mantém comentários em texto livre em um ciclo de revisão na mesma proposta pendente, limita o bloqueio ao agente responsável e preserva a interface de Aprovações como alternativa para clientes incompatíveis. A opção de aprovação automática por agente e projeto fica desativada por padrão e registra decisões da política separadamente das aprovações humanas. As versões anteriores permanecem preservadas abaixo.
 
 [Instalar a release atual](install.md)
+
+[Leia as notas da versão 0.12.0](release-v0-12-0.md)
 
 ## Leia o material histórico como histórico
 
