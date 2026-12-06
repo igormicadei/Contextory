@@ -2,7 +2,7 @@
 name: contextory-workflow
 description: Track authorized software implementation in the connected Contextory companion. Use for requests, milestones, specs, issues, design decisions, evidence and continuing tracked work; ordinary questions need no new request.
 metadata:
-  version: "11"
+  version: "12"
 ---
 
 <!-- contextory-managed-workflow -->
@@ -14,6 +14,8 @@ When trusted Claude Code hooks expose the verified caller and exact tool-use res
 Native questioning is only available when the provider hook, caller identity, and structured answer can be correlated. A cancelled question, missing answer, stale proposal, unavailable hook, ambiguous identity, or terminated session never approves or clears a proposal. Codex, Bob, Generic MCP, unsupported clients and unavailable native-question capability use the Contextory **Approvals** UI fallback with the conservative implementation gate. For Claude subagents, keep a proposal's gate and feedback with its owner agent; verified siblings may continue unrelated work. Missing or ambiguous identity keeps the conservative gate. The optional project-scoped agent auto-approval setting is off by default and human-UI-controlled; it retains full proposal history and records a separate agent/policy decision, never a human approval.
 
 Requires the workflow tools advertised by a connected Contextory MCP server. Conversation, editing, model selection and permissions remain in the native client; the workflow is shared across agents. Ordinary questions need no new tracked work.
+
+After a Contextory Approvals decision reaches a connected Codex or Claude Stop hook, the hook returns the exact-session review and a continue decision so the agent can proceed without another user prompt. This is message delivery, not proof that the agent resumed or completed work. If the host cannot resume, keep the response queued for its next trusted hook. Read `agentHint` in `contextory_catalog_change` results: `approvalMode` distinguishes `agent-auto` and `delegated-policy`, `humanApproved` is false, and its localized instruction limits continuation to the approved scope.
 
 Read `uiLanguage` and `contentLanguageInstruction` from `contextory_context_get` before writing records. Write all new UI-facing prose in that VS Code language (`en` or `pt-BR`): titles, descriptions, criteria, findings/fixes, decisions/rationale, review reasons, catalog/UI contracts, outcomes and reports, even if this conversation uses another language. Preserve historical content and exact IDs, paths, symbols, code, commands and protocol keys. Keep documentation's required paired locales. Do not bulk-translate existing records; headless projects default to English unless an editor configured their language.
 

@@ -59,6 +59,39 @@ export class Application {
   get uiLanguage() {
     return normalizeLanguage(this.ledger.meta("ui.language"));
   }
+  private catalogChangeResult(result: unknown) {
+    if (!result || typeof result !== "object" || Array.isArray(result))
+      return result;
+    const entry = result as {
+      kind?: unknown;
+      state?: unknown;
+      data?: Record<string, unknown>;
+    };
+    if (entry.kind !== "knowledge_change" || entry.state !== "auto_approved")
+      return result;
+    const review = (entry.data?.review ?? entry.data?.policyDecision) as
+      | { mode?: unknown }
+      | undefined;
+    if (review?.mode !== "agent-auto" && review?.mode !== "delegated-policy")
+      return result;
+    const pt = this.uiLanguage === "pt-BR";
+    const instruction =
+      review.mode === "agent-auto"
+        ? pt
+          ? "Status de aprovação do Contextory: agent-auto. Esta alteração já foi aprovada automaticamente pelo agente, não por uma pessoa. Continue somente dentro do escopo aprovado e execute as verificações necessárias."
+          : "Contextory approval status: agent-auto. This change was already auto-approved by the agent, not by a human. Continue only within the approved scope and run the required checks."
+        : pt
+          ? "Status de aprovação do Contextory: delegated-policy. Esta alteração já foi aprovada automaticamente pela política do projeto explicitamente habilitada, não por uma pessoa. Continue somente dentro do escopo aprovado e execute as verificações necessárias."
+          : "Contextory approval status: delegated-policy. This change was already auto-approved under the explicitly enabled project policy, not by a human. Continue only within the approved scope and run the required checks.";
+    return {
+      ...entry,
+      agentHint: {
+        approvalMode: review.mode,
+        humanApproved: false,
+        instruction,
+      },
+    };
+  }
   readonly hooks: HookRecovery;
   readonly workspace: WorkspaceProjects;
   readonly documentation: DocumentationManager;
@@ -828,7 +861,9 @@ export class Application {
       case "contextory_catalog_get":
         return this.catalog.get(a as Input<typeof key>);
       case "contextory_catalog_change":
-        return this.catalog.change(a as Input<typeof key>, actor);
+        return this.catalogChangeResult(
+          await this.catalog.change(a as Input<typeof key>, actor),
+        );
       case "contextory_catalog_review":
         return this.catalog.review(a as Input<typeof key>, actor);
       case "contextory_catalog_migrate":

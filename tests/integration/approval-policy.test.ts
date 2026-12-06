@@ -103,6 +103,18 @@ test("compatible refactors refresh approved source links without another human r
   };
   const change = (await f.call("contextory_catalog_change", args)) as Entity;
   assert.equal(change.state, "auto_approved");
+  const agentHint = (change as Entity & {
+    agentHint?: {
+      approvalMode: string;
+      humanApproved: boolean;
+      instruction: string;
+    };
+  }).agentHint;
+  assert.equal(agentHint?.approvalMode, "agent-auto");
+  assert.equal(agentHint?.humanApproved, false);
+  assert.match(agentHint?.instruction ?? "", /already auto-approved/);
+  assert.match(agentHint?.instruction ?? "", /not by a human/);
+  assert.match(agentHint?.instruction ?? "", /within the approved scope/);
   assert.deepEqual(change.data.before, approved.data.content);
   assert.deepEqual(change.data.beforeFingerprints, approved.data.fingerprints);
   const current = f.ledger.get(e.id);
@@ -714,6 +726,17 @@ test("delegated decisions retain exact target and source provenance as non-human
     reason: "The project owner delegated this decision to the agent.",
   })) as Entity;
   assert.equal(proposal.state, "auto_approved");
+  const agentHint = (proposal as Entity & {
+    agentHint?: {
+      approvalMode: string;
+      humanApproved: boolean;
+      instruction: string;
+    };
+  }).agentHint;
+  assert.equal(agentHint?.approvalMode, "delegated-policy");
+  assert.equal(agentHint?.humanApproved, false);
+  assert.match(agentHint?.instruction ?? "", /already auto-approved/);
+  assert.match(agentHint?.instruction ?? "", /not by a human/);
   assert.deepEqual(proposal.data.before, approved.data.content);
   assert.deepEqual(
     proposal.data.beforeFingerprints,
