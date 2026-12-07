@@ -401,12 +401,45 @@ export class RequestGitWorkflow {
       localHead = await this.branchHead(branch);
     }
     const previous = entity.data.git as GitState | undefined;
-    const establishedBase = previous?.baseSha ?? baseSha;
-    if (!(await this.git.ancestor(establishedBase, localHead)))
-      throw new ContextoryError(
-        "GIT_BASE_MISMATCH",
-        "The existing branch does not descend from its recorded base; Contextory will not repoint it.",
-      );
+    let establishedBase = previous?.baseSha ?? baseSha;
+    if (!(await this.git.ancestor(establishedBase, localHead))) {
+      const mergedMilestone =
+        !previous &&
+        entity.kind === "milestone" &&
+        parentBranch === baseBranch &&
+        (!remote || remoteSha === localHead) &&
+        (await this.git.ancestor(localHead, baseSha)) &&
+        (await this.findMerge(
+          baseBranch,
+          localHead,
+          `Merge ${entity.id} into ${entity.parentId}`,
+        ));
+      if (!mergedMilestone)
+        throw new ContextoryError(
+          "GIT_BASE_MISMATCH",
+          "The existing branch does not descend from its recorded base; Contextory will not repoint it.",
+        );
+      const mergeParent = mergedMilestone.parents[0];
+      if (!mergeParent)
+        throw new ContextoryError(
+          "GIT_BASE_MISMATCH",
+          "The already-merged milestone does not have a verifiable request parent.",
+        );
+      const mergeBase = await this.git.run([
+        "merge-base",
+        localHead,
+        mergeParent,
+      ]);
+      if (
+        !/^[a-f0-9]{40,64}$/i.test(mergeBase) ||
+        !(await this.git.ancestor(mergeBase, localHead))
+      )
+        throw new ContextoryError(
+          "GIT_BASE_MISMATCH",
+          "The already-merged milestone does not have a verifiable request base.",
+        );
+      establishedBase = mergeBase;
+    }
     if (checkout) await this.switchClean(branch);
     const pushed = await this.pushBranch(remote, branch);
     const headSha = await this.branchHead(branch);
@@ -427,7 +460,7 @@ export class RequestGitWorkflow {
       status: pushed.status,
       branch,
       baseBranch,
-      baseSha: currentGit?.baseSha ?? baseSha,
+      baseSha: currentGit?.baseSha ?? establishedBase,
       parentBranch,
       headSha,
       remote,

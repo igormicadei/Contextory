@@ -321,3 +321,130 @@ test("request branch sync refuses a remote divergence without changing either re
     originalRemote,
   );
 });
+
+test("milestone sync recovers an exact prior merge without moving either ref", async (t) => {
+  const f = await gitProject(t);
+  const work = await completeSingleSpec(f);
+  const milestoneBeforeMerge = f.ledger.get(work.milestone.id);
+  const milestoneBranch = (milestoneBeforeMerge.data.git as { branch: string })
+    .branch;
+  const milestoneHeadBeforeMerge = await f.git.run([
+    "rev-parse",
+    `refs/heads/${milestoneBranch}`,
+  ]);
+  const milestoneReady = (await f.call("contextory_git_change", {
+    operationId: operationId(),
+    action: "ready",
+    targetId: milestoneBeforeMerge.id,
+    expectedRevision: milestoneBeforeMerge.revision,
+    headSha: milestoneHeadBeforeMerge,
+    ready: true,
+    summary: "The completed milestone is ready for its verified merge.",
+  })) as Entity;
+  const priorMerge = (await f.call("contextory_git_change", {
+    operationId: operationId(),
+    action: "merge",
+    targetId: milestoneBeforeMerge.id,
+    expectedRevision: milestoneReady.revision,
+    headSha: milestoneHeadBeforeMerge,
+  })) as { mergeSha: string };
+  const milestone = f.ledger.get(work.milestone.id);
+  const request = f.ledger.get(work.request.id);
+  const milestoneGit = milestone.data.git as {
+    branch: string;
+    mergeSha: string;
+  };
+  assert.equal(milestoneGit.mergeSha, priorMerge.mergeSha);
+  const requestGit = request.data.git as { branch: string };
+  const milestoneHead = await f.git.run([
+    "rev-parse",
+    `refs/heads/${milestoneGit.branch}`,
+  ]);
+  const requestHead = await f.git.run([
+    "rev-parse",
+    `refs/heads/${requestGit.branch}`,
+  ]);
+  const remoteMilestoneHead = await f.bare!.run([
+    "rev-parse",
+    `refs/heads/${milestoneGit.branch}`,
+  ]);
+  const remoteRequestHead = await f.bare!.run([
+    "rev-parse",
+    `refs/heads/${requestGit.branch}`,
+  ]);
+
+  // Simulate an older ledger entry whose Git metadata was never recorded.
+  f.ledger.update(milestone, milestone.revision, {
+    data: { description: String(milestone.data.description ?? "") },
+  });
+  const recovered = (await f.call("contextory_git_change", {
+    operationId: operationId(),
+    action: "sync",
+    targetId: milestone.id,
+  })) as Entity;
+  const recoveredGit = recovered.data.git as {
+    branch: string;
+    baseSha: string;
+    headSha: string;
+    remoteSha: string;
+  };
+  assert.equal(recoveredGit.branch, milestoneGit.branch);
+  assert.equal(recoveredGit.baseSha, f.baseSha);
+  assert.equal(recoveredGit.headSha, milestoneHead);
+  assert.equal(recoveredGit.remoteSha, remoteMilestoneHead);
+
+  const ready = (await f.call("contextory_git_change", {
+    operationId: operationId(),
+    action: "ready",
+    targetId: milestone.id,
+    expectedRevision: recovered.revision,
+    headSha: milestoneHead,
+    ready: true,
+    summary:
+      "The exact existing merge is verified; no more work is needed on this milestone.",
+  })) as Entity;
+  const merge = (await f.call("contextory_git_change", {
+    operationId: operationId(),
+    action: "merge",
+    targetId: milestone.id,
+    expectedRevision: ready.revision,
+    headSha: milestoneHead,
+  })) as { mergeSha: string };
+  const mergeHistory = await f.git.run([
+    "log",
+    "--merges",
+    "--format=%H%x00%P%x00%s",
+    `refs/heads/${requestGit.branch}`,
+  ]);
+  assert.equal(
+    merge.mergeSha,
+    milestoneGit.mergeSha,
+    JSON.stringify({
+      priorMerge: milestoneGit.mergeSha,
+      recoveredMerge: merge.mergeSha,
+      sourceHead: milestoneHead,
+      requestHeadBefore: requestHead,
+      requestHeadAfter: await f.git.run([
+        "rev-parse",
+        `refs/heads/${requestGit.branch}`,
+      ]),
+      mergeHistory,
+    }),
+  );
+  assert.equal(
+    await f.git.run(["rev-parse", `refs/heads/${milestoneGit.branch}`]),
+    milestoneHead,
+  );
+  assert.equal(
+    await f.bare!.run(["rev-parse", `refs/heads/${milestoneGit.branch}`]),
+    remoteMilestoneHead,
+  );
+  assert.equal(
+    await f.git.run(["rev-parse", `refs/heads/${requestGit.branch}`]),
+    requestHead,
+  );
+  assert.equal(
+    await f.bare!.run(["rev-parse", `refs/heads/${requestGit.branch}`]),
+    remoteRequestHead,
+  );
+});

@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "a4407b0f1d3cec9636fed7a1922806cadaed3e16541a66e9a2aa522fde2c352a"
+    "reviewedSourceFingerprint": "8d1d7e388cbaa6e702d79aaf0ac37613f7d2686a952fdf24b70a85baaefff573"
   },
   "features": [
     {
@@ -6561,8 +6561,8 @@
             {
               "type": "paragraph",
               "text": {
-                "en": "Requests and milestones receive recoverable branches. Each spec records an identifiable commit and exact parent; configured remotes receive only the intended ref and its exact SHA is verified. Merges require all children complete, a clean worktree and the agent's current readiness for the exact pushed head. The workflow never force-pushes or overwrites moved refs.",
-                "pt-BR": "Pedidos e marcos recebem branches recuper?veis. Cada especifica??o registra um commit identific?vel e seu parent exato; remotos configurados recebem somente a refer?ncia pretendida e seu SHA exato ? verificado. Merges exigem todos os filhos conclu?dos, worktree limpo e prontid?o atual do agente para o HEAD enviado. O fluxo nunca usa force-push nem sobrescreve refer?ncias movidas."
+                "en": "Requests and milestones receive recoverable branches. If a milestone's stored Git metadata is missing after an earlier merge, recovery accepts only its exact identifiable merge commit and common base, leaving existing refs unchanged. Each spec records an identifiable commit and exact parent; configured remotes receive only the intended ref and its exact SHA is verified. Merges require all children complete, a clean worktree and the agent's current readiness for the exact pushed head. The workflow never force-pushes or overwrites moved refs.",
+                "pt-BR": "Pedidos e marcos recebem branches recuperáveis. Se os metadados Git de um marco estiverem ausentes após um merge anterior, a recuperação aceita somente seu commit de merge identificável exato e a base comum, sem alterar as referências existentes. Cada especificação registra um commit identificável e seu parent exato; remotos configurados recebem somente a referência pretendida e seu SHA exato é verificado. Merges exigem todos os filhos concluídos, worktree limpo e prontidão atual do agente para o HEAD enviado. O fluxo nunca usa force-push nem sobrescreve referências movidas."
               }
             }
           ]
