@@ -1,5 +1,181 @@
 # Changelog
 
+## 0.13.0 (2026-12-07)
+
+### Commits
+
+- 269c6f4ba1bc1e5ce529ac11fea8a269d912a2e1: chore: qualify 0.12.0 documentation and VSIX
+- b5e1878531401ff0e67cfbf90a662870e964f7ab: docs: sync Pages deployment metadata
+- c893d3b2b85890714cb827023d004863158858e7: SPEC-e71585d9: Resume agents after approval
+- 7d4078dd4c11ce9d92aeccad221c4e521881bdf7: Merge ms-65f2b78a into req-15b13491
+- b290b6086b7f909fc75b74de69744339cf850d74: feat: add safe check repair and tracked workflow safeguards
+- e7f3a774ae139921b29ca3b8b44563d99d38240c: SPEC-2ac004bc: Create and reconcile request and milestone Git branches with spec commits \[generation 6\]
+- f0f4be9222d7091dc55cdc876a6a716a62dfd388: Merge MS-ba408db2 into REQ-15b13491
+- 432ca7790d4a71b2f8a01877d8645acebcc5dc17: SPEC-b1beaf86: Add auditable criterion waivers and separate cancellation from completion \[generation 4\]
+- 788cd12583adde403c35522421c6a52ad1e6b818: Merge MS-46a16f69 into REQ-15b13491
+- 97937088aa75184a7eb2d0912f276d713d00ab7b: SPEC-2ac004bc: Create and reconcile request and milestone Git branches with spec commits \[generation 8\]
+- 1b982d180471eaef241db7c1fba03d42215ae69d: Merge MS-ba408db2 into REQ-15b13491
+- 74b1c1f9922933c421ae6de625dc672644b55e34: SPEC-e71585d9: Resume the originating agent after approval and report auto-approval \[generation 4\]
+- 16c13709a6dff1969945e7ef52fb2e1e60544ca1: Merge MS-65f2b78a into REQ-15b13491
+- 2abcb8e348c49ac6f43da2480ab77eddfcfec7eb: Merge REQ-15b13491 into main
+
+### Project decisions, features and rules recorded in this interval
+
+These ledger entries are associated by recording interval, not verified commit inclusion. Refer to their immutable revisions for provenance.
+
+- DEC-f1104827@1 (decision, active): Recover exact existing milestone merges without moving refs
+- ISS-cd041be0@1 (finding, resolved): Previously merged milestone sync failed without stored Git metadata
+- KCH-0b1f017e@2 (knowledge_change, auto_approved): revise: Authenticated service transport and scoped dispatch
+- KCH-250f6a4c@2 (knowledge_change, approved): revise: Human review by default with explicit agent delegation
+- KCH-260c28d7@2 (knowledge_change, auto_approved): revise: Conversation-scoped review response queue
+- KCH-29fcf9e1@2 (knowledge_change, auto_approved): revise: Tracked implementation and catalog reports
+- KCH-2ffee461@2 (knowledge_change, auto_approved): revise: Portable tool schemas and project scope
+- KCH-39121458@2 (knowledge_change, auto_approved): revise: Shared native and headless project workflow guidance
+- KCH-41d2030d@2 (knowledge_change, auto_approved): revise: Workspace independent qualification recipes
+- KCH-4e6ad048@2 (knowledge_change, auto_approved): revise: Request and milestone Git workflow
+- KCH-56fec5f4@2 (knowledge_change, auto_approved): revise: Human review and Git-governed request completion
+- KCH-5bda45c5@2 (knowledge_change, auto_approved): revise: Portable tool schemas and project scope
+- KCH-6cef478e@2 (knowledge_change, auto_approved): revise: Brazilian Portuguese runtime message catalog
+- KCH-834444fb@2 (knowledge_change, auto_approved): revise: Workspace independent qualification recipes
+- KCH-85438435@2 (knowledge_change, auto_approved): revise: Brazilian Portuguese runtime message catalog
+- KCH-8d34ecc1@2 (knowledge_change, auto_approved): revise: Brazilian Portuguese runtime message catalog
+- KCH-9494d74a@2 (knowledge_change, auto_approved): revise: Native lifecycle hook launcher
+- KCH-982b367a@2 (knowledge_change, auto_approved): revise: Recorded specification progress projection
+- KCH-9c694188@2 (knowledge_change, auto_approved): revise: Project-owned application and tool dispatch
+- KCH-a7a90165@2 (knowledge_change, auto_approved): revise: Authenticated service transport and scoped dispatch
+- KCH-aafc32d0@2 (knowledge_change, auto_approved): revise: Automatic editor service recovery and independent recipe validation
+- KCH-adc8d54f@2 (knowledge_change, auto_approved): revise: Human review and Git-governed request completion
+- KCH-b4ef8ce4@2 (knowledge_change, auto_approved): revise: Native approval decision policy
+- KCH-b794bc02@2 (knowledge_change, auto_approved): revise: Extension package metadata
+- KCH-bdc157dc@2 (knowledge_change, auto_approved): revise: Project-owned tracked workflow lifecycle
+- KCH-c1d45a2a@2 (knowledge_change, auto_approved): revise: Portable tool schemas and project scope
+- KCH-c953fd96@2 (knowledge_change, auto_approved): revise: Request and milestone Git workflow
+- KCH-cfb55f87@2 (knowledge_change, auto_approved): revise: Sidebar connection rendering and actions
+- KCH-d4ee3108@2 (knowledge_change, auto_approved): revise: Portable tool schemas and project scope
+- KCH-e2d22f02@2 (knowledge_change, auto_approved): revise: Extension package metadata
+- KCH-e98b8edc@2 (knowledge_change, auto_approved): revise: Focused workspace console in sidebar and horizontal panel
+- KCH-f5e939a3@2 (knowledge_change, auto_approved): revise: Multi-folder editor services and project-scoped navigation
+- KCH-f6575876@2 (knowledge_change, auto_approved): revise: Human review and Git-governed request completion
+- KN-02832820@4 (knowledge, observed): Audited automatic approval of implementation maintenance and conflicts
+- KN-03b14e11@4 (knowledge, observed): Patch 0.5.1 release notes
+- KN-053f4a2f@6 (knowledge, observed): Version 0.10.0 local package and source qualification
+- KN-060204e8@9 (knowledge, policy_approved): Human review and Git-governed request completion
+- KN-07312e93@7 (knowledge, policy_approved): Focused workspace console in sidebar and horizontal panel
+- KN-0b720aa8@5 (knowledge, observed): Native connection user guidance
+- KN-12a7fd3e@3 (knowledge, observed): Bounded native hook metadata and answer extraction
+- KN-14c2f9cd@5 (knowledge, observed): Project-scoped managed hook recovery
+- KN-157f7351@3 (knowledge, observed): Request and milestone Git lifecycle
+- KN-17b55d4f@3 (knowledge, observed): Project agent approval policy switch
+- KN-18a8306b@8 (knowledge, observed): Native approval decision policy
+- KN-1a2608c8@2 (knowledge, observed): Canonical Contextory workflow skill
+- KN-20f55f67@3 (knowledge, observed): Locked package metadata
+- KN-256312d9@3 (knowledge, observed): Large source files remain covered by independent verification
+- KN-2a8cccd9@7 (knowledge, policy_approved): Extension package metadata
+- KN-2cde575f@5 (knowledge, observed): Contextory follows English or Brazilian Portuguese editor language
+- KN-2d6ce110@6 (knowledge, policy_approved): Sidebar connection rendering and actions
+- KN-342ebc2c@1 (knowledge, observed): Audited criterion waivers and truthful completion
+- KN-35acc3de@4 (knowledge, policy_approved): Project-owned tracked workflow lifecycle
+- KN-3a434696@2 (knowledge, observed): Project documentation reader
+- KN-3d9c6b50@6 (knowledge, observed): Persistent pending knowledge review attention and deduplicated editor alerts
+- KN-411757ef@9 (knowledge, observed): Shared native and headless project workflow guidance
+- KN-43f52b52@7 (knowledge, observed): Conversation-scoped review response queue
+- KN-456a5f5a@2 (knowledge, observed): Isolated documentation runtime bridge
+- KN-4b871155@9 (knowledge, observed): Audited conversation continuity and bilingual agent review guidance
+- KN-4c82c869@3 (knowledge, observed): Correlated native approval decisions and durable audit
+- KN-4e288e67@8 (knowledge, observed): Native lifecycle hook launcher
+- KN-525e8f49@3 (knowledge, observed): Exact-session native conversation recovery
+- KN-55b13738@4 (knowledge, observed): Independent documentation and Carbon runtime linked to project changes
+- KN-59912fa7@1 (knowledge, observed): GitHub Pages deployment metadata
+- KN-5b08dd27@2 (knowledge, observed): Check recipe validation and safe repair
+- KN-6202b69f@14 (knowledge, policy_approved): Portable tool schemas and project scope
+- KN-66e941b0@5 (knowledge, observed): Rebuild hooks from the selected project
+- KN-67330941@5 (knowledge, observed): Current release overview and installation
+- KN-69f4cad3@4 (knowledge, observed): Versioned qualification record
+- KN-6d548c6a@5 (knowledge, observed): Version 0.11.0 package, release notes and publication qualification
+- KN-71fd416e@6 (knowledge, observed): Within-spec recorded progress and provenance
+- KN-77e7df33@4 (knowledge, observed): Project explanations in Documentation with contextual entry points
+- KN-787dd5ed@5 (knowledge, observed): Native hook reload is distinct from service health and managed-file repair
+- KN-79441e4a@6 (knowledge, policy_approved): Multi-folder editor services and project-scoped navigation
+- KN-79bd55f9@5 (knowledge, observed): Native-agent footer retries gray connections
+- KN-7b091862@7 (knowledge, observed): Automatic review snapshots without comments or implicit approval
+- KN-7d9e9bf7@3 (knowledge, observed): Managed project changelog
+- KN-8028a73d@3 (knowledge, observed): Repair or review invalid check settings
+- KN-803cc5e9@5 (knowledge, observed): Review notification navigation is confined to the workspace console
+- KN-84afac00@5 (knowledge, observed): Required review counts and visible agent auto-approval provenance
+- KN-85279736@7 (knowledge, observed): Knowledge catalog review and source freshness
+- KN-85f84837@6 (knowledge, observed): Project selector, ownership badges and cross-project branch navigation
+- KN-8a572b8d@4 (knowledge, observed): Human source refresh without implicit knowledge approval
+- KN-8adaabd9@4 (knowledge, observed): Workspace membership and coordinated request routing
+- KN-91fdf5da@2 (knowledge, observed): Verified documentation resource packaging
+- KN-937bb419@3 (knowledge, observed): Bounded native approval waiting
+- KN-95fe96fe@6 (knowledge, policy_approved): Tracked implementation and catalog reports
+- KN-9a6d5517@4 (knowledge, observed): Later failed checks revoke earlier passing progress for their recipe
+- KN-9cb331fd@4 (knowledge, observed): Source-linked history for regression investigation
+- KN-a2fee8b0@2 (knowledge, observed): Isolated editor startup scenario launcher
+- KN-a37f3ea2@8 (knowledge, observed): Recoverable cross-project requests with independently verified local branches
+- KN-a4b4c4b4@6 (knowledge, policy_approved): Brazilian Portuguese runtime message catalog
+- KN-aecdbe22@3 (knowledge, observed): Canonical bilingual documentation corpus
+- KN-b084b3bc@2 (knowledge, observed): Version 0.7.0 extracted IBM Bob qualification
+- KN-b16ee319@2 (knowledge, observed): src/verification/workspace.ts
+- KN-b65188ed@5 (knowledge, observed): Version 0.6.0 documentation and upgrade guidance
+- KN-ba31325c@5 (knowledge, observed): Timeout-aware service diagnostics and usable panel work actions
+- KN-ba376372@5 (knowledge, policy_approved): Request and milestone Git workflow
+- KN-bb8b1335@3 (knowledge, observed): Exact-session approval continuation and auto-approval hints
+- KN-bb9f9beb@10 (knowledge, observed): Project-owned application and tool dispatch
+- KN-bd31c018@5 (knowledge, observed): New agent-authored UI content uses the project editor language
+- KN-beae20ae@4 (knowledge, observed): New specifications retrieve relevant explanations before record linking
+- KN-bf321cfd@6 (knowledge, observed): Plain-language approval and requested changes
+- KN-c26043ab@2 (knowledge, observed): Background startup qualification entry point
+- KN-c3298ff0@5 (knowledge, observed): Primary Approvals queue separate from Knowledge browsing
+- KN-cbcd54c3@4 (knowledge, observed): Catalog pending-only query before pagination
+- KN-cceeb3b9@3 (knowledge, observed): Repository-wide Git mutation lock
+- KN-cd597472@4 (knowledge, observed): Sidebar connection action regression coverage
+- KN-cdbd1f84@4 (knowledge, policy_approved): Recorded specification progress projection
+- KN-d0bb2583@10 (knowledge, policy_approved): Authenticated service transport and scoped dispatch
+- KN-d0bf74d2@3 (knowledge, observed): Localized controls around unchanged historical project entries
+- KN-d2cc8346@5 (knowledge, observed): Recoverable knowledge review with pending items first
+- KN-d2fadaeb@1 (knowledge, observed): Native hook and usage event contracts
+- KN-d42a6f6a@6 (knowledge, observed): Version 0.9.0 release assembly and qualification
+- KN-d9a7e2ef@3 (knowledge, observed): Native provider approval capabilities
+- KN-daf148c0@5 (knowledge, observed): Native connection setup feedback
+- KN-dba05cbb@6 (knowledge, observed): Runtime version and shared model contracts
+- KN-dd938bd3@5 (knowledge, observed): Hook repair preserves client trust and verifies observations separately
+- KN-e0cb1ae9@4 (knowledge, observed): Owner-scoped approval gate and feedback revision loop
+- KN-e58031b2@7 (knowledge, policy_approved): Automatic editor service recovery and independent recipe validation
+- KN-e7fc261e@6 (knowledge, observed): Explicit project scope preserves independent ownership and native roles
+- KN-e9a1c43e@5 (knowledge, observed): Delayed dashboard restores cannot change a settled project selection
+- KN-ed5920b1@4 (knowledge, policy_approved): Workspace independent qualification recipes
+- KN-eeee8127@3 (knowledge, observed): Native chat approval question and free-text review
+- KN-fb79a7d6@2 (knowledge, observed): Bundled documentation operations and guidance
+- KN-fca87b4c@2 (knowledge, observed): Check recipe auto-fix preserves configured command intent
+- KN-fd09867e@6 (knowledge, observed): Visibility-independent background startup and readiness recovery
+- KN-ff771f7c@5 (knowledge, observed): Collapsible optional baseline review
+- OUT-0ba38b77@1 (outcome, submitted): Updated Pages deployment metadata; the status connector now reports the live 0.12.0 site as deployed.
+- OUT-1004e64e@1 (outcome, submitted): Verify auditable waivers and cancellation truthfulness; all criteria passed without needing a waiver.
+- OUT-24dd4cf4@1 (outcome, submitted): Prevent recurring invalid check recipe configuration with actionable per-entry validation and opt-in conservative repair.
+- OUT-2ab61981@1 (outcome, submitted): Verified recovery of historical lowercase merge subjects without changing refs.
+- OUT-503cb3ac@1 (outcome, submitted): Safely recover missing milestone metadata from an exact existing merge without moving refs; document and verify the path.
+- OUT-60b25df0@1 (outcome, submitted): Approval continuation and auto-approval status changes verified; the unobserved live human approval event is explicitly waived.
+- OUT-636b085e@1 (outcome, submitted): Verify auditable waivers and cancellation truthfulness; all criteria passed without needing a waiver.
+- OUT-6543e772@1 (outcome, submitted): Prevent recurring invalid check recipe configuration with actionable per-entry validation and opt-in conservative repair.
+- OUT-7834bfd1@1 (outcome, submitted): Published Contextory 0.12.0 with verified VSIX/checksum assets and live bilingual documentation.
+- OUT-ae9a44ff@1 (outcome, submitted): Published Contextory 0.12.0 with verified VSIX/checksum assets and live bilingual documentation.
+- OUT-bb0507c7@1 (outcome, submitted): Prevent recurring invalid check recipe configuration with actionable per-entry validation and opt-in conservative repair.
+- OUT-dd025a1a@1 (outcome, submitted): Implemented audited criterion waivers, truthful cancellation rollups and visible waiver reasons. The configured core and integration test recipe passed for all four acceptance criteria.
+- OUT-f80ff664@1 (outcome, submitted): Prevent recurring invalid check recipe configuration with actionable per-entry validation and opt-in conservative repair.
+- OUT-f9a3b27e@1 (outcome, submitted): Implemented the request and milestone Git lifecycle with exact branch and commit tracking, remote verification and readiness-gated merges. The configured core and integration test recipe passed for al
+- REQ-15b13491@8 (request, completed): Git-governed tracked work, audited requirement waivers, and approval continuation
+- REQ-a520d533@2 (request, completed): Release Contextory 0.12.0 with conversational approvals
+- REQ-bf581587@2 (request, completed): Diagnose and safely auto-fix check settings
+- REQ-e153791b@2 (request, completed): Correct stale Pages deployment metadata for Contextory 0.12.0
+- SPEC-2ac004bc@23 (spec, completed): Create and reconcile request and milestone Git branches with spec commits
+- SPEC-b1604fe8@7 (spec, completed): Version, package, commit and publish 0.12.0
+- SPEC-b1beaf86@13 (spec, completed): Add auditable criterion waivers and separate cancellation from completion
+- SPEC-df117f8e@4 (spec, completed): Record the live 0.12.0 Pages commit and verify status
+- SPEC-e71585d9@13 (spec, completed_with_waivers): Resume the originating agent after approval and report auto-approval
+- SPEC-f193044f@10 (spec, completed): Prevent recurring invalid check recipe configuration
+
+
 ## 0.12.0 (2026-11-30)
 
 ### Commits
