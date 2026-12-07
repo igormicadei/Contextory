@@ -7,6 +7,7 @@ import { mkdir, realpath } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { spawn } from "node:child_process";
 import { ServiceClient } from "./service/client";
+import { repairCheckRecipes } from "./verification/recipe-validation";
 import { ReconnectLoop } from "./service/reconnect";
 import { configureProvider } from "./providers/registration";
 import { isClient, nativeClientIds, clients } from "./providers/clients";
@@ -302,6 +303,66 @@ export async function activate(context: vscode.ExtensionContext) {
       configurationErrors.set(client.root, text);
       output.appendLine(text);
     }
+  };
+  const autoFixCheckSettings = async (client: ServiceClient) => {
+    const folder = clientFolders.get(client);
+    if (!folder)
+      throw new Error(tx("Select an active project from this workspace."));
+
+    const settings = vscode.workspace.getConfiguration(
+      "contextory",
+      folder.uri,
+    );
+    const current = settings.get<unknown>("checks", []);
+    const repair = repairCheckRecipes(current);
+    if (repair.changes.length) {
+      await settings.update(
+        "checks",
+        repair.value,
+        vscode.ConfigurationTarget.WorkspaceFolder,
+      );
+      await configureClient(client, folder);
+    }
+
+    const summary = repair.changes.length
+      ? ui`Applied ${repair.changes.length} safe check settings repair(s).`
+      : repair.issues.length
+        ? tx("No safe repairs were found.")
+        : tx("Check settings are already valid.");
+    const visibleChanges = repair.changes.slice(0, 6);
+    const visibleIssues = repair.issues.slice(0, 8);
+    const details = [
+      ...visibleChanges,
+      ...(repair.changes.length > visibleChanges.length
+        ? [
+            ui`${repair.changes.length - visibleChanges.length} additional safe repairs were applied.`,
+          ]
+        : []),
+      ...(repair.issues.length
+        ? [
+            tx("Some settings still need manual review."),
+            ...visibleIssues,
+            ...(repair.issues.length > visibleIssues.length
+              ? [
+                  ui`${repair.issues.length - visibleIssues.length} more check settings issue(s) need review.`,
+                ]
+              : []),
+          ]
+        : []),
+    ].join(" ");
+    const text = details ? `${summary} ${details}` : summary;
+    if (repair.issues.length) {
+      const choice = await vscode.window.showWarningMessage(
+        text,
+        tx("Review settings"),
+      );
+      if (choice)
+        await vscode.commands.executeCommand(
+          "workbench.action.openWorkspaceSettings",
+          "contextory.checks",
+        );
+    } else await vscode.window.showInformationMessage(text);
+    await refresh();
   };
   const handleEvent = (
     client: ServiceClient,
@@ -980,6 +1041,9 @@ export async function activate(context: vscode.ExtensionContext) {
             "contextory.checks",
           );
           break;
+        case "autoFixCheckSettings":
+          await autoFixCheckSettings(await service());
+          break;
         case "selectProject": {
           await synchronizeProjects();
           const project = workspaceInfo?.projects.find(
@@ -1340,6 +1404,9 @@ export async function activate(context: vscode.ExtensionContext) {
         "workbench.action.restartExtensionHost",
       );
   });
+  command("contextory.autoFixCheckSettings", async () =>
+    autoFixCheckSettings(await service()),
+  );
   command("contextory.connectNativeCodex", () => connect("codex"));
   command("contextory.connectNativeClaude", () => connect("claude"));
   command("contextory.connectNativeBob", () => connect("bob"));

@@ -273,7 +273,7 @@ function workspaceRequestView(request: Entity) {
         root: "",
       },
     }));
-  return ui`<section class="workspace-request" aria-label="Cross-project request"><div class="section-heading"><strong>Across projects</strong>${status ? badge(status.state) : ui('<span class="muted">Loading branches...</span>')}</div><small class="record-id">${escape(group.id)}</small>${status?.error ? ui`<p class="muted">${escape(status.error)}</p>` : ""}<div class="project-branches">${branches.map((b) => (b.request ? button("projectBranch", `${escape(projectName(b.project))} &middot; ${escape(b.request.state)}${b.specs ? ui` &middot; ${b.specs.filter((s) => s.state === "completed").length}/${b.specs.length} specs` : ""}`, ui`data-project-id="${escape(b.project.id)}" data-record-id="${escape(b.request.id)}" title="${escape(b.project.root)}"`, "small") : ui`<span class="muted" title="${escape(b.error ?? tx("Loading branch"))}">${escape(projectName(b.project))} &middot; ${escape(b.error ?? "waiting")}</span>`)).join("")}</div>${status?.partial ? ui`<p class="muted">Some project branches are missing or unavailable. This request is incomplete.</p>${group.ownerProjectId === currentProjectId && group.creation ? button("retryWorkspaceRequest", tx("Retry missing branches"), `data-id="${escape(request.id)}"`, "small") : ""}` : ""}</section>`;
+  return ui`<section class="workspace-request" aria-label="Cross-project request"><div class="section-heading"><strong>Across projects</strong>${status ? badge(status.state) : ui('<span class="muted">Loading branches...</span>')}</div><small class="record-id">${escape(group.id)}</small>${status?.error ? ui`<p class="muted">${escape(status.error)}</p>` : ""}<div class="project-branches">${branches.map((b) => (b.request ? button("projectBranch", `${escape(projectName(b.project))} &middot; ${escape(b.request.state)}${b.specs ? ui` &middot; ${b.specs.filter((s) => completedState(s.state)).length}/${b.specs.length} specs` : ""}`, ui`data-project-id="${escape(b.project.id)}" data-record-id="${escape(b.request.id)}" title="${escape(b.project.root)}"`, "small") : ui`<span class="muted" title="${escape(b.error ?? tx("Loading branch"))}">${escape(projectName(b.project))} &middot; ${escape(b.error ?? "waiting")}</span>`)).join("")}</div>${status?.partial ? ui`<p class="muted">Some project branches are missing or unavailable. This request is incomplete.</p>${group.ownerProjectId === currentProjectId && group.creation ? button("retryWorkspaceRequest", tx("Retry missing branches"), `data-id="${escape(request.id)}"`, "small") : ""}` : ""}</section>`;
 }
 function loadWorkspaceRequests() {
   for (const entity of dashboard?.entities ?? []) {
@@ -302,21 +302,40 @@ const requestOf = (id: string): Entity | undefined => {
 };
 const requestSpecs = (id: string) =>
   children(id, "milestone").flatMap((m) => children(m.id, "spec"));
+const completedState = (state: string) =>
+  state === "completed" || state === "completed_with_waivers";
+const gitMergePresent = (entity: Entity, key: "mergeSha" | "baseMergeSha") => {
+  const git = entity.data.git as
+    | { status?: string; mergeSha?: string; baseMergeSha?: string }
+    | undefined;
+  return !git || git.status === "unavailable" || Boolean(git[key]);
+};
 const requestState = (r: Entity) => {
-  const specs = requestSpecs(r.id);
-  if (["completed", "cancelled"].includes(r.state)) return r.state;
-  if (
-    specs.length &&
-    children(r.id, "milestone").every(
-      (m) =>
-        ["completed", "cancelled"].includes(m.state) ||
-        (children(m.id, "spec").length > 0 &&
-          children(m.id, "spec").every((s) =>
-            ["completed", "cancelled"].includes(s.state),
-          )),
+  if (completedState(r.state) || r.state === "cancelled") return r.state;
+  const milestones = children(r.id, "milestone");
+  const specs = milestones.flatMap((m) => children(m.id, "spec"));
+  const terminal = (state: string) =>
+    completedState(state) || state === "cancelled";
+  const milestonesReady =
+    milestones.length > 0 &&
+    milestones.every((m) => {
+      const milestoneSpecs = children(m.id, "spec");
+      const workDone =
+        terminal(m.state) ||
+        (milestoneSpecs.length > 0 &&
+          milestoneSpecs.every((s) => terminal(s.state)));
+      return workDone && gitMergePresent(m, "mergeSha");
+    });
+  if (milestonesReady && gitMergePresent(r, "baseMergeSha")) {
+    if (
+      milestones.some((m) => m.state === "cancelled") ||
+      specs.some((s) => s.state === "cancelled")
     )
-  )
-    return "completed";
+      return "cancelled";
+    return specs.some((s) => s.state === "completed_with_waivers")
+      ? "completed_with_waivers"
+      : "completed";
+  }
   return specs.some((s) => s.state === "implementing")
     ? "implementing"
     : specs.some((s) => s.state === "blocked")
@@ -357,8 +376,11 @@ function rebuildHooksButton() {
 }
 function requestProgress(request: Entity) {
   const specs = requestSpecs(request.id);
-  const done = specs.filter((s) => s.state === "completed").length;
-  return ui`<small class="muted">${done} / ${specs.length} specs complete${specs.some((s) => s.state === "implementing") ? " · Work in progress" : ""}</small>`;
+  const done = specs.filter((s) => completedState(s.state)).length;
+  const waived = specs.filter(
+    (s) => s.state === "completed_with_waivers",
+  ).length;
+  return ui`<small class="muted">${done} / ${specs.length} specs complete${waived ? ui` · ${waived} with waivers` : ""}${specs.some((s) => s.state === "implementing") ? " · Work in progress" : ""}</small>`;
 }
 function reviewCount() {
   const catalog =
@@ -393,7 +415,7 @@ function workStatus(spec: Entity, compact = false) {
     dashboard?.checks,
   );
   const startedAt = dashboard?.attemptStartedAt?.[spec.id];
-  return ui`<section class="work-status ${compact ? "compact" : ""}" aria-label="Specification progress"><div class="phase-line"><span class="phase-dot ${progress.blockers.length ? "blocked" : ""}"></span><strong>${escape(progress.phase)}</strong>${startedAt ? ui`<time datetime="${escape(startedAt)}" title="This attempt started ${escape(new Date(startedAt).toLocaleString(language()))}">Started ${timeSince(startedAt)}</time>` : ""}</div><p class="evidence-count"><strong>${progress.covered} / ${progress.criteria.length}</strong> criteria with passing checks</p><div class="criterion-segments" aria-hidden="true">${progress.criteria.map((c) => ui`<span class="${c.status}"></span>`).join("")}</div>${compact ? "" : ui`<ul class="criterion-checklist">${progress.criteria.map((c) => ui`<li class="${c.status}"><span aria-hidden="true">${c.status === "check" ? "✓" : c.status === "reported" ? "◒" : "○"}</span><div>${escape(c.text)}<small>${c.status === "check" ? tx("Passing independent check recorded") : c.status === "reported" ? tx("Agent reported · independent check pending") : tx("Evidence pending")}</small></div></li>`).join("")}</ul>`}${progress.running.length ? ui`<div class="running-checks"><strong>Checking now</strong>${progress.running.map((c) => ui`<p>${escape(c.name)}</p>`).join("")}</div>` : ""}${progress.blockers.map((b) => ui`<p class="work-blocker"><strong>Needs attention:</strong> ${escape(b.title)}</p>`).join("")}${progress.latest ? ui`<p class="latest-work"><span>Latest update · <time datetime="${escape(progress.latest.updatedAt)}">${timeSince(progress.latest.updatedAt)}</time></span>${escape(progress.latest.title)}</p>` : ui('<p class="muted latest-work">Waiting for the agent’s next work record.</p>')}${compact ? "" : ui('<p class="progress-note">Recorded evidence, not a time estimate. Source freshness and completion are checked separately.</p>')}</section>`;
+  return ui`<section class="work-status ${compact ? "compact" : ""}" aria-label="Specification progress"><div class="phase-line"><span class="phase-dot ${progress.blockers.length ? "blocked" : progress.phase === tx("Cancelled") ? "cancelled" : ""}"></span><strong>${escape(progress.phase)}</strong>${startedAt ? ui`<time datetime="${escape(startedAt)}" title="This attempt started ${escape(new Date(startedAt).toLocaleString(language()))}">Started ${timeSince(startedAt)}</time>` : ""}</div><p class="evidence-count"><strong>${progress.covered} / ${progress.criteria.length}</strong> criteria with passing checks${progress.waived ? ui` · ${progress.waived} waived` : ""}</p><div class="criterion-segments" aria-hidden="true">${progress.criteria.map((c) => ui`<span class="${c.status}"></span>`).join("")}</div>${compact ? "" : ui`<ul class="criterion-checklist">${progress.criteria.map((c) => ui`<li class="${c.status}"><span aria-hidden="true">${c.status === "check" ? "✓" : c.status === "reported" ? "◒" : c.status === "waived" ? "—" : "○"}</span><div>${escape(c.text)}<small>${c.status === "check" ? tx("Passing independent check recorded") : c.status === "reported" ? tx("Agent reported · independent check pending") : c.status === "waived" ? ui`Waived: ${escape(c.waiverReason ?? "Reason recorded")}` : tx("Evidence pending")}</small></div></li>`).join("")}</ul>`}${progress.running.length ? ui`<div class="running-checks"><strong>Checking now</strong>${progress.running.map((c) => ui`<p>${escape(c.name)}</p>`).join("")}</div>` : ""}${progress.blockers.map((b) => ui`<p class="work-blocker"><strong>Needs attention:</strong> ${escape(b.title)}</p>`).join("")}${progress.latest ? ui`<p class="latest-work"><span>Latest update · <time datetime="${escape(progress.latest.updatedAt)}">${timeSince(progress.latest.updatedAt)}</time></span>${escape(progress.latest.title)}</p>` : ui('<p class="muted latest-work">Waiting for the agent’s next work record.</p>')}${compact ? "" : ui('<p class="progress-note">Recorded evidence, not a time estimate. Source freshness and completion are checked separately.</p>')}</section>`;
 }
 function activity(events: Audit[], full = false) {
   return ui`<ol class="activity">${events.map((e) => ui`<li><span class="activity-dot"></span><div><strong>${escape(e.presentation ? (e.presentation.native ? `${e.presentation.subject} ${tx(e.presentation.action)}${e.presentation.detail ? `: ${e.presentation.detail}` : ""}` : `${tx(e.presentation.action)}: ${e.presentation.subject}`) : (e.title ?? e.type.replaceAll(".", " ")))}</strong>${e.context?.length ? ui`<div class="history-links">${e.context.map((c) => button("select", escape(c.title), ui`data-id="${escape(c.id)}" title="${escape(c.kind)} ${escape(c.id)}"`, "text-button")).join(ui('<span aria-hidden="true"> / </span>'))}</div>` : ui`<span class="muted">${escape(e.entityId)}</span>`}<span class="muted">${escape(e.actor)}${full ? ui` \u00b7 event ${e.sequence}` : ""}</span></div><time datetime="${e.time}">${new Date(e.time).toLocaleString(language(), full ? {} : { hour: "2-digit", minute: "2-digit" })}</time></li>`).join("") || ui('<li class="muted">No project activity yet.</li>')}</ol>`;
@@ -403,7 +425,7 @@ function overview() {
   const requests =
     dashboard?.entities.filter((e) => e.kind === "request") ?? [];
   const open = requests.filter(
-    (r) => !["completed", "cancelled"].includes(requestState(r)),
+    (r) => !completedState(requestState(r)) && requestState(r) !== "cancelled",
   );
   const current =
     specs.find((s) => s.state === "implementing") ??
@@ -619,7 +641,7 @@ function workspaceNavigation() {
 }
 function attentionStrip() {
   const count = reviewCount();
-  return ui`<div class="attention-strip">${count && screen !== "approvals" ? button("navigate", ui`<span class="review-count">${count}</span><span>Knowledge ${count === 1 ? tx("item needs") : tx("items need")} review</span><span aria-hidden="true">→</span>`, ui('data-screen="approvals" aria-label="Review pending knowledge"'), "review-alert") : ""}${serviceConnection.state === "reconnecting" ? ui`<div class="connection-alert" role="status"><strong>Reconnecting automatically</strong><span>${escape(serviceConnection.text)}</span>${dashboard ? ui("<small>Showing the last received workspace data.</small>") : ""}${button("refresh", tx("Retry now"), "", "small")}</div>` : ""}${dashboard?.configurationError ? ui`<div class="configuration-alert" role="status"><span>${escape(dashboard.configurationError)}</span>${button("checkSettings", tx("Fix check settings"), "", "small")}</div>` : ""}${automation?.reloadRequired ? ui`<div class="reload-alert"><span>Agent setup changed. Reload integrations to use it.</span>${button("restartAgents", tx("Restart extensions"), ui('title="Interrupts active extension tasks"'), "small")}</div>` : ""}</div>`;
+  return ui`<div class="attention-strip">${count && screen !== "approvals" ? button("navigate", ui`<span class="review-count">${count}</span><span>Knowledge ${count === 1 ? tx("item needs") : tx("items need")} review</span><span aria-hidden="true">→</span>`, ui('data-screen="approvals" aria-label="Review pending knowledge"'), "review-alert") : ""}${serviceConnection.state === "reconnecting" ? ui`<div class="connection-alert" role="status"><strong>Reconnecting automatically</strong><span>${escape(serviceConnection.text)}</span>${dashboard ? ui("<small>Showing the last received workspace data.</small>") : ""}${button("refresh", tx("Retry now"), "", "small")}</div>` : ""}${dashboard?.configurationError ? ui`<div class="configuration-alert" role="status"><span>${escape(dashboard.configurationError)}</span><div class="configuration-actions">${button("autoFixCheckSettings", tx("Auto-fix safe issues"), "", "small")}${button("checkSettings", tx("Review settings"), "", "small")}</div></div>` : ""}${automation?.reloadRequired ? ui`<div class="reload-alert"><span>Agent setup changed. Reload integrations to use it.</span>${button("restartAgents", tx("Restart extensions"), ui('title="Interrupts active extension tasks"'), "small")}</div>` : ""}</div>`;
 }
 function map() {
   return flowView(graph, nodeId, drafts);
@@ -914,6 +936,7 @@ function action(element: Element) {
     case "restartAgents":
     case "checkConnections":
     case "checkSettings":
+    case "autoFixCheckSettings":
       send({ type: data.action });
       break;
     case "projectBranch":

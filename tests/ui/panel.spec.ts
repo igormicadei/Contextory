@@ -1,8 +1,117 @@
 import { openTool } from "./navigation";
 import { test, expect, type Page } from "@playwright/test";
 
+test("waived criteria show their reason and stay separate from passing checks", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 420 });
+  await page.goto("/sidebar.html");
+  await page.evaluate(() => {
+    const time = "2026-11-12T12:00:00Z";
+    const record = (
+      id: string,
+      kind: string,
+      title: string,
+      parentId: string | undefined,
+      state: string,
+      data: Record<string, unknown>,
+    ) => ({
+      id,
+      kind,
+      title,
+      parentId,
+      state,
+      data,
+      revision: 1,
+      createdAt: time,
+      updatedAt: time,
+    });
+    window.postMessage(
+      {
+        type: "restore",
+        dashboard: {
+          root: "C:/Projects/Checkout",
+          projectId: "demo",
+          sequence: 8,
+          entities: [
+            record(
+              "REQ-demo",
+              "request",
+              "Make checkout reliable",
+              undefined,
+              "active",
+              {
+                description: "Keep the implementation traceable.",
+              },
+            ),
+            record(
+              "MS-demo",
+              "milestone",
+              "Reliable payment processing",
+              "REQ-demo",
+              "active",
+              {},
+            ),
+            record(
+              "SPEC-demo",
+              "spec",
+              "Retry temporary payment failures",
+              "MS-demo",
+              "completed_with_waivers",
+              {
+                contract: "contract-v1",
+                generation: 0,
+                criteria: [
+                  { id: "AC-1", text: "Run the licensed payment fixture." },
+                ],
+              },
+            ),
+            record("WVR-demo", "waiver", "Waive AC-1", "SPEC-demo", "waived", {
+              criterionId: "AC-1",
+              contract: "contract-v1",
+              generation: 0,
+              reason:
+                "The licensed fixture is not available in this workspace.",
+            }),
+          ],
+          events: [],
+          connections: [],
+          recipes: [],
+          semantic: { ready: false, model: "", detail: "" },
+        },
+      },
+      "*",
+    );
+  });
+  await page.getByRole("button", { name: "Requests", exact: true }).click();
+  const milestone = page.locator('details.milestone[data-milestone="MS-demo"]');
+  if (
+    !(await milestone.evaluate(
+      (element) => (element as HTMLDetailsElement).open,
+    ))
+  )
+    await milestone.locator("summary").click();
+  await expect(
+    page.locator(".request-inspector #detail-SPEC-demo"),
+  ).toHaveCount(1);
+  const status = page.locator("#detail-SPEC-demo .evidence-count");
+  await expect(status).toContainText("0 / 1");
+  await expect(status).toContainText("1 waived");
+  const criterion = page.locator(
+    "#detail-SPEC-demo .criterion-checklist li.waived",
+  );
+  await expect(criterion).toContainText(
+    "Waived: The licensed fixture is not available in this workspace.",
+  );
+  await expect(criterion).not.toContainText("Evidence pending");
+});
+
 async function shellFits(page: Page, height: number) {
-  const footer = (await page.locator("footer").boundingBox())!;
+  const footerElement = page.locator("footer");
+  await expect(footerElement).toBeVisible();
+  const footer = await footerElement.boundingBox();
+  expect(footer).not.toBeNull();
+  if (!footer) return;
   expect(footer.y + footer.height).toBeCloseTo(height, 0);
   expect(footer.height).toBeLessThan(44);
   expect(

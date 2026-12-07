@@ -240,7 +240,7 @@ export class WorkspaceProjects {
     };
   }
 
-  branch(raw: Record<string, unknown>, actor: Actor): Entity {
+  async branch(raw: Record<string, unknown>, actor: Actor): Promise<Entity> {
     const context = this.context(String(raw.workspaceId ?? ""));
     const group = z
       .object({
@@ -282,7 +282,7 @@ export class WorkspaceProjects {
         "INVALID_ARGUMENT",
         "A coordinated branch must be created explicitly.",
       );
-    return this.app.workflow.request(request, actor, group);
+    return this.app.createRequestRecord(request, actor, group);
   }
 
   async create(
@@ -325,7 +325,7 @@ export class WorkspaceProjects {
       };
       try {
         const raw = { workspaceId: context.workspaceId, group, request };
-        if (id === this.project.id) this.branch(raw, actor);
+        if (id === this.project.id) await this.branch(raw, actor);
         else
           await this.callPeer(
             context.projects.find((p) => p.id === id)!,

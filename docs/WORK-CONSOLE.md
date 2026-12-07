@@ -30,7 +30,7 @@ During an outage, the view identifies the retained dashboard as the last receive
 
 A request timeout is reported as `REQUEST_TIMEOUT`, separately from an unreachable service. Ordinary tool RPC calls use a 120-second budget, matching the native bridge; release operations retain their separate five-minute budget. A source query that exceeds its budget does not itself establish that the service is down. An independent regression reproduced a cold source query exceeding the previous 30-second default under concurrent load.
 
-`contextory.checks` supports up to 256 recipes. Invalid changes preserve the connection and the service's last valid recipe list, and show **Fix check settings**. A fresh service has no valid recipes until configuration succeeds. Increasing this list does not execute any checks.
+`contextory.checks` supports up to 256 recipes. Each recipe needs a unique ID, non-empty name and executable, and an array of string arguments; optional `timeoutMs` ranges from 1,000 to 1,800,000 milliseconds. Invalid changes preserve the connection and last valid recipe list. Use **Auto-fix safe issues** in the sidebar or run **Contextory: Auto-fix Check Settings**. The routine repairs only unambiguous metadata and structure; it leaves missing executables and other ambiguous command values for manual review, and does not execute checks.
 
 Local logs behind this change included the 33-versus-30 recipe error and Windows `EPERM` while replacing private service descriptors. Descriptor replacement already retries transient Windows locks without deleting the previous file; automatic recovery now also covers a failed startup.
 

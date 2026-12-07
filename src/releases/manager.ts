@@ -1,10 +1,10 @@
-import { writeFile, open, readFile, unlink } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { ContextoryError, type Actor, type Entity } from "../contracts/model";
 import type { Input } from "../contracts/tools";
 import { Ledger, digest } from "../storage/ledger";
 import { ReleaseGit, type GitCommit, redactGit } from "./git";
+import { withRepositoryGitLock } from "../git/lock";
 import {
   releaseConfig,
   releasePath,
@@ -1034,37 +1034,6 @@ export class ReleaseManager {
     );
   }
   private async lock<T>(fn: () => Promise<T>) {
-    await this.git.assertRoot();
-    const gitDir = resolve(
-      this.ledger.root,
-      await this.git.run(["rev-parse", "--git-common-dir"]),
-    );
-    const path = join(gitDir, "contextory-release.lock");
-    try {
-      const old = JSON.parse(await readFile(path, "utf8")) as { pid: number };
-      if (!Number.isInteger(old.pid) || old.pid <= 0)
-        fail("RELEASE_BUSY", "An unrecognized repository release lock exists.");
-      try {
-        process.kill(old.pid, 0);
-        fail(
-          "RELEASE_BUSY",
-          "Another Contextory release operation owns this repository.",
-        );
-      } catch (e) {
-        if ((e as NodeJS.ErrnoException).code !== "ESRCH") throw e;
-      }
-      await unlink(path);
-    } catch (e) {
-      if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
-    }
-    const handle = await open(path, "wx", 0o600);
-    try {
-      await handle.writeFile(JSON.stringify({ pid: process.pid }));
-      await handle.close();
-      return await fn();
-    } finally {
-      await handle.close().catch(() => {});
-      await unlink(path);
-    }
+    return withRepositoryGitLock(this.git, fn);
   }
 }

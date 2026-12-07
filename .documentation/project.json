@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "8ddbfa0a63baff7b567e124b8e7e8186a18fcbd96f05555aa6f405cb98e2d432"
+    "reviewedSourceFingerprint": "a4407b0f1d3cec9636fed7a1922806cadaed3e16541a66e9a2aa522fde2c352a"
   },
   "features": [
     {
@@ -341,6 +341,103 @@
         "contributing",
         "validation"
       ]
+    },
+    {
+      "id": "check-recipe-repair",
+      "name": {
+        "en": "Diagnose and safely repair check recipes",
+        "pt-BR": "Diagnosticar e corrigir receitas de verifica??o com seguran?a"
+      },
+      "sources": [
+        {
+          "path": "src/verification/recipe-validation.ts"
+        },
+        {
+          "path": "src/extension.ts"
+        },
+        {
+          "path": "src/webview/main.ts"
+        },
+        {
+          "path": "src/contracts/tools.ts"
+        },
+        {
+          "path": "package.json"
+        },
+        {
+          "path": "tests/core/recipe-validation.test.ts"
+        },
+        {
+          "path": "tests/integration/recipe-configuration.test.ts"
+        },
+        {
+          "path": "tests/ui/sidebar.spec.ts"
+        }
+      ],
+      "pages": [
+        "quickstart",
+        "user-guide",
+        "troubleshooting",
+        "validation"
+      ]
+    },
+    {
+      "id": "git-workflow",
+      "name": {
+        "en": "Govern request, milestone and spec Git history",
+        "pt-BR": "Governar o hist?rico Git de pedidos, marcos e especifica??es"
+      },
+      "sources": [
+        {
+          "path": "src/git/request-workflow.ts"
+        },
+        {
+          "path": "src/core/workflow.ts"
+        },
+        {
+          "path": "src/contracts/tools.ts"
+        },
+        {
+          "path": "tests/integration/request-git.test.ts"
+        }
+      ],
+      "pages": [
+        "releases",
+        "api",
+        "validation"
+      ]
+    },
+    {
+      "id": "criterion-waivers",
+      "name": {
+        "en": "Record unavailable criteria without calling them passed",
+        "pt-BR": "Registrar crit?rios indispon?veis sem trat?-los como aprovados"
+      },
+      "sources": [
+        {
+          "path": "src/core/workflow.ts"
+        },
+        {
+          "path": "src/contracts/model.ts"
+        },
+        {
+          "path": "src/contracts/tools.ts"
+        },
+        {
+          "path": "src/core/report.ts"
+        },
+        {
+          "path": "tests/core/workflow.test.ts"
+        },
+        {
+          "path": "tests/core/progress.test.ts"
+        }
+      ],
+      "pages": [
+        "api",
+        "knowledge",
+        "validation"
+      ]
     }
   ],
   "externalCoverage": [],
@@ -401,8 +498,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Este guia descreve o Contextory 0.12.0, uma prévia qualificada no Windows com pastas locais confiáveis no VS Code e IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
-                "en": "This guide describes Contextory 0.12.0, a preview qualified on Windows with trusted local folders in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
+                "pt-BR": "Este guia descreve o Contextory 0.13.0, uma prévia qualificada no Windows com pastas locais confiáveis no VS Code e IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
+                "en": "This guide describes Contextory 0.13.0, a preview qualified on Windows with trusted local folders in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
               }
             },
             {
@@ -692,8 +789,8 @@
               "type": "steps",
               "items": [
                 {
-                  "en": "Download contextory-workspace-0.12.0.vsix and its .sha256 from the v0.12.0 GitHub release.",
-                  "pt-BR": "Baixe contextory-workspace-0.12.0.vsix e seu .sha256 na release v0.12.0 do GitHub."
+                  "en": "Download contextory-workspace-0.13.0.vsix and its .sha256 from the v0.13.0 GitHub release.",
+                  "pt-BR": "Baixe contextory-workspace-0.13.0.vsix e seu .sha256 na release v0.13.0 do GitHub."
                 },
                 {
                   "en": "Compare the package SHA-256 with the accompanying checksum.",
@@ -711,10 +808,10 @@
             },
             {
               "type": "link",
-              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.12.0",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.13.0",
               "text": {
-                "en": "Download version 0.12.0",
-                "pt-BR": "Baixar a versão 0.12.0"
+                "en": "Download version 0.13.0",
+                "pt-BR": "Baixar a versão 0.13.0"
               }
             },
             {
@@ -724,7 +821,7 @@
                 "en": "Verify and install the release package",
                 "pt-BR": "Verificar e instalar o pacote da release"
               },
-              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.12.0.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.12.0.sha256\ncode --install-extension .\\contextory-workspace-0.12.0.vsix"
+              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.13.0.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.13.0.sha256\ncode --install-extension .\\contextory-workspace-0.13.0.vsix"
             },
             {
               "type": "paragraph",
@@ -817,6 +914,30 @@
         },
         {
           "path": "scripts/verify-background-startup.mjs"
+        },
+        {
+          "path": "src/verification/recipe-validation.ts"
+        },
+        {
+          "path": "src/webview/main.ts"
+        },
+        {
+          "path": "src/contracts/tools.ts"
+        },
+        {
+          "path": "package.nls.json"
+        },
+        {
+          "path": "package.nls.pt-br.json"
+        },
+        {
+          "path": "src/i18n/pt-BR.json"
+        },
+        {
+          "path": "tests/core/recipe-validation.test.ts"
+        },
+        {
+          "path": "tests/ui/sidebar.spec.ts"
         }
       ],
       "sections": [
@@ -895,8 +1016,15 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "As receitas executam código confiável do workspace com executável e lista de argumentos. As chamadas MCP selecionam a receita pelo ID e não fornecem comandos de shell arbitrários.",
-                "en": "Recipes execute trusted workspace code with an executable and argument array. MCP calls select the recipe by ID and do not supply arbitrary shell commands."
+                "en": "Every recipe needs a unique id (1?100 letters, numbers, underscores or hyphens), a non-empty name and executable, and an args array containing strings. Optional timeoutMs is an integer from 1000 to 1800000 milliseconds (1?1800 seconds); a recipe can contain at most 100 arguments.",
+                "pt-BR": "Cada receita precisa de um id ?nico (1?100 letras, n?meros, sublinhados ou h?fens), um nome e execut?vel n?o vazios e um array args com strings. O timeoutMs opcional ? um inteiro de 1000 a 1800000 milissegundos (1?1800 segundos); cada receita pode ter at? 100 argumentos."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "If contextory.checks is invalid, the sidebar offers Auto-fix safe issues and Review settings. Contextory: Auto-fix Check Settings is also available in the Command Palette. It repairs only unambiguous structure and metadata; missing executables, malformed commands and unknown fields stay visible for manual review.",
+                "pt-BR": "Se contextory.checks estiver inv?lido, a barra lateral oferece Auto-fix safe issues e Review settings. Contextory: Corrigir configura??es de verifica??es tamb?m aparece na Command Palette. A corre??o altera apenas estrutura e metadados sem ambiguidade; execut?veis ausentes, comandos malformados e campos desconhecidos permanecem para revis?o manual."
               }
             }
           ]
@@ -1552,6 +1680,21 @@
         },
         {
           "path": "tests/ui/i18n.spec.ts"
+        },
+        {
+          "path": "src/verification/recipe-validation.ts"
+        },
+        {
+          "path": "src/contracts/tools.ts"
+        },
+        {
+          "path": "package.json"
+        },
+        {
+          "path": "tests/core/recipe-validation.test.ts"
+        },
+        {
+          "path": "tests/ui/sidebar.spec.ts"
         }
       ],
       "sections": [
@@ -1668,8 +1811,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Configure até 256 receitas. Configurações inválidas mostram Fix check settings e preservam a conexão e a última lista válida. Um serviço novo não possui receitas válidas até uma configuração bem-sucedida.",
-                "en": "Configure up to 256 recipes. Invalid settings show Fix check settings while keeping the service connection and last valid recipe list. A fresh service has no valid recipes until configuration succeeds."
+                "en": "Configure up to 256 recipes. Invalid settings keep the service connection and its last valid recipe list. Choose Auto-fix safe issues in the sidebar alert or run Contextory: Auto-fix Check Settings. The routine can wrap one recipe object in an array, generate missing or duplicate IDs, derive a blank name, add a missing args array and convert an unambiguous timeout value in seconds to timeoutMs. It never invents an executable, changes supplied arguments, deletes recipes or runs checks. Remaining issues stay available through Review settings.",
+                "pt-BR": "Configure at? 256 receitas. Configura??es inv?lidas preservam a conex?o do servi?o e sua ?ltima lista v?lida. Escolha Auto-fix safe issues no alerta da barra lateral ou execute Contextory: Corrigir configura??es de verifica??es. A rotina pode envolver um objeto de receita em um array, gerar IDs ausentes ou duplicados, derivar um nome em branco, adicionar um array args ausente e converter um timeout inequ?voco em segundos para timeoutMs. Ela nunca inventa execut?vel, altera argumentos informados, apaga receitas ou executa verifica??es. Problemas restantes continuam dispon?veis em Review settings."
               }
             }
           ]
@@ -2834,10 +2977,10 @@
             },
             {
               "type": "link",
-              "href": "release-v0-12-0",
+              "href": "release-v0-13-0",
               "text": {
-                "en": "Read the 0.12.0 release notes",
-                "pt-BR": "Leia as notas da versão 0.12.0"
+                "en": "Read the 0.13.0 release notes",
+                "pt-BR": "Leia as notas da vers?o 0.13.0"
               }
             }
           ]
@@ -3802,8 +3945,8 @@
                     "en": "[]"
                   },
                   {
-                    "pt-BR": "Até 256 receitas nomeadas com executável/argumentos; mudanças inválidas preservam a conexão e a última lista válida",
-                    "en": "Up to 256 named executable/argument-array recipes; invalid changes retain the connection and last valid list"
+                    "en": "Up to 256 recipes. Each needs a unique id, non-empty name/executable and string-array args; optional timeoutMs is 1000?1800000 ms. Invalid changes retain the connection and last valid list.",
+                    "pt-BR": "At? 256 receitas. Cada uma precisa de id ?nico, name/executable n?o vazios e args em array de strings; timeoutMs opcional entre 1000?1800000 ms. Altera??es inv?lidas preservam a conex?o e a ?ltima lista v?lida."
                   }
                 ]
               ]
@@ -3820,8 +3963,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Use a Command Palette para configurar/recuperar conexões, explorar arquitetura/fluxo, indexar, preparar busca semântica, exportar relatórios e MCP genérico. IDs/títulos exatos e valores padrão são declarados em package.json; confira-os ao adaptar automações para versões novas.",
-                "en": "Use the Command Palette for connection setup/recovery, architecture, flow, indexing, semantic preparation, reports and generic MCP export. The exact command IDs/titles and configuration defaults are declared in package.json; inspect them when adapting automation to a newer version."
+                "en": "Use the Command Palette for connection setup/recovery, safe check-setting repairs, architecture, flow, indexing, semantic preparation, reports and generic MCP export. The exact command IDs/titles and configuration defaults are declared in package.json; inspect them when adapting automation to a newer version.",
+                "pt-BR": "Use a Command Palette para configurar/recuperar conex?es, corrigir configura??es de verifica??es com seguran?a, explorar arquitetura/fluxo, indexar, preparar busca sem?ntica, exportar relat?rios e MCP gen?rico. IDs/t?tulos exatos e valores padr?o s?o declarados em package.json; confira-os ao adaptar automa??es para vers?es novas."
               }
             },
             {
@@ -4154,6 +4297,18 @@
         },
         {
           "path": "tests/integration/catalog.test.ts"
+        },
+        {
+          "path": "src/verification/recipe-validation.ts"
+        },
+        {
+          "path": "src/webview/main.ts"
+        },
+        {
+          "path": "tests/core/recipe-validation.test.ts"
+        },
+        {
+          "path": "tests/ui/sidebar.spec.ts"
         }
       ],
       "sections": [
@@ -4283,8 +4438,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Para o antigo erro Configure at most 30 check recipes, atualize para 0.8.0: até 256 receitas são aceitas. Corrija IDs duplicados ou receitas inválidas em Fix check settings. Erros de configuração preservam o serviço e suas últimas receitas válidas.",
-                "en": "For the former Configure at most 30 check recipes error, upgrade to 0.8.0: up to 256 recipes are supported. Fix duplicate IDs or malformed recipes through Fix check settings. Configuration errors retain the service and its last valid recipes."
+                "en": "For invalid contextory.checks, use Auto-fix safe issues in the sidebar or run Contextory: Auto-fix Check Settings. The routine applies deterministic repairs only; review the displayed remaining issues and use Review settings for missing executables, malformed commands or unsupported fields. The connection and last valid recipes stay available while invalid settings are corrected.",
+                "pt-BR": "Para contextory.checks inv?lido, escolha Auto-fix safe issues na barra lateral ou execute Contextory: Corrigir configura??es de verifica??es. A rotina aplica somente corre??es determin?sticas; revise os problemas exibidos e use Review settings para execut?veis ausentes, comandos malformados ou campos n?o suportados. A conex?o e as ?ltimas receitas v?lidas permanecem dispon?veis enquanto a configura??o ? corrigida."
               }
             },
             {
@@ -4940,6 +5095,21 @@
         },
         {
           "path": "tests/host/smoke.cjs"
+        },
+        {
+          "path": "src/verification/recipe-validation.ts"
+        },
+        {
+          "path": "tests/core/recipe-validation.test.ts"
+        },
+        {
+          "path": "tests/ui/sidebar.spec.ts"
+        },
+        {
+          "path": "src/git/request-workflow.ts"
+        },
+        {
+          "path": "tests/integration/request-git.test.ts"
         }
       ],
       "sections": [
@@ -5114,15 +5284,15 @@
         {
           "id": "current-version",
           "title": {
-            "en": "Current documented version: 0.12.0",
-            "pt-BR": "Versão documentada atual: 0.12.0"
+            "en": "Current documented version: 0.13.0",
+            "pt-BR": "Vers?o documentada atual: 0.13.0"
           },
           "blocks": [
             {
               "type": "paragraph",
               "text": {
-                "en": "Version 0.12.0 adds compatible native approval questions in Claude Code, keeps free-text feedback in a revision loop on the same pending proposal, scopes enforcement to its owner agent, and retains the Approvals UI fallback for unsupported clients. The optional project-scoped agent auto-approval switch is off by default and records policy decisions separately from human approval. Earlier release pages remain preserved below.",
-                "pt-BR": "A versão 0.12.0 adiciona perguntas nativas de aprovação no Claude Code, mantém comentários em texto livre em um ciclo de revisão na mesma proposta pendente, limita o bloqueio ao agente responsável e preserva a interface de Aprovações como alternativa para clientes incompatíveis. A opção de aprovação automática por agente e projeto fica desativada por padrão e registra decisões da política separadamente das aprovações humanas. As versões anteriores permanecem preservadas abaixo."
+                "en": "Version 0.13.0 adds actionable check-recipe validation and a user-invoked safe repair command, request/milestone Git synchronization with readiness-gated merges, audited criterion waivers and truthful cancellation reporting. Approval continuation retains exact-session safeguards and the Approvals UI fallback. Earlier release pages remain preserved below.",
+                "pt-BR": "A vers?o 0.13.0 adiciona valida??o acion?vel de receitas de verifica??o e corre??o segura iniciada pelo usu?rio, sincroniza??o Git de pedidos/marcos com integra??o protegida por prontid?o, dispensas audit?veis de crit?rios e relat?rios de cancelamento fi?is. A continua??o ap?s aprova??o preserva as prote??es de sess?o exata e a interface de Aprova??es como alternativa. As vers?es anteriores permanecem preservadas abaixo."
               }
             },
             {
@@ -5135,10 +5305,10 @@
             },
             {
               "type": "link",
-              "href": "release-v0-12-0",
+              "href": "release-v0-13-0",
               "text": {
-                "en": "Read the 0.12.0 release notes",
-                "pt-BR": "Leia as notas da versão 0.12.0"
+                "en": "Read the 0.13.0 release notes",
+                "pt-BR": "Leia as notas da vers?o 0.13.0"
               }
             }
           ]
@@ -5227,8 +5397,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "O Contextory 0.11.0 define 39 ferramentas. Os schemas Zod a seguir foram extraídos pelo analisador TypeScript do código salvo sem executar a aplicação. Eles preservam obrigatoriedade, opcionais, padrões e intervalos. tools/list do MCP em execução é autoritativo para a versão instalada. contextory_catalog_review é exclusivo da interface humana mesmo quando seu contrato está visível.",
-                "en": "Contextory 0.12.0 defines 39 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
+                "pt-BR": "O Contextory 0.13.0 define 41 ferramentas. Os schemas Zod a seguir foram extra?dos pelo analisador TypeScript do c?digo salvo sem executar a aplica??o. Eles preservam obrigatoriedade, opcionais, padr?es e intervalos. tools/list do MCP em execu??o ? autoritativo para a vers?o instalada. contextory_catalog_review ? exclusivo da interface humana mesmo quando seu contrato est? vis?vel.",
+                "en": "Contextory 0.13.0 defines 41 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
               }
             },
             {
@@ -5245,7 +5415,7 @@
                 "pt-BR": "Aliases compartilhados do schema",
                 "en": "Shared schema aliases"
               },
-              "code": "const id = z.string().min(1).max(160);\nconst text = z.string().min(1).max(12000);\nconst operationId = z.string().min(8).max(160);\nconst expectedRevision = z.number().int().positive().optional();\nconst source = z.object({\n  path: z.string().min(1).max(2000),\n  line: z.number().int().nonnegative().optional(),\n  character: z.number().int().nonnegative().optional(),\n  symbol: z.string().max(500).optional(),\n});\nconst lease = { specId: id, leaseId: id };\nconst category = z.enum([\"file\", \"rule\", \"feature\", \"ui\"]);\nexport const catalogContent = z\n  .object({\n    category,\n    title: z.string().trim().min(1).max(300),\n    description: text,\n    sources: z.array(source).min(1).max(30),\n    tests: z.array(source).max(30).default([]),\n    testGap: z.string().trim().min(1).max(2000).optional(),\n    ui: z\n      .object({\n        location: text,\n        element: text,\n        trigger: text,\n        behavior: text,\n        states: text,\n      })\n      .optional(),\n  })\n  .superRefine((p, ctx) => {\n    if (p.category === \"file\" && p.sources.length !== 1)\n      ctx.addIssue({\n        code: \"custom\",\n        message: \"A file entry describes exactly one source file.\",\n      });\n    if (p.category === \"ui\" && !p.ui)\n      ctx.addIssue({\n        code: \"custom\",\n        message:\n          \"UI contracts need location, element, trigger, behavior and states.\",\n      });\n    if (p.category !== \"file\" && !p.tests.length && !p.testGap)\n      ctx.addIssue({\n        code: \"custom\",\n        message: \"Behavior needs test links or an explicit testGap.\",\n      });\n  });\nconst limits = z\n  .object({\n    callDepth: z.number().int().min(0).max(12).optional(),\n    nodes: z.number().int().min(5).max(500).optional(),\n    edges: z.number().int().min(5).max(1000).optional(),\n    targetsPerCall: z.number().int().min(1).max(30).optional(),\n    timeoutMs: z.number().int().min(100).max(10000).optional(),\n  })\n  .optional();\n"
+              "code": "const id = z.string().min(1).max(160);\nconst text = z.string().min(1).max(12000);\nconst operationId = z.string().min(8).max(160);\nconst expectedRevision = z.number().int().positive().optional();\nconst source = z.object({\n  path: z.string().min(1).max(2000),\n  line: z.number().int().nonnegative().optional(),\n  character: z.number().int().nonnegative().optional(),\n  symbol: z.string().max(500).optional(),\n});\nconst lease = { specId: id, leaseId: id };\nconst category = z.enum([\"file\", \"rule\", \"feature\", \"ui\"]);\nexport const catalogContent = z\n  .object({\n    category,\n    title: z.string().trim().min(1).max(300),\n    description: text,\n    sources: z.array(source).min(1).max(30),\n    tests: z.array(source).max(30).default([]),\n    testGap: z.string().trim().min(1).max(2000).optional(),\n    ui: z\n      .object({\n        location: text,\n        element: text,\n        trigger: text,\n        behavior: text,\n        states: text,\n      })\n      .optional(),\n  })\n  .superRefine((p, ctx) => {\n    if (p.category === \"file\" && p.sources.length !== 1)\n      ctx.addIssue({\n        code: \"custom\",\n        message: \"A file entry describes exactly one source file.\",\n      });\n    if (p.category === \"ui\" && !p.ui)\n      ctx.addIssue({\n        code: \"custom\",\n        message:\n          \"UI contracts need location, element, trigger, behavior and states.\",\n      });\n    if (p.category !== \"file\" && !p.tests.length && !p.testGap)\n      ctx.addIssue({\n        code: \"custom\",\n        message: \"Behavior needs test links or an explicit testGap.\",\n      });\n  });\nconst limits = z\n  .object({\n    callDepth: z.number().int().min(0).max(12).optional(),\n    nodes: z.number().int().min(5).max(500).optional(),\n    edges: z.number().int().min(5).max(1000).optional(),\n    targetsPerCall: z.number().int().min(1).max(30).optional(),\n    timeoutMs: z.number().int().min(100).max(10000).optional(),\n  })\n  .optional();"
             }
           ]
         },
@@ -5291,8 +5461,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:129",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:129"
+                "en": "Input schema ? src/contracts/tools.ts:129",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:129"
               },
               "code": "z.object({\n      operationId,\n      provider: z.enum([\"codex\", \"claude\", \"bob\"]),\n    })"
             }
@@ -5316,8 +5486,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:137",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:137"
+                "en": "Input schema ? src/contracts/tools.ts:137",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:137"
               },
               "code": "z.object({ groupId: id.optional() })"
             }
@@ -5341,8 +5511,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:142",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:142"
+                "en": "Input schema ? src/contracts/tools.ts:142",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:142"
               },
               "code": "z.object({\n      operationId,\n      projectIds: z.array(id).min(2).max(16),\n      title: z.string().trim().min(1).max(300),\n      description: text,\n    })"
             }
@@ -5366,8 +5536,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:152",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:152"
+                "en": "Input schema ? src/contracts/tools.ts:152",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:152"
               },
               "code": "z.object({\n      releaseId: id.optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
             }
@@ -5391,8 +5561,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:161",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:161"
+                "en": "Input schema ? src/contracts/tools.ts:161",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:161"
               },
               "code": "z.object({\n      operationId,\n      bump: z.enum([\"auto\", \"patch\", \"minor\", \"major\"]).default(\"auto\"),\n      version: z.string().max(100).optional(),\n    })"
             }
@@ -5416,8 +5586,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:170",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:170"
+                "en": "Input schema ? src/contracts/tools.ts:170",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:170"
               },
               "code": "z.object({\n      operationId,\n      id,\n      expectedRevision: z.number().int().positive(),\n      action: z.enum([\"apply\", \"publish\", \"recover\", \"cancel\"]),\n    })"
             }
@@ -5441,8 +5611,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:180",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:180"
+                "en": "Input schema ? src/contracts/tools.ts:180",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:180"
               },
               "code": "z.object({\n      section: z\n        .enum([\n          \"overview\",\n          \"records\",\n          \"revisions\",\n          \"history\",\n          \"relationships\",\n          \"code_files\",\n          \"code_nodes\",\n          \"code_edges\",\n          \"code_imports\",\n          \"jobs\",\n          \"usage\",\n          \"artifacts\",\n        ])\n        .default(\"overview\"),\n      entityId: id.optional(),\n      artifact: z.string().min(1).max(200).optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
             }
@@ -5466,8 +5636,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:206",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:206"
+                "en": "Input schema ? src/contracts/tools.ts:206",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:206"
               },
               "code": "z.object({\n      category: category.optional(),\n      path: z.string().max(2000).optional(),\n      query: z.string().max(4000).optional(),\n      inventory: z.boolean().default(false),\n      pendingOnly: z.boolean().default(false),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
             }
@@ -5491,8 +5661,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:219",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:219"
+                "en": "Input schema ? src/contracts/tools.ts:219",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:219"
               },
               "code": "z.object({\n      operationId,\n      ...lease,\n      action: z.enum([\"create\", \"revise\", \"retire\"]),\n      id: id.optional(),\n      expectedRevision,\n      content: catalogContent.optional(),\n      reason: text.trim().min(1),\n      migrationId: id.optional(),\n      compatibility: z\n        .enum([\"preserved\", \"changed\", \"conflicting\", \"unknown\"])\n        .default(\"unknown\"),\n      impact: z\n        .enum([\"implementation\", \"process\", \"outcome\", \"unknown\"])\n        .default(\"unknown\"),\n      autoApprove: z.boolean().default(false),\n      decisionIds: z.array(id).max(30).default([]),\n      explanation: z\n        .object({\n          change: text.trim().min(1),\n          approvalReason: text.trim().min(1),\n          behavior: text.trim().min(1),\n        })\n        .optional(),\n    })"
             }
@@ -5516,8 +5686,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:248",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:248"
+                "en": "Input schema ? src/contracts/tools.ts:248",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:248"
               },
               "code": "z\n      .object({\n        operationId,\n        id,\n        expectedRevision: z.number().int().positive(),\n        action: z.enum([\"approve\", \"reject\", \"feedback\", \"refresh\"]),\n        reason: z.string().max(12000).trim().default(\"\"),\n      })\n      .refine((p) => p.action !== \"feedback\" || p.reason.length > 0, {\n        message: \"Describe the update you want the agent to make.\",\n        path: [\"reason\"],\n      })"
             }
@@ -5541,8 +5711,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:264",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:264"
+                "en": "Input schema ? src/contracts/tools.ts:264",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:264"
               },
               "code": "z.object({\n      operationId,\n      ...lease,\n      migrationId: id.optional(),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
             }
@@ -5566,8 +5736,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:274",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:274"
+                "en": "Input schema ? src/contracts/tools.ts:274",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:274"
               },
               "code": "z.object({ specId: id.optional() })"
             },
@@ -5598,8 +5768,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:279",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:279"
+                "en": "Input schema ? src/contracts/tools.ts:279",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:279"
               },
               "code": "z.object({\n      id,\n      revision: z.number().int().positive().optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
             }
@@ -5623,8 +5793,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:289",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:289"
+                "en": "Input schema ? src/contracts/tools.ts:289",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:289"
               },
               "code": "z.object({\n      entityId: id.optional(),\n      before: z.number().int().positive().optional(),\n      limit: z.number().int().min(1).max(100).default(40),\n    })"
             }
@@ -5648,10 +5818,10 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:298",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:298"
+                "en": "Input schema ? src/contracts/tools.ts:298",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:298"
               },
-              "code": "z.object({\n      operationId,\n      action: z.enum([\"create\", \"revise\"]),\n      id: id.optional(),\n      expectedRevision,\n      title: z.string().min(1).max(300),\n      description: text,\n      reason: text.optional(),\n    })"
+              "code": "z\n      .object({\n        operationId,\n        action: z.enum([\"create\", \"revise\", \"cancel\"]),\n        id: id.optional(),\n        expectedRevision,\n        title: z.string().min(1).max(300).optional(),\n        description: text.optional(),\n        reason: text.optional(),\n      })\n      .superRefine((p, ctx) => {\n        if (p.action !== \"cancel\" && (!p.title || !p.description))\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Create and revise need a title and description.\",\n          });\n        if (p.action !== \"create\" && (!p.id || !p.expectedRevision))\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Revision and cancellation need id and expectedRevision.\",\n          });\n        if (p.action !== \"create\" && !p.reason)\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Revision and cancellation need an audit reason.\",\n          });\n      })"
             }
           ]
         },
@@ -5673,10 +5843,60 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:311",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:311"
+                "en": "Input schema ? src/contracts/tools.ts:329",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:329"
               },
               "code": "z.object({\n      operationId,\n      action: z.enum([\n        \"milestone\",\n        \"create\",\n        \"revise\",\n        \"reopen\",\n        \"complete\",\n        \"block\",\n        \"cancel\",\n      ]),\n      id: id.optional(),\n      parentId: id.optional(),\n      expectedRevision,\n      title: z.string().min(1).max(300).optional(),\n      description: text.optional(),\n      criteria: z.array(z.string().min(1).max(2000)).min(1).max(50).optional(),\n      paths: z.array(z.string().max(2000)).max(100).optional(),\n      dependencies: z.array(id).max(50).optional(),\n      reason: text.optional(),\n    })"
+            }
+          ]
+        },
+        {
+          "id": "contextory-criterion-waive",
+          "title": {
+            "en": "Waive a criterion",
+            "pt-BR": "Dispensar um crit?rio"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Create or revoke an auditable waiver under the active spec lease. A waiver is not passing evidence and is only for a requirement that cannot be met or checked with available inputs.",
+                "pt-BR": "Cria ou revoga uma dispensa audit?vel sob o lease ativo da especifica??o. Uma dispensa n?o ? evid?ncia aprovada e s? serve para um requisito que n?o pode ser atendido ou verificado com os dados dispon?veis."
+              }
+            },
+            {
+              "type": "code",
+              "language": "typescript",
+              "caption": {
+                "en": "Input schema ? src/contracts/tools.ts:354",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:354"
+              },
+              "code": "z\n      .object({\n        operationId,\n        ...lease,\n        action: z.enum([\"waive\", \"revoke\"]).default(\"waive\"),\n        criterionId: id,\n        waiverId: id.optional(),\n        reason: text,\n        approvalId: id.optional(),\n      })\n      .superRefine((p, ctx) => {\n        if (p.action === \"revoke\" && !p.waiverId)\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Revoking a waiver needs its waiverId.\",\n            path: [\"waiverId\"],\n          });\n        if (p.action === \"waive\" && p.waiverId)\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Create a new waiver without waiverId.\",\n            path: [\"waiverId\"],\n          });\n      })"
+            }
+          ]
+        },
+        {
+          "id": "contextory-git-change",
+          "title": {
+            "en": "Synchronize tracked-work branches",
+            "pt-BR": "Sincronizar branches de trabalho rastreado"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Read or synchronize request/milestone branches, record exact-head agent readiness, or merge a verified branch. Remote pushes are exact fast-forwards; merges require completed children, a clean worktree and current readiness.",
+                "pt-BR": "L? ou sincroniza branches de pedidos/marcos, registra a prontid?o do agente para o HEAD exato ou integra um branch verificado. Pushes remotos usam fast-forward exato; merges exigem filhos conclu?dos, worktree limpo e prontid?o atual."
+              }
+            },
+            {
+              "type": "code",
+              "language": "typescript",
+              "caption": {
+                "en": "Input schema ? src/contracts/tools.ts:382",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:382"
+              },
+              "code": "z\n      .object({\n        operationId,\n        action: z.enum([\"status\", \"sync\", \"ready\", \"merge\"]),\n        targetId: id,\n        expectedRevision,\n        headSha: z\n          .string()\n          .regex(/^[a-f0-9]{40,64}$/)\n          .optional(),\n        ready: z.boolean().optional(),\n        summary: z.string().max(4000).trim().optional(),\n      })\n      .superRefine((p, ctx) => {\n        if (p.action === \"ready\") {\n          if (\n            !p.expectedRevision ||\n            !p.headSha ||\n            p.ready === undefined ||\n            !p.summary\n          )\n            ctx.addIssue({\n              code: \"custom\",\n              message:\n                \"Readiness needs expectedRevision, exact headSha, ready, and a summary.\",\n            });\n        }\n        if (p.action === \"merge\" && (!p.expectedRevision || !p.headSha))\n          ctx.addIssue({\n            code: \"custom\",\n            message:\n              \"Merge needs expectedRevision and the headSha that received readiness.\",\n          });\n      })"
             }
           ]
         },
@@ -5698,8 +5918,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:336",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:336"
+                "en": "Input schema ? src/contracts/tools.ts:420",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:420"
               },
               "code": "z.object({ operationId, nativeSessionId: id.optional() })"
             }
@@ -5723,8 +5943,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:341",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:341"
+                "en": "Input schema ? src/contracts/tools.ts:425",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:425"
               },
               "code": "z.object({\n      entityId: id.optional(),\n      provider: z.enum([\"codex\", \"claude\", \"bob\"]).optional(),\n      nativeSessionId: z.string().min(1).max(200).optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
             }
@@ -5748,8 +5968,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:352",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:352"
+                "en": "Input schema ? src/contracts/tools.ts:436",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:436"
               },
               "code": "z.object({\n      operationId,\n      specId: id,\n      expectedRevision,\n      action: z.enum([\"claim\", \"renew\", \"release\"]),\n      sessionId: id,\n      leaseId: id.optional(),\n    })"
             }
@@ -5773,8 +5993,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:364",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:364"
+                "en": "Input schema ? src/contracts/tools.ts:448",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:448"
               },
               "code": "z.object({\n      operationId,\n      ...lease,\n      id: id.optional(),\n      expectedRevision,\n      title: z.string().min(1).max(300),\n      observation: text,\n      impact: text,\n      resolution: text.optional(),\n      status: z.enum([\"open\", \"resolved\", \"deferred\"]),\n      blocking: z.boolean().default(true),\n      sources: z.array(source).max(30).default([]),\n    })"
             }
@@ -5798,8 +6018,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:381",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:381"
+                "en": "Input schema ? src/contracts/tools.ts:465",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:465"
               },
               "code": "z.object({\n      operationId,\n      ...lease,\n      title: z.string().min(1).max(300),\n      choice: text,\n      rationale: text,\n      alternatives: z.string().max(12000).default(\"None material\"),\n      consequences: text,\n      supersedes: id.optional(),\n      impact: z\n        .enum([\"implementation\", \"process\", \"outcome\", \"unknown\"])\n        .default(\"unknown\"),\n      approvalId: id.optional(),\n      sources: z.array(source).max(30).default([]),\n    })"
             }
@@ -5823,8 +6043,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:400",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:400"
+                "en": "Input schema ? src/contracts/tools.ts:484",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:484"
               },
               "code": "z.object({\n      operationId,\n      ...lease,\n      title: z.string().min(1).max(300),\n      detail: text,\n      criteria: z.array(id).min(1).max(50),\n      result: z.enum([\"passed\", \"failed\", \"not_run\"]),\n      command: z.string().max(4000).optional(),\n    })"
             }
@@ -5848,8 +6068,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:413",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:413"
+                "en": "Input schema ? src/contracts/tools.ts:497",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:497"
               },
               "code": "z.object({\n      operationId,\n      ...lease,\n      recipeId: id,\n      criteria: z.array(id).min(1).max(50),\n    })"
             }
@@ -5865,18 +6085,18 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Envia evidências e relatório persistente; ainda é necessária a ação complete separada.",
-                "en": "Submit criterion evidence and a durable report; a separate complete action is still required."
+                "pt-BR": "Associe cada crit?rio uma ?nica vez ? evid?ncia aprovada atual ou a uma dispensa ativa. Dispensa n?o ? evid?ncia aprovada; pedidos conclu?dos com dispensas permanecem identificados.",
+                "en": "Submit every criterion exactly once with current passing evidence or one active waiver. A waiver is not passing evidence; completing a request with waivers remains explicitly marked."
               }
             },
             {
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:423",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:423"
+                "en": "Input schema ? src/contracts/tools.ts:507",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:507"
               },
-              "code": "z.object({\n      operationId,\n      ...lease,\n      expectedRevision: z.number().int().positive(),\n      summary: text,\n      issuesSummary: text,\n      decisionsSummary: text,\n      limitations: text,\n      report: text,\n      changelog: z.string().min(1).max(2000),\n      catalog: z\n        .object({ recordIds: z.array(id).max(200), explanation: text })\n        .optional(),\n      criteria: z\n        .array(\n          z.object({\n            criterionId: id,\n            evidenceIds: z.array(id).min(1).max(30),\n          }),\n        )\n        .min(1)\n        .max(50),\n      commits: z\n        .array(z.string().regex(/^[a-f0-9]{40,64}$/))\n        .max(100)\n        .default([]),\n    })"
+              "code": "z.object({\n      operationId,\n      ...lease,\n      expectedRevision: z.number().int().positive(),\n      summary: text,\n      issuesSummary: text,\n      decisionsSummary: text,\n      limitations: text,\n      report: text,\n      changelog: z.string().min(1).max(2000),\n      catalog: z\n        .object({ recordIds: z.array(id).max(200), explanation: text })\n        .optional(),\n      criteria: z\n        .array(\n          z\n            .object({\n              criterionId: id,\n              evidenceIds: z.array(id).max(30).default([]),\n              waiverId: id.optional(),\n            })\n            .superRefine((p, ctx) => {\n              if (p.evidenceIds.length > 0 === Boolean(p.waiverId))\n                ctx.addIssue({\n                  code: \"custom\",\n                  message:\n                    \"Map a criterion to passing evidence or one waiver, exactly once.\",\n                });\n            }),\n        )\n        .min(1)\n        .max(50),\n      commits: z\n        .array(z.string().regex(/^[a-f0-9]{40,64}$/))\n        .max(100)\n        .default([]),\n    })"
             }
           ]
         },
@@ -5898,8 +6118,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:454",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:454"
+                "en": "Input schema ? src/contracts/tools.ts:548",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:548"
               },
               "code": "z.object({\n      codebaseId: id.optional(),\n      query: z.string().min(1).max(4000),\n      mode: z.enum([\"lexical\", \"semantic\", \"hybrid\"]).default(\"hybrid\"),\n      limit: z.number().int().min(1).max(20).default(5),\n    })"
             }
@@ -5923,8 +6143,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:464",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:464"
+                "en": "Input schema ? src/contracts/tools.ts:558",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:558"
               },
               "code": "z.object({\n      codebaseId: id.optional(),\n      query: z.string().min(1).max(4000),\n      paths: z.array(z.string().max(2000)).max(20).default([]),\n      specId: id.optional(),\n      budgetTokens: z.number().int().min(512).max(6000).default(3000),\n    })"
             }
@@ -5948,8 +6168,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:475",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:475"
+                "en": "Input schema ? src/contracts/tools.ts:569",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:569"
               },
               "code": "z.object({\n      codebaseId: id.optional(),\n      refresh: z.boolean().default(true),\n    })"
             }
@@ -5973,8 +6193,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:483",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:483"
+                "en": "Input schema ? src/contracts/tools.ts:577",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:577"
               },
               "code": "z.object({\n      codebaseId: id.optional(),\n      from: z.string().min(1).max(2500),\n      to: z.string().min(1).max(2500),\n      direction: z.enum([\"forward\", \"both\"]).default(\"both\"),\n      maxDepth: z.number().int().min(1).max(10).default(6),\n    })"
             }
@@ -5998,8 +6218,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:494",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:494"
+                "en": "Input schema ? src/contracts/tools.ts:588",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:588"
               },
               "code": "z.object({\n      codebaseId: id.optional(),\n      graphifyPath: z.string().min(1).max(2000).optional(),\n    })"
             }
@@ -6023,8 +6243,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:502",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:502"
+                "en": "Input schema ? src/contracts/tools.ts:596",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:596"
               },
               "code": "z.object({})"
             }
@@ -6048,8 +6268,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:507",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:507"
+                "en": "Input schema ? src/contracts/tools.ts:601",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:601"
               },
               "code": "z\n      .object({\n        operationId,\n        action: z.enum([\"add\", \"remove\"]),\n        root: z.string().min(1).max(2000).optional(),\n        name: z.string().trim().min(1).max(100).optional(),\n        codebaseId: id.optional(),\n      })\n      .refine(\n        (p) => (p.action === \"add\" ? Boolean(p.root) : Boolean(p.codebaseId)),\n        \"Add requires root; remove requires codebaseId.\",\n      )"
             }
@@ -6073,8 +6293,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:523",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:523"
+                "en": "Input schema ? src/contracts/tools.ts:617",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:617"
               },
               "code": "z.object({\n      operationId,\n      from: id,\n      to: id.optional(),\n      source: source.optional(),\n      kind: z.enum([\"implements\", \"resolves\", \"validated_by\", \"related_to\"]),\n      rationale: text,\n    })"
             }
@@ -6098,8 +6318,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:535",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:535"
+                "en": "Input schema ? src/contracts/tools.ts:629",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:629"
               },
               "code": "z.object({\n      codebaseId: id.optional(),\n      id: z.string().min(1).max(2500),\n      direction: z.enum([\"forward\", \"reverse\", \"both\"]).default(\"reverse\"),\n      depth: z.number().int().min(1).max(10).default(5),\n      limit: z.number().int().min(1).max(200).default(50),\n    })"
             }
@@ -6123,8 +6343,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:546",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:546"
+                "en": "Input schema ? src/contracts/tools.ts:640",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:640"
               },
               "code": "z.object({\n      codebaseId: id.optional(),\n      root: z.object({\n        path: z.string().min(1).max(2000),\n        position: z\n          .object({\n            line: z.number().int().nonnegative(),\n            character: z.number().int().nonnegative(),\n          })\n          .optional(),\n        symbol: z.string().max(500).optional(),\n        start: z.enum([\"cursor\", \"function\"]).optional(),\n      }),\n      view: z.enum([\"calls\", \"flow\"]).default(\"calls\"),\n      direction: z.enum([\"outgoing\", \"incoming\"]).default(\"outgoing\"),\n      limits,\n    })"
             }
@@ -6148,8 +6368,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:567",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:567"
+                "en": "Input schema ? src/contracts/tools.ts:661",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:661"
               },
               "code": "z.object({\n      codebaseId: id.optional(),\n      graphId: id,\n      snapshotId: id,\n      nodeId: id.optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(30),\n      limits,\n    })"
             }
@@ -6173,8 +6393,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:580",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:580"
+                "en": "Input schema ? src/contracts/tools.ts:674",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:674"
               },
               "code": "z.object({\n      format: z.enum([\"report\", \"changelog\", \"json\"]).default(\"report\"),\n      requestId: id,\n    })"
             }
@@ -6198,8 +6418,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:63",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:63"
+                "en": "Input schema ? src/contracts/tools.ts:63",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:63"
               },
               "code": "z.object({\n      section: z\n        .enum([\"overview\", \"sections\", \"guidance\", \"job\"])\n        .default(\"overview\"),\n      query: z.string().max(4000).default(\"\"),\n      path: z.string().max(2000).optional(),\n      recordId: id.optional(),\n      pageId: id.optional(),\n      sectionId: id.optional(),\n      resource: z.string().max(2000).optional(),\n      jobId: id.optional(),\n      locale: z.enum([\"en\", \"pt-BR\"]).default(\"en\"),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(10),\n    })"
             }
@@ -6223,8 +6443,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:82",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:82"
+                "en": "Input schema ? src/contracts/tools.ts:82",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:82"
               },
               "code": "z.object({\n      operationId,\n      action: z.enum([\n        \"map\",\n        \"init\",\n        \"validate\",\n        \"build\",\n        \"integrations\",\n        \"migrate\",\n        \"readme\",\n        \"pages_plan\",\n        \"pages_publish\",\n        \"pages_status\",\n      ]),\n      specId: id.optional(),\n      leaseId: id.optional(),\n      name: z.string().trim().min(1).max(300).optional(),\n      kind: z.enum([\"application\", \"library\", \"plugin\"]).optional(),\n      sourceRoots: z\n        .array(z.string().min(1).max(2000))\n        .min(1)\n        .max(30)\n        .optional(),\n      apply: z.boolean().default(false),\n      siteUrl: z.string().max(2000).optional(),\n      remote: z.string().max(300).optional(),\n      publish: z.boolean().default(false),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(1000).default(100),\n    })"
             }
@@ -6248,10 +6468,168 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:116",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:116"
+                "en": "Input schema ? src/contracts/tools.ts:116",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:116"
               },
               "code": "z.object({\n      operationId,\n      ...lease,\n      pageId: id,\n      sectionId: id,\n      corpusFingerprint: z.string().length(64),\n      recordIds: z.array(id).max(30),\n      reason: text,\n    })"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "release-v0-13-0",
+      "title": {
+        "en": "Release v0.13.0",
+        "pt-BR": "Release v0.13.0"
+      },
+      "sources": [
+        {
+          "path": "src/verification/recipe-validation.ts"
+        },
+        {
+          "path": "src/extension.ts"
+        },
+        {
+          "path": "src/webview/main.ts"
+        },
+        {
+          "path": "src/contracts/tools.ts"
+        },
+        {
+          "path": "src/core/workflow.ts"
+        },
+        {
+          "path": "src/core/report.ts"
+        },
+        {
+          "path": "src/git/request-workflow.ts"
+        },
+        {
+          "path": "src/releases/manager.ts"
+        },
+        {
+          "path": "tests/core/recipe-validation.test.ts"
+        },
+        {
+          "path": "tests/integration/recipe-configuration.test.ts"
+        },
+        {
+          "path": "tests/integration/request-git.test.ts"
+        },
+        {
+          "path": "tests/integration/approval-conversations.test.ts"
+        },
+        {
+          "path": "tests/integration/approval-policy.test.ts"
+        },
+        {
+          "path": "tests/ui/sidebar.spec.ts"
+        }
+      ],
+      "sections": [
+        {
+          "id": "check-recipe-repair",
+          "title": {
+            "en": "Diagnose and repair check settings",
+            "pt-BR": "Diagnosticar e corrigir configura??es de verifica??es"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Check recipe diagnostics identify each invalid entry and field while keeping the service connection and last valid recipe list. The sidebar and Command Palette offer user-invoked safe repair. It generates metadata only when unambiguous, preserves executable and supplied arguments, does not delete entries or run checks, and leaves uncertain command values for manual review.",
+                "pt-BR": "O diagn?stico de receitas identifica cada entrada e campo inv?lidos sem interromper a conex?o do servi?o nem descartar a ?ltima lista v?lida. A barra lateral e a Command Palette oferecem corre??o segura iniciada pelo usu?rio. Ela gera metadados somente quando s?o inequ?vocos, preserva execut?veis e argumentos informados, n?o apaga entradas nem executa verifica??es e deixa valores de comando incertos para revis?o manual."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "A valid recipe has a unique id, non-empty name and executable, an args array of strings, and an optional timeoutMs integer from 1000 to 1800000 milliseconds. Use Auto-fix safe issues or Review settings for remaining ambiguous values.",
+                "pt-BR": "Uma receita v?lida tem id ?nico, name e executable n?o vazios, args como array de strings e timeoutMs opcional inteiro entre 1000 e 1800000 milissegundos. Use Auto-fix safe issues ou Review settings para os valores amb?guos restantes."
+              }
+            }
+          ]
+        },
+        {
+          "id": "git-workflow",
+          "title": {
+            "en": "Track Git branches and verified merges",
+            "pt-BR": "Rastrear branches Git e merges verificados"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Requests and milestones receive recoverable branches. Each spec records an identifiable commit and exact parent; configured remotes receive only the intended ref and its exact SHA is verified. Merges require all children complete, a clean worktree and the agent's current readiness for the exact pushed head. The workflow never force-pushes or overwrites moved refs.",
+                "pt-BR": "Pedidos e marcos recebem branches recuper?veis. Cada especifica??o registra um commit identific?vel e seu parent exato; remotos configurados recebem somente a refer?ncia pretendida e seu SHA exato ? verificado. Merges exigem todos os filhos conclu?dos, worktree limpo e prontid?o atual do agente para o HEAD enviado. O fluxo nunca usa force-push nem sobrescreve refer?ncias movidas."
+              }
+            }
+          ]
+        },
+        {
+          "id": "waivers-and-cancellation",
+          "title": {
+            "en": "Record waivers and cancellation truthfully",
+            "pt-BR": "Registrar dispensas e cancelamentos com fidelidade"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "A criterion waiver records its reason, actor, time and source snapshot. Outcomes map each criterion once to current passing evidence or one active waiver; a waived requirement is never presented as passed. Cancelled work remains distinct from completed work in progress and reports.",
+                "pt-BR": "A dispensa de crit?rio registra motivo, agente, hor?rio e snapshot das fontes. Resultados associam cada crit?rio uma ?nica vez a evid?ncia aprovada atual ou a uma dispensa ativa; requisito dispensado nunca aparece como aprovado. Trabalho cancelado permanece distinto de trabalho conclu?do no progresso e nos relat?rios."
+              }
+            }
+          ]
+        },
+        {
+          "id": "approval-continuation",
+          "title": {
+            "en": "Keep approval continuation scoped to supported sessions",
+            "pt-BR": "Manter a continua??o da aprova??o limitada a sess?es suportadas"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Approval responses stay bound to the recorded project, provider, native session and owning agent. Disconnected, expired or unsupported sessions remain pending or use the Approvals UI recovery path. Integration tests cover exact-session isolation and continue hints; this qualification did not observe a live authenticated approval response from a native client.",
+                "pt-BR": "Respostas de aprova??o continuam vinculadas ao projeto, provedor, sess?o nativa e agente respons?vel registrados. Sess?es desconectadas, expiradas ou incompat?veis permanecem pendentes ou usam a recupera??o pela interface de Aprova??es. Testes de integra??o cobrem isolamento por sess?o exata e avisos de continua??o; esta qualifica??o n?o observou uma resposta autenticada de aprova??o ao vivo de um cliente nativo."
+              }
+            }
+          ]
+        },
+        {
+          "id": "install",
+          "title": {
+            "en": "Install and verify",
+            "pt-BR": "Instale e verifique"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Download contextory-workspace-0.13.0.vsix and its matching .sha256 from the v0.13.0 GitHub release.",
+                  "pt-BR": "Baixe contextory-workspace-0.13.0.vsix e seu .sha256 correspondente na release v0.13.0 do GitHub."
+                },
+                {
+                  "en": "Compare the package SHA-256 with the accompanying checksum.",
+                  "pt-BR": "Compare o SHA-256 do pacote com o checksum correspondente."
+                },
+                {
+                  "en": "Use Extensions > Install from VSIX, install the package, then reload the editor and native agent integrations when prompted.",
+                  "pt-BR": "Use Extensions > Install from VSIX, instale o pacote e recarregue o editor e as integra??es do agente nativo quando solicitado."
+                }
+              ]
+            },
+            {
+              "type": "link",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.13.0",
+              "text": {
+                "en": "Download the 0.13.0 release",
+                "pt-BR": "Baixe a release 0.13.0"
+              }
             }
           ]
         }

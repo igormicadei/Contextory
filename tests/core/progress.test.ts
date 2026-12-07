@@ -124,3 +124,67 @@ test("work progress separates independent, reported, stale and missing criterion
     "Blocked",
   );
 });
+
+test("waived criteria are visible as a separate completion state with their reason", () => {
+  const spec: Entity = {
+    id: "SPEC",
+    kind: "spec",
+    title: "Work",
+    revision: 1,
+    state: "completed_with_waivers",
+    createdAt: "2026-11-23T09:00:00Z",
+    updatedAt: "2026-11-23T10:00:00Z",
+    data: {
+      contract: "v1",
+      generation: 0,
+      criteria: [{ id: "AC-1", text: "Run unavailable integration" }],
+    },
+  };
+  const waiver: Entity = {
+    id: "WVR-1",
+    kind: "waiver",
+    title: "Waive AC-1",
+    parentId: spec.id,
+    revision: 1,
+    state: "waived",
+    createdAt: spec.createdAt,
+    updatedAt: spec.updatedAt,
+    data: {
+      criterionId: "AC-1",
+      contract: "v1",
+      generation: 0,
+      reason: "The licensed fixture is not available in this workspace.",
+    },
+  };
+
+  const progress = specProgress(spec, [waiver]);
+  assert.equal(progress.phase, "Completed with waivers");
+  assert.deepEqual(
+    progress.criteria.map((criterion) => criterion.status),
+    ["waived"],
+  );
+  assert.equal(progress.covered, 0);
+  assert.equal(progress.waived, 1);
+  assert.equal(
+    progress.criteria[0].waiverReason,
+    "The licensed fixture is not available in this workspace.",
+  );
+  assert.equal(
+    specProgress(spec, [{ ...waiver, state: "revoked" }]).criteria[0].status,
+    "pending",
+  );
+});
+
+test("cancelled work stays distinct from completed work in progress", () => {
+  const spec: Entity = {
+    id: "SPEC",
+    kind: "spec",
+    title: "Work",
+    revision: 1,
+    state: "cancelled",
+    createdAt: "2026-11-23T09:00:00Z",
+    updatedAt: "2026-11-23T10:00:00Z",
+    data: { criteria: [{ id: "AC-1", text: "Works" }] },
+  };
+  assert.equal(specProgress(spec, []).phase, "Cancelled");
+});
