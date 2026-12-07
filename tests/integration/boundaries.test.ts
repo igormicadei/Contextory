@@ -43,7 +43,7 @@ test("chunking retains late explanations and historical revisions without stale 
     String(ledger.get(request.id, 1).data.description),
     /lateUnusualDecision/,
   );
-  assert.equal(ledger.get(request.id).revision, 2);
+  assert.equal(ledger.get(request.id).revision, request.revision + 1);
 });
 test("unprepared semantic search degrades explicitly, with lexical records still usable", async (t) => {
   const { ledger, storage } = await application(t);

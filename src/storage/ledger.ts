@@ -203,6 +203,7 @@ export class Ledger {
       finding: "ISS",
       decision: "DEC",
       evidence: "EV",
+      waiver: "WVR",
       knowledge: "KN",
       knowledge_change: "KCH",
       migration: "MIG",

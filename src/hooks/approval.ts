@@ -152,3 +152,10 @@ export function approvalOutput(
     ) + "\n"
   );
 }
+
+// Codex and Claude Code can resume an agent turn when a Stop hook returns a
+// blocking decision. Other native clients have no verified resume contract.
+export function approvalResumeOutput(provider: Provider, reason: string) {
+  if (provider !== "codex" && provider !== "claude") return undefined;
+  return JSON.stringify({ decision: "block", reason }) + "\n";
+}

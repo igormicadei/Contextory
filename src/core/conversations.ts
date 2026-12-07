@@ -95,15 +95,23 @@ export function acknowledgeReviews(
   }
   if (pending.some((message) => ids.includes(message.id))) ledger.onChange();
 }
-export function reviewInstruction(messages: ReviewMessage[]) {
+export function reviewInstruction(
+  messages: ReviewMessage[],
+  language = "en",
+) {
+  const pt = language === "pt-BR";
   return messages
     .map(
       (m) =>
         `Contextory human response ${m.id} for ${m.recordId}: ${m.action}. ${m.instruction}\n${
           m.action === "approve"
-            ? "The reviewed change was approved. Re-read the current catalog and continue within the approved scope."
+            ? pt
+              ? "A alteração revisada foi aprovada. Continue agora nesta sessão sem aguardar outra mensagem do usuário. Releia o catálogo atual e prossiga somente dentro do escopo aprovado."
+              : "The reviewed change was approved. Continue now in this session without waiting for another user message. Re-read the current catalog and proceed only within the approved scope."
             : m.action === "reject"
-              ? "Do not implement the rejected proposal. Preserve established behavior and adjust the plan."
+              ? pt
+                ? "Não implemente a proposta rejeitada. Preserve o comportamento estabelecido e ajuste o plano."
+                : "Do not implement the rejected proposal. Preserve established behavior and adjust the plan."
               : "Focus on addressing these user review instructions. Inspect relevant sources and checks, then revise this same proposal and its natural-language explanation using contextory_catalog_change with its ID, current revision and original spec. Keep implementation blocked; after revising, ask a fresh approval question. If the user requests more changes, repeat this cycle."
         }`,
     )

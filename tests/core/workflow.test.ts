@@ -244,6 +244,131 @@ test("completion needs independent current evidence, resolved findings and a dur
   assert.match(renderReport(ledger, "changelog"), /Handle both branches/);
 });
 
+test("criterion waivers are audited, source-bound and produce an explicit completed-with-waivers state", async (t) => {
+  const { call, ledger, root } = await application(t);
+  const { request, spec, leaseId } = await claimed(call);
+  const waiver = (await call("contextory_criterion_waive", {
+    operationId: operationId(),
+    action: "waive",
+    specId: spec.id,
+    leaseId,
+    criterionId: "AC-1",
+    reason: "The required licensed fixture is not available in this workspace.",
+  })) as Entity;
+  assert.equal(waiver.kind, "waiver");
+  assert.equal(waiver.state, "waived");
+  assert.equal(waiver.data.actor, "codex");
+  assert.equal(waiver.data.actorHuman, false);
+  assert.equal(waiver.data.criterionId, "AC-1");
+  assert.ok(waiver.data.waivedAt);
+  await assert.rejects(
+    call("contextory_criterion_waive", {
+      operationId: operationId(),
+      specId: spec.id,
+      leaseId,
+      criterionId: "AC-1",
+      reason: "Duplicate waiver",
+    }),
+    { code: "WAIVER_EXISTS" },
+  );
+
+  const submit = async (waiverId: string) =>
+    call("contextory_outcome_submit", {
+      operationId: operationId(),
+      specId: spec.id,
+      leaseId,
+      expectedRevision: ledger.get(spec.id).revision,
+      summary: "Completed with one unavailable requirement.",
+      issuesSummary: "No blocking issues remain.",
+      decisionsSummary: "No new decisions.",
+      limitations: "The licensed fixture could not be obtained.",
+      report:
+        "The criterion is explicitly waived; it is not recorded as passed.",
+      changelog: "Record an unavailable fixture as a waiver.",
+      criteria: [{ criterionId: "AC-1", evidenceIds: [], waiverId }],
+    });
+  const complete = () =>
+    call("contextory_spec_change", {
+      operationId: operationId(),
+      action: "complete",
+      id: spec.id,
+      expectedRevision: ledger.get(spec.id).revision,
+    });
+
+  await writeFile(join(root, "main.ts"), "export const fixture = false;\n");
+  await submit(waiver.id);
+  await assert.rejects(complete(), { code: "STALE_WAIVER" });
+  const revoked = (await call("contextory_criterion_waive", {
+    operationId: operationId(),
+    action: "revoke",
+    specId: spec.id,
+    leaseId,
+    criterionId: "AC-1",
+    waiverId: waiver.id,
+    reason: "The record must be recreated against the current source snapshot.",
+  })) as Entity;
+  assert.equal(revoked.state, "revoked");
+
+  const currentWaiver = (await call("contextory_criterion_waive", {
+    operationId: operationId(),
+    specId: spec.id,
+    leaseId,
+    criterionId: "AC-1",
+    reason: "The licensed fixture remains unavailable after source updates.",
+  })) as Entity;
+  await submit(currentWaiver.id);
+  const completed = (await complete()) as Entity;
+  assert.equal(completed.state, "completed_with_waivers");
+  assert.deepEqual(completed.data.waivedCriteria, ["AC-1"]);
+  const report = renderReport(ledger, "report", request.id);
+  assert.match(report, /completed_with_waivers/);
+  assert.match(report, /The licensed fixture remains unavailable/);
+  assert.match(report, /Revocation reason/);
+});
+
+test("cancelling work rolls up as cancelled and never as verified completion", async (t) => {
+  const { call, ledger } = await application(t);
+  const { request, milestone, spec } = await claimed(call);
+  const cancelledSpec = (await call("contextory_spec_change", {
+    operationId: operationId(),
+    action: "cancel",
+    id: spec.id,
+    expectedRevision: ledger.get(spec.id).revision,
+    reason: "The authorized feature is no longer needed.",
+  })) as Entity;
+  assert.equal(cancelledSpec.state, "cancelled");
+  assert.equal(ledger.get(milestone.id).state, "cancelled");
+  assert.equal(ledger.get(request.id).state, "cancelled");
+  await assert.rejects(
+    call("contextory_spec_change", {
+      operationId: operationId(),
+      action: "complete",
+      id: spec.id,
+      expectedRevision: cancelledSpec.revision,
+    }),
+    { code: "INVALID_STATE" },
+  );
+  const report = renderReport(ledger, "report", request.id);
+  assert.match(report, /cancelled/);
+  assert.doesNotMatch(report, /completed_with_waivers/);
+});
+
+test("request cancellation audits its reason and cancels unfinished descendants", async (t) => {
+  const { call, ledger } = await application(t);
+  const { request, milestone, spec } = await claimed(call);
+  const cancelled = (await call("contextory_request_change", {
+    operationId: operationId(),
+    action: "cancel",
+    id: request.id,
+    expectedRevision: ledger.get(request.id).revision,
+    reason: "The user withdrew the entire request.",
+  })) as Entity;
+  assert.equal(cancelled.state, "cancelled");
+  assert.equal(ledger.get(milestone.id).state, "cancelled");
+  assert.equal(ledger.get(spec.id).state, "cancelled");
+  assert.equal(cancelled.data.reason, "The user withdrew the entire request.");
+});
+
 test("a later failure invalidates an older pass; jobs capture failed and cancelled checks", async (t) => {
   const { call, app, ledger } = await application(t);
   const { spec, leaseId } = await claimed(call);

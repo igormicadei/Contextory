@@ -6,7 +6,11 @@ import { completionNote, retrievalReminder } from "../agents/instructions";
 import { contentLanguageInstruction, normalizeLanguage } from "../i18n";
 import { reviewInstruction } from "../core/conversations";
 import { waitForReview, type ReviewBrief } from "./review-wait";
-import { approvalOutput, approvalSafeTool } from "./approval";
+import {
+  approvalOutput,
+  approvalResumeOutput,
+  approvalSafeTool,
+} from "./approval";
 const provider = process.argv[3] as Provider;
 let event = "unknown";
 let tool: string | undefined;
@@ -109,11 +113,12 @@ async function run() {
         brief = await waitForReview(brief, observe, undefined, attempts);
     }
     const messages = brief.reviewMessages ?? [];
-    const replies = reviewInstruction(messages);
+    const replies = reviewInstruction(messages, brief.uiLanguage);
+    let reviewDelivered = false;
     if (
       brief.approvalGate?.blocked ||
       (messages.length &&
-        (event === "Stop" ||
+        ((event === "Stop" && messages.some((m) => m.action !== "approve")) ||
           (event === "PreToolUse" &&
             messages.some((m) => m.action !== "approve") &&
             !approvalSafeTool(tool))))
@@ -125,6 +130,20 @@ async function run() {
           "\n" +
           contentLanguageInstruction(normalizeLanguage(brief.uiLanguage)),
       );
+      reviewDelivered = messages.length > 0;
+    } else if (event === "Stop" && messages.length) {
+      const output = approvalResumeOutput(
+        provider,
+        `${replies}\n${contentLanguageInstruction(normalizeLanguage(brief.uiLanguage))}`,
+      );
+      if (output !== undefined) {
+        process.stdout.write(output);
+        reviewDelivered = true;
+      } else {
+        process.stderr.write(
+          "Contextory saved this decision for the exact originating session, but this client cannot resume from a Stop hook. Reopen or resume that session; the response remains queued for its next trusted hook.\n",
+        );
+      }
     } else if (
       (messages.length > 0 ||
         [
@@ -146,7 +165,7 @@ async function run() {
       )}\nUse contextory_context_get for current contracts and configured checks.${observation.nativeSession !== "unknown" ? ` When attaching this session, use nativeSessionId=${JSON.stringify(observation.nativeSession)} so native model/usage observations can be correlated with leased specs.` : ""} This reminder grants no permissions.`;
       if (clients[provider].contextFormat === "plain")
         process.stdout.write(context + "\n");
-      else
+      else {
         process.stdout.write(
           JSON.stringify({
             hookSpecificOutput: {
@@ -155,8 +174,10 @@ async function run() {
             },
           }) + "\n",
         );
+      }
+      reviewDelivered = messages.length > 0;
     }
-    if (messages.length) {
+    if (messages.length && reviewDelivered) {
       await rpc(
         process.argv[2],
         "hook",

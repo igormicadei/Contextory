@@ -215,7 +215,7 @@ export const tools = {
   },
   contextory_catalog_change: {
     description:
-      "Under a spec lease, create an observed source-backed entry or revise/retire an exact revision. autoApprove=true with compatibility=preserved and impact=implementation records compatible maintenance without another human decision. Implementation conflicts may also auto-approve with compatibility=conflicting and impact=implementation; explain the conflict, rationale and validation in reason. Preserve behavioral descriptions/UI contracts; file-purpose prose may be corrected without attributing it to an earlier human review. Process/outcome conflicts, changed behavior, retirements and uncertain conflicts require human review BEFORE implementation. decisionIds links prior decisions; process/outcome or unclassified conflicts cannot be auto-overridden. Pending proposals block native implementation and completion; new observations have optional review. Supply explanation.change, explanation.approvalReason and explanation.behavior in the UI language for human review. For changes_requested, focus on the user's feedback and revise the same proposal ID/current revision under its original spec, updating content and explanation. Keep implementation blocked and present a fresh approval question; repeat the cycle for further feedback even when delegated auto-approval is enabled. Every change retains before/after, hashes, spec, actor and approval provenance.",
+      "Under a spec lease, create an observed source-backed entry or revise/retire an exact revision. autoApprove=true with compatibility=preserved and impact=implementation records compatible maintenance without another human decision. Implementation conflicts may also auto-approve with compatibility=conflicting and impact=implementation; explain the conflict, rationale and validation in reason. Preserve behavioral descriptions/UI contracts; file-purpose prose may be corrected without attributing it to an earlier human review. Process/outcome conflicts, changed behavior, retirements and uncertain conflicts require human review BEFORE implementation. decisionIds links prior decisions; process/outcome or unclassified conflicts cannot be auto-overridden. Pending proposals block native implementation and completion; new observations have optional review. Supply explanation.change, explanation.approvalReason and explanation.behavior in the UI language for human review. For changes_requested, focus on the user's feedback and revise the same proposal ID/current revision under its original spec, updating content and explanation. Keep implementation blocked and present a fresh approval question; repeat the cycle for further feedback even when delegated auto-approval is enabled. Auto-approved results include agentHint.approvalMode, agentHint.humanApproved=false and a localized instruction to continue only within scope; do not describe agent-auto or delegated-policy as human approval. Every change retains before/after, hashes, spec, actor and approval provenance.",
     schema: z.object({
       operationId,
       ...lease,
@@ -294,20 +294,38 @@ export const tools = {
   },
   contextory_request_change: {
     description:
-      "Create an implementation request from authorized user intent, or revise one with a reason. Preserve original intent. Revisions need id and expectedRevision. Do not turn ordinary questions into requests.",
-    schema: z.object({
-      operationId,
-      action: z.enum(["create", "revise"]),
-      id: id.optional(),
-      expectedRevision,
-      title: z.string().min(1).max(300),
-      description: text,
-      reason: text.optional(),
-    }),
+      "Create an implementation request from authorized user intent, revise it with a reason, or cancel it with an audit reason. Creation and revision automatically synchronize its request Git branch when the project is a Git repository. Preserve original intent. Do not turn ordinary questions into requests.",
+    schema: z
+      .object({
+        operationId,
+        action: z.enum(["create", "revise", "cancel"]),
+        id: id.optional(),
+        expectedRevision,
+        title: z.string().min(1).max(300).optional(),
+        description: text.optional(),
+        reason: text.optional(),
+      })
+      .superRefine((p, ctx) => {
+        if (p.action !== "cancel" && (!p.title || !p.description))
+          ctx.addIssue({
+            code: "custom",
+            message: "Create and revise need a title and description.",
+          });
+        if (p.action !== "create" && (!p.id || !p.expectedRevision))
+          ctx.addIssue({
+            code: "custom",
+            message: "Revision and cancellation need id and expectedRevision.",
+          });
+        if (p.action !== "create" && !p.reason)
+          ctx.addIssue({
+            code: "custom",
+            message: "Revision and cancellation need an audit reason.",
+          });
+      }),
   },
   contextory_spec_change: {
     description:
-      "Create a milestone (parent=request) or a spec (parent=milestone, criteria required); revise/reopen a spec, or request verified completion. Never expand authorized scope. Existing records require expectedRevision.",
+      "Create a milestone (parent=request) or a spec (parent=milestone, criteria required); milestone creation synchronizes its Git branch. Revise/reopen a spec, cancel a spec or milestone, or request verified completion. A completed spec is committed and pushed to its milestone branch before Contextory marks it complete. Never expand authorized scope. Existing records require expectedRevision.",
     schema: z.object({
       operationId,
       action: z.enum([
@@ -329,6 +347,72 @@ export const tools = {
       dependencies: z.array(id).max(50).optional(),
       reason: text.optional(),
     }),
+  },
+  contextory_criterion_waive: {
+    description:
+      "Waive or revoke one acceptance criterion under the active specification lease. A waiver records the criterion, actor, timestamp, reason, source snapshot and optional approval provenance; it is never passing evidence. Use only when the requirement cannot be met or checked with available inputs. Revoke a mistaken waiver when the requirement becomes available.",
+    schema: z
+      .object({
+        operationId,
+        ...lease,
+        action: z.enum(["waive", "revoke"]).default("waive"),
+        criterionId: id,
+        waiverId: id.optional(),
+        reason: text,
+        approvalId: id.optional(),
+      })
+      .superRefine((p, ctx) => {
+        if (p.action === "revoke" && !p.waiverId)
+          ctx.addIssue({
+            code: "custom",
+            message: "Revoking a waiver needs its waiverId.",
+            path: ["waiverId"],
+          });
+        if (p.action === "waive" && p.waiverId)
+          ctx.addIssue({
+            code: "custom",
+            message: "Create a new waiver without waiverId.",
+            path: ["waiverId"],
+          });
+      }),
+  },
+  contextory_git_change: {
+    description:
+      "Read or synchronize a request/milestone branch, record an explicit agent readiness response, or merge a verified branch. Git settings are optional contextory.git.json keys schemaVersion=1, baseBranch and remote; origin or the sole remote is the default, remote=null disables pushing. Readiness is agent-authored and targets the exact pushed head. Merges require all child work complete, no blocking findings, a clean worktree, a current readiness record and verified pushes. Contextory records refs, SHAs and merge state; no force-push or moved ref is allowed.",
+    schema: z
+      .object({
+        operationId,
+        action: z.enum(["status", "sync", "ready", "merge"]),
+        targetId: id,
+        expectedRevision,
+        headSha: z
+          .string()
+          .regex(/^[a-f0-9]{40,64}$/)
+          .optional(),
+        ready: z.boolean().optional(),
+        summary: z.string().max(4000).trim().optional(),
+      })
+      .superRefine((p, ctx) => {
+        if (p.action === "ready") {
+          if (
+            !p.expectedRevision ||
+            !p.headSha ||
+            p.ready === undefined ||
+            !p.summary
+          )
+            ctx.addIssue({
+              code: "custom",
+              message:
+                "Readiness needs expectedRevision, exact headSha, ready, and a summary.",
+            });
+        }
+        if (p.action === "merge" && (!p.expectedRevision || !p.headSha))
+          ctx.addIssue({
+            code: "custom",
+            message:
+              "Merge needs expectedRevision and the headSha that received readiness.",
+          });
+      }),
   },
   contextory_session_attach: {
     description:
@@ -419,7 +503,7 @@ export const tools = {
   },
   contextory_outcome_submit: {
     description:
-      "Persist changes, issues/fixes, decisions, tests, limits and report/changelog. After submitting, call contextory_spec_change action=complete with the returned spec revision to mark the spec done. Submission alone leaves it open. Criterion/evidence links must cover current criteria. State when there were no findings or new decisions.",
+      "Persist changes, issues/fixes, decisions, tests, limits and report/changelog. Map every criterion exactly once to current passing evidence or one active waiver; a waiver is not passing evidence. After submitting, call contextory_spec_change action=complete with the returned spec revision to mark the spec done. Submission alone leaves it open. State when there were no findings or new decisions.",
     schema: z.object({
       operationId,
       ...lease,
@@ -435,10 +519,20 @@ export const tools = {
         .optional(),
       criteria: z
         .array(
-          z.object({
-            criterionId: id,
-            evidenceIds: z.array(id).min(1).max(30),
-          }),
+          z
+            .object({
+              criterionId: id,
+              evidenceIds: z.array(id).max(30).default([]),
+              waiverId: id.optional(),
+            })
+            .superRefine((p, ctx) => {
+              if (p.evidenceIds.length > 0 === Boolean(p.waiverId))
+                ctx.addIssue({
+                  code: "custom",
+                  message:
+                    "Map a criterion to passing evidence or one waiver, exactly once.",
+                });
+            }),
         )
         .min(1)
         .max(50),

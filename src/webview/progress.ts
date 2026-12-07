@@ -27,20 +27,37 @@ export function specProgress(
   );
   const criteria = (
     (spec.data.criteria ?? []) as { id: string; text: string }[]
-  ).map((criterion) => ({
-    ...criterion,
-    status: evidence.some(
+  ).map((criterion) => {
+    const waiver = records.find(
       (e) =>
-        e.data.origin === "contextory-runner" &&
-        (e.data.criteria as string[] | undefined)?.includes(criterion.id),
-    )
-      ? "check"
-      : evidence.some((e) =>
-            (e.data.criteria as string[] | undefined)?.includes(criterion.id),
-          )
-        ? "reported"
-        : "pending",
-  }));
+        e.kind === "waiver" &&
+        e.state === "waived" &&
+        e.data.criterionId === criterion.id &&
+        e.data.contract === spec.data.contract &&
+        e.data.generation === spec.data.generation,
+    );
+    return {
+      ...criterion,
+      status: waiver
+        ? "waived"
+        : evidence.some(
+              (e) =>
+                e.data.origin === "contextory-runner" &&
+                (e.data.criteria as string[] | undefined)?.includes(
+                  criterion.id,
+                ),
+            )
+          ? "check"
+          : evidence.some((e) =>
+                (e.data.criteria as string[] | undefined)?.includes(
+                  criterion.id,
+                ),
+              )
+            ? "reported"
+            : "pending",
+      waiverReason: waiver?.data.reason as string | undefined,
+    };
+  });
   const blockers = records.filter(
     (e) =>
       e.kind === "finding" && e.state === "open" && e.data.blocking === true,
@@ -51,24 +68,29 @@ export function specProgress(
   );
   const latest = records
     .filter((e) =>
-      ["finding", "decision", "evidence", "outcome"].includes(e.kind),
+      ["finding", "decision", "evidence", "outcome", "waiver"].includes(e.kind),
     )
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
   const phase =
-    spec.state === "completed"
-      ? tx("Completed")
-      : blockers.length || spec.state === "blocked"
-        ? tx("Blocked")
-        : running.length
-          ? tx("Running checks")
-          : spec.state === "submitted"
-            ? tx("Awaiting completion")
-            : spec.state === "implementing"
-              ? tx("Implementation in progress")
-              : tx("Ready to start");
+    spec.state === "completed_with_waivers"
+      ? tx("Completed with waivers")
+      : spec.state === "completed"
+        ? tx("Completed")
+        : spec.state === "cancelled"
+          ? tx("Cancelled")
+          : blockers.length || spec.state === "blocked"
+            ? tx("Blocked")
+            : running.length
+              ? tx("Running checks")
+              : spec.state === "submitted"
+                ? tx("Awaiting completion")
+                : spec.state === "implementing"
+                  ? tx("Implementation in progress")
+                  : tx("Ready to start");
   return {
     criteria,
     covered: criteria.filter((c) => c.status === "check").length,
+    waived: criteria.filter((c) => c.status === "waived").length,
     blockers,
     running,
     latest,

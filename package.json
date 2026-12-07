@@ -67,6 +67,10 @@
         "title": "%command.contextory.checkConnections.title%"
       },
       {
+        "command": "contextory.autoFixCheckSettings",
+        "title": "%command.contextory.autoFixCheckSettings.title%"
+      },
+      {
         "command": "contextory.rebuildHooks",
         "title": "%command.contextory.rebuildHooks.title%"
       },
@@ -206,13 +210,18 @@
                 "pattern": "^[A-Za-z0-9_-]{1,100}$"
               },
               "name": {
-                "type": "string"
+                "type": "string",
+                "minLength": 1,
+                "pattern": ".*\\S.*"
               },
               "executable": {
-                "type": "string"
+                "type": "string",
+                "minLength": 1,
+                "pattern": ".*\\S.*"
               },
               "args": {
                 "type": "array",
+                "maxItems": 100,
                 "items": {
                   "type": "string"
                 }

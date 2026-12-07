@@ -10,7 +10,7 @@ import { application, claimed, fixture, human, operationId } from "../helpers";
 import { reviewMessages } from "../../src/core/conversations";
 import { conversationRecovery } from "../../src/providers/conversations";
 import { waitForReview } from "../../src/hooks/review-wait";
-import { approvalGate } from "../../src/hooks/approval";
+import { approvalGate, approvalResumeOutput } from "../../src/hooks/approval";
 import { normalizeHook } from "../../src/hooks/observation";
 
 const content = {
@@ -375,6 +375,172 @@ test("waiting hooks wake for responses and expiration never permits a blocked op
     2,
   );
   assert.equal(expired.approvalGate?.blocked, true);
+});
+
+test("a waiting Codex Stop hook resumes the exact session after Contextory UI approval", async (t) => {
+  const f = await fixture(t);
+  const service = await startService(f);
+  f.cleanups.push(() => service.close());
+  const call = (name: string, args: object) =>
+    service.app.call(name, args, {
+      id: "codex",
+      provider: "codex",
+      human: false,
+    });
+  const w = await claimed(call);
+  const lease = { specId: w.spec.id, leaseId: w.leaseId };
+  const entry = (await call("contextory_catalog_change", {
+    operationId: operationId(),
+    ...lease,
+    action: "create",
+    content,
+    reason: "Baseline",
+  })) as Entity;
+  const proposal = (await call("contextory_catalog_change", {
+    operationId: operationId(),
+    ...lease,
+    action: "revise",
+    id: entry.id,
+    expectedRevision: 1,
+    content: { ...content, description: "Return 43 by default." },
+    explanation,
+    impact: "outcome",
+    reason: "Change the default greeting.",
+  })) as Entity;
+  const child = spawn(
+    process.execPath,
+    [
+      resolve("dist/contextory-hook.mjs"),
+      join(f.storage, "codex-hook.json"),
+      "codex",
+    ],
+    {
+      windowsHide: true,
+      env: { ...process.env, CONTEXTORY_REVIEW_WAIT_MS: "5000" },
+      stdio: ["pipe", "pipe", "pipe"],
+    },
+  );
+  t.after(() => {
+    if (child.exitCode === null) child.kill();
+  });
+  let out = "";
+  let err = "";
+  child.stdout.on("data", (chunk) => (out += chunk));
+  child.stderr.on("data", (chunk) => (err += chunk));
+  const completion = new Promise<number | null>((resolveResult, reject) => {
+    child.once("error", reject);
+    child.once("close", resolveResult);
+  });
+  child.stdin.end(
+    JSON.stringify({
+      hook_event_name: "Stop",
+      session_id: "native-session",
+      cwd: f.root,
+    }),
+  );
+  await new Promise((resolveDelay) => setTimeout(resolveDelay, 200));
+  assert.equal(child.exitCode, null);
+  assert.equal(out, "");
+  await service.app.call(
+    "contextory_catalog_review",
+    {
+      operationId: operationId(),
+      id: proposal.id,
+      expectedRevision: 1,
+      action: "approve",
+    },
+    human,
+  );
+  assert.equal(
+    reviewMessages(service.app.ledger, "codex", "other-session").length,
+    0,
+  );
+  const code = await completion;
+  assert.equal(code, 0, err);
+  const output = JSON.parse(out) as { decision: string; reason: string };
+  assert.equal(output.decision, "block");
+  assert.match(output.reason, /Contextory human response/);
+  assert.match(output.reason, /approved/);
+  assert.match(output.reason, /Continue now in this session/);
+  assert.equal(
+    reviewMessages(service.app.ledger, "codex", "native-session").length,
+    0,
+  );
+  assert.equal(approvalResumeOutput("bob", "continue"), undefined);
+});
+
+test("an unsupported Bob Stop hook leaves the exact-session UI response queued", async (t) => {
+  const f = await fixture(t);
+  const service = await startService(f);
+  f.cleanups.push(() => service.close());
+  const bob = { id: "bob", provider: "bob", human: false } as const;
+  const call = (name: string, args: object) =>
+    service.app.call(name, args, bob);
+  const w = await claimed(call);
+  const lease = { specId: w.spec.id, leaseId: w.leaseId };
+  const entry = (await call("contextory_catalog_change", {
+    operationId: operationId(),
+    ...lease,
+    action: "create",
+    content,
+    reason: "Baseline",
+  })) as Entity;
+  const proposal = (await call("contextory_catalog_change", {
+    operationId: operationId(),
+    ...lease,
+    action: "revise",
+    id: entry.id,
+    expectedRevision: 1,
+    content: { ...content, description: "Return 43 by default." },
+    explanation,
+    impact: "outcome",
+    reason: "Change the default greeting.",
+  })) as Entity;
+  const child = spawn(
+    process.execPath,
+    [resolve("dist/contextory-hook.mjs"), join(f.storage, "bob-hook.json"), "bob"],
+    {
+      windowsHide: true,
+      env: { ...process.env, CONTEXTORY_REVIEW_WAIT_MS: "5000" },
+      stdio: ["pipe", "pipe", "pipe"],
+    },
+  );
+  t.after(() => {
+    if (child.exitCode === null) child.kill();
+  });
+  let out = "";
+  let err = "";
+  child.stdout.on("data", (chunk) => (out += chunk));
+  child.stderr.on("data", (chunk) => (err += chunk));
+  const completion = new Promise<number | null>((resolveResult, reject) => {
+    child.once("error", reject);
+    child.once("close", resolveResult);
+  });
+  child.stdin.end(
+    JSON.stringify({
+      hook_event_name: "Stop",
+      session_id: "native-session",
+      cwd: f.root,
+    }),
+  );
+  await new Promise((resolveDelay) => setTimeout(resolveDelay, 200));
+  await service.app.call(
+    "contextory_catalog_review",
+    {
+      operationId: operationId(),
+      id: proposal.id,
+      expectedRevision: 1,
+      action: "approve",
+    },
+    human,
+  );
+  assert.equal(await completion, 0, err);
+  assert.equal(out, "");
+  assert.match(err, /cannot resume from a Stop hook/);
+  assert.equal(
+    reviewMessages(service.app.ledger, "bob", "native-session").length,
+    1,
+  );
 });
 
 test("Claude Other feedback stays pending through focused revision and a fresh approval question", async (t) => {

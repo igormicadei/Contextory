@@ -21,6 +21,7 @@
   "capabilities.untrustedWorkspaces.description": "A barra lateral abre em modo somente leitura; conectar agentes, analisar c?digo e executar verifica??es exige um workspace local confi?vel.",
   "command.contextory.restartAgentExtensions.title": "Contextory: Reiniciar extens?es dos agentes",
   "command.contextory.checkConnections.title": "Contextory: Verificar conex?es nativas",
+  "command.contextory.autoFixCheckSettings.title": "Contextory: Corrigir configurações das verificações",
   "command.contextory.rebuildHooks.title": "Contextory: Reconstruir hooks dos agentes",
   "command.contextory.connectGenericMcp.title": "Contextory: Exportar conex?o MCP gen?rica",
   "command.contextory.openArchitecture.title": "Contextory: Explorar arquitetura",
