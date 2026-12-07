@@ -1,6 +1,62 @@
 import { openTool } from "./navigation";
 import { test, expect } from "@playwright/test";
 
+test("check settings banner offers scoped auto-fix and review actions", async ({
+  page,
+}) => {
+  await page.goto("/sidebar.html");
+  await page.evaluate(() => {
+    (window as any).contextoryMessages = [];
+    window.postMessage(
+      {
+        type: "restore",
+        dashboard: {
+          root: "C:/Projects/selected",
+          projectId: "selected",
+          entities: [],
+          events: [],
+          connections: [],
+          recipes: [],
+          configurationError: "Check recipe 2 needs a unique id.",
+          semantic: { ready: false },
+        },
+      },
+      "*",
+    );
+  });
+
+  const autoFix = page.getByRole("button", {
+    name: "Auto-fix safe issues",
+    exact: true,
+  });
+  const review = page.getByRole("button", {
+    name: "Review settings",
+    exact: true,
+  });
+  await expect(autoFix).toBeVisible();
+  await expect(review).toBeVisible();
+  await autoFix.click();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (window as any).contextoryMessages.filter(
+          (message: any) => message.type === "autoFixCheckSettings",
+        ),
+      ),
+    )
+    .toEqual([{ type: "autoFixCheckSettings", projectId: "selected" }]);
+  await review.click();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (window as any).contextoryMessages.filter(
+          (message: any) => message.type === "checkSettings",
+        ),
+      ),
+    )
+    .toEqual([{ type: "checkSettings", projectId: "selected" }]);
+});
+
 test("hook rebuild action follows the selected project and is disabled while busy", async ({
   page,
 }) => {

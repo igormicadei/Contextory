@@ -126,6 +126,31 @@
       "timeoutMs": 600000
     },
     {
+      "id": "recipe-validation",
+      "name": "Check recipe validation and configuration regressions",
+      "executable": "node",
+      "args": [
+        "--import",
+        "tsx",
+        "--test",
+        "--test-concurrency=2",
+        "tests/core/recipe-validation.test.ts",
+        "tests/integration/recipe-configuration.test.ts"
+      ],
+      "timeoutMs": 120000
+    },
+    {
+      "id": "recipe-settings-ui",
+      "name": "Check recipe settings sidebar actions",
+      "executable": "node",
+      "args": [
+        "node_modules/@playwright/test/cli.js",
+        "test",
+        "tests/ui/sidebar.spec.ts"
+      ],
+      "timeoutMs": 120000
+    },
+    {
       "id": "documentation",
       "name": "Complete documentation build and link validation",
       "executable": "node",

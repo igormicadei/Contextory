@@ -7,6 +7,7 @@ import {
   type Entity,
   type SourceSnapshot,
   type WorkspaceRequest,
+  isCompletedState,
 } from "../contracts/model";
 import type { Input } from "../contracts/tools";
 import { linkSessionModel } from "./usage";
@@ -71,11 +72,24 @@ export class Workflow {
     const children = this.ledger
       .list(id, Number.MAX_SAFE_INTEGER)
       .filter((e) => ["spec", "milestone"].includes(e.kind));
-    const state =
+    let state = "active";
+    if (
       children.length &&
-      children.every((e) => ["completed", "cancelled"].includes(e.state))
-        ? "completed"
-        : "active";
+      children.every(
+        (e) => isCompletedState(e.state) || e.state === "cancelled",
+      )
+    ) {
+      if (children.some((e) => e.state === "cancelled")) state = "cancelled";
+      else if (
+        (parent.kind === "milestone" &&
+          this.gitMergeReady(parent, "mergeSha")) ||
+        (parent.kind === "request" &&
+          this.gitMergeReady(parent, "baseMergeSha"))
+      )
+        state = children.some((e) => e.state === "completed_with_waivers")
+          ? "completed_with_waivers"
+          : "completed";
+    }
     if (parent.state !== state) {
       const updated = this.ledger.update(parent, parent.revision, { state });
       this.ledger.audit(`${parent.kind}.${state}`, parent.id, actor, {
@@ -84,6 +98,72 @@ export class Workflow {
       });
     }
     this.rollup(parent.parentId, actor);
+  }
+  private gitMergeReady(entity: Entity, mergeKey: "mergeSha" | "baseMergeSha") {
+    const git = entity.data.git as
+      | { status?: string; mergeSha?: string; baseMergeSha?: string }
+      | undefined;
+    return !git || git.status === "unavailable" || Boolean(git[mergeKey]);
+  }
+  private invalidateGitCompletion(
+    entity: Entity,
+    actor: Actor,
+    reason: string,
+  ) {
+    const invalidate = (current: Entity, key: "mergeSha" | "baseMergeSha") => {
+      const git = current.data.git as
+        | {
+            mergeSha?: string;
+            baseMergeSha?: string;
+            mergedInto?: string;
+            history?: unknown[];
+            [key: string]: unknown;
+          }
+        | undefined;
+      const hadMerge = Boolean(git?.[key]);
+      if (!hadMerge && !isCompletedState(current.state)) return;
+      const data = { ...current.data };
+      if (hadMerge && git) {
+        const history = [
+          ...(git.history ?? []),
+          {
+            [key]: git[key],
+            mergedInto: git.mergedInto,
+            invalidatedAt: new Date().toISOString(),
+            reason,
+          },
+        ];
+        const nextGit: Record<string, unknown> = {
+          ...git,
+          status: "needs-merge",
+          history,
+        };
+        delete nextGit[key];
+        delete nextGit.mergedInto;
+        delete nextGit.readiness;
+        data.git = nextGit;
+      }
+      const updated = this.ledger.update(current, current.revision, {
+        state: "active",
+        data,
+      });
+      this.ledger.audit(
+        hadMerge ? "git.merge_invalidated" : "work.parent_reopened",
+        updated.id,
+        actor,
+        {
+          revision: updated.revision,
+          reason,
+        },
+      );
+    };
+    if (entity.kind === "milestone") {
+      invalidate(entity, "mergeSha");
+      if (entity.parentId) {
+        const request = this.ledger.get(entity.parentId);
+        if (request.kind === "request") invalidate(request, "baseMergeSha");
+      }
+    } else if (entity.kind === "request") invalidate(entity, "baseMergeSha");
   }
   private create(
     kind: Entity["kind"],
@@ -112,9 +192,12 @@ export class Workflow {
         if (a.action === "create")
           return this.create(
             "request",
-            a.title,
+            requireValue(a.title, "Creation needs a title."),
             {
-              original: a.description,
+              original: requireValue(
+                a.description,
+                "Creation needs a description.",
+              ),
               description: a.description,
               provenance: actor.human
                 ? "developer"
@@ -128,14 +211,55 @@ export class Workflow {
           requireValue(a.id, "Revision needs an id."),
           "request",
         );
+        if (a.action === "cancel") {
+          if (e.revision !== a.expectedRevision)
+            throw new ContextoryError(
+              "REVISION_CONFLICT",
+              "Read the latest request before cancelling it.",
+            );
+          const reason = requireValue(
+            a.reason,
+            "Explain why the request is cancelled.",
+          );
+          if (isCompletedState(e.state))
+            throw new ContextoryError(
+              "INVALID_STATE",
+              "A merged request is completed; create a follow-up request for more work.",
+            );
+          if (e.state === "cancelled") return e;
+          this.cancelDescendants(e, actor, reason);
+          const updated = this.ledger.update(e, e.revision, {
+            state: "cancelled",
+            data: {
+              ...e.data,
+              reason,
+              cancelledAt: new Date().toISOString(),
+              cancelledBy: actor.id,
+            },
+          });
+          this.ledger.audit("request.cancelled", e.id, actor, {
+            title: e.title,
+            revision: updated.revision,
+            reason,
+          });
+          return updated;
+        }
+        if (e.state === "cancelled")
+          throw new ContextoryError(
+            "INVALID_STATE",
+            "A cancelled request is closed; create a follow-up request for new work.",
+          );
         requireValue(a.reason, "Revision needs a reason.");
         return this.save(
           e,
           {
-            title: a.title,
+            title: requireValue(a.title, "Revision needs a title."),
             data: {
               ...e.data,
-              description: a.description,
+              description: requireValue(
+                a.description,
+                "Revision needs a description.",
+              ),
               amendments: [
                 ...(e.data.amendments as unknown[]),
                 {
@@ -157,10 +281,40 @@ export class Workflow {
       },
     );
   }
+  private cancelEntity(entity: Entity, actor: Actor, reason: string) {
+    if (isCompletedState(entity.state) || entity.state === "cancelled")
+      return entity;
+    const updated = this.ledger.update(entity, entity.revision, {
+      state: "cancelled",
+      data: {
+        ...entity.data,
+        reason,
+        lease: null,
+        cancelledAt: new Date().toISOString(),
+        cancelledBy: actor.id,
+      },
+    });
+    this.ledger.audit(entity.kind + ".cancelled", entity.id, actor, {
+      title: entity.title,
+      revision: updated.revision,
+      reason,
+    });
+    return updated;
+  }
+  private cancelDescendants(parent: Entity, actor: Actor, reason: string) {
+    const children = this.ledger.list(parent.id, Number.MAX_SAFE_INTEGER);
+    for (const child of children) {
+      if (child.kind === "milestone")
+        this.cancelDescendants(child, actor, reason);
+      if (child.kind === "spec" || child.kind === "milestone")
+        this.cancelEntity(child, actor, reason);
+    }
+  }
   spec(
     a: Input<"contextory_spec_change">,
     actor: Actor,
     snapshot?: SourceSnapshot,
+    gitCommit?: Record<string, unknown>,
   ) {
     return this.ledger.transaction(a.operationId, actor, "spec", a, () => {
       if (a.action === "milestone" || a.action === "create") {
@@ -168,8 +322,18 @@ export class Workflow {
           requireValue(a.parentId, "Creation needs parentId."),
           a.action === "milestone" ? "request" : "milestone",
         );
+        if (parent.state === "cancelled")
+          throw new ContextoryError(
+            "PARENT_CANCELLED",
+            "Work cannot be added beneath a cancelled request or milestone.",
+          );
         const title = requireValue(a.title, "Creation needs a title.");
-        if (a.action === "milestone")
+        if (a.action === "milestone") {
+          this.invalidateGitCompletion(
+            parent,
+            actor,
+            "A new milestone was added.",
+          );
           return this.create(
             "milestone",
             title,
@@ -177,6 +341,7 @@ export class Workflow {
             actor,
             parent.id,
           );
+        }
         const criteria = requireValue(
           a.criteria,
           "A spec needs acceptance criteria.",
@@ -196,6 +361,11 @@ export class Workflow {
           }),
           generation: 0,
         };
+        this.invalidateGitCompletion(
+          parent,
+          actor,
+          "A new specification was added.",
+        );
         const spec = this.create(
           "spec",
           title,
@@ -206,6 +376,35 @@ export class Workflow {
         );
         this.dependencies(spec.id, a.dependencies ?? []);
         return spec;
+      }
+      if (a.action === "cancel") {
+        const target = this.ledger.get(
+          requireValue(a.id, "Cancellation needs an id."),
+        );
+        if (!["spec", "milestone"].includes(target.kind))
+          throw new ContextoryError(
+            "WRONG_KIND",
+            "Cancellation targets a specification or milestone.",
+          );
+        if (target.revision !== a.expectedRevision)
+          throw new ContextoryError(
+            "REVISION_CONFLICT",
+            "Read the latest record before cancelling it.",
+          );
+        const reason = requireValue(
+          a.reason,
+          "Explain why the specification or milestone is cancelled.",
+        );
+        if (isCompletedState(target.state))
+          throw new ContextoryError(
+            "INVALID_STATE",
+            "Completed work cannot be cancelled; create a follow-up request for changes.",
+          );
+        if (target.kind === "milestone")
+          this.cancelDescendants(target, actor, reason);
+        const cancelled = this.cancelEntity(target, actor, reason);
+        if (target.parentId) this.rollup(target.parentId, actor);
+        return cancelled;
       }
       const e = this.kind(requireValue(a.id, "Action needs an id."), "spec");
       if (e.revision !== a.expectedRevision)
@@ -220,27 +419,40 @@ export class Workflow {
             "Submit a current outcome before requesting completion.",
           );
         for (const id of e.data.dependencies as string[])
-          if (this.kind(id, "spec").state !== "completed")
+          if (!isCompletedState(this.kind(id, "spec").state))
             throw new ContextoryError(
               "DEPENDENCY_OPEN",
               `Dependency ${id} is no longer completed.`,
             );
-        this.assertEligible(
-          e,
+        const eligibility = this.assertCanComplete(
+          e.id,
+          a.expectedRevision!,
           requireValue(snapshot, "Completion needs a current source snapshot."),
         );
+        const completedState = eligibility.waivedCriterionIds.length
+          ? "completed_with_waivers"
+          : "completed";
         return this.save(
           e,
           {
-            state: "completed",
+            state: completedState,
             data: {
               ...e.data,
               lease: null,
               completedAt: new Date().toISOString(),
+              waivedCriteria: eligibility.waivedCriterionIds,
+              ...(gitCommit
+                ? {
+                    git: {
+                      ...(e.data.git as object | undefined),
+                      ...gitCommit,
+                    },
+                  }
+                : {}),
             },
           },
           actor,
-          "spec.completed",
+          "spec." + completedState,
         );
       }
       requireValue(a.reason, "Explain the reason for this change.");
@@ -250,7 +462,7 @@ export class Workflow {
             "ACTIVE_ATTEMPT",
             "Release the active lease before revising its contract.",
           );
-        if (a.action === "revise" && e.state === "completed")
+        if (a.action === "revise" && isCompletedState(e.state))
           throw new ContextoryError(
             "REOPEN_REQUIRED",
             "Reopen completed work before revising it.",
@@ -269,6 +481,19 @@ export class Workflow {
           latestOutcome: null,
           reason: a.reason,
         };
+        if (isCompletedState(e.state) && data.git) {
+          data.gitHistory = [
+            ...((e.data.gitHistory as unknown[]) ?? []),
+            e.data.git,
+          ];
+          delete data.git;
+        }
+        if (e.parentId)
+          this.invalidateGitCompletion(
+            this.ledger.get(e.parentId),
+            actor,
+            "A specification was reopened or revised.",
+          );
         this.dependencies(e.id, data.dependencies as string[]);
         data.contract = digest({
           title: a.title ?? e.title,
@@ -288,7 +513,7 @@ export class Workflow {
       return this.save(
         e,
         {
-          state: a.action === "cancel" ? "cancelled" : "blocked",
+          state: "blocked",
           data: { ...e.data, reason: a.reason, lease: null },
         },
         actor,
@@ -326,7 +551,7 @@ export class Workflow {
             "REVISION_CONFLICT",
             "Read the latest spec before claiming it.",
           );
-        if (["completed", "cancelled"].includes(spec.state))
+        if (isCompletedState(spec.state) || spec.state === "cancelled")
           throw new ContextoryError(
             "REOPEN_REQUIRED",
             "Reopen this spec before starting another attempt.",
@@ -337,7 +562,7 @@ export class Workflow {
             "This spec already has an active implementation lease.",
           );
         for (const id of spec.data.dependencies as string[])
-          if (this.kind(id, "spec").state !== "completed")
+          if (!isCompletedState(this.kind(id, "spec").state))
             throw new ContextoryError(
               "DEPENDENCY_OPEN",
               `Dependency ${id} is not completed.`,
@@ -551,6 +776,126 @@ export class Workflow {
       );
     });
   }
+  assertCanComplete(
+    specId: string,
+    expectedRevision: number,
+    snapshot: SourceSnapshot,
+  ) {
+    const spec = this.kind(specId, "spec");
+    if (spec.revision !== expectedRevision)
+      throw new ContextoryError(
+        "REVISION_CONFLICT",
+        "Read the latest spec before requesting completion.",
+      );
+    if (spec.state !== "submitted")
+      throw new ContextoryError(
+        "INVALID_STATE",
+        "Submit a current outcome before requesting completion.",
+      );
+    for (const id of spec.data.dependencies as string[])
+      if (!isCompletedState(this.kind(id, "spec").state))
+        throw new ContextoryError(
+          "DEPENDENCY_OPEN",
+          "A specification dependency is no longer completed.",
+        );
+    return this.assertEligible(spec, snapshot);
+  }
+  waiver(
+    a: Input<"contextory_criterion_waive">,
+    actor: Actor,
+    snapshot: SourceSnapshot,
+  ) {
+    return this.ledger.transaction(a.operationId, actor, "waiver", a, () => {
+      const spec = this.assertLease(a.specId, a.leaseId, actor);
+      this.criteria(spec, [a.criterionId]);
+      if (a.action === "revoke") {
+        const waiver = this.kind(
+          requireValue(a.waiverId, "Revoking needs waiverId."),
+          "waiver",
+        );
+        if (
+          waiver.parentId !== spec.id ||
+          waiver.data.criterionId !== a.criterionId ||
+          waiver.data.contract !== spec.data.contract ||
+          waiver.data.generation !== spec.data.generation
+        )
+          throw new ContextoryError(
+            "WRONG_WAIVER",
+            "The waiver does not apply to this current specification criterion.",
+          );
+        if (waiver.state !== "waived")
+          throw new ContextoryError(
+            "WAIVER_REVOKED",
+            "This waiver is already revoked.",
+          );
+        const updated = this.ledger.update(waiver, waiver.revision, {
+          state: "revoked",
+          data: {
+            ...waiver.data,
+            revokedAt: new Date().toISOString(),
+            revokedBy: actor.id,
+            revocationReason: a.reason,
+          },
+        });
+        this.ledger.audit("waiver.revoked", updated.id, actor, {
+          specId: spec.id,
+          criterionId: a.criterionId,
+          reason: a.reason,
+          revision: updated.revision,
+        });
+        this.ledger.onChange();
+        return updated;
+      }
+      const existing = this.ledger
+        .list(spec.id, Number.MAX_SAFE_INTEGER)
+        .find(
+          (item) =>
+            item.kind === "waiver" &&
+            item.state === "waived" &&
+            item.data.criterionId === a.criterionId &&
+            item.data.contract === spec.data.contract &&
+            item.data.generation === spec.data.generation,
+        );
+      if (existing)
+        throw new ContextoryError(
+          "WAIVER_EXISTS",
+          "This criterion already has an active waiver for the current spec generation. Revoke it before replacing it.",
+        );
+      let approvalProvenance: unknown;
+      if (a.approvalId) {
+        const approval = this.kind(a.approvalId, "knowledge_change");
+        if (!["approved", "auto_approved"].includes(approval.state))
+          throw new ContextoryError(
+            "WAIVER_APPROVAL_INVALID",
+            "Optional approval provenance must reference an approved Contextory proposal.",
+          );
+        approvalProvenance =
+          approval.data.review ?? approval.data.policyDecision ?? undefined;
+      }
+      const criterion = (
+        spec.data.criteria as { id: string; text: string }[]
+      ).find((item) => item.id === a.criterionId)!;
+      return this.create(
+        "waiver",
+        "Waive " + a.criterionId + ": " + criterion.text.slice(0, 180),
+        {
+          criterionId: a.criterionId,
+          reason: a.reason,
+          actor: actor.id,
+          actorHuman: actor.human,
+          waivedAt: new Date().toISOString(),
+          approvalId: a.approvalId,
+          approvalProvenance,
+          contract: spec.data.contract,
+          generation: spec.data.generation,
+          snapshot,
+        },
+        actor,
+        spec.id,
+        "waived",
+      );
+    });
+  }
   criteria(spec: Entity, ids: string[]) {
     const known = (spec.data.criteria as { id: string }[]).map((c) => c.id);
     if (ids.some((id) => !known.includes(id)))
@@ -583,7 +928,27 @@ export class Workflow {
           "MISSING_CRITERIA",
           "Map evidence for every current acceptance criterion exactly once.",
         );
-      for (const item of a.criteria)
+      for (const item of a.criteria) {
+        if (item.waiverId) {
+          const waiver = this.kind(item.waiverId, "waiver");
+          if (
+            waiver.parentId !== spec.id ||
+            waiver.state !== "waived" ||
+            waiver.data.criterionId !== item.criterionId ||
+            waiver.data.contract !== spec.data.contract ||
+            waiver.data.generation !== spec.data.generation
+          )
+            throw new ContextoryError(
+              "WRONG_WAIVER",
+              "The waiver does not support this spec criterion and generation.",
+            );
+          continue;
+        }
+        if (!item.evidenceIds.length)
+          throw new ContextoryError(
+            "MISSING_CRITERIA",
+            "Map each criterion to passing evidence or an explicit waiver.",
+          );
         for (const id of item.evidenceIds) {
           const e = this.kind(id, "evidence");
           if (
@@ -595,6 +960,7 @@ export class Workflow {
               "Evidence does not support this spec/criterion.",
             );
         }
+      }
       const outcome = this.create(
         "outcome",
         a.summary.slice(0, 200),
@@ -676,10 +1042,31 @@ export class Workflow {
         "OPEN_FINDINGS",
         "Resolve blocking findings before completing the spec.",
       );
+    const waivedCriterionIds: string[] = [];
     for (const item of outcome.data.criteria as {
       criterionId: string;
       evidenceIds: string[];
+      waiverId?: string;
     }[]) {
+      if (item.waiverId) {
+        const waiver = this.kind(item.waiverId, "waiver");
+        if (
+          waiver.parentId !== spec.id ||
+          waiver.state !== "waived" ||
+          waiver.data.criterionId !== item.criterionId ||
+          waiver.data.contract !== spec.data.contract ||
+          waiver.data.generation !== spec.data.generation ||
+          (waiver.data.snapshot as SourceSnapshot | undefined)?.hash !==
+            snapshot.hash
+        )
+          throw new ContextoryError(
+            "STALE_WAIVER",
+            item.criterionId +
+              " needs a current, unreleased waiver for this specification generation and source snapshot.",
+          );
+        waivedCriterionIds.push(item.criterionId);
+        continue;
+      }
       const eligible = item.evidenceIds
         .map((id) => this.ledger.get(id))
         .some(
@@ -709,5 +1096,6 @@ export class Workflow {
           `${item.criterionId} needs current independently executed passing evidence. Agent reports remain available for review.`,
         );
     }
+    return { waivedCriterionIds };
   }
 }

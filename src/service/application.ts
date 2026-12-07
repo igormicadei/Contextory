@@ -16,6 +16,7 @@ import {
   type FlowGraph,
   type FlowInput,
   type Provider,
+  isCompletedState,
 } from "../contracts/model";
 import { Ledger, digest } from "../storage/ledger";
 import { Workflow } from "../core/workflow";
@@ -35,6 +36,7 @@ import { Knowledge, Embeddings } from "../knowledge/search";
 import { Catalog } from "../knowledge/catalog";
 import { projectExport } from "../knowledge/export";
 import { ReleaseManager } from "../releases/manager";
+import { RequestGitWorkflow } from "../git/request-workflow";
 import { CheckRunner } from "../verification/checks";
 import { CodebaseIndex } from "../codebase/index";
 import { CodeQueries } from "../codebase/queries";
@@ -109,6 +111,7 @@ export class Application {
     }
   >();
   readonly releases: ReleaseManager;
+  readonly requestGit: RequestGitWorkflow;
   readonly workflow: Workflow;
   readonly knowledge: Knowledge;
   readonly catalog: Catalog;
@@ -131,6 +134,7 @@ export class Application {
     );
     this.workspace = new WorkspaceProjects(this);
     this.releases = new ReleaseManager(ledger);
+    this.requestGit = new RequestGitWorkflow(ledger);
     this.workflow = new Workflow(ledger);
     this.documentation = new DocumentationManager(
       this.workflow,
@@ -153,6 +157,15 @@ export class Application {
       join(storage, "artifacts"),
       [],
     );
+  }
+  async createRequestRecord(
+    input: Input<"contextory_request_change">,
+    actor: Actor,
+    workspaceRequest?: import("../contracts/model").WorkspaceRequest,
+  ) {
+    const request = this.workflow.request(input, actor, workspaceRequest);
+    if (input.action !== "create") return request;
+    return this.requestGit.ensureRequestBranch(request.id, actor);
   }
   private approvalPending() {
     return this.catalog.pending().map((proposal) => {
@@ -606,7 +619,7 @@ export class Application {
       .filter((s) =>
         specId
           ? s.id === specId
-          : !["completed", "cancelled"].includes(s.state),
+          : !isCompletedState(s.state) && s.state !== "cancelled",
       );
     return {
       uiLanguage: this.uiLanguage,
@@ -623,7 +636,7 @@ export class Application {
       references: this.references.list(),
       requests: this.ledger
         .all("request")
-        .filter((r) => !["completed", "cancelled"].includes(r.state)),
+        .filter((r) => !isCompletedState(r.state) && r.state !== "cancelled"),
       retrieval: retrievalGuidance,
       workflow: workflowGuidance,
       note: `${retrievalReminder} ${completionNote}`,
@@ -922,9 +935,14 @@ export class Application {
             };
       }
       case "contextory_request_change":
-        return this.workflow.request(a as Input<typeof key>, actor);
+        return this.createRequestRecord(
+          a as Input<"contextory_request_change">,
+          actor,
+        );
       case "contextory_spec_change": {
         const p = a as Input<typeof key>;
+        let snapshot: Awaited<ReturnType<typeof sourceSnapshot>> | undefined;
+        let gitCommit: Record<string, unknown> | undefined;
         if (p.action === "complete" && p.id) {
           const spec = this.ledger.get(p.id);
           const outcome = spec.data.latestOutcome
@@ -935,14 +953,31 @@ export class Application {
             outcome?.data
               .catalog as Input<"contextory_outcome_submit">["catalog"],
           );
+          snapshot = await sourceSnapshot(this.ledger.root);
+          this.workflow.assertCanComplete(p.id, p.expectedRevision!, snapshot);
+          gitCommit = await this.requestGit.commitSpec(
+            p.id,
+            actor,
+            p.operationId,
+          );
         }
-        return this.workflow.spec(
-          p,
+        const result = this.workflow.spec(p, actor, snapshot, gitCommit);
+        if (p.action === "milestone")
+          return this.requestGit.ensureMilestoneBranch(result.id, actor);
+        return result;
+      }
+      case "contextory_criterion_waive":
+        return this.workflow.waiver(
+          a as Input<typeof key>,
           actor,
-          p.action === "complete"
-            ? await sourceSnapshot(this.ledger.root)
-            : undefined,
+          await sourceSnapshot(this.ledger.root),
         );
+      case "contextory_git_change": {
+        const p = a as Input<typeof key>;
+        if (p.action === "status") return this.requestGit.status(p.targetId);
+        if (p.action === "sync") return this.requestGit.sync(p.targetId, actor);
+        if (p.action === "ready") return this.requestGit.readiness(p, actor);
+        return this.requestGit.merge(p, actor);
       }
       case "contextory_session_attach":
         return this.workflow.session(a as Input<typeof key>, actor);

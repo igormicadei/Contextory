@@ -43,7 +43,11 @@ export function renderReport(
       "# Changelog",
       "",
       ...records
-        .filter((e) => e.kind === "spec" && e.state === "completed")
+        .filter(
+          (e) =>
+            e.kind === "spec" &&
+            ["completed", "completed_with_waivers"].includes(e.state),
+        )
         .flatMap((s) => {
           const out = records.find((e) => e.id === s.data.latestOutcome);
           return out ? [`- ${out.data.changelog} (${s.id})`] : [];
@@ -119,6 +123,8 @@ export function renderReport(
     );
     field("Scope / files", (e.data.paths as string[])?.join(", "));
     field("Dependencies", (e.data.dependencies as string[])?.join(", "));
+    field("Git refs and commits", e.data.git);
+    field("Waived criteria", e.data.waivedCriteria);
     field("Contract fingerprint", e.data.contract);
     const children = byParent.get(e.id) ?? [];
     const sections: [string, string, [string, string][]][] = [
@@ -217,6 +223,25 @@ export function renderReport(
           ["snapshot", "Source snapshot"],
           ["afterSnapshot", "Source after check"],
           ["artifact", "Retained output artifact"],
+        ],
+      ],
+      [
+        "waiver",
+        "Acceptance criterion waivers",
+        [
+          ["criterionId", "Criterion"],
+          ["reason", "Waiver reason"],
+          ["actor", "Recorded by"],
+          ["actorHuman", "Human actor"],
+          ["waivedAt", "Waived at"],
+          ["approvalId", "Approval provenance"],
+          ["approvalProvenance", "Approval details"],
+          ["contract", "Specification contract"],
+          ["generation", "Specification generation"],
+          ["snapshot", "Source snapshot"],
+          ["revokedAt", "Revoked at"],
+          ["revokedBy", "Revoked by"],
+          ["revocationReason", "Revocation reason"],
         ],
       ],
     ];

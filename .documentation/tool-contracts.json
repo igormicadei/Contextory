@@ -1,7 +1,7 @@
 {
-  "parser": "TypeScript 5.9.3",
+  "parser": "TypeScript 5.9",
   "source": "src/contracts/tools.ts",
-  "shared": "const id = z.string().min(1).max(160);\nconst text = z.string().min(1).max(12000);\nconst operationId = z.string().min(8).max(160);\nconst expectedRevision = z.number().int().positive().optional();\nconst source = z.object({\n  path: z.string().min(1).max(2000),\n  line: z.number().int().nonnegative().optional(),\n  character: z.number().int().nonnegative().optional(),\n  symbol: z.string().max(500).optional(),\n});\nconst lease = { specId: id, leaseId: id };\nconst category = z.enum([\"file\", \"rule\", \"feature\", \"ui\"]);\nexport const catalogContent = z\n  .object({\n    category,\n    title: z.string().trim().min(1).max(300),\n    description: text,\n    sources: z.array(source).min(1).max(30),\n    tests: z.array(source).max(30).default([]),\n    testGap: z.string().trim().min(1).max(2000).optional(),\n    ui: z\n      .object({\n        location: text,\n        element: text,\n        trigger: text,\n        behavior: text,\n        states: text,\n      })\n      .optional(),\n  })\n  .superRefine((p, ctx) => {\n    if (p.category === \"file\" && p.sources.length !== 1)\n      ctx.addIssue({\n        code: \"custom\",\n        message: \"A file entry describes exactly one source file.\",\n      });\n    if (p.category === \"ui\" && !p.ui)\n      ctx.addIssue({\n        code: \"custom\",\n        message:\n          \"UI contracts need location, element, trigger, behavior and states.\",\n      });\n    if (p.category !== \"file\" && !p.tests.length && !p.testGap)\n      ctx.addIssue({\n        code: \"custom\",\n        message: \"Behavior needs test links or an explicit testGap.\",\n      });\n  });\nconst limits = z\n  .object({\n    callDepth: z.number().int().min(0).max(12).optional(),\n    nodes: z.number().int().min(5).max(500).optional(),\n    edges: z.number().int().min(5).max(1000).optional(),\n    targetsPerCall: z.number().int().min(1).max(30).optional(),\n    timeoutMs: z.number().int().min(100).max(10000).optional(),\n  })\n  .optional();\n",
+  "shared": "const id = z.string().min(1).max(160);\nconst text = z.string().min(1).max(12000);\nconst operationId = z.string().min(8).max(160);\nconst expectedRevision = z.number().int().positive().optional();\nconst source = z.object({\n  path: z.string().min(1).max(2000),\n  line: z.number().int().nonnegative().optional(),\n  character: z.number().int().nonnegative().optional(),\n  symbol: z.string().max(500).optional(),\n});\nconst lease = { specId: id, leaseId: id };\nconst category = z.enum([\"file\", \"rule\", \"feature\", \"ui\"]);\nexport const catalogContent = z\n  .object({\n    category,\n    title: z.string().trim().min(1).max(300),\n    description: text,\n    sources: z.array(source).min(1).max(30),\n    tests: z.array(source).max(30).default([]),\n    testGap: z.string().trim().min(1).max(2000).optional(),\n    ui: z\n      .object({\n        location: text,\n        element: text,\n        trigger: text,\n        behavior: text,\n        states: text,\n      })\n      .optional(),\n  })\n  .superRefine((p, ctx) => {\n    if (p.category === \"file\" && p.sources.length !== 1)\n      ctx.addIssue({\n        code: \"custom\",\n        message: \"A file entry describes exactly one source file.\",\n      });\n    if (p.category === \"ui\" && !p.ui)\n      ctx.addIssue({\n        code: \"custom\",\n        message:\n          \"UI contracts need location, element, trigger, behavior and states.\",\n      });\n    if (p.category !== \"file\" && !p.tests.length && !p.testGap)\n      ctx.addIssue({\n        code: \"custom\",\n        message: \"Behavior needs test links or an explicit testGap.\",\n      });\n  });\nconst limits = z\n  .object({\n    callDepth: z.number().int().min(0).max(12).optional(),\n    nodes: z.number().int().min(5).max(500).optional(),\n    edges: z.number().int().min(5).max(1000).optional(),\n    targetsPerCall: z.number().int().min(1).max(30).optional(),\n    timeoutMs: z.number().int().min(100).max(10000).optional(),\n  })\n  .optional();",
   "tools": [
     {
       "name": "contextory_docs_get",
@@ -90,113 +90,123 @@
     },
     {
       "name": "contextory_request_change",
-      "schema": "z.object({\n      operationId,\n      action: z.enum([\"create\", \"revise\"]),\n      id: id.optional(),\n      expectedRevision,\n      title: z.string().min(1).max(300),\n      description: text,\n      reason: text.optional(),\n    })",
+      "schema": "z\n      .object({\n        operationId,\n        action: z.enum([\"create\", \"revise\", \"cancel\"]),\n        id: id.optional(),\n        expectedRevision,\n        title: z.string().min(1).max(300).optional(),\n        description: text.optional(),\n        reason: text.optional(),\n      })\n      .superRefine((p, ctx) => {\n        if (p.action !== \"cancel\" && (!p.title || !p.description))\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Create and revise need a title and description.\",\n          });\n        if (p.action !== \"create\" && (!p.id || !p.expectedRevision))\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Revision and cancellation need id and expectedRevision.\",\n          });\n        if (p.action !== \"create\" && !p.reason)\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Revision and cancellation need an audit reason.\",\n          });\n      })",
       "line": 298
     },
     {
       "name": "contextory_spec_change",
       "schema": "z.object({\n      operationId,\n      action: z.enum([\n        \"milestone\",\n        \"create\",\n        \"revise\",\n        \"reopen\",\n        \"complete\",\n        \"block\",\n        \"cancel\",\n      ]),\n      id: id.optional(),\n      parentId: id.optional(),\n      expectedRevision,\n      title: z.string().min(1).max(300).optional(),\n      description: text.optional(),\n      criteria: z.array(z.string().min(1).max(2000)).min(1).max(50).optional(),\n      paths: z.array(z.string().max(2000)).max(100).optional(),\n      dependencies: z.array(id).max(50).optional(),\n      reason: text.optional(),\n    })",
-      "line": 311
+      "line": 329
+    },
+    {
+      "name": "contextory_criterion_waive",
+      "schema": "z\n      .object({\n        operationId,\n        ...lease,\n        action: z.enum([\"waive\", \"revoke\"]).default(\"waive\"),\n        criterionId: id,\n        waiverId: id.optional(),\n        reason: text,\n        approvalId: id.optional(),\n      })\n      .superRefine((p, ctx) => {\n        if (p.action === \"revoke\" && !p.waiverId)\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Revoking a waiver needs its waiverId.\",\n            path: [\"waiverId\"],\n          });\n        if (p.action === \"waive\" && p.waiverId)\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Create a new waiver without waiverId.\",\n            path: [\"waiverId\"],\n          });\n      })",
+      "line": 354
+    },
+    {
+      "name": "contextory_git_change",
+      "schema": "z\n      .object({\n        operationId,\n        action: z.enum([\"status\", \"sync\", \"ready\", \"merge\"]),\n        targetId: id,\n        expectedRevision,\n        headSha: z\n          .string()\n          .regex(/^[a-f0-9]{40,64}$/)\n          .optional(),\n        ready: z.boolean().optional(),\n        summary: z.string().max(4000).trim().optional(),\n      })\n      .superRefine((p, ctx) => {\n        if (p.action === \"ready\") {\n          if (\n            !p.expectedRevision ||\n            !p.headSha ||\n            p.ready === undefined ||\n            !p.summary\n          )\n            ctx.addIssue({\n              code: \"custom\",\n              message:\n                \"Readiness needs expectedRevision, exact headSha, ready, and a summary.\",\n            });\n        }\n        if (p.action === \"merge\" && (!p.expectedRevision || !p.headSha))\n          ctx.addIssue({\n            code: \"custom\",\n            message:\n              \"Merge needs expectedRevision and the headSha that received readiness.\",\n          });\n      })",
+      "line": 382
     },
     {
       "name": "contextory_session_attach",
       "schema": "z.object({ operationId, nativeSessionId: id.optional() })",
-      "line": 336
+      "line": 420
     },
     {
       "name": "contextory_usage_get",
       "schema": "z.object({\n      entityId: id.optional(),\n      provider: z.enum([\"codex\", \"claude\", \"bob\"]).optional(),\n      nativeSessionId: z.string().min(1).max(200).optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })",
-      "line": 341
+      "line": 425
     },
     {
       "name": "contextory_spec_lease",
       "schema": "z.object({\n      operationId,\n      specId: id,\n      expectedRevision,\n      action: z.enum([\"claim\", \"renew\", \"release\"]),\n      sessionId: id,\n      leaseId: id.optional(),\n    })",
-      "line": 352
+      "line": 436
     },
     {
       "name": "contextory_finding_record",
       "schema": "z.object({\n      operationId,\n      ...lease,\n      id: id.optional(),\n      expectedRevision,\n      title: z.string().min(1).max(300),\n      observation: text,\n      impact: text,\n      resolution: text.optional(),\n      status: z.enum([\"open\", \"resolved\", \"deferred\"]),\n      blocking: z.boolean().default(true),\n      sources: z.array(source).max(30).default([]),\n    })",
-      "line": 364
+      "line": 448
     },
     {
       "name": "contextory_decision_record",
       "schema": "z.object({\n      operationId,\n      ...lease,\n      title: z.string().min(1).max(300),\n      choice: text,\n      rationale: text,\n      alternatives: z.string().max(12000).default(\"None material\"),\n      consequences: text,\n      supersedes: id.optional(),\n      impact: z\n        .enum([\"implementation\", \"process\", \"outcome\", \"unknown\"])\n        .default(\"unknown\"),\n      approvalId: id.optional(),\n      sources: z.array(source).max(30).default([]),\n    })",
-      "line": 381
+      "line": 465
     },
     {
       "name": "contextory_evidence_record",
       "schema": "z.object({\n      operationId,\n      ...lease,\n      title: z.string().min(1).max(300),\n      detail: text,\n      criteria: z.array(id).min(1).max(50),\n      result: z.enum([\"passed\", \"failed\", \"not_run\"]),\n      command: z.string().max(4000).optional(),\n    })",
-      "line": 400
+      "line": 484
     },
     {
       "name": "contextory_check_run",
       "schema": "z.object({\n      operationId,\n      ...lease,\n      recipeId: id,\n      criteria: z.array(id).min(1).max(50),\n    })",
-      "line": 413
+      "line": 497
     },
     {
       "name": "contextory_outcome_submit",
-      "schema": "z.object({\n      operationId,\n      ...lease,\n      expectedRevision: z.number().int().positive(),\n      summary: text,\n      issuesSummary: text,\n      decisionsSummary: text,\n      limitations: text,\n      report: text,\n      changelog: z.string().min(1).max(2000),\n      catalog: z\n        .object({ recordIds: z.array(id).max(200), explanation: text })\n        .optional(),\n      criteria: z\n        .array(\n          z.object({\n            criterionId: id,\n            evidenceIds: z.array(id).min(1).max(30),\n          }),\n        )\n        .min(1)\n        .max(50),\n      commits: z\n        .array(z.string().regex(/^[a-f0-9]{40,64}$/))\n        .max(100)\n        .default([]),\n    })",
-      "line": 423
+      "schema": "z.object({\n      operationId,\n      ...lease,\n      expectedRevision: z.number().int().positive(),\n      summary: text,\n      issuesSummary: text,\n      decisionsSummary: text,\n      limitations: text,\n      report: text,\n      changelog: z.string().min(1).max(2000),\n      catalog: z\n        .object({ recordIds: z.array(id).max(200), explanation: text })\n        .optional(),\n      criteria: z\n        .array(\n          z\n            .object({\n              criterionId: id,\n              evidenceIds: z.array(id).max(30).default([]),\n              waiverId: id.optional(),\n            })\n            .superRefine((p, ctx) => {\n              if (p.evidenceIds.length > 0 === Boolean(p.waiverId))\n                ctx.addIssue({\n                  code: \"custom\",\n                  message:\n                    \"Map a criterion to passing evidence or one waiver, exactly once.\",\n                });\n            }),\n        )\n        .min(1)\n        .max(50),\n      commits: z\n        .array(z.string().regex(/^[a-f0-9]{40,64}$/))\n        .max(100)\n        .default([]),\n    })",
+      "line": 507
     },
     {
       "name": "contextory_search",
       "schema": "z.object({\n      codebaseId: id.optional(),\n      query: z.string().min(1).max(4000),\n      mode: z.enum([\"lexical\", \"semantic\", \"hybrid\"]).default(\"hybrid\"),\n      limit: z.number().int().min(1).max(20).default(5),\n    })",
-      "line": 454
+      "line": 548
     },
     {
       "name": "contextory_code_context_get",
       "schema": "z.object({\n      codebaseId: id.optional(),\n      query: z.string().min(1).max(4000),\n      paths: z.array(z.string().max(2000)).max(20).default([]),\n      specId: id.optional(),\n      budgetTokens: z.number().int().min(512).max(6000).default(3000),\n    })",
-      "line": 464
+      "line": 558
     },
     {
       "name": "contextory_code_architecture_get",
       "schema": "z.object({\n      codebaseId: id.optional(),\n      refresh: z.boolean().default(true),\n    })",
-      "line": 475
+      "line": 569
     },
     {
       "name": "contextory_code_path_get",
       "schema": "z.object({\n      codebaseId: id.optional(),\n      from: z.string().min(1).max(2500),\n      to: z.string().min(1).max(2500),\n      direction: z.enum([\"forward\", \"both\"]).default(\"both\"),\n      maxDepth: z.number().int().min(1).max(10).default(6),\n    })",
-      "line": 483
+      "line": 577
     },
     {
       "name": "contextory_code_index_refresh",
       "schema": "z.object({\n      codebaseId: id.optional(),\n      graphifyPath: z.string().min(1).max(2000).optional(),\n    })",
-      "line": 494
+      "line": 588
     },
     {
       "name": "contextory_codebase_list",
       "schema": "z.object({})",
-      "line": 502
+      "line": 596
     },
     {
       "name": "contextory_codebase_change",
       "schema": "z\n      .object({\n        operationId,\n        action: z.enum([\"add\", \"remove\"]),\n        root: z.string().min(1).max(2000).optional(),\n        name: z.string().trim().min(1).max(100).optional(),\n        codebaseId: id.optional(),\n      })\n      .refine(\n        (p) => (p.action === \"add\" ? Boolean(p.root) : Boolean(p.codebaseId)),\n        \"Add requires root; remove requires codebaseId.\",\n      )",
-      "line": 507
+      "line": 601
     },
     {
       "name": "contextory_relationship_change",
       "schema": "z.object({\n      operationId,\n      from: id,\n      to: id.optional(),\n      source: source.optional(),\n      kind: z.enum([\"implements\", \"resolves\", \"validated_by\", \"related_to\"]),\n      rationale: text,\n    })",
-      "line": 523
+      "line": 617
     },
     {
       "name": "contextory_impact_get",
       "schema": "z.object({\n      codebaseId: id.optional(),\n      id: z.string().min(1).max(2500),\n      direction: z.enum([\"forward\", \"reverse\", \"both\"]).default(\"reverse\"),\n      depth: z.number().int().min(1).max(10).default(5),\n      limit: z.number().int().min(1).max(200).default(50),\n    })",
-      "line": 535
+      "line": 629
     },
     {
       "name": "contextory_flow_trace",
       "schema": "z.object({\n      codebaseId: id.optional(),\n      root: z.object({\n        path: z.string().min(1).max(2000),\n        position: z\n          .object({\n            line: z.number().int().nonnegative(),\n            character: z.number().int().nonnegative(),\n          })\n          .optional(),\n        symbol: z.string().max(500).optional(),\n        start: z.enum([\"cursor\", \"function\"]).optional(),\n      }),\n      view: z.enum([\"calls\", \"flow\"]).default(\"calls\"),\n      direction: z.enum([\"outgoing\", \"incoming\"]).default(\"outgoing\"),\n      limits,\n    })",
-      "line": 546
+      "line": 640
     },
     {
       "name": "contextory_flow_expand",
       "schema": "z.object({\n      codebaseId: id.optional(),\n      graphId: id,\n      snapshotId: id,\n      nodeId: id.optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(30),\n      limits,\n    })",
-      "line": 567
+      "line": 661
     },
     {
       "name": "contextory_report_export",
       "schema": "z.object({\n      format: z.enum([\"report\", \"changelog\", \"json\"]).default(\"report\"),\n      requestId: id,\n    })",
-      "line": 580
+      "line": 674
     }
   ]
 }

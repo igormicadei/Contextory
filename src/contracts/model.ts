@@ -8,6 +8,7 @@ export type Kind =
   | "finding"
   | "decision"
   | "evidence"
+  | "waiver"
   | "knowledge"
   | "knowledge_change"
   | "migration"
@@ -25,6 +26,8 @@ export interface Entity {
   createdAt: string;
   updatedAt: string;
 }
+export const isCompletedState = (state: string) =>
+  state === "completed" || state === "completed_with_waivers";
 export interface Actor {
   id: string;
   provider?: Provider;

@@ -16,6 +16,7 @@ import { writeAtomic } from "../storage/atomic";
 import { toolDefinitions } from "../contracts/tools";
 import { watchCodebase } from "../codebase/watch";
 import { watchReleases } from "../releases/watch";
+import { parseCheckRecipes } from "../verification/recipe-validation";
 import {
   clientIds,
   clients as clientAdapters,
@@ -25,7 +26,6 @@ import {
   ContextoryError,
   version,
   type Actor,
-  type CheckRecipe,
   type Descriptor,
   type FlowGraph,
   type Provider,
@@ -141,49 +141,6 @@ export async function startService(options: ServiceOptions) {
         pendingEditor.set(id, { resolve, reject, timer });
         notify({ type: "editor.trace", id, input });
       });
-    const parseRecipes = (value: unknown): CheckRecipe[] => {
-      if (!Array.isArray(value))
-        throw new ContextoryError(
-          "INVALID_CHECKS",
-          "contextory.checks must be an array of check recipes.",
-        );
-      if (value.length > 256)
-        throw new ContextoryError(
-          "INVALID_CHECKS",
-          `Configure at most 256 check recipes (received ${value.length}).`,
-        );
-      const ids = new Set<string>();
-      return value.map((r) => {
-        if (
-          !r ||
-          typeof r.id !== "string" ||
-          !/^[\w-]{1,100}$/.test(r.id) ||
-          ids.has(r.id) ||
-          typeof r.name !== "string" ||
-          typeof r.executable !== "string" ||
-          !r.executable ||
-          !Array.isArray(r.args) ||
-          r.args.length > 100 ||
-          r.args.some((a: unknown) => typeof a !== "string") ||
-          (r.timeoutMs !== undefined &&
-            (!Number.isInteger(r.timeoutMs) ||
-              r.timeoutMs < 1000 ||
-              r.timeoutMs > 1800000))
-        )
-          throw new ContextoryError(
-            "INVALID_CHECKS",
-            "Checks require a unique id, name, executable, args and optional 1–1800 second timeout.",
-          );
-        ids.add(r.id);
-        return {
-          id: r.id,
-          name: r.name,
-          executable: r.executable,
-          args: r.args,
-          timeoutMs: r.timeoutMs,
-        };
-      });
-    };
     const invoke = async (
       role: string,
       method: string,
@@ -358,7 +315,7 @@ export async function startService(options: ServiceOptions) {
                 "INSERT INTO meta VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
               )
               .run("ui.language", normalizeLanguage(params.uiLanguage));
-          app.checks.recipes = parseRecipes(params.recipes);
+          app.checks.recipes = parseCheckRecipes(params.recipes);
           if (
             typeof params.pythonExecutable === "string" &&
             params.pythonExecutable.trim()

@@ -38,7 +38,10 @@ test("33 recipes and the documented maximum configure without dropping service; 
   });
   await assert.rejects(
     rpc(descriptor, "configure", { recipes: [recipes[0], recipes[0]] }),
-    { code: "INVALID_CHECKS" },
+    {
+      code: "INVALID_CHECKS",
+      message: /Check recipe 2 needs a unique id/,
+    },
   );
   assert.equal(
     (await rpc<Dashboard>(descriptor, "dashboard")).recipes.length,

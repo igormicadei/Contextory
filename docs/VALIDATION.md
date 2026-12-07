@@ -91,3 +91,8 @@ Checks cover locale normalization/fallback, static message and manifest coverage
 - scripts/check-localization.mjs
 - scripts/localization-catalog.mjs
 - tests/host/smoke.cjs
+- src/verification/recipe-validation.ts
+- tests/core/recipe-validation.test.ts
+- tests/ui/sidebar.spec.ts
+- src/git/request-workflow.ts
+- tests/integration/request-git.test.ts

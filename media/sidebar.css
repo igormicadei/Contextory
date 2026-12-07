@@ -2191,6 +2191,12 @@ body[data-layout="horizontal"] main[data-screen="map"] {
 .configuration-alert {
   color: var(--red);
 }
+.configuration-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
 .workspace-console main {
   padding: 18px 16px;
   min-height: 0;
@@ -2268,6 +2274,9 @@ body[data-layout="horizontal"] main[data-screen="map"] {
 .phase-dot.blocked {
   background: var(--warning);
 }
+.phase-dot.cancelled {
+  background: var(--muted);
+}
 .evidence-count {
   font-size: 0.86rem;
   color: var(--muted);
@@ -2296,6 +2305,9 @@ body[data-layout="horizontal"] main[data-screen="map"] {
 .criterion-segments .reported {
   background: var(--warning);
 }
+.criterion-segments .waived {
+  background: var(--warning);
+}
 .criterion-checklist {
   padding: 0;
   margin: 16px 0;
@@ -2313,6 +2325,9 @@ body[data-layout="horizontal"] main[data-screen="map"] {
 }
 .criterion-checklist .check > span {
   color: var(--green);
+}
+.criterion-checklist .waived > span {
+  color: var(--warning);
 }
 .criterion-checklist li small {
   display: block;
