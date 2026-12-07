@@ -356,6 +356,19 @@ test("milestone sync recovers an exact prior merge without moving either ref", a
   };
   assert.equal(milestoneGit.mergeSha, priorMerge.mergeSha);
   const requestGit = request.data.git as { branch: string };
+  const historicalSubject =
+    "Merge " +
+    work.milestone.id.toLowerCase() +
+    " into " +
+    work.request.id.toLowerCase();
+  await f.git.run(["commit", "--amend", "-m", historicalSubject]);
+  const historicalMergeSha = await f.git.head();
+  await f.git.run([
+    "push",
+    "--force-with-lease",
+    "origin",
+    `refs/heads/${requestGit.branch}:refs/heads/${requestGit.branch}`,
+  ]);
   const milestoneHead = await f.git.run([
     "rev-parse",
     `refs/heads/${milestoneGit.branch}`,
@@ -418,10 +431,12 @@ test("milestone sync recovers an exact prior merge without moving either ref", a
   ]);
   assert.equal(
     merge.mergeSha,
-    milestoneGit.mergeSha,
+    historicalMergeSha,
     JSON.stringify({
       priorMerge: milestoneGit.mergeSha,
       recoveredMerge: merge.mergeSha,
+      historicalMergeSha,
+      historicalSubject,
       sourceHead: milestoneHead,
       requestHeadBefore: requestHead,
       requestHeadAfter: await f.git.run([

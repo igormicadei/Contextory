@@ -980,7 +980,10 @@ export class RequestGitWorkflow {
     for (const line of raw.split(/\r?\n/).filter(Boolean)) {
       const parts = line.split("\0");
       const parents = parts[1]?.split(" ") ?? [];
-      if (parts[2] === subject && parents[1] === sourceHead)
+      if (
+        parts[2]?.toLowerCase() === subject.toLowerCase() &&
+        parents[1] === sourceHead
+      )
         return { hash: parts[0], parents };
     }
     return undefined;
