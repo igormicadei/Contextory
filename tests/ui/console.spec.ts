@@ -129,6 +129,6 @@ for (const size of [
       ),
     ).toBe(true);
     await page.screenshot({
-      path: `artifacts/console-review-${size.width}.png`,
+      path: test.info().outputPath(`console-review-${size.width}.png`),
     });
   });

@@ -255,7 +255,7 @@ test("native companion has no chat composer and creates a request", async ({
   await expect(
     page.getByRole("button", { name: "Connect", exact: true }),
   ).toHaveCount(0);
-  await expect(page.locator('.tools-menu [data-screen="catalog"]')).toHaveCount(
+  await expect(page.locator('.tools-menu [data-tool="catalog"]')).toHaveCount(
     1,
   );
   await expect(page.locator("textarea")).toHaveCount(0);
@@ -379,7 +379,7 @@ test("search and bounded source diagram support navigation and expansion", async
   await expect(
     page.getByRole("heading", { name: "Make checkout reliable" }),
   ).toBeVisible();
-  await openTool(page, "Code map");
+  page = await openTool(page, "Code map");
   await page.getByRole("button", { name: "Trace current symbol" }).click();
   await expect(
     page.getByRole("group", { name: "Possible source flow" }),
@@ -406,20 +406,20 @@ test("full history pages beyond recent events and navigates to linked specs", as
   page,
 }) => {
   await page.goto("/sidebar.html");
-  await openTool(page, "History");
-  await expect(page.locator(".activity li")).toHaveCount(40);
-  await page
+  const history = await openTool(page, "History");
+  await expect(history.locator(".activity li")).toHaveCount(40);
+  await history
     .locator("main")
     .evaluate((element) => (element.scrollTop = element.scrollHeight));
-  await page.getByRole("button", { name: "Load older activity" }).click();
-  await expect(page.locator(".activity li")).toHaveCount(80);
+  await history.getByRole("button", { name: "Load older activity" }).click();
+  await expect(history.locator(".activity li")).toHaveCount(80);
   expect(
-    await page.locator("main").evaluate((element) => element.scrollTop),
+    await history.locator("main").evaluate((element) => element.scrollTop),
   ).toBeGreaterThan(0);
-  await page.getByRole("button", { name: "Load older activity" }).click();
-  await expect(page.locator(".activity li")).toHaveCount(85);
-  await expect(page.getByText("Beginning of history.")).toBeVisible();
-  await page
+  await history.getByRole("button", { name: "Load older activity" }).click();
+  await expect(history.locator(".activity li")).toHaveCount(85);
+  await expect(history.getByText("Beginning of history.")).toBeVisible();
+  await history
     .locator(".history-links")
     .first()
     .getByRole("button", { name: "Retry temporary payment failures" })

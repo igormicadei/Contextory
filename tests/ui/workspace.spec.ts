@@ -307,7 +307,9 @@ test("cross-project form uses explicit membership and partial branches can be re
     requestId: `workspace-request:${group.id}`,
     result: status,
   });
-  await page.screenshot({ path: "artifacts/multi-root-requests.png" });
+  await page.screenshot({
+    path: test.info().outputPath("multi-root-requests.png"),
+  });
   await page.getByRole("button", { name: /Beta · active/ }).click();
   await expect
     .poll(async () =>

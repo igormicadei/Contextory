@@ -1,6 +1,8 @@
 # Work console and connection recovery
 
-The work console has **Work**, **Requests** and **Approvals** destinations. Work starts with the current specification and a compact request queue. Open a request to see one plan at a time. Its brief and export/history actions expand on demand; choose a specification and use **Specification details** for its plan, issues, decisions, evidence, outcome, usage or history. **Tools** opens the Knowledge browser, versions, history, source flow and architecture.
+The work console has **Work**, **Requests** and **Approvals** destinations. Work starts with the current specification and a compact request queue. Open a request to see one plan at a time. Its brief and export/history actions expand on demand. Choose a specification and use **Specification details** for its plan, issues, decisions, evidence, outcome, usage or history.
+
+Use **Tools** to open **Documentation**, **Knowledge**, **Versions**, **History**, **Code map** or **Architecture** in its own VS Code editor tab. Choosing a tool again reveals its existing tab. Open several tools together, move them between editor groups, or close them like other tabs. Each page follows the workspace's selected project and adapts when its editor group narrows.
 
 The same view stacks in a narrow sidebar and splits work and details in a wide, shallow panel. Moving the view keeps the project, specification, drafts, expanded details and scroll positions. Native editor themes and keyboard controls remain active.
 

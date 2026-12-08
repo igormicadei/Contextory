@@ -13,6 +13,7 @@ import type {
   WorkspaceRequestStatus,
 } from "../contracts/model";
 import { escape, button, badge, sourceButton } from "./html";
+import { isEditorTool, toolLabels } from "./tools";
 import { relationshipView } from "./relationships";
 import {
   architectureView,
@@ -95,9 +96,9 @@ function indexDashboard(value: Dashboard) {
 }
 let graph: FlowGraph | undefined;
 const surface = document.body.dataset.surface ?? "sidebar";
-const flowOnly = surface === "flow";
+const editorTool = isEditorTool(surface) ? surface : undefined;
+const flowOnly = surface === "flow" || editorTool === "map";
 const relationshipsOnly = surface === "relationships";
-const architectureOnly = surface === "architecture";
 let architecture: Architecture | undefined;
 let architectureCodebase = "current";
 let architectureRequestId = "";
@@ -117,17 +118,15 @@ const panelShape = window.matchMedia(
 );
 const horizontalLayout = () => surface === "sidebar" && panelShape.matches;
 let relationships: RelationshipGraph | undefined;
-let screen = architectureOnly
-  ? "architecture"
-  : relationshipsOnly
-    ? "relationships"
-    : flowOnly
-      ? "map"
-      : "overview";
+let screen =
+  editorTool ??
+  (relationshipsOnly ? "relationships" : flowOnly ? "map" : "overview");
 let renderedView = "";
 let history: HistoryPage = { events: [], nextBefore: null };
 let historyScope = "";
 let historyLoaded = false;
+let historyRequestId = "";
+let historySequence = 0;
 const openMilestones = new Set<string>();
 let selected = "";
 let focusedRequest = "";
@@ -201,6 +200,7 @@ function resetProject() {
   history = { events: [], nextBefore: null };
   historyScope = "";
   historyLoaded = false;
+  historyRequestId = "";
   openMilestones.clear();
   usageBySpec.clear();
   workspaceRequests.clear();
@@ -516,16 +516,23 @@ function requestTree() {
   }</div>${horizontalLayout() ? ui`<aside class="request-inspector" data-scroll="inspector" aria-label="Specification inspector" tabindex="0">${requestInspector(visibleSpec)}</aside>` : ""}</div></div>`;
 }
 function loadHistory(append = false) {
+  historyRequestId = `history:${++historySequence}:${append ? "older" : "new"}`;
   send({
     type: "tool",
     name: "contextory_history_get",
-    requestId: `history:${historyScope}:${append ? "older" : "new"}`,
+    requestId: historyRequestId,
     arguments: {
       entityId: historyScope || undefined,
       before: append ? history.nextBefore : undefined,
       limit: 40,
     },
   });
+}
+function filterHistory(id: string) {
+  historyScope = id;
+  historyLoaded = false;
+  history = { events: [], nextBefore: null };
+  if (dashboard) loadHistory();
 }
 function historyView() {
   const scope = dashboard?.entities.find((e) => e.id === historyScope);
@@ -612,14 +619,6 @@ function nativeDiagnostics() {
     : "";
 }
 function workspaceNavigation() {
-  const tools = [
-    ["documentation", tx("Documentation")],
-    ["catalog", tx("Knowledge")],
-    ["versions", tx("Versions")],
-    ["history", tx("History")],
-    ["map", tx("Code map")],
-    ["architecture", tx("Architecture")],
-  ];
   return ui`<nav class="main-nav" aria-label="Contextory views">${[
     ["overview", tx("Work")],
     ["requests", tx("Requests")],
@@ -637,7 +636,13 @@ function workspaceNavigation() {
     )
     .join(
       "",
-    )}<details class="workspace-tools" ${drafts.toolsOpen === "true" ? "open" : ""}><summary>Tools <span aria-hidden="true">⌄</span></summary><div class="tools-menu">${tools.map(([id, label]) => button("navigate", label, `data-screen="${id}" aria-current="${screen === id ? "page" : "false"}"`)).join("")}<hr>${nativeDiagnostics()}${button("checkConnections", tx("Check connections"))}${button("restartAgents", tx("Restart agent extensions"), ui('title="Restarts the Extension Host and interrupts active extension tasks"'))}</div></details></nav>`;
+    )}<details class="workspace-tools" ${drafts.toolsOpen === "true" ? "open" : ""}><summary>Tools <span aria-hidden="true">⌄</span></summary><div class="tools-menu">${Object.entries(
+    toolLabels,
+  )
+    .map(([id, label]) => button("openTool", tx(label), `data-tool="${id}"`))
+    .join(
+      "",
+    )}<hr>${nativeDiagnostics()}${button("checkConnections", tx("Check connections"))}${button("restartAgents", tx("Restart agent extensions"), ui('title="Restarts the Extension Host and interrupts active extension tasks"'))}</div></details></nav>`;
 }
 function attentionStrip() {
   const count = reviewCount();
@@ -683,7 +688,8 @@ function render() {
   const workspacePath =
     document.body.dataset.workspacePath || dashboard?.root || workspaceName;
   app.classList.toggle("workspace-console", surface === "sidebar");
-  app.innerHTML = ui`<header class="app-header"><div class="brand"><span class="brand-mark" aria-hidden="true">${contextoryIcon}</span><div class="brand-copy"><strong>Contextory</strong><span class="workspace-name" aria-label="Workspace" title="${escape(workspacePath)}">${escape(workspaceName)}</span></div></div>${button("refresh", "&#8635;", ui('aria-label="Refresh workspace" title="Refresh workspace"'), "icon-button")}</header>${projectSelector()}${surface === "sidebar" ? workspaceNavigation() + attentionStrip() : ""}${notice ? ui`<div class="notice" role="status"><span>${escape(notice)}</span>${button("dismiss", "?", ui('aria-label="Dismiss notification"'), "icon-button")}</div>` : ""}${busy ? ui('<div class="loading-line" role="progressbar" aria-label="Contextory is working"></div>') : ""}<main>${projectPending ? empty(tx("Switching project"), tx("Loading this project's records...")) : !dashboard && screen !== "map" && screen !== "relationships" ? empty(serviceConnection.state === "reconnecting" ? tx("Restoring your workspace") : tx("Your workspace, connected"), tx("Contextory keeps trying automatically while the service starts. Your project records stay in place."), button("refresh", tx("Retry now"), "", "primary")) : screen === "documentation" ? documentationView(documentationPage, drafts, documentationOffset, documentationError, documentationLoading, documentationJob) : screen === "versions" ? versionsView(versionsPage, versionDetail, releasePlan, drafts, versionsOffset) : screen === "catalog" ? catalogView(catalogPage, drafts, catalogOffset) : screen === "approvals" ? approvalsView(approvalsPage, drafts, approvalsOffset, catalogStatuses, dashboard?.approvalPolicy) : screen === "architecture" ? architectureView(architecture, codeContext, drafts.codeQuery ?? "", architectureOnly, architectureState, dashboard?.references ?? [], architectureCodebase) : screen === "relationships" ? relationshipView(relationships) : screen === "requests" ? requestTree() : screen === "history" ? historyView() : screen === "map" ? map() : overview()}</main><footer>${surface === "sidebar" ? connections() : ""}<div class="workspace-status"><span class="status-dot ${serviceConnection.state === "connected" ? "online" : ""}"></span><span class="service-state" title="${escape(serviceConnection.checkedAt ? ui`Last connection check: ${new Date(serviceConnection.checkedAt).toLocaleString(language())}` : serviceConnection.text)}">${serviceConnection.state === "connected" ? tx("Service connected") : serviceConnection.state === "reconnecting" ? tx("Reconnecting?") : tx("Connecting?")}</span>${surface === "sidebar" ? rebuildHooksButton() + autoConnectSwitch() : ui('<span class="footer-label">Native conversation &middot; durable context</span>')}</div></footer>`;
+  app.classList.toggle("editor-tool", Boolean(editorTool));
+  app.innerHTML = ui`<header class="app-header"><div class="brand"><span class="brand-mark" aria-hidden="true">${contextoryIcon}</span><div class="brand-copy"><strong>Contextory</strong><span class="workspace-name" aria-label="Workspace" title="${escape(workspacePath)}">${escape(workspaceName)}</span></div></div>${button("refresh", "&#8635;", ui('aria-label="Refresh workspace" title="Refresh workspace"'), "icon-button")}</header>${projectSelector()}${surface === "sidebar" ? workspaceNavigation() + attentionStrip() : ""}${notice ? ui`<div class="notice" role="status"><span>${escape(notice)}</span>${button("dismiss", "?", ui('aria-label="Dismiss notification"'), "icon-button")}</div>` : ""}${busy ? ui('<div class="loading-line" role="progressbar" aria-label="Contextory is working"></div>') : ""}<main>${projectPending ? empty(tx("Switching project"), tx("Loading this project's records...")) : !dashboard && screen !== "map" && screen !== "relationships" ? empty(serviceConnection.state === "reconnecting" ? tx("Restoring your workspace") : tx("Your workspace, connected"), tx("Contextory keeps trying automatically while the service starts. Your project records stay in place."), button("refresh", tx("Retry now"), "", "primary")) : screen === "documentation" ? documentationView(documentationPage, drafts, documentationOffset, documentationError, documentationLoading, documentationJob) : screen === "versions" ? versionsView(versionsPage, versionDetail, releasePlan, drafts, versionsOffset) : screen === "catalog" ? catalogView(catalogPage, drafts, catalogOffset, window.matchMedia("(min-width: 850px)").matches) : screen === "approvals" ? approvalsView(approvalsPage, drafts, approvalsOffset, catalogStatuses, dashboard?.approvalPolicy) : screen === "architecture" ? architectureView(architecture, codeContext, drafts.codeQuery ?? "", architectureState, dashboard?.references ?? [], architectureCodebase) : screen === "relationships" ? relationshipView(relationships) : screen === "requests" ? requestTree() : screen === "history" ? historyView() : screen === "map" ? map() : overview()}</main><footer>${surface === "sidebar" ? connections() : ""}<div class="workspace-status"><span class="status-dot ${serviceConnection.state === "connected" ? "online" : ""}"></span><span class="service-state" title="${escape(serviceConnection.checkedAt ? ui`Last connection check: ${new Date(serviceConnection.checkedAt).toLocaleString(language())}` : serviceConnection.text)}">${serviceConnection.state === "connected" ? tx("Service connected") : serviceConnection.state === "reconnecting" ? tx("Reconnecting?") : tx("Connecting?")}</span>${surface === "sidebar" ? rebuildHooksButton() + autoConnectSwitch() : ""}</div></footer>`;
   document.querySelector<HTMLElement>("main")!.dataset.screen = screen;
   for (const scroll of scrollAreas) {
     const replacement = document.querySelector<HTMLElement>(
@@ -937,6 +943,7 @@ function action(element: Element) {
     case "checkConnections":
     case "checkSettings":
     case "autoFixCheckSettings":
+    case "openApprovals":
       send({ type: data.action });
       break;
     case "projectBranch":
@@ -991,14 +998,15 @@ function action(element: Element) {
     case "navigate":
       drafts.toolsOpen = "false";
       screen = data.screen!;
-      if (screen === "history") loadHistory();
-      if (screen === "architecture") loadArchitecture();
       if (screen === "requests") preparePanelSelection();
-      if (screen === "catalog" || screen === "approvals") loadCatalog();
-      if (screen === "versions") loadVersions();
-      if (screen === "documentation") loadDocumentation();
+      if (screen === "approvals") loadCatalog();
       render();
       if (screen === "requests" && horizontalLayout()) revealSelection();
+      break;
+    case "openTool":
+      drafts.toolsOpen = "false";
+      element.closest("details")?.removeAttribute("open");
+      send({ type: "openTool", tool: data.tool });
       break;
     case "versionsRefresh":
       loadVersions();
@@ -1118,9 +1126,6 @@ function action(element: Element) {
     case "architectureRefresh":
       loadArchitecture();
       break;
-    case "architecturePanel":
-      send({ type: "architecturePanel" });
-      break;
     case "referenceAdd":
       send({ type: "referenceAdd" });
       break;
@@ -1197,17 +1202,12 @@ function action(element: Element) {
       requestCode(data.path!, [data.path!]);
       break;
     case "openDocumentation":
-      if (surface !== "sidebar") {
-        send({ type: "documentationOpen", path: data.path });
-        break;
-      }
-      drafts.docsQuery = "";
-      drafts.docsPath = data.path ?? "";
-      drafts.docsRecord = data.id ?? "";
-      documentationOffset = 0;
-      screen = "documentation";
-      loadDocumentation();
-      render();
+      send({
+        type: "openTool",
+        tool: "documentation",
+        path: data.path,
+        recordId: data.id,
+      });
       break;
     case "docsRefresh":
       loadDocumentation();
@@ -1263,7 +1263,8 @@ function action(element: Element) {
       render();
       break;
     case "select":
-      selectRecord(data.id!);
+      if (surface === "sidebar") selectRecord(data.id!);
+      else send({ type: "openRecord", id: data.id });
       break;
     case "openRecord":
       send({ type: "openRecord", id: data.id });
@@ -1281,12 +1282,11 @@ function action(element: Element) {
       }
       break;
     case "history":
-      historyScope = data.id ?? "";
-      history = { events: [], nextBefore: null };
-      historyLoaded = false;
-      screen = "history";
-      loadHistory();
-      render();
+      if (editorTool === "history") {
+        filterHistory("");
+        render();
+      } else
+        send({ type: "openTool", tool: "history", recordId: data.id ?? "" });
       break;
     case "historyRefresh":
       loadHistory();
@@ -1483,10 +1483,7 @@ app.addEventListener("change", (event) => {
   }
   if (input.name === "flowEdge") render();
   if (input.name === "historyFilter") {
-    historyScope = input.value;
-    historyLoaded = false;
-    history = { events: [], nextBefore: null };
-    loadHistory();
+    filterHistory(input.value);
     render();
   }
 });
@@ -1569,7 +1566,8 @@ window.addEventListener("message", (event) => {
     return;
   }
   if (message.type === "projectChanging") {
-    expectedProjectId = message.targetProjectId ?? expectedProjectId;
+    expectedProjectId =
+      message.targetProjectId ?? (message.synchronize ? "" : expectedProjectId);
     projectPending = true;
     resetProject();
     render();
@@ -1585,9 +1583,15 @@ window.addEventListener("message", (event) => {
     return;
   if (message.automation) automation = message.automation;
   if (message.type === "restore") {
-    if (expectedProjectId && message.dashboard.projectId !== expectedProjectId)
+    const synchronize = Boolean(editorTool && message.synchronize);
+    if (
+      !synchronize &&
+      expectedProjectId &&
+      message.dashboard.projectId !== expectedProjectId
+    )
       return;
     if (
+      !synchronize &&
       workspace?.projects.length &&
       !projectPending &&
       currentProjectId &&
@@ -1614,15 +1618,19 @@ window.addEventListener("message", (event) => {
       if (screen === "catalog") loadCatalog("catalog");
       else catalogPage = undefined;
     }
+    if (screen === "catalog" && !catalogRequestId) loadCatalog("catalog");
+    if (screen === "history" && !historyRequestId) loadHistory();
+    if (screen === "architecture" && !architectureRequestId) loadArchitecture();
     serviceConnection = {
       ...serviceConnection,
       state: "connected",
       checkedAt: new Date().toISOString(),
     };
-    loadWorkspaceRequests();
+    if (surface === "sidebar") loadWorkspaceRequests();
     if (
       screen === "versions" &&
-      previousVersions !== JSON.stringify(dashboard?.versioning)
+      (!versionsRequestId ||
+        previousVersions !== JSON.stringify(dashboard?.versioning))
     )
       loadVersions();
   }
@@ -1670,19 +1678,23 @@ window.addEventListener("message", (event) => {
     }
   }
   if (
-    surface === "sidebar" &&
     message.type === "navigate" &&
-    typeof message.screen === "string"
+    surface === "sidebar" &&
+    ["overview", "requests", "approvals"].includes(message.screen)
   ) {
     screen = message.screen;
-    if (screen === "catalog" || screen === "approvals") loadCatalog();
-    if (screen === "documentation") {
+    if (screen === "approvals") loadCatalog();
+  }
+  if (message.type === "navigate" && message.screen === editorTool) {
+    if (editorTool === "documentation") {
       drafts.docsPath = message.path ?? "";
       drafts.docsRecord = message.recordId ?? "";
       drafts.docsQuery = "";
+      documentationPage = undefined;
       documentationOffset = 0;
-      loadDocumentation();
+      if (dashboard) loadDocumentation();
     }
+    if (editorTool === "history") filterHistory(message.recordId ?? "");
   }
   if (message.type === "busy") busy = message.value;
   if (
@@ -1833,9 +1845,8 @@ window.addEventListener("message", (event) => {
     String(message.requestId).startsWith("usage:")
   )
     usageBySpec.set(String(message.requestId).slice(6), message.result);
-  if (message.type === "flow" && !relationshipsOnly && !architectureOnly) {
+  if (message.type === "flow" && flowOnly) {
     graph = message.graph;
-    screen = "map";
     nodeId = graph?.nodes.some((n) => n.id === nodeId)
       ? nodeId
       : (graph?.nodes[0]?.id ?? "");
@@ -1847,10 +1858,7 @@ window.addEventListener("message", (event) => {
     hits = message.result.hits;
     if (message.result.degraded) notice = message.result.reason;
   }
-  if (
-    message.type === "toolResult" &&
-    String(message.requestId).startsWith(`history:${historyScope}:`)
-  ) {
+  if (message.type === "toolResult" && message.requestId === historyRequestId) {
     history = {
       events: String(message.requestId).endsWith(":older")
         ? [...history.events, ...message.result.events].filter(
@@ -1871,14 +1879,20 @@ window.addEventListener("message", (event) => {
   )
     selectRecord(message.id);
   render();
-  if (
-    message.type === "flow" &&
-    horizontalLayout() &&
-    window.innerHeight <= 320
-  )
-    document
-      .querySelector(".diagram-scroll")
-      ?.scrollIntoView({ block: "nearest" });
+  if (screen === "versions" && message.type === "toolResult") {
+    const target =
+      message.requestId === versionDetailRequestId
+        ? "#version-details h2"
+        : message.requestId === versionPlanRequestId ||
+            String(message.requestId).startsWith("release-action:")
+          ? "#release-plan h2"
+          : "";
+    if (target) {
+      const heading = app.querySelector<HTMLElement>(target);
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView({ block: "start" });
+    }
+  }
 });
 app.addEventListener(
   "toggle",
@@ -1909,4 +1923,3 @@ panelShape.addEventListener("change", () => {
 });
 render();
 send({ type: "ready", surface });
-if (architectureOnly) loadArchitecture();

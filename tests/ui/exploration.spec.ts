@@ -60,7 +60,7 @@ test("architecture drills from map to file and symbol, filters direct connection
   await page.getByRole("button", { name: "Project", exact: true }).click();
   await expect(page.locator(".graph-node.subsystem")).toHaveCount(2);
   await page.screenshot({
-    path: "artifacts/architecture-explorer.png",
+    path: test.info().outputPath("architecture-explorer.png"),
     fullPage: true,
   });
 });
@@ -157,7 +157,7 @@ test("flow steps synchronize selection, typed filters, focus, source and viewpor
   ).toBe(true);
   await page.getByRole("button", { name: "Fit map to view" }).click();
   await page.screenshot({
-    path: "artifacts/code-map-explorer.png",
+    path: test.info().outputPath("code-map-explorer.png"),
     fullPage: true,
   });
 });

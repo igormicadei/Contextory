@@ -54,8 +54,9 @@ test("optional baselines collapse accessibly and retain the chosen state", async
   await summary.focus();
   await page.keyboard.press("Enter");
   await expect(baseline).toBeVisible();
-  await openTool(page, "Knowledge");
-  await approvals.click();
+  const knowledge = await openTool(page, "Knowledge");
+  await page.getByRole("button", { name: "Work", exact: true }).click();
+  await knowledge.getByRole("button", { name: "Open Approvals" }).click();
   await expect(group).toHaveAttribute("open");
   await page.getByRole("button", { name: "Refresh", exact: true }).click();
   await expect(group).toHaveAttribute("open");
@@ -76,12 +77,16 @@ test("observations stay optional and Knowledge preserves automatic-approval prov
     page.getByRole("heading", { name: "No pending approvals", exact: true }),
   ).toBeVisible();
   await expect(page.locator(".baseline-review > summary")).toBeVisible();
-  await openTool(page, "Knowledge");
-  await expect(page.locator(".catalog-provenance")).toContainText(
+  const knowledge = await openTool(page, "Knowledge");
+  await expect(knowledge.locator(".catalog-provenance")).toContainText(
     "auto-approved by codex",
   );
-  await expect(page.locator(".catalog-provenance")).toContainText("KCH-auto");
-  await page.screenshot({ path: "artifacts/approval-provenance.png" });
+  await expect(knowledge.locator(".catalog-provenance")).toContainText(
+    "KCH-auto",
+  );
+  await knowledge.screenshot({
+    path: test.info().outputPath("approval-provenance.png"),
+  });
 });
 
 test("approval cards explain change, reason and behavior with no technical diff or required comment", async ({
@@ -110,7 +115,9 @@ test("approval cards explain change, reason and behavior with no technical diff 
   await expect(
     page.getByRole("textbox", { name: "Review reason", exact: true }),
   ).toHaveCount(0);
-  await page.screenshot({ path: "artifacts/approval-review.png" });
+  await page.screenshot({
+    path: test.info().outputPath("approval-review.png"),
+  });
   await proposal.getByRole("button", { name: "Approve", exact: true }).click();
   await expect(proposal).toHaveCount(0);
   const calls = await page.evaluate(
