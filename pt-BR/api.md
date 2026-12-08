@@ -2,7 +2,7 @@
 
 ## Leia o contrato anunciado
 
-O Contextory 0.11.0 define 39 ferramentas. Os schemas Zod a seguir foram extraídos pelo analisador TypeScript do código salvo sem executar a aplicação. Eles preservam obrigatoriedade, opcionais, padrões e intervalos. tools/list do MCP em execução é autoritativo para a versão instalada. contextory_catalog_review é exclusivo da interface humana mesmo quando seu contrato está visível.
+O Contextory 0.14.0 define 41 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.
 
 Toda ferramenta também aceita projectId e workspaceId opcionais. O escopo omitido/current permanece no projeto do servidor. Ferramentas de código também aceitam codebaseId opcional onde o schema/contrato anunciado permitir. Linhas/caracteres nas referências das ferramentas do produto começam em zero; linhas das citações da documentação começam em um.
 
@@ -66,7 +66,6 @@ const limits = z
     timeoutMs: z.number().int().min(100).max(10000).optional(),
   })
   .optional();
-
 ```
 
 ## Revisões, novas tentativas e conclusão
@@ -79,7 +78,7 @@ Leia o registro antes de editar. Registros existentes exigem expectedRevision at
 
 Repara hooks gerenciados de um agente; exige serviço disponível e preserva confiança nativa.
 
-Schema de entrada · src/contracts/tools.ts:129
+Schema de entrada ? src/contracts/tools.ts:129
 
 ```typescript
 z.object({
@@ -92,7 +91,7 @@ z.object({
 
 Descobre identidades de projetos/workspaces e estado opcional de pedidos coordenados.
 
-Schema de entrada · src/contracts/tools.ts:137
+Schema de entrada ? src/contracts/tools.ts:137
 
 ```typescript
 z.object({ groupId: id.optional() })
@@ -102,7 +101,7 @@ z.object({ groupId: id.optional() })
 
 Cria pedidos locais vinculados nos projetos escolhidos com recuperação de criação parcial.
 
-Schema de entrada · src/contracts/tools.ts:142
+Schema de entrada ? src/contracts/tools.ts:142
 
 ```typescript
 z.object({
@@ -117,7 +116,7 @@ z.object({
 
 Lê estado global de versões, commits e registros semânticos com paginação independente.
 
-Schema de entrada · src/contracts/tools.ts:152
+Schema de entrada ? src/contracts/tools.ts:152
 
 ```typescript
 z.object({
@@ -131,7 +130,7 @@ z.object({
 
 Prepara um plano de release sem editar fontes; dispensa lease de especificação.
 
-Schema de entrada · src/contracts/tools.ts:161
+Schema de entrada ? src/contracts/tools.ts:161
 
 ```typescript
 z.object({
@@ -145,7 +144,7 @@ z.object({
 
 Aplica, publica, recupera ou cancela um plano autorizado usando a revisão atual.
 
-Schema de entrada · src/contracts/tools.ts:170
+Schema de entrada ? src/contracts/tools.ts:170
 
 ```typescript
 z.object({
@@ -160,7 +159,7 @@ z.object({
 
 Pagina dados armazenados para documentação preservando sequência, snapshots e proveniência.
 
-Schema de entrada · src/contracts/tools.ts:180
+Schema de entrada ? src/contracts/tools.ts:180
 
 ```typescript
 z.object({
@@ -191,7 +190,7 @@ z.object({
 
 Lê definições, propostas pendentes, atualização das fontes e inventário opcional.
 
-Schema de entrada · src/contracts/tools.ts:206
+Schema de entrada ? src/contracts/tools.ts:206
 
 ```typescript
 z.object({
@@ -209,7 +208,7 @@ z.object({
 
 Manutenção compatível dispensa nova decisão humana. Agentes também podem aprovar automaticamente conflitos de implementação, registrando avaliação do conflito, motivo, fontes/testes e validação. Conflitos com regras de processo ou resultados, mudanças em comportamento aprovado, aposentadorias e conflitos incertos exigem revisão humana antes da implementação. Observações novas têm revisão inicial opcional e não geram alertas de aprovação obrigatória.
 
-Schema de entrada · src/contracts/tools.ts:219
+Schema de entrada ? src/contracts/tools.ts:219
 
 ```typescript
 z.object({
@@ -243,7 +242,7 @@ z.object({
 
 Exclusivo da interface humana. Aprove/rejeite uma revisão exata sem comentário obrigatório, ou envie feedback com instruções de ajuste. Snapshots das fontes são atualizados automaticamente, sem aprovação. A ação antiga de refresh permanece compatível. Ajustes solicitados mantêm a implementação bloqueada até o agente revisar a proposta e receber outra decisão.
 
-Schema de entrada · src/contracts/tools.ts:248
+Schema de entrada ? src/contracts/tools.ts:248
 
 ```typescript
 z
@@ -264,7 +263,7 @@ z
 
 Inicia descrições em lotes retomáveis; candidatos varridos ainda precisam de revisão semântica.
 
-Schema de entrada · src/contracts/tools.ts:264
+Schema de entrada ? src/contracts/tools.ts:264
 
 ```typescript
 z.object({
@@ -279,7 +278,7 @@ z.object({
 
 Lê contratos, trabalho ativo, receitas e orientações antes da implementação.
 
-Schema de entrada · src/contracts/tools.ts:274
+Schema de entrada ? src/contracts/tools.ts:274
 
 ```typescript
 z.object({ specId: id.optional() })
@@ -291,7 +290,7 @@ A resposta inclui uiLanguage (en ou pt-BR) e contentLanguageInstruction do proje
 
 Lê revisão atual ou imutável, página de filhos, job ou página de artefato.
 
-Schema de entrada · src/contracts/tools.ts:279
+Schema de entrada ? src/contracts/tools.ts:279
 
 ```typescript
 z.object({
@@ -306,7 +305,7 @@ z.object({
 
 Pagina auditoria; usa nextBefore como before para continuar.
 
-Schema de entrada · src/contracts/tools.ts:289
+Schema de entrada ? src/contracts/tools.ts:289
 
 ```typescript
 z.object({
@@ -320,25 +319,43 @@ z.object({
 
 Cria ou revisa um pedido autorizado preservando a intenção original.
 
-Schema de entrada · src/contracts/tools.ts:298
+Schema de entrada ? src/contracts/tools.ts:298
 
 ```typescript
-z.object({
-      operationId,
-      action: z.enum(["create", "revise"]),
-      id: id.optional(),
-      expectedRevision,
-      title: z.string().min(1).max(300),
-      description: text,
-      reason: text.optional(),
-    })
+z
+      .object({
+        operationId,
+        action: z.enum(["create", "revise", "cancel"]),
+        id: id.optional(),
+        expectedRevision,
+        title: z.string().min(1).max(300).optional(),
+        description: text.optional(),
+        reason: text.optional(),
+      })
+      .superRefine((p, ctx) => {
+        if (p.action !== "cancel" && (!p.title || !p.description))
+          ctx.addIssue({
+            code: "custom",
+            message: "Create and revise need a title and description.",
+          });
+        if (p.action !== "create" && (!p.id || !p.expectedRevision))
+          ctx.addIssue({
+            code: "custom",
+            message: "Revision and cancellation need id and expectedRevision.",
+          });
+        if (p.action !== "create" && !p.reason)
+          ctx.addIssue({
+            code: "custom",
+            message: "Revision and cancellation need an audit reason.",
+          });
+      })
 ```
 
 ## Alterar especificação
 
 Cria marcos/especificações, revisa/reabre/bloqueia/cancela ou solicita conclusão verificada.
 
-Schema de entrada · src/contracts/tools.ts:311
+Schema de entrada ? src/contracts/tools.ts:329
 
 ```typescript
 z.object({
@@ -364,11 +381,87 @@ z.object({
     })
 ```
 
+## Dispensar um crit?rio
+
+Cria ou revoga uma dispensa audit?vel sob o lease ativo da especifica??o. Uma dispensa n?o ? evid?ncia aprovada e s? serve para um requisito que n?o pode ser atendido ou verificado com os dados dispon?veis.
+
+Schema de entrada ? src/contracts/tools.ts:354
+
+```typescript
+z
+      .object({
+        operationId,
+        ...lease,
+        action: z.enum(["waive", "revoke"]).default("waive"),
+        criterionId: id,
+        waiverId: id.optional(),
+        reason: text,
+        approvalId: id.optional(),
+      })
+      .superRefine((p, ctx) => {
+        if (p.action === "revoke" && !p.waiverId)
+          ctx.addIssue({
+            code: "custom",
+            message: "Revoking a waiver needs its waiverId.",
+            path: ["waiverId"],
+          });
+        if (p.action === "waive" && p.waiverId)
+          ctx.addIssue({
+            code: "custom",
+            message: "Create a new waiver without waiverId.",
+            path: ["waiverId"],
+          });
+      })
+```
+
+## Sincronizar branches de trabalho rastreado
+
+L? ou sincroniza branches de pedidos/marcos, registra a prontid?o do agente para o HEAD exato ou integra um branch verificado. Pushes remotos usam fast-forward exato; merges exigem filhos conclu?dos, worktree limpo e prontid?o atual.
+
+Schema de entrada ? src/contracts/tools.ts:382
+
+```typescript
+z
+      .object({
+        operationId,
+        action: z.enum(["status", "sync", "ready", "merge"]),
+        targetId: id,
+        expectedRevision,
+        headSha: z
+          .string()
+          .regex(/^[a-f0-9]{40,64}$/)
+          .optional(),
+        ready: z.boolean().optional(),
+        summary: z.string().max(4000).trim().optional(),
+      })
+      .superRefine((p, ctx) => {
+        if (p.action === "ready") {
+          if (
+            !p.expectedRevision ||
+            !p.headSha ||
+            p.ready === undefined ||
+            !p.summary
+          )
+            ctx.addIssue({
+              code: "custom",
+              message:
+                "Readiness needs expectedRevision, exact headSha, ready, and a summary.",
+            });
+        }
+        if (p.action === "merge" && (!p.expectedRevision || !p.headSha))
+          ctx.addIssue({
+            code: "custom",
+            message:
+              "Merge needs expectedRevision and the headSha that received readiness.",
+          });
+      })
+```
+
 ## Associar sessão
 
 Registra sessão do agente; usa o nativeSessionId exato do hook ou o omite.
 
-Schema de entrada · src/contracts/tools.ts:336
+Schema de entrada ? src/contracts/tools.ts:420
 
 ```typescript
 z.object({ operationId, nativeSessionId: id.optional() })
@@ -378,7 +471,7 @@ z.object({ operationId, nativeSessionId: id.optional() })
 
 Lê modelos/tokens observados; contagens ausentes continuam indisponíveis.
 
-Schema de entrada · src/contracts/tools.ts:341
+Schema de entrada ? src/contracts/tools.ts:425
 
 ```typescript
 z.object({
@@ -394,7 +487,7 @@ z.object({
 
 Obtém, renova ou libera o lease de implementação com uma sessão associada.
 
-Schema de entrada · src/contracts/tools.ts:352
+Schema de entrada ? src/contracts/tools.ts:436
 
 ```typescript
 z.object({
@@ -411,7 +504,7 @@ z.object({
 
 Registra problema, impacto e resolução; bloqueios não resolvidos impedem a conclusão.
 
-Schema de entrada · src/contracts/tools.ts:364
+Schema de entrada ? src/contracts/tools.ts:448
 
 ```typescript
 z.object({
@@ -433,7 +526,7 @@ z.object({
 
 Registre impacto e motivo conciso da decisão. Substituições entre decisões de implementação têm revisão automática; conflitos de processo/resultado ou sem classificação exigem approvalId da proposta humana exata, com decisionIds e descrição substituta correspondentes, antes da implementação. Decisões anteriores preservam o conteúdo e os vínculos supersedes entre especificações.
 
-Schema de entrada · src/contracts/tools.ts:381
+Schema de entrada ? src/contracts/tools.ts:465
 
 ```typescript
 z.object({
@@ -457,7 +550,7 @@ z.object({
 
 Registra evidência externa/manual relatada, separada de verificações independentes.
 
-Schema de entrada · src/contracts/tools.ts:400
+Schema de entrada ? src/contracts/tools.ts:484
 
 ```typescript
 z.object({
@@ -475,7 +568,7 @@ z.object({
 
 Executa receita configurada de forma independente e retorna um job para acompanhamento.
 
-Schema de entrada · src/contracts/tools.ts:413
+Schema de entrada ? src/contracts/tools.ts:497
 
 ```typescript
 z.object({
@@ -488,9 +581,9 @@ z.object({
 
 ## Enviar resultado
 
-Envia evidências e relatório persistente; ainda é necessária a ação complete separada.
+Associe cada crit?rio uma ?nica vez ? evid?ncia aprovada atual ou a uma dispensa ativa. Dispensa n?o ? evid?ncia aprovada; pedidos conclu?dos com dispensas permanecem identificados.
 
-Schema de entrada · src/contracts/tools.ts:423
+Schema de entrada ? src/contracts/tools.ts:507
 
 ```typescript
 z.object({
@@ -508,10 +601,20 @@ z.object({
         .optional(),
       criteria: z
         .array(
-          z.object({
-            criterionId: id,
-            evidenceIds: z.array(id).min(1).max(30),
-          }),
+          z
+            .object({
+              criterionId: id,
+              evidenceIds: z.array(id).max(30).default([]),
+              waiverId: id.optional(),
+            })
+            .superRefine((p, ctx) => {
+              if (p.evidenceIds.length > 0 === Boolean(p.waiverId))
+                ctx.addIssue({
+                  code: "custom",
+                  message:
+                    "Map a criterion to passing evidence or one waiver, exactly once.",
+                });
+            }),
         )
         .min(1)
         .max(50),
@@ -526,7 +629,7 @@ z.object({
 
 Busca código e memória do projeto por recuperação lexical, semântica ou híbrida.
 
-Schema de entrada · src/contracts/tools.ts:454
+Schema de entrada ? src/contracts/tools.ts:548
 
 ```typescript
 z.object({
@@ -541,7 +644,7 @@ z.object({
 
 Recupera contexto atual de código/tarefa ordenado com caminhos e orçamento limitado.
 
-Schema de entrada · src/contracts/tools.ts:464
+Schema de entrada ? src/contracts/tools.ts:558
 
 ```typescript
 z.object({
@@ -557,7 +660,7 @@ z.object({
 
 Lê subsistemas, dependências, entradas e cobertura; refresh usa true por padrão.
 
-Schema de entrada · src/contracts/tools.ts:475
+Schema de entrada ? src/contracts/tools.ts:569
 
 ```typescript
 z.object({
@@ -570,7 +673,7 @@ z.object({
 
 Explica um caminho indexado limitado entre duas raízes de código/registros.
 
-Schema de entrada · src/contracts/tools.ts:483
+Schema de entrada ? src/contracts/tools.ts:577
 
 ```typescript
 z.object({
@@ -586,7 +689,7 @@ z.object({
 
 Atualiza a projeção de código ou valida/importa dados opcionais Graphify.
 
-Schema de entrada · src/contracts/tools.ts:494
+Schema de entrada ? src/contracts/tools.ts:588
 
 ```typescript
 z.object({
@@ -599,7 +702,7 @@ z.object({
 
 Lista o projeto atual e suas referências isoladas somente leitura.
 
-Schema de entrada · src/contracts/tools.ts:502
+Schema de entrada ? src/contracts/tools.ts:596
 
 ```typescript
 z.object({})
@@ -609,7 +712,7 @@ z.object({})
 
 Registra ou desconecta uma referência local autorizada; preserva as fontes.
 
-Schema de entrada · src/contracts/tools.ts:507
+Schema de entrada ? src/contracts/tools.ts:601
 
 ```typescript
 z
@@ -630,7 +733,7 @@ z
 
 Vincula registros ou locais de código com relação tipada e justificativa.
 
-Schema de entrada · src/contracts/tools.ts:523
+Schema de entrada ? src/contracts/tools.ts:617
 
 ```typescript
 z.object({
@@ -647,7 +750,7 @@ z.object({
 
 Percorre relações de código/registros com direção, profundidade e tamanho limitados.
 
-Schema de entrada · src/contracts/tools.ts:535
+Schema de entrada ? src/contracts/tools.ts:629
 
 ```typescript
 z.object({
@@ -663,7 +766,7 @@ z.object({
 
 Traça chamadas/fluxo limitados a partir de símbolo ou posição.
 
-Schema de entrada · src/contracts/tools.ts:546
+Schema de entrada ? src/contracts/tools.ts:640
 
 ```typescript
 z.object({
@@ -689,7 +792,7 @@ z.object({
 
 Pagina grafo armazenado ou expande fronteira validando o snapshot de código.
 
-Schema de entrada · src/contracts/tools.ts:567
+Schema de entrada ? src/contracts/tools.ts:661
 
 ```typescript
 z.object({
@@ -707,7 +810,7 @@ z.object({
 
 Exporta relatório, changelog de trabalho concluído ou JSON de um pedido por artefato.
 
-Schema de entrada · src/contracts/tools.ts:580
+Schema de entrada ? src/contracts/tools.ts:674
 
 ```typescript
 z.object({
@@ -720,7 +823,7 @@ z.object({
 
 Consulte explicações bilíngues por texto/caminho/registro, atualização das fontes, guias incluídos ou job de runtime. A paginação permanece explícita.
 
-Schema de entrada · src/contracts/tools.ts:63
+Schema de entrada ? src/contracts/tools.ts:63
 
 ```typescript
 z.object({
@@ -744,7 +847,7 @@ z.object({
 
 Enfileire operações de documentação sob demanda; mutações exigem lease e publicar no Pages exige autorização explícita e publish=true. Consulte o job durável e inspecione seu resultado.
 
-Schema de entrada · src/contracts/tools.ts:82
+Schema de entrada ? src/contracts/tools.ts:82
 
 ```typescript
 z.object({
@@ -783,7 +886,7 @@ z.object({
 
 Registre após revisão uma associação observada a registros locais vinculada a hashes de origem, preservando revisões/histórico; isso não aprova requisitos.
 
-Schema de entrada · src/contracts/tools.ts:116
+Schema de entrada ? src/contracts/tools.ts:116
 
 ```typescript
 z.object({

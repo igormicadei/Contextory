@@ -1,8 +1,8 @@
 # Contextory (pt-BR)
 
-Version: 0.12.0
-Source revision: 7d58537d256d53178d5678aed1e7aa6e411dff7b
-Source fingerprint: 8ddbfa0a63baff7b567e124b8e7e8186a18fcbd96f05555aa6f405cb98e2d432
+Version: 0.14.0
+Source revision: c8bac8e10600b426fcf816662077f41210feb163
+Source fingerprint: 4ca0012cd2b8c62d784c4f12658656fb459a60a6745dd48bccc9afe15ef4e1e4
 
 # Contextory
 
@@ -10,7 +10,7 @@ Source fingerprint: 8ddbfa0a63baff7b567e124b8e7e8186a18fcbd96f05555aa6f405cb98e2
 
 O Contextory conecta pedidos, especificações, código, decisões e evidências de verificação em um registro local do projeto. Trabalhe no chat nativo do Codex, Claude Code ou IBM Bob e use o Contextory para recuperar o que foi pedido, o que mudou e por quê.
 
-Este guia descreve o Contextory 0.12.0, uma prévia qualificada no Windows com pastas locais confiáveis no VS Code e IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.
+Este guia descreve o Contextory 0.14.0. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.
 
 [Instalar o Contextory](install.md)
 
@@ -82,19 +82,19 @@ python --version
 
 ## Instale o VSIX
 
-1. Baixe contextory-workspace-0.12.0.vsix e seu .sha256 na release v0.12.0 do GitHub.
+1. Baixe contextory-workspace-0.14.0.vsix e seu .sha256 na release v0.14.0 do GitHub.
 2. Compare o SHA-256 do pacote com o checksum que o acompanha.
 3. Em Extensions, abra o menu …, selecione Install from VSIX… e escolha o arquivo baixado. Recarregue se solicitado.
 4. Abra um projeto local confiável. O serviço e os agentes configurados iniciam em segundo plano; abra o Contextory quando quiser inspecionar o trabalho. O projeto inicial não contém pedidos.
 
-[Baixar a versão 0.12.0](https://github.com/igormicadei/Contextory/releases/tag/v0.12.0)
+[Baixar a versão 0.14.0](https://github.com/igormicadei/Contextory/releases/tag/v0.14.0)
 
 Verificar e instalar o pacote da release
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.12.0.vsix).Hash.ToLowerInvariant()
-Get-Content .\contextory-workspace-0.12.0.sha256
-code --install-extension .\contextory-workspace-0.12.0.vsix
+(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.14.0.vsix).Hash.ToLowerInvariant()
+Get-Content .\contextory-workspace-0.14.0.sha256
+code --install-extension .\contextory-workspace-0.14.0.vsix
 ```
 
 Usuários finais não precisam de npm, Rust, servidor de banco de dados ou modelo de embeddings. Instale e autentique o agente nativo pela interface dele. Reinicie o editor após instalar o Node se o PATH ainda não tiver sido atualizado.
@@ -148,7 +148,9 @@ Receita de verificação do workspace
 }
 ```
 
-As receitas executam código confiável do workspace com executável e lista de argumentos. As chamadas MCP selecionam a receita pelo ID e não fornecem comandos de shell arbitrários.
+Cada receita precisa de um id ?nico (1?100 letras, n?meros, sublinhados ou h?fens), um nome e execut?vel n?o vazios e um array args com strings. O timeoutMs opcional ? um inteiro de 1000 a 1800000 milissegundos (1?1800 segundos); cada receita pode ter at? 100 argumentos.
+
+Se contextory.checks estiver inv?lido, a barra lateral oferece Auto-fix safe issues e Review settings. Contextory: Corrigir configura??es de verifica??es tamb?m aparece na Command Palette. A corre??o altera apenas estrutura e metadados sem ambiguidade; execut?veis ausentes, comandos malformados e campos desconhecidos permanecem para revis?o manual.
 
 ## Implemente e conclua uma especificação
 
@@ -183,6 +185,14 @@ Pedidos no Panel horizontal do editor.
 - tests/ui/console.spec.ts
 - tests/integration/recipe-configuration.test.ts
 - scripts/verify-background-startup.mjs
+- src/verification/recipe-validation.ts
+- src/webview/main.ts
+- src/contracts/tools.ts
+- package.nls.json
+- package.nls.pt-br.json
+- src/i18n/pt-BR.json
+- tests/core/recipe-validation.test.ts
+- tests/ui/sidebar.spec.ts
 
 
 ---
@@ -241,7 +251,7 @@ Explorador Architecture capturado do Contextory.
 1. Abra o Contextory e selecione o Project responsável. Work mostra a especificação atual, evidências registradas por critério, verificações em execução, bloqueios e o último registro relevante. Um projeto vazio oferece um novo pedido.
 2. Escolha Requests e + New request. Preencha Title e What should change?, selecione os projetos afetados quando necessário e use Create request. Abra um pedido para inspecionar seu plano; expanda o resumo e as ações quando precisar.
 3. Expanda um marco, selecione sua especificação e abra Specification details para plano, problemas, decisões, evidências, resultado, uso ou histórico. As contagens descrevem verificações registradas; elas não estimam o tempo restante.
-4. Use Tools para Knowledge, Versions, History, Code map e Architecture. Exportações e relações continuam disponíveis no pedido ou especificação selecionados.
+4. Use Tools para abrir Documentation, Knowledge, Versions, History, Code map e Architecture em abas próprias do editor. Ao escolher uma ferramenta novamente, o Contextory ativa a aba existente. Use os grupos do editor para organizar essas abas.
 
 ![Lista de pedidos ao lado da especificação selecionada.](../assets/panel-requests.png)
 
@@ -331,6 +341,8 @@ Redimensionar ou mover preserva seleção, rascunhos, detalhes expandidos e rola
 
 Abra até 16 pastas locais confiáveis e não aninhadas. O seletor Project delimita Requests, Approvals, Knowledge, History, Versions e Architecture. Registros, verificações, evidências, grafos de código, referências e releases pertencem a cada projeto de forma independente. Remover uma pasta a desconecta, preservando seu armazenamento.
 
+Para mover um projeto existente, abra-o uma vez no caminho original depois de atualizar o Contextory. Feche o workspace, mova a pasta inteira, incluindo .contextory-local/editor-project, e reabra no mesmo perfil do VS Code. O projeto mantém seu histórico e seu conhecimento, e os hooks gerenciados passam a usar a localização atual. Use Contextory: Rebuild Agent Hooks para reparar a configuração do provedor. O cliente nativo pode pedir uma nova revisão de confiança para o caminho atualizado.
+
 1. Em New request, selecione todos os projetos afetados. Cada projeto selecionado recebe seu próprio pedido local vinculado.
 2. Inspecione Across projects para conferir os ramos. Cada ramo precisa de marcos, especificações, lease, verificações e resultado concluído próprios.
 3. Se a criação for parcial, use Retry missing branches no responsável original. Preserve o ID da operação e os dados originais na automação do agente. Ramos ausentes ou offline mantêm o grupo incompleto.
@@ -366,7 +378,7 @@ Exemplo de receita do workspace
 
 Use executável e listas de argumentos para verificações reais do projeto. O agente chama uma receita configurada, acompanha o job e associa as evidências independentes a cada critério atual. Alterações de código, contrato ou tentativa podem invalidar evidências anteriores.
 
-Configure até 256 receitas. Configurações inválidas mostram Fix check settings e preservam a conexão e a última lista válida. Um serviço novo não possui receitas válidas até uma configuração bem-sucedida.
+Configure at? 256 receitas. Configura??es inv?lidas preservam a conex?o do servi?o e sua ?ltima lista v?lida. Escolha Auto-fix safe issues no alerta da barra lateral ou execute Contextory: Corrigir configura??es de verifica??es. A rotina pode envolver um objeto de receita em um array, gerar IDs ausentes ou duplicados, derivar um nome em branco, adicionar um array args ausente e converter um timeout inequ?voco em segundos para timeoutMs. Ela nunca inventa execut?vel, altera argumentos informados, apaga receitas ou executa verifica??es. Problemas restantes continuam dispon?veis em Review settings.
 
 ## Consulte registros de modelo e uso
 
@@ -411,6 +423,7 @@ O idioma do projeto só é definido pela configuração autenticada do editor e 
 - src/providers/clients.ts
 - src/providers/registration.ts
 - src/service/workspace.ts
+- src/storage/project-location.ts
 - src/core/usage.ts
 - tests/ui/workspace.spec.ts
 - src/extension.ts
@@ -431,6 +444,11 @@ O idioma do projeto só é definido pela configuração autenticada do editor e 
 - tests/core/i18n.test.ts
 - tests/integration/i18n.test.ts
 - tests/ui/i18n.spec.ts
+- src/verification/recipe-validation.ts
+- src/contracts/tools.ts
+- package.json
+- tests/core/recipe-validation.test.ts
+- tests/ui/sidebar.spec.ts
 
 
 ---
@@ -769,7 +787,7 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 
 > Implementar software ou reescrever documentação não autoriza lançar o repositório. Publicação de release e instalação em um editor ativo continuam sendo ações separadas do usuário.
 
-[Leia as notas da versão 0.12.0](release-v0-12-0.md)
+[Leia as notas da versão 0.14.0](release-v0-14-0.md)
 
 ## Configure adaptadores de versão
 
@@ -946,11 +964,11 @@ O Contextory armazena explicações concisas e metadados observados, não transc
 | contextory.nodeExecutable | node | Executável Node.js 24+ com escopo de máquina |
 | contextory.pythonExecutable | python | Executável Python 3.10+ com escopo de máquina para análise |
 | contextory.flowDepth | 5 | Profundidade de chamadas, 0–12 |
-| contextory.checks | [] | Até 256 receitas nomeadas com executável/argumentos; mudanças inválidas preservam a conexão e a última lista válida |
+| contextory.checks | [] | At? 256 receitas. Cada uma precisa de id ?nico, name/executable n?o vazios e args em array de strings; timeoutMs opcional entre 1000?1800000 ms. Altera??es inv?lidas preservam a conex?o e a ?ltima lista v?lida. |
 
 ## Comandos do editor
 
-Use a Command Palette para configurar/recuperar conexões, explorar arquitetura/fluxo, indexar, preparar busca semântica, exportar relatórios e MCP genérico. IDs/títulos exatos e valores padrão são declarados em package.json; confira-os ao adaptar automações para versões novas.
+Use a Command Palette para configurar/recuperar conex?es, corrigir configura??es de verifica??es com seguran?a, explorar arquitetura/fluxo, indexar, preparar busca sem?ntica, exportar relat?rios e MCP gen?rico. IDs/t?tulos exatos e valores padr?o s?o declarados em package.json; confira-os ao adaptar automa??es para vers?es novas.
 
 [Configurar conexões e verificações](quickstart.md)
 
@@ -958,7 +976,7 @@ Use a Command Palette para configurar/recuperar conexões, explorar arquitetura/
 
 ## Armazenamento e backups
 
-Registros, revisões, eventos de auditoria, artefatos e credenciais do serviço ficam no armazenamento global do editor para contextory-local.contextory-workspace, separados pelo caminho canônico do projeto. O local exato depende do editor/perfil. Mover um projeto altera sua identidade nesta prévia. Configurações de agentes e skills portáteis ficam no workspace.
+Registros, revisões, eventos de auditoria, artefatos, índices e descritores do serviço ficam no armazenamento global do editor para contextory-local.contextory-workspace. O arquivo privado .contextory-local/editor-project/identity.json vincula a pasta ao armazenamento existente. Ao mover a pasta inteira no mesmo perfil do editor, preserve esse arquivo junto com o projeto. Se a pasta original ainda estiver presente, uma cópia recebe identidade e armazenamento próprios. Configurações de agentes e skills portáteis ficam no workspace.
 
 O modo independente usa <root>/.contextory-local/service por padrão, salvo --storage ou --descriptor de editor ativo correspondente. Esse armazenamento é autoritativo, não apenas cache descartável. Faça backup ao usar o modo independente.
 
@@ -978,6 +996,7 @@ A reescrita histórica usou inspeção local durante a indisponibilidade do Cont
 - src/providers/clients.ts
 - src/cli.ts
 - src/storage/ledger.ts
+- src/storage/project-location.ts
 - scripts/documentation/build.py
 - src/agents/instructions.ts
 - src/analysis/engine.ts
@@ -1154,7 +1173,7 @@ O editor verifica o serviço a cada 20 segundos, com limite de cinco segundos. P
 
 REQUEST_TIMEOUT indica que a operação excedeu seu limite; não comprova SERVICE_UNAVAILABLE. Ferramentas comuns permitem 120 segundos e releases têm limite separado de cinco minutos. Se a resposta de uma mutação for incerta, recupere com o ID de operação e a entrada originais exatos.
 
-Para o antigo erro Configure at most 30 check recipes, atualize para 0.8.0: até 256 receitas são aceitas. Corrija IDs duplicados ou receitas inválidas em Fix check settings. Erros de configuração preservam o serviço e suas últimas receitas válidas.
+Para contextory.checks inv?lido, escolha Auto-fix safe issues na barra lateral ou execute Contextory: Corrigir configura??es de verifica??es. A rotina aplica somente corre??es determin?sticas; revise os problemas exibidos e use Review settings para execut?veis ausentes, comandos malformados ou campos n?o suportados. A conex?o e as ?ltimas receitas v?lidas permanecem dispon?veis enquanto a configura??o ? corrigida.
 
 Rebuild hooks grava arquivos gerenciados imediatamente. Reparos com mudanças seguem contextory.restartAfterSetup: prompt, automatic ou never. A extensão Codex inspecionada não expõe comando público para atualizar hooks; o Contextory não concede confiança nativa nem garante recarga imediata em chat ativo. Revise /hooks na sessão, preserve maiúsculas/minúsculas do caminho e reabra o chat após reiniciar extensões quando necessário.
 
@@ -1195,6 +1214,10 @@ Inclua versão do Contextory, editor/versão, versões Node/Python, erro exato e
 - src/webview/catalog.ts
 - tests/ui/catalog.spec.ts
 - tests/integration/catalog.test.ts
+- src/verification/recipe-validation.ts
+- src/webview/main.ts
+- tests/core/recipe-validation.test.ts
+- tests/ui/sidebar.spec.ts
 
 
 ---
@@ -1401,19 +1424,30 @@ As verificações cobrem normalização/fallback de idioma, cobertura de mensage
 - scripts/check-localization.mjs
 - scripts/localization-catalog.mjs
 - tests/host/smoke.cjs
+- src/verification/recipe-validation.ts
+- tests/core/recipe-validation.test.ts
+- tests/ui/sidebar.spec.ts
+- src/git/request-workflow.ts
+- tests/integration/request-git.test.ts
 
 
 ---
 
 # Histórico de releases e documentos preservados
 
-## Versão documentada atual: 0.12.0
+## Contextory 0.14.0
 
-A versão 0.12.0 adiciona perguntas nativas de aprovação no Claude Code, mantém comentários em texto livre em um ciclo de revisão na mesma proposta pendente, limita o bloqueio ao agente responsável e preserva a interface de Aprovações como alternativa para clientes incompatíveis. A opção de aprovação automática por agente e projeto fica desativada por padrão e registra decisões da política separadamente das aprovações humanas. As versões anteriores permanecem preservadas abaixo.
+A versão 0.14.0 abre as seis ferramentas do workspace em abas próprias e responsivas do editor e preserva o armazenamento do projeto ao mover sua pasta dentro do mesmo perfil do editor. A configuração e o reparo de hooks nativos removem entradas gerenciadas obsoletas.
 
-[Instalar a release atual](install.md)
+A versão 0.13.0 adiciona validação de receitas de verificação com diagnósticos e correção segura iniciada pelo usuário, sincronização Git de pedidos e marcos com confirmação de prontidão antes da integração, dispensas auditáveis de critérios e relatórios que distinguem o cancelamento da conclusão. A continuação após aprovação mantém as proteções por sessão e a interface de Aprovações como alternativa. As páginas das releases anteriores estão preservadas abaixo.
 
-[Leia as notas da versão 0.12.0](release-v0-12-0.md)
+[Instalar o pacote 0.14.0](install.md)
+
+[Leia as notas da versão 0.14.0](release-v0-14-0.md)
+
+[Leia as notas da versão 0.13.0](release-v0-13-0.md)
+
+[Leia o changelog do repositório](https://github.com/igormicadei/Contextory/blob/main/CHANGELOG.md)
 
 ## Leia o material histórico como histórico
 
@@ -1423,7 +1457,7 @@ O changelog original, notas de release, planos, registros de validação e vers�
 
 ## Fontes
 
-- CHANGELOG.md
+- src/releases/manager.ts
 - .documentation/legacy/docs/NATIVE-AGENT-PLAN.md
 - .documentation/legacy/docs/CODEBASE-INTELLIGENCE-PLAN.md
 - .documentation/legacy/docs/VALIDATION.md
@@ -1435,7 +1469,7 @@ O changelog original, notas de release, planos, registros de validação e vers�
 
 ## Leia o contrato anunciado
 
-O Contextory 0.11.0 define 39 ferramentas. Os schemas Zod a seguir foram extraídos pelo analisador TypeScript do código salvo sem executar a aplicação. Eles preservam obrigatoriedade, opcionais, padrões e intervalos. tools/list do MCP em execução é autoritativo para a versão instalada. contextory_catalog_review é exclusivo da interface humana mesmo quando seu contrato está visível.
+O Contextory 0.14.0 define 41 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.
 
 Toda ferramenta também aceita projectId e workspaceId opcionais. O escopo omitido/current permanece no projeto do servidor. Ferramentas de código também aceitam codebaseId opcional onde o schema/contrato anunciado permitir. Linhas/caracteres nas referências das ferramentas do produto começam em zero; linhas das citações da documentação começam em um.
 
@@ -1499,7 +1533,6 @@ const limits = z
     timeoutMs: z.number().int().min(100).max(10000).optional(),
   })
   .optional();
-
 ```
 
 ## Revisões, novas tentativas e conclusão
@@ -1512,7 +1545,7 @@ Leia o registro antes de editar. Registros existentes exigem expectedRevision at
 
 Repara hooks gerenciados de um agente; exige serviço disponível e preserva confiança nativa.
 
-Schema de entrada · src/contracts/tools.ts:129
+Schema de entrada ? src/contracts/tools.ts:129
 
 ```typescript
 z.object({
@@ -1525,7 +1558,7 @@ z.object({
 
 Descobre identidades de projetos/workspaces e estado opcional de pedidos coordenados.
 
-Schema de entrada · src/contracts/tools.ts:137
+Schema de entrada ? src/contracts/tools.ts:137
 
 ```typescript
 z.object({ groupId: id.optional() })
@@ -1535,7 +1568,7 @@ z.object({ groupId: id.optional() })
 
 Cria pedidos locais vinculados nos projetos escolhidos com recuperação de criação parcial.
 
-Schema de entrada · src/contracts/tools.ts:142
+Schema de entrada ? src/contracts/tools.ts:142
 
 ```typescript
 z.object({
@@ -1550,7 +1583,7 @@ z.object({
 
 Lê estado global de versões, commits e registros semânticos com paginação independente.
 
-Schema de entrada · src/contracts/tools.ts:152
+Schema de entrada ? src/contracts/tools.ts:152
 
 ```typescript
 z.object({
@@ -1564,7 +1597,7 @@ z.object({
 
 Prepara um plano de release sem editar fontes; dispensa lease de especificação.
 
-Schema de entrada · src/contracts/tools.ts:161
+Schema de entrada ? src/contracts/tools.ts:161
 
 ```typescript
 z.object({
@@ -1578,7 +1611,7 @@ z.object({
 
 Aplica, publica, recupera ou cancela um plano autorizado usando a revisão atual.
 
-Schema de entrada · src/contracts/tools.ts:170
+Schema de entrada ? src/contracts/tools.ts:170
 
 ```typescript
 z.object({
@@ -1593,7 +1626,7 @@ z.object({
 
 Pagina dados armazenados para documentação preservando sequência, snapshots e proveniência.
 
-Schema de entrada · src/contracts/tools.ts:180
+Schema de entrada ? src/contracts/tools.ts:180
 
 ```typescript
 z.object({
@@ -1624,7 +1657,7 @@ z.object({
 
 Lê definições, propostas pendentes, atualização das fontes e inventário opcional.
 
-Schema de entrada · src/contracts/tools.ts:206
+Schema de entrada ? src/contracts/tools.ts:206
 
 ```typescript
 z.object({
@@ -1642,7 +1675,7 @@ z.object({
 
 Manutenção compatível dispensa nova decisão humana. Agentes também podem aprovar automaticamente conflitos de implementação, registrando avaliação do conflito, motivo, fontes/testes e validação. Conflitos com regras de processo ou resultados, mudanças em comportamento aprovado, aposentadorias e conflitos incertos exigem revisão humana antes da implementação. Observações novas têm revisão inicial opcional e não geram alertas de aprovação obrigatória.
 
-Schema de entrada · src/contracts/tools.ts:219
+Schema de entrada ? src/contracts/tools.ts:219
 
 ```typescript
 z.object({
@@ -1676,7 +1709,7 @@ z.object({
 
 Exclusivo da interface humana. Aprove/rejeite uma revisão exata sem comentário obrigatório, ou envie feedback com instruções de ajuste. Snapshots das fontes são atualizados automaticamente, sem aprovação. A ação antiga de refresh permanece compatível. Ajustes solicitados mantêm a implementação bloqueada até o agente revisar a proposta e receber outra decisão.
 
-Schema de entrada · src/contracts/tools.ts:248
+Schema de entrada ? src/contracts/tools.ts:248
 
 ```typescript
 z
@@ -1697,7 +1730,7 @@ z
 
 Inicia descrições em lotes retomáveis; candidatos varridos ainda precisam de revisão semântica.
 
-Schema de entrada · src/contracts/tools.ts:264
+Schema de entrada ? src/contracts/tools.ts:264
 
 ```typescript
 z.object({
@@ -1712,7 +1745,7 @@ z.object({
 
 Lê contratos, trabalho ativo, receitas e orientações antes da implementação.
 
-Schema de entrada · src/contracts/tools.ts:274
+Schema de entrada ? src/contracts/tools.ts:274
 
 ```typescript
 z.object({ specId: id.optional() })
@@ -1724,7 +1757,7 @@ A resposta inclui uiLanguage (en ou pt-BR) e contentLanguageInstruction do proje
 
 Lê revisão atual ou imutável, página de filhos, job ou página de artefato.
 
-Schema de entrada · src/contracts/tools.ts:279
+Schema de entrada ? src/contracts/tools.ts:279
 
 ```typescript
 z.object({
@@ -1739,7 +1772,7 @@ z.object({
 
 Pagina auditoria; usa nextBefore como before para continuar.
 
-Schema de entrada · src/contracts/tools.ts:289
+Schema de entrada ? src/contracts/tools.ts:289
 
 ```typescript
 z.object({
@@ -1753,25 +1786,43 @@ z.object({
 
 Cria ou revisa um pedido autorizado preservando a intenção original.
 
-Schema de entrada · src/contracts/tools.ts:298
+Schema de entrada ? src/contracts/tools.ts:298
 
 ```typescript
-z.object({
-      operationId,
-      action: z.enum(["create", "revise"]),
-      id: id.optional(),
-      expectedRevision,
-      title: z.string().min(1).max(300),
-      description: text,
-      reason: text.optional(),
-    })
+z
+      .object({
+        operationId,
+        action: z.enum(["create", "revise", "cancel"]),
+        id: id.optional(),
+        expectedRevision,
+        title: z.string().min(1).max(300).optional(),
+        description: text.optional(),
+        reason: text.optional(),
+      })
+      .superRefine((p, ctx) => {
+        if (p.action !== "cancel" && (!p.title || !p.description))
+          ctx.addIssue({
+            code: "custom",
+            message: "Create and revise need a title and description.",
+          });
+        if (p.action !== "create" && (!p.id || !p.expectedRevision))
+          ctx.addIssue({
+            code: "custom",
+            message: "Revision and cancellation need id and expectedRevision.",
+          });
+        if (p.action !== "create" && !p.reason)
+          ctx.addIssue({
+            code: "custom",
+            message: "Revision and cancellation need an audit reason.",
+          });
+      })
 ```
 
 ## Alterar especificação
 
 Cria marcos/especificações, revisa/reabre/bloqueia/cancela ou solicita conclusão verificada.
 
-Schema de entrada · src/contracts/tools.ts:311
+Schema de entrada ? src/contracts/tools.ts:329
 
 ```typescript
 z.object({
@@ -1797,11 +1848,87 @@ z.object({
     })
 ```
 
+## Dispensar um crit?rio
+
+Cria ou revoga uma dispensa audit?vel sob o lease ativo da especifica??o. Uma dispensa n?o ? evid?ncia aprovada e s? serve para um requisito que n?o pode ser atendido ou verificado com os dados dispon?veis.
+
+Schema de entrada ? src/contracts/tools.ts:354
+
+```typescript
+z
+      .object({
+        operationId,
+        ...lease,
+        action: z.enum(["waive", "revoke"]).default("waive"),
+        criterionId: id,
+        waiverId: id.optional(),
+        reason: text,
+        approvalId: id.optional(),
+      })
+      .superRefine((p, ctx) => {
+        if (p.action === "revoke" && !p.waiverId)
+          ctx.addIssue({
+            code: "custom",
+            message: "Revoking a waiver needs its waiverId.",
+            path: ["waiverId"],
+          });
+        if (p.action === "waive" && p.waiverId)
+          ctx.addIssue({
+            code: "custom",
+            message: "Create a new waiver without waiverId.",
+            path: ["waiverId"],
+          });
+      })
+```
+
+## Sincronizar branches de trabalho rastreado
+
+L? ou sincroniza branches de pedidos/marcos, registra a prontid?o do agente para o HEAD exato ou integra um branch verificado. Pushes remotos usam fast-forward exato; merges exigem filhos conclu?dos, worktree limpo e prontid?o atual.
+
+Schema de entrada ? src/contracts/tools.ts:382
+
+```typescript
+z
+      .object({
+        operationId,
+        action: z.enum(["status", "sync", "ready", "merge"]),
+        targetId: id,
+        expectedRevision,
+        headSha: z
+          .string()
+          .regex(/^[a-f0-9]{40,64}$/)
+          .optional(),
+        ready: z.boolean().optional(),
+        summary: z.string().max(4000).trim().optional(),
+      })
+      .superRefine((p, ctx) => {
+        if (p.action === "ready") {
+          if (
+            !p.expectedRevision ||
+            !p.headSha ||
+            p.ready === undefined ||
+            !p.summary
+          )
+            ctx.addIssue({
+              code: "custom",
+              message:
+                "Readiness needs expectedRevision, exact headSha, ready, and a summary.",
+            });
+        }
+        if (p.action === "merge" && (!p.expectedRevision || !p.headSha))
+          ctx.addIssue({
+            code: "custom",
+            message:
+              "Merge needs expectedRevision and the headSha that received readiness.",
+          });
+      })
+```
+
 ## Associar sessão
 
 Registra sessão do agente; usa o nativeSessionId exato do hook ou o omite.
 
-Schema de entrada · src/contracts/tools.ts:336
+Schema de entrada ? src/contracts/tools.ts:420
 
 ```typescript
 z.object({ operationId, nativeSessionId: id.optional() })
@@ -1811,7 +1938,7 @@ z.object({ operationId, nativeSessionId: id.optional() })
 
 Lê modelos/tokens observados; contagens ausentes continuam indisponíveis.
 
-Schema de entrada · src/contracts/tools.ts:341
+Schema de entrada ? src/contracts/tools.ts:425
 
 ```typescript
 z.object({
@@ -1827,7 +1954,7 @@ z.object({
 
 Obtém, renova ou libera o lease de implementação com uma sessão associada.
 
-Schema de entrada · src/contracts/tools.ts:352
+Schema de entrada ? src/contracts/tools.ts:436
 
 ```typescript
 z.object({
@@ -1844,7 +1971,7 @@ z.object({
 
 Registra problema, impacto e resolução; bloqueios não resolvidos impedem a conclusão.
 
-Schema de entrada · src/contracts/tools.ts:364
+Schema de entrada ? src/contracts/tools.ts:448
 
 ```typescript
 z.object({
@@ -1866,7 +1993,7 @@ z.object({
 
 Registre impacto e motivo conciso da decisão. Substituições entre decisões de implementação têm revisão automática; conflitos de processo/resultado ou sem classificação exigem approvalId da proposta humana exata, com decisionIds e descrição substituta correspondentes, antes da implementação. Decisões anteriores preservam o conteúdo e os vínculos supersedes entre especificações.
 
-Schema de entrada · src/contracts/tools.ts:381
+Schema de entrada ? src/contracts/tools.ts:465
 
 ```typescript
 z.object({
@@ -1890,7 +2017,7 @@ z.object({
 
 Registra evidência externa/manual relatada, separada de verificações independentes.
 
-Schema de entrada · src/contracts/tools.ts:400
+Schema de entrada ? src/contracts/tools.ts:484
 
 ```typescript
 z.object({
@@ -1908,7 +2035,7 @@ z.object({
 
 Executa receita configurada de forma independente e retorna um job para acompanhamento.
 
-Schema de entrada · src/contracts/tools.ts:413
+Schema de entrada ? src/contracts/tools.ts:497
 
 ```typescript
 z.object({
@@ -1921,9 +2048,9 @@ z.object({
 
 ## Enviar resultado
 
-Envia evidências e relatório persistente; ainda é necessária a ação complete separada.
+Associe cada crit?rio uma ?nica vez ? evid?ncia aprovada atual ou a uma dispensa ativa. Dispensa n?o ? evid?ncia aprovada; pedidos conclu?dos com dispensas permanecem identificados.
 
-Schema de entrada · src/contracts/tools.ts:423
+Schema de entrada ? src/contracts/tools.ts:507
 
 ```typescript
 z.object({
@@ -1941,10 +2068,20 @@ z.object({
         .optional(),
       criteria: z
         .array(
-          z.object({
-            criterionId: id,
-            evidenceIds: z.array(id).min(1).max(30),
-          }),
+          z
+            .object({
+              criterionId: id,
+              evidenceIds: z.array(id).max(30).default([]),
+              waiverId: id.optional(),
+            })
+            .superRefine((p, ctx) => {
+              if (p.evidenceIds.length > 0 === Boolean(p.waiverId))
+                ctx.addIssue({
+                  code: "custom",
+                  message:
+                    "Map a criterion to passing evidence or one waiver, exactly once.",
+                });
+            }),
         )
         .min(1)
         .max(50),
@@ -1959,7 +2096,7 @@ z.object({
 
 Busca código e memória do projeto por recuperação lexical, semântica ou híbrida.
 
-Schema de entrada · src/contracts/tools.ts:454
+Schema de entrada ? src/contracts/tools.ts:548
 
 ```typescript
 z.object({
@@ -1974,7 +2111,7 @@ z.object({
 
 Recupera contexto atual de código/tarefa ordenado com caminhos e orçamento limitado.
 
-Schema de entrada · src/contracts/tools.ts:464
+Schema de entrada ? src/contracts/tools.ts:558
 
 ```typescript
 z.object({
@@ -1990,7 +2127,7 @@ z.object({
 
 Lê subsistemas, dependências, entradas e cobertura; refresh usa true por padrão.
 
-Schema de entrada · src/contracts/tools.ts:475
+Schema de entrada ? src/contracts/tools.ts:569
 
 ```typescript
 z.object({
@@ -2003,7 +2140,7 @@ z.object({
 
 Explica um caminho indexado limitado entre duas raízes de código/registros.
 
-Schema de entrada · src/contracts/tools.ts:483
+Schema de entrada ? src/contracts/tools.ts:577
 
 ```typescript
 z.object({
@@ -2019,7 +2156,7 @@ z.object({
 
 Atualiza a projeção de código ou valida/importa dados opcionais Graphify.
 
-Schema de entrada · src/contracts/tools.ts:494
+Schema de entrada ? src/contracts/tools.ts:588
 
 ```typescript
 z.object({
@@ -2032,7 +2169,7 @@ z.object({
 
 Lista o projeto atual e suas referências isoladas somente leitura.
 
-Schema de entrada · src/contracts/tools.ts:502
+Schema de entrada ? src/contracts/tools.ts:596
 
 ```typescript
 z.object({})
@@ -2042,7 +2179,7 @@ z.object({})
 
 Registra ou desconecta uma referência local autorizada; preserva as fontes.
 
-Schema de entrada · src/contracts/tools.ts:507
+Schema de entrada ? src/contracts/tools.ts:601
 
 ```typescript
 z
@@ -2063,7 +2200,7 @@ z
 
 Vincula registros ou locais de código com relação tipada e justificativa.
 
-Schema de entrada · src/contracts/tools.ts:523
+Schema de entrada ? src/contracts/tools.ts:617
 
 ```typescript
 z.object({
@@ -2080,7 +2217,7 @@ z.object({
 
 Percorre relações de código/registros com direção, profundidade e tamanho limitados.
 
-Schema de entrada · src/contracts/tools.ts:535
+Schema de entrada ? src/contracts/tools.ts:629
 
 ```typescript
 z.object({
@@ -2096,7 +2233,7 @@ z.object({
 
 Traça chamadas/fluxo limitados a partir de símbolo ou posição.
 
-Schema de entrada · src/contracts/tools.ts:546
+Schema de entrada ? src/contracts/tools.ts:640
 
 ```typescript
 z.object({
@@ -2122,7 +2259,7 @@ z.object({
 
 Pagina grafo armazenado ou expande fronteira validando o snapshot de código.
 
-Schema de entrada · src/contracts/tools.ts:567
+Schema de entrada ? src/contracts/tools.ts:661
 
 ```typescript
 z.object({
@@ -2140,7 +2277,7 @@ z.object({
 
 Exporta relatório, changelog de trabalho concluído ou JSON de um pedido por artefato.
 
-Schema de entrada · src/contracts/tools.ts:580
+Schema de entrada ? src/contracts/tools.ts:674
 
 ```typescript
 z.object({
@@ -2153,7 +2290,7 @@ z.object({
 
 Consulte explicações bilíngues por texto/caminho/registro, atualização das fontes, guias incluídos ou job de runtime. A paginação permanece explícita.
 
-Schema de entrada · src/contracts/tools.ts:63
+Schema de entrada ? src/contracts/tools.ts:63
 
 ```typescript
 z.object({
@@ -2177,7 +2314,7 @@ z.object({
 
 Enfileire operações de documentação sob demanda; mutações exigem lease e publicar no Pages exige autorização explícita e publish=true. Consulte o job durável e inspecione seu resultado.
 
-Schema de entrada · src/contracts/tools.ts:82
+Schema de entrada ? src/contracts/tools.ts:82
 
 ```typescript
 z.object({
@@ -2216,7 +2353,7 @@ z.object({
 
 Registre após revisão uma associação observada a registros locais vinculada a hashes de origem, preservando revisões/histórico; isso não aprova requisitos.
 
-Schema de entrada · src/contracts/tools.ts:116
+Schema de entrada ? src/contracts/tools.ts:116
 
 ```typescript
 z.object({
@@ -2377,6 +2514,96 @@ Executa mapa/validação/build/export/preview sem publicar nem aprovar fontes.
 - tests/core/i18n.test.ts
 - tests/integration/i18n.test.ts
 - tests/ui/i18n.spec.ts
+
+
+---
+
+# Release v0.14.0
+
+## Abra as ferramentas do workspace em abas do editor
+
+Documentation, Knowledge, Versions, History, Code map e Architecture abrem em abas reutilizáveis do editor do VS Code a partir de Tools. As abas acompanham o projeto selecionado. Grupos largos colocam a navegação e os detalhes ao lado do conteúdo. Grupos estreitos empilham os mesmos controles.
+
+[Conheça a interface](walkthroughs.md)
+
+## Preserve os dados do Contextory ao mover um projeto
+
+Renomeie ou mova uma pasta dentro do mesmo perfil do VS Code para preservar o ID do projeto, o conhecimento, o trabalho rastreado, os artefatos e o índice de código. Para um projeto existente, abra-o uma vez no caminho original com esta atualização e aguarde a conexão do Contextory. Depois, feche o workspace, mova a pasta inteira, incluindo .contextory-local/editor-project, e reabra no mesmo perfil.
+
+A configuração nativa e Rebuild Agent Hooks removem entradas obsoletas do Contextory e mantêm um hook gerenciado por evento compatível. Hooks e configurações personalizados são preservados. O cliente nativo pode pedir uma nova revisão de confiança para o caminho atualizado.
+
+[Consulte o guia do workspace e de recuperação](user-guide.md)
+
+## Instale e verifique
+
+1. Baixe contextory-workspace-0.14.0.vsix e seu .sha256 correspondente na release v0.14.0 do GitHub.
+2. Compare o SHA-256 do pacote com o checksum correspondente.
+3. Escolha Extensions > Install from VSIX, instale o pacote e recarregue o editor e as integrações nativas quando solicitado.
+
+[Baixe a release 0.14.0](https://github.com/igormicadei/Contextory/releases/tag/v0.14.0)
+
+## Fontes
+
+- src/extension.ts
+- src/webview/tools.ts
+- media/sidebar.css
+- src/storage/project-location.ts
+- src/storage/ledger.ts
+- src/service/server.ts
+- src/providers/registration.ts
+- src/providers/recovery.ts
+- tests/ui/tools.spec.ts
+- tests/integration/service.test.ts
+- tests/integration/registration.test.ts
+- tests/host/workspace.cjs
+
+
+---
+
+# Release v0.13.0
+
+## Diagnosticar e corrigir configura??es de verifica??es
+
+O diagn?stico de receitas identifica cada entrada e campo inv?lidos sem interromper a conex?o do servi?o nem descartar a ?ltima lista v?lida. A barra lateral e a Command Palette oferecem corre??o segura iniciada pelo usu?rio. Ela gera metadados somente quando s?o inequ?vocos, preserva execut?veis e argumentos informados, n?o apaga entradas nem executa verifica??es e deixa valores de comando incertos para revis?o manual.
+
+Uma receita v?lida tem id ?nico, name e executable n?o vazios, args como array de strings e timeoutMs opcional inteiro entre 1000 e 1800000 milissegundos. Use Auto-fix safe issues ou Review settings para os valores amb?guos restantes.
+
+## Rastrear branches Git e merges verificados
+
+Pedidos e marcos recebem branches recuperáveis. Se os metadados Git de um marco estiverem ausentes após um merge anterior, a recuperação aceita somente seu commit de merge identificável exato e a base comum, sem alterar as referências existentes. Cada especificação registra um commit identificável e seu parent exato; remotos configurados recebem somente a referência pretendida e seu SHA exato é verificado. Merges exigem todos os filhos concluídos, worktree limpo e prontidão atual do agente para o HEAD enviado. O fluxo nunca usa force-push nem sobrescreve referências movidas.
+
+## Registrar dispensas e cancelamentos com fidelidade
+
+A dispensa de crit?rio registra motivo, agente, hor?rio e snapshot das fontes. Resultados associam cada crit?rio uma ?nica vez a evid?ncia aprovada atual ou a uma dispensa ativa; requisito dispensado nunca aparece como aprovado. Trabalho cancelado permanece distinto de trabalho conclu?do no progresso e nos relat?rios.
+
+## Manter a continua??o da aprova??o limitada a sess?es suportadas
+
+Respostas de aprova??o continuam vinculadas ao projeto, provedor, sess?o nativa e agente respons?vel registrados. Sess?es desconectadas, expiradas ou incompat?veis permanecem pendentes ou usam a recupera??o pela interface de Aprova??es. Testes de integra??o cobrem isolamento por sess?o exata e avisos de continua??o; esta qualifica??o n?o observou uma resposta autenticada de aprova??o ao vivo de um cliente nativo.
+
+## Instale e verifique
+
+1. Baixe contextory-workspace-0.13.0.vsix e seu .sha256 correspondente na release v0.13.0 do GitHub.
+2. Compare o SHA-256 do pacote com o checksum correspondente.
+3. Use Extensions > Install from VSIX, instale o pacote e recarregue o editor e as integra??es do agente nativo quando solicitado.
+
+[Baixe a release 0.13.0](https://github.com/igormicadei/Contextory/releases/tag/v0.13.0)
+
+## Fontes
+
+- src/verification/recipe-validation.ts
+- src/extension.ts
+- src/webview/main.ts
+- src/contracts/tools.ts
+- src/core/workflow.ts
+- src/core/report.ts
+- src/git/request-workflow.ts
+- src/releases/manager.ts
+- tests/core/recipe-validation.test.ts
+- tests/integration/recipe-configuration.test.ts
+- tests/integration/request-git.test.ts
+- tests/integration/approval-conversations.test.ts
+- tests/integration/approval-policy.test.ts
+- tests/ui/sidebar.spec.ts
 
 
 ---
@@ -3182,9 +3409,9 @@ Static mapping does not prove runtime feature coverage. Review routes, commands,
 
 # Contextory (en)
 
-Version: 0.12.0
-Source revision: 7d58537d256d53178d5678aed1e7aa6e411dff7b
-Source fingerprint: 8ddbfa0a63baff7b567e124b8e7e8186a18fcbd96f05555aa6f405cb98e2d432
+Version: 0.14.0
+Source revision: c8bac8e10600b426fcf816662077f41210feb163
+Source fingerprint: 4ca0012cd2b8c62d784c4f12658656fb459a60a6745dd48bccc9afe15ef4e1e4
 
 # Contextory
 
@@ -3192,7 +3419,7 @@ Source fingerprint: 8ddbfa0a63baff7b567e124b8e7e8186a18fcbd96f05555aa6f405cb98e2
 
 Contextory connects requests, specifications, source code, decisions and verification evidence in a local project ledger. Work in the native Codex, Claude Code or IBM Bob chat, then use Contextory to recover what was requested, what changed and why.
 
-This guide describes Contextory 0.12.0, a preview qualified on Windows with trusted local folders in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation.
+This guide covers Contextory 0.14.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation.
 
 [Install Contextory](install.md)
 
@@ -3264,19 +3491,19 @@ python --version
 
 ## Install the VSIX
 
-1. Download contextory-workspace-0.12.0.vsix and its .sha256 from the v0.12.0 GitHub release.
+1. Download contextory-workspace-0.14.0.vsix and its .sha256 from the v0.14.0 GitHub release.
 2. Compare the package SHA-256 with the accompanying checksum.
 3. In Extensions, open the … menu, select Install from VSIX… and choose the downloaded file. Reload if prompted.
 4. Open a trusted local project. The service and configured startup agents prepare in the background; open Contextory whenever you want to inspect work. The initial project has no requests.
 
-[Download version 0.12.0](https://github.com/igormicadei/Contextory/releases/tag/v0.12.0)
+[Download version 0.14.0](https://github.com/igormicadei/Contextory/releases/tag/v0.14.0)
 
 Verify and install the release package
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.12.0.vsix).Hash.ToLowerInvariant()
-Get-Content .\contextory-workspace-0.12.0.sha256
-code --install-extension .\contextory-workspace-0.12.0.vsix
+(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.14.0.vsix).Hash.ToLowerInvariant()
+Get-Content .\contextory-workspace-0.14.0.sha256
+code --install-extension .\contextory-workspace-0.14.0.vsix
 ```
 
 End users do not need npm, Rust, a database server or an embedding model. Install and sign in to the native agent through its own interface. Restart the editor after installing Node if its PATH has not refreshed.
@@ -3330,7 +3557,9 @@ Workspace check recipe
 }
 ```
 
-Recipes execute trusted workspace code with an executable and argument array. MCP calls select the recipe by ID and do not supply arbitrary shell commands.
+Every recipe needs a unique id (1?100 letters, numbers, underscores or hyphens), a non-empty name and executable, and an args array containing strings. Optional timeoutMs is an integer from 1000 to 1800000 milliseconds (1?1800 seconds); a recipe can contain at most 100 arguments.
+
+If contextory.checks is invalid, the sidebar offers Auto-fix safe issues and Review settings. Contextory: Auto-fix Check Settings is also available in the Command Palette. It repairs only unambiguous structure and metadata; missing executables, malformed commands and unknown fields stay visible for manual review.
 
 ## Implement and complete a specification
 
@@ -3365,6 +3594,14 @@ Requests in a horizontal editor Panel.
 - tests/ui/console.spec.ts
 - tests/integration/recipe-configuration.test.ts
 - scripts/verify-background-startup.mjs
+- src/verification/recipe-validation.ts
+- src/webview/main.ts
+- src/contracts/tools.ts
+- package.nls.json
+- package.nls.pt-br.json
+- src/i18n/pt-BR.json
+- tests/core/recipe-validation.test.ts
+- tests/ui/sidebar.spec.ts
 
 
 ---
@@ -3423,7 +3660,7 @@ Architecture explorer captured from Contextory.
 1. Open Contextory and select the owning Project. Work shows the current specification, recorded criterion evidence, running checks, blockers and latest meaningful work. An empty project offers a new request.
 2. Choose Requests and + New request. Enter Title and What should change?, select affected projects when needed, then Create request. Open one request to inspect its plan; expand its brief and actions only when needed.
 3. Expand a milestone, select its spec and open Specification details for the plan, issues, decisions, evidence, outcome, usage or history. The evidence counts describe recorded verification; they do not estimate time remaining.
-4. Use Tools for Knowledge, Versions, History, Code map and Architecture. Request exports and relationship links remain available in the selected request or specification.
+4. Use Tools to open Documentation, Knowledge, Versions, History, Code map and Architecture in their own editor tabs. Selecting a tool again reveals its existing tab. Use editor groups to arrange the tabs.
 
 ![Request list beside the selected specification.](../assets/panel-requests.png)
 
@@ -3513,6 +3750,8 @@ Resizing or docking preserves selection, drafts, expanded details and scroll wit
 
 Open up to 16 trusted local, non-nested folders. The Project selector scopes Requests, Approvals, Knowledge, History, Versions and Architecture. Records, checks, evidence, source graphs, reference repositories and releases belong to each project independently. Removing a folder detaches it while retaining its storage.
 
+To move an existing project, open it once at its original path after updating Contextory. Close the workspace, move the entire folder including .contextory-local/editor-project, and reopen it in the same VS Code profile. The project keeps its history and knowledge, and managed hooks use the current location. Use Contextory: Rebuild Agent Hooks to repair a provider's hook configuration. The native client may ask you to review trust for the new path.
+
 1. In New request, select every affected project. Each selected project receives its own linked local request.
 2. Inspect Across projects for branch status. Each branch needs its own milestones, specs, lease, checks and completed outcome.
 3. If creation partially succeeds, use Retry missing branches on the original owner. Retain the original operation ID and inputs in agent automation. Missing or offline branches keep the group incomplete.
@@ -3548,7 +3787,7 @@ Example workspace recipe
 
 Use executable plus argument arrays for real project checks. The agent invokes a configured recipe, polls its job and maps independently produced evidence to each current criterion. Source, contract or attempt changes can invalidate older evidence.
 
-Configure up to 256 recipes. Invalid settings show Fix check settings while keeping the service connection and last valid recipe list. A fresh service has no valid recipes until configuration succeeds.
+Configure up to 256 recipes. Invalid settings keep the service connection and its last valid recipe list. Choose Auto-fix safe issues in the sidebar alert or run Contextory: Auto-fix Check Settings. The routine can wrap one recipe object in an array, generate missing or duplicate IDs, derive a blank name, add a missing args array and convert an unambiguous timeout value in seconds to timeoutMs. It never invents an executable, changes supplied arguments, deletes recipes or runs checks. Remaining issues stay available through Review settings.
 
 ## Read model and usage records
 
@@ -3593,6 +3832,7 @@ The project's language is set only through authenticated editor configuration an
 - src/providers/clients.ts
 - src/providers/registration.ts
 - src/service/workspace.ts
+- src/storage/project-location.ts
 - src/core/usage.ts
 - tests/ui/workspace.spec.ts
 - src/extension.ts
@@ -3613,6 +3853,11 @@ The project's language is set only through authenticated editor configuration an
 - tests/core/i18n.test.ts
 - tests/integration/i18n.test.ts
 - tests/ui/i18n.spec.ts
+- src/verification/recipe-validation.ts
+- src/contracts/tools.ts
+- package.json
+- tests/core/recipe-validation.test.ts
+- tests/ui/sidebar.spec.ts
 
 
 ---
@@ -3951,7 +4196,7 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 
 > Implementing software or rewriting documentation does not authorize releasing the repository. Release publication and a live editor installation remain separate user actions.
 
-[Read the 0.12.0 release notes](release-v0-12-0.md)
+[Read the 0.14.0 release notes](release-v0-14-0.md)
 
 ## Configure version adapters
 
@@ -4128,11 +4373,11 @@ Contextory stores concise project explanations and observed metadata rather than
 | contextory.nodeExecutable | node | Machine-level Node.js 24+ executable |
 | contextory.pythonExecutable | python | Machine-level Python 3.10+ executable for analysis |
 | contextory.flowDepth | 5 | Call-hop depth, 0–12 |
-| contextory.checks | [] | Up to 256 named executable/argument-array recipes; invalid changes retain the connection and last valid list |
+| contextory.checks | [] | Up to 256 recipes. Each needs a unique id, non-empty name/executable and string-array args; optional timeoutMs is 1000?1800000 ms. Invalid changes retain the connection and last valid list. |
 
 ## Editor commands
 
-Use the Command Palette for connection setup/recovery, architecture, flow, indexing, semantic preparation, reports and generic MCP export. The exact command IDs/titles and configuration defaults are declared in package.json; inspect them when adapting automation to a newer version.
+Use the Command Palette for connection setup/recovery, safe check-setting repairs, architecture, flow, indexing, semantic preparation, reports and generic MCP export. The exact command IDs/titles and configuration defaults are declared in package.json; inspect them when adapting automation to a newer version.
 
 [Connection and check setup](quickstart.md)
 
@@ -4140,7 +4385,7 @@ Use the Command Palette for connection setup/recovery, architecture, flow, index
 
 ## Storage and backups
 
-Editor records, revisions, audit events, artifacts and service credentials live in editor-managed global storage for contextory-local.contextory-workspace, namespaced by canonical project path. Exact locations depend on the editor/profile. Moving a project changes its identity in this preview. Agent bridge configuration and portable skills live in the workspace.
+Records, revisions, audit events, artifacts, indexes and service descriptors live in editor-managed global storage for contextory-local.contextory-workspace. The private .contextory-local/editor-project/identity.json file links the folder to its existing storage. Keep it with the project when moving the entire folder within the same editor profile. A copy receives its own identity and storage if the original folder still owns its identity. Agent bridge configuration and portable skills live in the workspace.
 
 Standalone mode defaults to <root>/.contextory-local/service unless --storage or a matching live editor --descriptor is provided. This is authoritative storage, not just a disposable build cache. Back it up when using headless mode.
 
@@ -4160,6 +4405,7 @@ The historical documentation rewrite used native inspection while Contextory was
 - src/providers/clients.ts
 - src/cli.ts
 - src/storage/ledger.ts
+- src/storage/project-location.ts
 - scripts/documentation/build.py
 - src/agents/instructions.ts
 - src/analysis/engine.ts
@@ -4336,7 +4582,7 @@ The editor probes service health every 20 seconds with a five-second timeout. Lo
 
 REQUEST_TIMEOUT means an operation exceeded its request budget; it does not establish SERVICE_UNAVAILABLE. Ordinary tools allow 120 seconds and release operations have their separate five-minute budget. For an uncertain mutation response, recover with the exact original operation ID and input.
 
-For the former Configure at most 30 check recipes error, upgrade to 0.8.0: up to 256 recipes are supported. Fix duplicate IDs or malformed recipes through Fix check settings. Configuration errors retain the service and its last valid recipes.
+For invalid contextory.checks, use Auto-fix safe issues in the sidebar or run Contextory: Auto-fix Check Settings. The routine applies deterministic repairs only; review the displayed remaining issues and use Review settings for missing executables, malformed commands or unsupported fields. The connection and last valid recipes stay available while invalid settings are corrected.
 
 Rebuild hooks writes managed files immediately. Changed repairs follow contextory.restartAfterSetup: prompt, automatic or never. The installed Codex extension exposes no public hook-refresh command; Contextory cannot grant native trust or guarantee immediate reload inside a running chat. Review /hooks in that session, keep workspace path casing consistent and reopen the chat after restarting extensions when required.
 
@@ -4377,6 +4623,10 @@ Include Contextory version, editor/version, Node/Python versions, exact error te
 - src/webview/catalog.ts
 - tests/ui/catalog.spec.ts
 - tests/integration/catalog.test.ts
+- src/verification/recipe-validation.ts
+- src/webview/main.ts
+- tests/core/recipe-validation.test.ts
+- tests/ui/sidebar.spec.ts
 
 
 ---
@@ -4583,19 +4833,30 @@ Checks cover locale normalization/fallback, static message and manifest coverage
 - scripts/check-localization.mjs
 - scripts/localization-catalog.mjs
 - tests/host/smoke.cjs
+- src/verification/recipe-validation.ts
+- tests/core/recipe-validation.test.ts
+- tests/ui/sidebar.spec.ts
+- src/git/request-workflow.ts
+- tests/integration/request-git.test.ts
 
 
 ---
 
 # Release history and preserved documents
 
-## Current documented version: 0.12.0
+## Contextory 0.14.0
 
-Version 0.12.0 adds compatible native approval questions in Claude Code, keeps free-text feedback in a revision loop on the same pending proposal, scopes enforcement to its owner agent, and retains the Approvals UI fallback for unsupported clients. The optional project-scoped agent auto-approval switch is off by default and records policy decisions separately from human approval. Earlier release pages remain preserved below.
+Version 0.14.0 gives the six workspace tools dedicated, responsive editor tabs and retains an existing project’s storage when its folder moves within the same editor profile. Native hook setup and repair remove stale managed entries.
 
-[Install the current release](install.md)
+Version 0.13.0 adds actionable check-recipe validation and a user-invoked safe repair command, request/milestone Git synchronization with readiness-gated merges, audited criterion waivers and truthful cancellation reporting. Approval continuation retains exact-session safeguards and the Approvals UI fallback. Earlier release pages remain preserved below.
 
-[Read the 0.12.0 release notes](release-v0-12-0.md)
+[Install the 0.14.0 package](install.md)
+
+[Read the 0.14.0 release notes](release-v0-14-0.md)
+
+[Read the 0.13.0 release notes](release-v0-13-0.md)
+
+[Read the repository changelog](https://github.com/igormicadei/Contextory/blob/main/CHANGELOG.md)
 
 ## Read historical material as history
 
@@ -4605,7 +4866,7 @@ The original changelog, release notes, implementation plans, validation records 
 
 ## Sources
 
-- CHANGELOG.md
+- src/releases/manager.ts
 - .documentation/legacy/docs/NATIVE-AGENT-PLAN.md
 - .documentation/legacy/docs/CODEBASE-INTELLIGENCE-PLAN.md
 - .documentation/legacy/docs/VALIDATION.md
@@ -4617,7 +4878,7 @@ The original changelog, release notes, implementation plans, validation records 
 
 ## Read the advertised contract
 
-Contextory 0.12.0 defines 39 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible.
+Contextory 0.14.0 defines 41 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible.
 
 Every tool additionally accepts optional projectId and workspaceId. Omitted/current project scope stays on that server’s project. Source tools additionally accept optional codebaseId where their schema/advertised contract permits it. Lines/characters in product tool source references are zero-based; documentation citation lines are one-based.
 
@@ -4681,7 +4942,6 @@ const limits = z
     timeoutMs: z.number().int().min(100).max(10000).optional(),
   })
   .optional();
-
 ```
 
 ## Revisions, retries and completion
@@ -4694,7 +4954,7 @@ Read a record before editing. Existing records require current expectedRevision.
 
 Repair one provider’s managed hooks; requires a reachable service and preserves native trust.
 
-Input schema · src/contracts/tools.ts:129
+Input schema ? src/contracts/tools.ts:129
 
 ```typescript
 z.object({
@@ -4707,7 +4967,7 @@ z.object({
 
 Discover project/workspace identities and optional coordinated-request status.
 
-Input schema · src/contracts/tools.ts:137
+Input schema ? src/contracts/tools.ts:137
 
 ```typescript
 z.object({ groupId: id.optional() })
@@ -4717,7 +4977,7 @@ z.object({ groupId: id.optional() })
 
 Create linked local requests for selected projects with recoverable partial creation.
 
-Input schema · src/contracts/tools.ts:142
+Input schema ? src/contracts/tools.ts:142
 
 ```typescript
 z.object({
@@ -4732,7 +4992,7 @@ z.object({
 
 Read repository-wide version state, commits and semantic records with independent pagination.
 
-Input schema · src/contracts/tools.ts:152
+Input schema ? src/contracts/tools.ts:152
 
 ```typescript
 z.object({
@@ -4746,7 +5006,7 @@ z.object({
 
 Prepare a concrete release plan without source edits; no spec lease is needed.
 
-Input schema · src/contracts/tools.ts:161
+Input schema ? src/contracts/tools.ts:161
 
 ```typescript
 z.object({
@@ -4760,7 +5020,7 @@ z.object({
 
 Apply, publish, recover or cancel an authorized release plan using its current revision.
 
-Input schema · src/contracts/tools.ts:170
+Input schema ? src/contracts/tools.ts:170
 
 ```typescript
 z.object({
@@ -4775,7 +5035,7 @@ z.object({
 
 Page stored datasets for documentation, retaining sequence, snapshots and provenance.
 
-Input schema · src/contracts/tools.ts:180
+Input schema ? src/contracts/tools.ts:180
 
 ```typescript
 z.object({
@@ -4806,7 +5066,7 @@ z.object({
 
 Read catalog definitions, pending proposals, source freshness and optional file inventory.
 
-Input schema · src/contracts/tools.ts:206
+Input schema ? src/contracts/tools.ts:206
 
 ```typescript
 z.object({
@@ -4824,7 +5084,7 @@ z.object({
 
 Compatible maintenance needs no new human decision. Agents may auto-approve implementation conflicts too, with an explicit conflict assessment, rationale, source/test links and validation. Conflicts involving process rules or results, changed approved behavior, retirements and uncertain conflicts require human review before implementation. New observations have optional baseline review and do not trigger mandatory approval alerts.
 
-Input schema · src/contracts/tools.ts:219
+Input schema ? src/contracts/tools.ts:219
 
 ```typescript
 z.object({
@@ -4858,7 +5118,7 @@ z.object({
 
 Human UI only. Approve/reject an exact revision without a required comment, or send feedback with update instructions. Source snapshots refresh automatically without approval. The legacy refresh action remains compatible. Requested changes keep implementation blocked until the agent revises the proposal and receives another decision.
 
-Input schema · src/contracts/tools.ts:248
+Input schema ? src/contracts/tools.ts:248
 
 ```typescript
 z
@@ -4879,7 +5139,7 @@ z
 
 Bootstrap file descriptions in resumable batches; scanned candidates still need semantic review.
 
-Input schema · src/contracts/tools.ts:264
+Input schema ? src/contracts/tools.ts:264
 
 ```typescript
 z.object({
@@ -4894,7 +5154,7 @@ z.object({
 
 Read workspace contracts, active work, check recipes and guidance before implementation.
 
-Input schema · src/contracts/tools.ts:274
+Input schema ? src/contracts/tools.ts:274
 
 ```typescript
 z.object({ specId: id.optional() })
@@ -4906,7 +5166,7 @@ The response includes uiLanguage (en or pt-BR) and contentLanguageInstruction fr
 
 Read a current or immutable record revision, child page, job or artifact page.
 
-Input schema · src/contracts/tools.ts:279
+Input schema ? src/contracts/tools.ts:279
 
 ```typescript
 z.object({
@@ -4921,7 +5181,7 @@ z.object({
 
 Page audit history; pass nextBefore as before to continue.
 
-Input schema · src/contracts/tools.ts:289
+Input schema ? src/contracts/tools.ts:289
 
 ```typescript
 z.object({
@@ -4935,25 +5195,43 @@ z.object({
 
 Create or revise an authorized implementation request while preserving original intent.
 
-Input schema · src/contracts/tools.ts:298
+Input schema ? src/contracts/tools.ts:298
 
 ```typescript
-z.object({
-      operationId,
-      action: z.enum(["create", "revise"]),
-      id: id.optional(),
-      expectedRevision,
-      title: z.string().min(1).max(300),
-      description: text,
-      reason: text.optional(),
-    })
+z
+      .object({
+        operationId,
+        action: z.enum(["create", "revise", "cancel"]),
+        id: id.optional(),
+        expectedRevision,
+        title: z.string().min(1).max(300).optional(),
+        description: text.optional(),
+        reason: text.optional(),
+      })
+      .superRefine((p, ctx) => {
+        if (p.action !== "cancel" && (!p.title || !p.description))
+          ctx.addIssue({
+            code: "custom",
+            message: "Create and revise need a title and description.",
+          });
+        if (p.action !== "create" && (!p.id || !p.expectedRevision))
+          ctx.addIssue({
+            code: "custom",
+            message: "Revision and cancellation need id and expectedRevision.",
+          });
+        if (p.action !== "create" && !p.reason)
+          ctx.addIssue({
+            code: "custom",
+            message: "Revision and cancellation need an audit reason.",
+          });
+      })
 ```
 
 ## Spec change
 
 Create milestones/specs, revise/reopen/block/cancel work or explicitly request verified completion.
 
-Input schema · src/contracts/tools.ts:311
+Input schema ? src/contracts/tools.ts:329
 
 ```typescript
 z.object({
@@ -4979,11 +5257,87 @@ z.object({
     })
 ```
 
+## Waive a criterion
+
+Create or revoke an auditable waiver under the active spec lease. A waiver is not passing evidence and is only for a requirement that cannot be met or checked with available inputs.
+
+Input schema ? src/contracts/tools.ts:354
+
+```typescript
+z
+      .object({
+        operationId,
+        ...lease,
+        action: z.enum(["waive", "revoke"]).default("waive"),
+        criterionId: id,
+        waiverId: id.optional(),
+        reason: text,
+        approvalId: id.optional(),
+      })
+      .superRefine((p, ctx) => {
+        if (p.action === "revoke" && !p.waiverId)
+          ctx.addIssue({
+            code: "custom",
+            message: "Revoking a waiver needs its waiverId.",
+            path: ["waiverId"],
+          });
+        if (p.action === "waive" && p.waiverId)
+          ctx.addIssue({
+            code: "custom",
+            message: "Create a new waiver without waiverId.",
+            path: ["waiverId"],
+          });
+      })
+```
+
+## Synchronize tracked-work branches
+
+Read or synchronize request/milestone branches, record exact-head agent readiness, or merge a verified branch. Remote pushes are exact fast-forwards; merges require completed children, a clean worktree and current readiness.
+
+Input schema ? src/contracts/tools.ts:382
+
+```typescript
+z
+      .object({
+        operationId,
+        action: z.enum(["status", "sync", "ready", "merge"]),
+        targetId: id,
+        expectedRevision,
+        headSha: z
+          .string()
+          .regex(/^[a-f0-9]{40,64}$/)
+          .optional(),
+        ready: z.boolean().optional(),
+        summary: z.string().max(4000).trim().optional(),
+      })
+      .superRefine((p, ctx) => {
+        if (p.action === "ready") {
+          if (
+            !p.expectedRevision ||
+            !p.headSha ||
+            p.ready === undefined ||
+            !p.summary
+          )
+            ctx.addIssue({
+              code: "custom",
+              message:
+                "Readiness needs expectedRevision, exact headSha, ready, and a summary.",
+            });
+        }
+        if (p.action === "merge" && (!p.expectedRevision || !p.headSha))
+          ctx.addIssue({
+            code: "custom",
+            message:
+              "Merge needs expectedRevision and the headSha that received readiness.",
+          });
+      })
+```
+
 ## Session attach
 
 Register an agent session; use the exact hook-supplied nativeSessionId or omit it.
 
-Input schema · src/contracts/tools.ts:336
+Input schema ? src/contracts/tools.ts:420
 
 ```typescript
 z.object({ operationId, nativeSessionId: id.optional() })
@@ -4993,7 +5347,7 @@ z.object({ operationId, nativeSessionId: id.optional() })
 
 Read observed models/token metadata; unavailable counts stay unavailable.
 
-Input schema · src/contracts/tools.ts:341
+Input schema ? src/contracts/tools.ts:425
 
 ```typescript
 z.object({
@@ -5009,7 +5363,7 @@ z.object({
 
 Claim, renew or release one specification’s implementation lease with an attached session.
 
-Input schema · src/contracts/tools.ts:352
+Input schema ? src/contracts/tools.ts:436
 
 ```typescript
 z.object({
@@ -5026,7 +5380,7 @@ z.object({
 
 Record an issue, impact and resolution; unresolved blocking findings prevent completion.
 
-Input schema · src/contracts/tools.ts:364
+Input schema ? src/contracts/tools.ts:448
 
 ```typescript
 z.object({
@@ -5048,7 +5402,7 @@ z.object({
 
 Record impact and concise decision rationale. Implementation-to-implementation supersession auto-reviews; process/outcome or unclassified conflicts require the exact human-approved proposal approvalId with matching decisionIds and replacement description before implementation. Prior decisions retain their original content and supersedes links across specs.
 
-Input schema · src/contracts/tools.ts:381
+Input schema ? src/contracts/tools.ts:465
 
 ```typescript
 z.object({
@@ -5072,7 +5426,7 @@ z.object({
 
 Record reported external/manual evidence; it remains separate from independent checks.
 
-Input schema · src/contracts/tools.ts:400
+Input schema ? src/contracts/tools.ts:484
 
 ```typescript
 z.object({
@@ -5090,7 +5444,7 @@ z.object({
 
 Run a configured recipe independently and return a job to poll.
 
-Input schema · src/contracts/tools.ts:413
+Input schema ? src/contracts/tools.ts:497
 
 ```typescript
 z.object({
@@ -5103,9 +5457,9 @@ z.object({
 
 ## Outcome submit
 
-Submit criterion evidence and a durable report; a separate complete action is still required.
+Submit every criterion exactly once with current passing evidence or one active waiver. A waiver is not passing evidence; completing a request with waivers remains explicitly marked.
 
-Input schema · src/contracts/tools.ts:423
+Input schema ? src/contracts/tools.ts:507
 
 ```typescript
 z.object({
@@ -5123,10 +5477,20 @@ z.object({
         .optional(),
       criteria: z
         .array(
-          z.object({
-            criterionId: id,
-            evidenceIds: z.array(id).min(1).max(30),
-          }),
+          z
+            .object({
+              criterionId: id,
+              evidenceIds: z.array(id).max(30).default([]),
+              waiverId: id.optional(),
+            })
+            .superRefine((p, ctx) => {
+              if (p.evidenceIds.length > 0 === Boolean(p.waiverId))
+                ctx.addIssue({
+                  code: "custom",
+                  message:
+                    "Map a criterion to passing evidence or one waiver, exactly once.",
+                });
+            }),
         )
         .min(1)
         .max(50),
@@ -5141,7 +5505,7 @@ z.object({
 
 Search source and project memory using lexical, semantic or hybrid retrieval.
 
-Input schema · src/contracts/tools.ts:454
+Input schema ? src/contracts/tools.ts:548
 
 ```typescript
 z.object({
@@ -5156,7 +5520,7 @@ z.object({
 
 Retrieve ranked current source/task context with paths and a bounded estimated-token budget.
 
-Input schema · src/contracts/tools.ts:464
+Input schema ? src/contracts/tools.ts:558
 
 ```typescript
 z.object({
@@ -5172,7 +5536,7 @@ z.object({
 
 Read subsystems, dependencies, entry points and coverage; refresh defaults to true.
 
-Input schema · src/contracts/tools.ts:475
+Input schema ? src/contracts/tools.ts:569
 
 ```typescript
 z.object({
@@ -5185,7 +5549,7 @@ z.object({
 
 Explain a bounded indexed path between two source/record roots.
 
-Input schema · src/contracts/tools.ts:483
+Input schema ? src/contracts/tools.ts:577
 
 ```typescript
 z.object({
@@ -5201,7 +5565,7 @@ z.object({
 
 Refresh source projection or validate/import optional Graphify data.
 
-Input schema · src/contracts/tools.ts:494
+Input schema ? src/contracts/tools.ts:588
 
 ```typescript
 z.object({
@@ -5214,7 +5578,7 @@ z.object({
 
 List the current project and its isolated read-only reference registrations.
 
-Input schema · src/contracts/tools.ts:502
+Input schema ? src/contracts/tools.ts:596
 
 ```typescript
 z.object({})
@@ -5224,7 +5588,7 @@ z.object({})
 
 Register or detach an authorized local reference; source files remain untouched.
 
-Input schema · src/contracts/tools.ts:507
+Input schema ? src/contracts/tools.ts:601
 
 ```typescript
 z
@@ -5245,7 +5609,7 @@ z
 
 Link project records or source locations with a typed relationship and rationale.
 
-Input schema · src/contracts/tools.ts:523
+Input schema ? src/contracts/tools.ts:617
 
 ```typescript
 z.object({
@@ -5262,7 +5626,7 @@ z.object({
 
 Traverse source/record relationships with explicit direction, depth and size bounds.
 
-Input schema · src/contracts/tools.ts:535
+Input schema ? src/contracts/tools.ts:629
 
 ```typescript
 z.object({
@@ -5278,7 +5642,7 @@ z.object({
 
 Trace bounded calls/control flow from a symbol or source position.
 
-Input schema · src/contracts/tools.ts:546
+Input schema ? src/contracts/tools.ts:640
 
 ```typescript
 z.object({
@@ -5304,7 +5668,7 @@ z.object({
 
 Page a stored graph or expand a frontier while validating its source snapshot.
 
-Input schema · src/contracts/tools.ts:567
+Input schema ? src/contracts/tools.ts:661
 
 ```typescript
 z.object({
@@ -5322,7 +5686,7 @@ z.object({
 
 Export one request’s report, completed-work changelog or JSON through an artifact handle.
 
-Input schema · src/contracts/tools.ts:580
+Input schema ? src/contracts/tools.ts:674
 
 ```typescript
 z.object({
@@ -5335,7 +5699,7 @@ z.object({
 
 Read paired explanations by query/path/record, source freshness, bundled guidance or a runtime job. Pagination remains explicit.
 
-Input schema · src/contracts/tools.ts:63
+Input schema ? src/contracts/tools.ts:63
 
 ```typescript
 z.object({
@@ -5359,7 +5723,7 @@ z.object({
 
 Queue any upstream documentation operation on demand; mutating operations need a lease and Pages publication needs explicit authorization plus publish=true. Poll the durable job and inspect its result.
 
-Input schema · src/contracts/tools.ts:82
+Input schema ? src/contracts/tools.ts:82
 
 ```typescript
 z.object({
@@ -5398,7 +5762,7 @@ z.object({
 
 Record a source-hash-bound observed association to local records after review, preserving revisions and history; this does not approve requirements.
 
-Input schema · src/contracts/tools.ts:116
+Input schema ? src/contracts/tools.ts:116
 
 ```typescript
 z.object({
@@ -5559,6 +5923,96 @@ Run mapping/validation/build/export/preview without publishing or approving sour
 - tests/core/i18n.test.ts
 - tests/integration/i18n.test.ts
 - tests/ui/i18n.spec.ts
+
+
+---
+
+# Release v0.14.0
+
+## Open workspace tools in editor tabs
+
+Documentation, Knowledge, Versions, History, Code map and Architecture open in reusable VS Code editor tabs from Tools. The tabs follow the selected project. Wide groups place navigation and details alongside content, and narrow groups stack the same controls.
+
+[Explore the interface](walkthroughs.md)
+
+## Keep Contextory data when moving a project
+
+Rename or move a folder within the same VS Code profile to retain its project ID, knowledge, tracked work, artifacts and source index. For an existing project, open it once at its original path with this update and let Contextory connect. Then close the workspace, move the entire folder including .contextory-local/editor-project, and reopen it in the same profile.
+
+Native setup and Rebuild Agent Hooks remove stale Contextory entries and keep one managed hook per supported event. Custom hooks and settings are preserved. The native client may ask you to review trust for the new path.
+
+[Read the workspace and recovery guide](user-guide.md)
+
+## Install and verify
+
+1. Download contextory-workspace-0.14.0.vsix and its matching .sha256 from the v0.14.0 GitHub release.
+2. Compare the package SHA-256 with the accompanying checksum.
+3. Choose Extensions > Install from VSIX, install the package, then reload the editor and native integrations when prompted.
+
+[Download the 0.14.0 release](https://github.com/igormicadei/Contextory/releases/tag/v0.14.0)
+
+## Sources
+
+- src/extension.ts
+- src/webview/tools.ts
+- media/sidebar.css
+- src/storage/project-location.ts
+- src/storage/ledger.ts
+- src/service/server.ts
+- src/providers/registration.ts
+- src/providers/recovery.ts
+- tests/ui/tools.spec.ts
+- tests/integration/service.test.ts
+- tests/integration/registration.test.ts
+- tests/host/workspace.cjs
+
+
+---
+
+# Release v0.13.0
+
+## Diagnose and repair check settings
+
+Check recipe diagnostics identify each invalid entry and field while keeping the service connection and last valid recipe list. The sidebar and Command Palette offer user-invoked safe repair. It generates metadata only when unambiguous, preserves executable and supplied arguments, does not delete entries or run checks, and leaves uncertain command values for manual review.
+
+A valid recipe has a unique id, non-empty name and executable, an args array of strings, and an optional timeoutMs integer from 1000 to 1800000 milliseconds. Use Auto-fix safe issues or Review settings for remaining ambiguous values.
+
+## Track Git branches and verified merges
+
+Requests and milestones receive recoverable branches. If a milestone's stored Git metadata is missing after an earlier merge, recovery accepts only its exact identifiable merge commit and common base, leaving existing refs unchanged. Each spec records an identifiable commit and exact parent; configured remotes receive only the intended ref and its exact SHA is verified. Merges require all children complete, a clean worktree and the agent's current readiness for the exact pushed head. The workflow never force-pushes or overwrites moved refs.
+
+## Record waivers and cancellation truthfully
+
+A criterion waiver records its reason, actor, time and source snapshot. Outcomes map each criterion once to current passing evidence or one active waiver; a waived requirement is never presented as passed. Cancelled work remains distinct from completed work in progress and reports.
+
+## Keep approval continuation scoped to supported sessions
+
+Approval responses stay bound to the recorded project, provider, native session and owning agent. Disconnected, expired or unsupported sessions remain pending or use the Approvals UI recovery path. Integration tests cover exact-session isolation and continue hints; this qualification did not observe a live authenticated approval response from a native client.
+
+## Install and verify
+
+1. Download contextory-workspace-0.13.0.vsix and its matching .sha256 from the v0.13.0 GitHub release.
+2. Compare the package SHA-256 with the accompanying checksum.
+3. Use Extensions > Install from VSIX, install the package, then reload the editor and native agent integrations when prompted.
+
+[Download the 0.13.0 release](https://github.com/igormicadei/Contextory/releases/tag/v0.13.0)
+
+## Sources
+
+- src/verification/recipe-validation.ts
+- src/extension.ts
+- src/webview/main.ts
+- src/contracts/tools.ts
+- src/core/workflow.ts
+- src/core/report.ts
+- src/git/request-workflow.ts
+- src/releases/manager.ts
+- tests/core/recipe-validation.test.ts
+- tests/integration/recipe-configuration.test.ts
+- tests/integration/request-git.test.ts
+- tests/integration/approval-conversations.test.ts
+- tests/integration/approval-policy.test.ts
+- tests/ui/sidebar.spec.ts
 
 
 ---

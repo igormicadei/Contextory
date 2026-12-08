@@ -5,7 +5,7 @@
 1. Open Contextory and select the owning Project. Work shows the current specification, recorded criterion evidence, running checks, blockers and latest meaningful work. An empty project offers a new request.
 2. Choose Requests and + New request. Enter Title and What should change?, select affected projects when needed, then Create request. Open one request to inspect its plan; expand its brief and actions only when needed.
 3. Expand a milestone, select its spec and open Specification details for the plan, issues, decisions, evidence, outcome, usage or history. The evidence counts describe recorded verification; they do not estimate time remaining.
-4. Use Tools for Knowledge, Versions, History, Code map and Architecture. Request exports and relationship links remain available in the selected request or specification.
+4. Use Tools to open Documentation, Knowledge, Versions, History, Code map and Architecture in their own editor tabs. Selecting a tool again reveals its existing tab. Use editor groups to arrange the tabs.
 
 ![Request list beside the selected specification.](../assets/panel-requests.png)
 

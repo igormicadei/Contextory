@@ -10,11 +10,11 @@
 | contextory.nodeExecutable | node | Executável Node.js 24+ com escopo de máquina |
 | contextory.pythonExecutable | python | Executável Python 3.10+ com escopo de máquina para análise |
 | contextory.flowDepth | 5 | Profundidade de chamadas, 0–12 |
-| contextory.checks | [] | Até 256 receitas nomeadas com executável/argumentos; mudanças inválidas preservam a conexão e a última lista válida |
+| contextory.checks | [] | At? 256 receitas. Cada uma precisa de id ?nico, name/executable n?o vazios e args em array de strings; timeoutMs opcional entre 1000?1800000 ms. Altera??es inv?lidas preservam a conex?o e a ?ltima lista v?lida. |
 
 ## Comandos do editor
 
-Use a Command Palette para configurar/recuperar conexões, explorar arquitetura/fluxo, indexar, preparar busca semântica, exportar relatórios e MCP genérico. IDs/títulos exatos e valores padrão são declarados em package.json; confira-os ao adaptar automações para versões novas.
+Use a Command Palette para configurar/recuperar conex?es, corrigir configura??es de verifica??es com seguran?a, explorar arquitetura/fluxo, indexar, preparar busca sem?ntica, exportar relat?rios e MCP gen?rico. IDs/t?tulos exatos e valores padr?o s?o declarados em package.json; confira-os ao adaptar automa??es para vers?es novas.
 
 [Configurar conexões e verificações](quickstart.md)
 
@@ -22,7 +22,7 @@ Use a Command Palette para configurar/recuperar conexões, explorar arquitetura/
 
 ## Armazenamento e backups
 
-Registros, revisões, eventos de auditoria, artefatos e credenciais do serviço ficam no armazenamento global do editor para contextory-local.contextory-workspace, separados pelo caminho canônico do projeto. O local exato depende do editor/perfil. Mover um projeto altera sua identidade nesta prévia. Configurações de agentes e skills portáteis ficam no workspace.
+Registros, revisões, eventos de auditoria, artefatos, índices e descritores do serviço ficam no armazenamento global do editor para contextory-local.contextory-workspace. O arquivo privado .contextory-local/editor-project/identity.json vincula a pasta ao armazenamento existente. Ao mover a pasta inteira no mesmo perfil do editor, preserve esse arquivo junto com o projeto. Se a pasta original ainda estiver presente, uma cópia recebe identidade e armazenamento próprios. Configurações de agentes e skills portáteis ficam no workspace.
 
 O modo independente usa <root>/.contextory-local/service por padrão, salvo --storage ou --descriptor de editor ativo correspondente. Esse armazenamento é autoritativo, não apenas cache descartável. Faça backup ao usar o modo independente.
 
@@ -42,6 +42,7 @@ A reescrita histórica usou inspeção local durante a indisponibilidade do Cont
 - src/providers/clients.ts
 - src/cli.ts
 - src/storage/ledger.ts
+- src/storage/project-location.ts
 - scripts/documentation/build.py
 - src/agents/instructions.ts
 - src/analysis/engine.ts

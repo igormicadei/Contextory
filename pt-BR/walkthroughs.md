@@ -5,7 +5,7 @@
 1. Abra o Contextory e selecione o Project responsável. Work mostra a especificação atual, evidências registradas por critério, verificações em execução, bloqueios e o último registro relevante. Um projeto vazio oferece um novo pedido.
 2. Escolha Requests e + New request. Preencha Title e What should change?, selecione os projetos afetados quando necessário e use Create request. Abra um pedido para inspecionar seu plano; expanda o resumo e as ações quando precisar.
 3. Expanda um marco, selecione sua especificação e abra Specification details para plano, problemas, decisões, evidências, resultado, uso ou histórico. As contagens descrevem verificações registradas; elas não estimam o tempo restante.
-4. Use Tools para Knowledge, Versions, History, Code map e Architecture. Exportações e relações continuam disponíveis no pedido ou especificação selecionados.
+4. Use Tools para abrir Documentation, Knowledge, Versions, History, Code map e Architecture em abas próprias do editor. Ao escolher uma ferramenta novamente, o Contextory ativa a aba existente. Use os grupos do editor para organizar essas abas.
 
 ![Lista de pedidos ao lado da especificação selecionada.](../assets/panel-requests.png)
 

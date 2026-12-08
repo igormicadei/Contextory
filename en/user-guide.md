@@ -4,6 +4,8 @@
 
 Open up to 16 trusted local, non-nested folders. The Project selector scopes Requests, Approvals, Knowledge, History, Versions and Architecture. Records, checks, evidence, source graphs, reference repositories and releases belong to each project independently. Removing a folder detaches it while retaining its storage.
 
+To move an existing project, open it once at its original path after updating Contextory. Close the workspace, move the entire folder including .contextory-local/editor-project, and reopen it in the same VS Code profile. The project keeps its history and knowledge, and managed hooks use the current location. Use Contextory: Rebuild Agent Hooks to repair a provider's hook configuration. The native client may ask you to review trust for the new path.
+
 1. In New request, select every affected project. Each selected project receives its own linked local request.
 2. Inspect Across projects for branch status. Each branch needs its own milestones, specs, lease, checks and completed outcome.
 3. If creation partially succeeds, use Retry missing branches on the original owner. Retain the original operation ID and inputs in agent automation. Missing or offline branches keep the group incomplete.
@@ -39,7 +41,7 @@ Example workspace recipe
 
 Use executable plus argument arrays for real project checks. The agent invokes a configured recipe, polls its job and maps independently produced evidence to each current criterion. Source, contract or attempt changes can invalidate older evidence.
 
-Configure up to 256 recipes. Invalid settings show Fix check settings while keeping the service connection and last valid recipe list. A fresh service has no valid recipes until configuration succeeds.
+Configure up to 256 recipes. Invalid settings keep the service connection and its last valid recipe list. Choose Auto-fix safe issues in the sidebar alert or run Contextory: Auto-fix Check Settings. The routine can wrap one recipe object in an array, generate missing or duplicate IDs, derive a blank name, add a missing args array and convert an unambiguous timeout value in seconds to timeoutMs. It never invents an executable, changes supplied arguments, deletes recipes or runs checks. Remaining issues stay available through Review settings.
 
 ## Read model and usage records
 
@@ -84,6 +86,7 @@ The project's language is set only through authenticated editor configuration an
 - src/providers/clients.ts
 - src/providers/registration.ts
 - src/service/workspace.ts
+- src/storage/project-location.ts
 - src/core/usage.ts
 - tests/ui/workspace.spec.ts
 - src/extension.ts
@@ -104,4 +107,9 @@ The project's language is set only through authenticated editor configuration an
 - tests/core/i18n.test.ts
 - tests/integration/i18n.test.ts
 - tests/ui/i18n.spec.ts
+- src/verification/recipe-validation.ts
+- src/contracts/tools.ts
+- package.json
+- tests/core/recipe-validation.test.ts
+- tests/ui/sidebar.spec.ts
 

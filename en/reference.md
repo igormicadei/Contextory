@@ -10,11 +10,11 @@
 | contextory.nodeExecutable | node | Machine-level Node.js 24+ executable |
 | contextory.pythonExecutable | python | Machine-level Python 3.10+ executable for analysis |
 | contextory.flowDepth | 5 | Call-hop depth, 0–12 |
-| contextory.checks | [] | Up to 256 named executable/argument-array recipes; invalid changes retain the connection and last valid list |
+| contextory.checks | [] | Up to 256 recipes. Each needs a unique id, non-empty name/executable and string-array args; optional timeoutMs is 1000?1800000 ms. Invalid changes retain the connection and last valid list. |
 
 ## Editor commands
 
-Use the Command Palette for connection setup/recovery, architecture, flow, indexing, semantic preparation, reports and generic MCP export. The exact command IDs/titles and configuration defaults are declared in package.json; inspect them when adapting automation to a newer version.
+Use the Command Palette for connection setup/recovery, safe check-setting repairs, architecture, flow, indexing, semantic preparation, reports and generic MCP export. The exact command IDs/titles and configuration defaults are declared in package.json; inspect them when adapting automation to a newer version.
 
 [Connection and check setup](quickstart.md)
 
@@ -22,7 +22,7 @@ Use the Command Palette for connection setup/recovery, architecture, flow, index
 
 ## Storage and backups
 
-Editor records, revisions, audit events, artifacts and service credentials live in editor-managed global storage for contextory-local.contextory-workspace, namespaced by canonical project path. Exact locations depend on the editor/profile. Moving a project changes its identity in this preview. Agent bridge configuration and portable skills live in the workspace.
+Records, revisions, audit events, artifacts, indexes and service descriptors live in editor-managed global storage for contextory-local.contextory-workspace. The private .contextory-local/editor-project/identity.json file links the folder to its existing storage. Keep it with the project when moving the entire folder within the same editor profile. A copy receives its own identity and storage if the original folder still owns its identity. Agent bridge configuration and portable skills live in the workspace.
 
 Standalone mode defaults to <root>/.contextory-local/service unless --storage or a matching live editor --descriptor is provided. This is authoritative storage, not just a disposable build cache. Back it up when using headless mode.
 
@@ -42,6 +42,7 @@ The historical documentation rewrite used native inspection while Contextory was
 - src/providers/clients.ts
 - src/cli.ts
 - src/storage/ledger.ts
+- src/storage/project-location.ts
 - scripts/documentation/build.py
 - src/agents/instructions.ts
 - src/analysis/engine.ts

@@ -28,7 +28,9 @@ Workspace check recipe
 }
 ```
 
-Recipes execute trusted workspace code with an executable and argument array. MCP calls select the recipe by ID and do not supply arbitrary shell commands.
+Every recipe needs a unique id (1?100 letters, numbers, underscores or hyphens), a non-empty name and executable, and an args array containing strings. Optional timeoutMs is an integer from 1000 to 1800000 milliseconds (1?1800 seconds); a recipe can contain at most 100 arguments.
+
+If contextory.checks is invalid, the sidebar offers Auto-fix safe issues and Review settings. Contextory: Auto-fix Check Settings is also available in the Command Palette. It repairs only unambiguous structure and metadata; missing executables, malformed commands and unknown fields stay visible for manual review.
 
 ## Implement and complete a specification
 
@@ -63,4 +65,12 @@ Requests in a horizontal editor Panel.
 - tests/ui/console.spec.ts
 - tests/integration/recipe-configuration.test.ts
 - scripts/verify-background-startup.mjs
+- src/verification/recipe-validation.ts
+- src/webview/main.ts
+- src/contracts/tools.ts
+- package.nls.json
+- package.nls.pt-br.json
+- src/i18n/pt-BR.json
+- tests/core/recipe-validation.test.ts
+- tests/ui/sidebar.spec.ts
 

@@ -28,7 +28,9 @@ Receita de verificação do workspace
 }
 ```
 
-As receitas executam código confiável do workspace com executável e lista de argumentos. As chamadas MCP selecionam a receita pelo ID e não fornecem comandos de shell arbitrários.
+Cada receita precisa de um id ?nico (1?100 letras, n?meros, sublinhados ou h?fens), um nome e execut?vel n?o vazios e um array args com strings. O timeoutMs opcional ? um inteiro de 1000 a 1800000 milissegundos (1?1800 segundos); cada receita pode ter at? 100 argumentos.
+
+Se contextory.checks estiver inv?lido, a barra lateral oferece Auto-fix safe issues e Review settings. Contextory: Corrigir configura??es de verifica??es tamb?m aparece na Command Palette. A corre??o altera apenas estrutura e metadados sem ambiguidade; execut?veis ausentes, comandos malformados e campos desconhecidos permanecem para revis?o manual.
 
 ## Implemente e conclua uma especificação
 
@@ -63,4 +65,12 @@ Pedidos no Panel horizontal do editor.
 - tests/ui/console.spec.ts
 - tests/integration/recipe-configuration.test.ts
 - scripts/verify-background-startup.mjs
+- src/verification/recipe-validation.ts
+- src/webview/main.ts
+- src/contracts/tools.ts
+- package.nls.json
+- package.nls.pt-br.json
+- src/i18n/pt-BR.json
+- tests/core/recipe-validation.test.ts
+- tests/ui/sidebar.spec.ts
 

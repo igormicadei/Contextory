@@ -1,12 +1,18 @@
 # Histórico de releases e documentos preservados
 
-## Versão documentada atual: 0.12.0
+## Contextory 0.14.0
 
-A versão 0.12.0 adiciona perguntas nativas de aprovação no Claude Code, mantém comentários em texto livre em um ciclo de revisão na mesma proposta pendente, limita o bloqueio ao agente responsável e preserva a interface de Aprovações como alternativa para clientes incompatíveis. A opção de aprovação automática por agente e projeto fica desativada por padrão e registra decisões da política separadamente das aprovações humanas. As versões anteriores permanecem preservadas abaixo.
+A versão 0.14.0 abre as seis ferramentas do workspace em abas próprias e responsivas do editor e preserva o armazenamento do projeto ao mover sua pasta dentro do mesmo perfil do editor. A configuração e o reparo de hooks nativos removem entradas gerenciadas obsoletas.
 
-[Instalar a release atual](install.md)
+A versão 0.13.0 adiciona validação de receitas de verificação com diagnósticos e correção segura iniciada pelo usuário, sincronização Git de pedidos e marcos com confirmação de prontidão antes da integração, dispensas auditáveis de critérios e relatórios que distinguem o cancelamento da conclusão. A continuação após aprovação mantém as proteções por sessão e a interface de Aprovações como alternativa. As páginas das releases anteriores estão preservadas abaixo.
 
-[Leia as notas da versão 0.12.0](release-v0-12-0.md)
+[Instalar o pacote 0.14.0](install.md)
+
+[Leia as notas da versão 0.14.0](release-v0-14-0.md)
+
+[Leia as notas da versão 0.13.0](release-v0-13-0.md)
+
+[Leia o changelog do repositório](https://github.com/igormicadei/Contextory/blob/main/CHANGELOG.md)
 
 ## Leia o material histórico como histórico
 
@@ -16,7 +22,7 @@ O changelog original, notas de release, planos, registros de validação e vers�
 
 ## Fontes
 
-- CHANGELOG.md
+- src/releases/manager.ts
 - .documentation/legacy/docs/NATIVE-AGENT-PLAN.md
 - .documentation/legacy/docs/CODEBASE-INTELLIGENCE-PLAN.md
 - .documentation/legacy/docs/VALIDATION.md

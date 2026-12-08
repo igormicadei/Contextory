@@ -20,7 +20,7 @@ The editor probes service health every 20 seconds with a five-second timeout. Lo
 
 REQUEST_TIMEOUT means an operation exceeded its request budget; it does not establish SERVICE_UNAVAILABLE. Ordinary tools allow 120 seconds and release operations have their separate five-minute budget. For an uncertain mutation response, recover with the exact original operation ID and input.
 
-For the former Configure at most 30 check recipes error, upgrade to 0.8.0: up to 256 recipes are supported. Fix duplicate IDs or malformed recipes through Fix check settings. Configuration errors retain the service and its last valid recipes.
+For invalid contextory.checks, use Auto-fix safe issues in the sidebar or run Contextory: Auto-fix Check Settings. The routine applies deterministic repairs only; review the displayed remaining issues and use Review settings for missing executables, malformed commands or unsupported fields. The connection and last valid recipes stay available while invalid settings are corrected.
 
 Rebuild hooks writes managed files immediately. Changed repairs follow contextory.restartAfterSetup: prompt, automatic or never. The installed Codex extension exposes no public hook-refresh command; Contextory cannot grant native trust or guarantee immediate reload inside a running chat. Review /hooks in that session, keep workspace path casing consistent and reopen the chat after restarting extensions when required.
 
@@ -61,4 +61,8 @@ Include Contextory version, editor/version, Node/Python versions, exact error te
 - src/webview/catalog.ts
 - tests/ui/catalog.spec.ts
 - tests/integration/catalog.test.ts
+- src/verification/recipe-validation.ts
+- src/webview/main.ts
+- tests/core/recipe-validation.test.ts
+- tests/ui/sidebar.spec.ts
 

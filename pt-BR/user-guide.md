@@ -4,6 +4,8 @@
 
 Abra até 16 pastas locais confiáveis e não aninhadas. O seletor Project delimita Requests, Approvals, Knowledge, History, Versions e Architecture. Registros, verificações, evidências, grafos de código, referências e releases pertencem a cada projeto de forma independente. Remover uma pasta a desconecta, preservando seu armazenamento.
 
+Para mover um projeto existente, abra-o uma vez no caminho original depois de atualizar o Contextory. Feche o workspace, mova a pasta inteira, incluindo .contextory-local/editor-project, e reabra no mesmo perfil do VS Code. O projeto mantém seu histórico e seu conhecimento, e os hooks gerenciados passam a usar a localização atual. Use Contextory: Rebuild Agent Hooks para reparar a configuração do provedor. O cliente nativo pode pedir uma nova revisão de confiança para o caminho atualizado.
+
 1. Em New request, selecione todos os projetos afetados. Cada projeto selecionado recebe seu próprio pedido local vinculado.
 2. Inspecione Across projects para conferir os ramos. Cada ramo precisa de marcos, especificações, lease, verificações e resultado concluído próprios.
 3. Se a criação for parcial, use Retry missing branches no responsável original. Preserve o ID da operação e os dados originais na automação do agente. Ramos ausentes ou offline mantêm o grupo incompleto.
@@ -39,7 +41,7 @@ Exemplo de receita do workspace
 
 Use executável e listas de argumentos para verificações reais do projeto. O agente chama uma receita configurada, acompanha o job e associa as evidências independentes a cada critério atual. Alterações de código, contrato ou tentativa podem invalidar evidências anteriores.
 
-Configure até 256 receitas. Configurações inválidas mostram Fix check settings e preservam a conexão e a última lista válida. Um serviço novo não possui receitas válidas até uma configuração bem-sucedida.
+Configure at? 256 receitas. Configura??es inv?lidas preservam a conex?o do servi?o e sua ?ltima lista v?lida. Escolha Auto-fix safe issues no alerta da barra lateral ou execute Contextory: Corrigir configura??es de verifica??es. A rotina pode envolver um objeto de receita em um array, gerar IDs ausentes ou duplicados, derivar um nome em branco, adicionar um array args ausente e converter um timeout inequ?voco em segundos para timeoutMs. Ela nunca inventa execut?vel, altera argumentos informados, apaga receitas ou executa verifica??es. Problemas restantes continuam dispon?veis em Review settings.
 
 ## Consulte registros de modelo e uso
 
@@ -84,6 +86,7 @@ O idioma do projeto só é definido pela configuração autenticada do editor e 
 - src/providers/clients.ts
 - src/providers/registration.ts
 - src/service/workspace.ts
+- src/storage/project-location.ts
 - src/core/usage.ts
 - tests/ui/workspace.spec.ts
 - src/extension.ts
@@ -104,4 +107,9 @@ O idioma do projeto só é definido pela configuração autenticada do editor e 
 - tests/core/i18n.test.ts
 - tests/integration/i18n.test.ts
 - tests/ui/i18n.spec.ts
+- src/verification/recipe-validation.ts
+- src/contracts/tools.ts
+- package.json
+- tests/core/recipe-validation.test.ts
+- tests/ui/sidebar.spec.ts
 

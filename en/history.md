@@ -1,12 +1,18 @@
 # Release history and preserved documents
 
-## Current documented version: 0.12.0
+## Contextory 0.14.0
 
-Version 0.12.0 adds compatible native approval questions in Claude Code, keeps free-text feedback in a revision loop on the same pending proposal, scopes enforcement to its owner agent, and retains the Approvals UI fallback for unsupported clients. The optional project-scoped agent auto-approval switch is off by default and records policy decisions separately from human approval. Earlier release pages remain preserved below.
+Version 0.14.0 gives the six workspace tools dedicated, responsive editor tabs and retains an existing project’s storage when its folder moves within the same editor profile. Native hook setup and repair remove stale managed entries.
 
-[Install the current release](install.md)
+Version 0.13.0 adds actionable check-recipe validation and a user-invoked safe repair command, request/milestone Git synchronization with readiness-gated merges, audited criterion waivers and truthful cancellation reporting. Approval continuation retains exact-session safeguards and the Approvals UI fallback. Earlier release pages remain preserved below.
 
-[Read the 0.12.0 release notes](release-v0-12-0.md)
+[Install the 0.14.0 package](install.md)
+
+[Read the 0.14.0 release notes](release-v0-14-0.md)
+
+[Read the 0.13.0 release notes](release-v0-13-0.md)
+
+[Read the repository changelog](https://github.com/igormicadei/Contextory/blob/main/CHANGELOG.md)
 
 ## Read historical material as history
 
@@ -16,7 +22,7 @@ The original changelog, release notes, implementation plans, validation records 
 
 ## Sources
 
-- CHANGELOG.md
+- src/releases/manager.ts
 - .documentation/legacy/docs/NATIVE-AGENT-PLAN.md
 - .documentation/legacy/docs/CODEBASE-INTELLIGENCE-PLAN.md
 - .documentation/legacy/docs/VALIDATION.md
