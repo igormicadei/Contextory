@@ -1,5 +1,88 @@
 # Changelog
 
+## 0.14.0 (2026-12-08)
+
+### Commits
+
+- bf3fca706f739826fc34d38ada2143937f77d421: docs: refresh 0.13.0 source audit
+- d3cc822da72efcf57cdfbad9acd80cd6d996d467: chore: prepare Contextory 0.13.1
+- 2c1ea38077e66f6ae2dc3483701e5626d9e7698c: chore: record Contextory 0.13.1 VSIX checksum
+- 0ea6692c0b5155150d2aff4bfae3d4e311c7e60d: SPEC-fc96bee0: Dedicated tool tabs with responsive page layouts \[generation 3\]
+- 94c9bda8e0df2f1a94d2514747b9abec99ef121f: Merge MS-14b5cd0a into REQ-c66277f1
+- 4018cbeb5aed5e3a8bb76550b2fb5b4d882db703: Merge REQ-c66277f1 into main
+- 2bb61ba5ef7dfdf8f71f313aac0f761e65effb95: SPEC-9644da90: Move editor projects without resetting storage or duplicating hooks \[generation 3\]
+- 99a990b180a188b6bda52d3a54c380e81a23a46f: Merge MS-fa664c7d into REQ-78ec5dd0
+- dff4e91d25277ae28cec856b559391869a56bdc4: Merge REQ-78ec5dd0 into main
+- 46a94b6d33ed227e0dc6c72743f1ea67710d1e89: docs: prepare Contextory 0.14.0 release
+
+### Project decisions, features and rules recorded in this interval
+
+These ledger entries are associated by recording interval, not verified commit inclusion. Refer to their immutable revisions for provenance.
+
+- DEC-8d5a7365@1 (decision, active): Use native editor tabs for workspace tools
+- DEC-e8394595@1 (decision, active): Authenticate folder relocation while retaining editor storage
+- ISS-ebce0027@1 (finding, resolved): Windows file watchers held the folder after editor detach
+- ISS-f5ed9a39@1 (finding, resolved): Browser captures made passing UI checks stale
+- KN-03b14e11@5 (knowledge, observed): Patch 0.5.1 release notes
+- KN-053f4a2f@7 (knowledge, observed): Version 0.10.0 local package and source qualification
+- KN-060204e8@11 (knowledge, policy_approved): Human review and Git-governed request completion
+- KN-07312e93@9 (knowledge, policy_approved): Focused workspace console in sidebar and horizontal panel
+- KN-0b720aa8@6 (knowledge, observed): Native connection user guidance
+- KN-14c2f9cd@6 (knowledge, observed): Project-scoped managed hook recovery
+- KN-256312d9@4 (knowledge, observed): Large source files remain covered by independent verification
+- KN-2a8cccd9@10 (knowledge, policy_approved): Extension package metadata
+- KN-2cde575f@6 (knowledge, observed): Contextory follows English or Brazilian Portuguese editor language
+- KN-2d6ce110@7 (knowledge, policy_approved): Sidebar connection rendering and actions
+- KN-3d9c6b50@7 (knowledge, observed): Persistent pending knowledge review attention and deduplicated editor alerts
+- KN-411757ef@10 (knowledge, observed): Shared native and headless project workflow guidance
+- KN-4b871155@10 (knowledge, observed): Audited conversation continuity and bilingual agent review guidance
+- KN-6202b69f@16 (knowledge, policy_approved): Portable tool schemas and project scope
+- KN-66e941b0@8 (knowledge, observed): Rebuild hooks from the selected project
+- KN-67330941@6 (knowledge, observed): Current release overview and installation
+- KN-69f4cad3@5 (knowledge, observed): Versioned qualification record
+- KN-6d548c6a@6 (knowledge, observed): Version 0.11.0 package, release notes and publication qualification
+- KN-7063a5e9@1 (knowledge, observed): Reconcile managed hooks when a workspace changes location
+- KN-71fd416e@7 (knowledge, observed): Within-spec recorded progress and provenance
+- KN-77e7df33@5 (knowledge, observed): Project explanations in Documentation with contextual entry points
+- KN-79441e4a@8 (knowledge, policy_approved): Multi-folder editor services and project-scoped navigation
+- KN-79bd55f9@6 (knowledge, observed): Native-agent footer retries gray connections
+- KN-7e00cd43@1 (knowledge, observed): Editor tool registry
+- KN-84afac00@6 (knowledge, observed): Required review counts and visible agent auto-approval provenance
+- KN-85f84837@8 (knowledge, observed): Project selector, ownership badges and cross-project branch navigation
+- KN-8adaabd9@5 (knowledge, observed): Workspace membership and coordinated request routing
+- KN-95fe96fe@7 (knowledge, policy_approved): Tracked implementation and catalog reports
+- KN-a37f3ea2@10 (knowledge, observed): Recoverable cross-project requests with independently verified local branches
+- KN-a4b4c4b4@8 (knowledge, policy_approved): Brazilian Portuguese runtime message catalog
+- KN-b65188ed@6 (knowledge, observed): Version 0.6.0 documentation and upgrade guidance
+- KN-bb9f9beb@11 (knowledge, observed): Project-owned application and tool dispatch
+- KN-bf321cfd@7 (knowledge, observed): Plain-language approval and requested changes
+- KN-c26043ab@3 (knowledge, observed): Background startup qualification entry point
+- KN-c3298ff0@6 (knowledge, observed): Primary Approvals queue separate from Knowledge browsing
+- KN-cd597472@5 (knowledge, observed): Sidebar connection action regression coverage
+- KN-cdbd1f84@5 (knowledge, policy_approved): Recorded specification progress projection
+- KN-d0bb2583@12 (knowledge, policy_approved): Authenticated service transport and scoped dispatch
+- KN-d0bf74d2@4 (knowledge, observed): Localized controls around unchanged historical project entries
+- KN-d42a6f6a@7 (knowledge, observed): Version 0.9.0 release assembly and qualification
+- KN-d7d960e6@1 (knowledge, observed): Editor project location and storage ownership
+- KN-daf148c0@7 (knowledge, observed): Native connection setup feedback
+- KN-dba05cbb@8 (knowledge, observed): Runtime version and shared model contracts
+- KN-dd938bd3@6 (knowledge, observed): Hook repair preserves client trust and verifies observations separately
+- KN-e58031b2@10 (knowledge, policy_approved): Automatic editor service recovery and independent recipe validation
+- KN-e7479217@1 (knowledge, observed): Preserve an editor project when its folder moves
+- KN-e7fc261e@7 (knowledge, observed): Explicit project scope preserves independent ownership and native roles
+- KN-e9a1c43e@6 (knowledge, observed): Delayed dashboard restores cannot change a settled project selection
+- KN-ed5920b1@6 (knowledge, policy_approved): Workspace independent qualification recipes
+- KN-f8ecedcd@1 (knowledge, observed): Workspace tools in reusable editor tabs
+- KN-fd09867e@7 (knowledge, observed): Visibility-independent background startup and readiness recovery
+- KN-ff771f7c@6 (knowledge, observed): Collapsible optional baseline review
+- OUT-add8a087@1 (outcome, submitted): Six Contextory tools open in reusable editor tabs with responsive layouts.
+- OUT-ed8806f0@1 (outcome, submitted): VS Code project folders can move while keeping their existing Contextory storage and valid managed hooks.
+- REQ-78ec5dd0@5 (request, completed): Preserve Contextory projects across folder moves
+- REQ-c66277f1@5 (request, completed): Open Contextory tools in editor tabs
+- SPEC-9644da90@7 (spec, completed): Move editor projects without resetting storage or duplicating hooks
+- SPEC-fc96bee0@7 (spec, completed): Dedicated tool tabs with responsive page layouts
+
+
 ## 0.13.1 (local preview)
 
 - Synchronized the extension, lockfile, runtime and documentation versions.
