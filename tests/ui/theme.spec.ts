@@ -87,7 +87,7 @@ test("progress, flow and relationships follow custom and contrast theme tokens",
     "background-color",
     rgb(theme.green),
   );
-  await openTool(page, "Code map");
+  page = await openTool(page, "Code map");
   await page.getByRole("button", { name: "Trace current symbol" }).click();
   const node = page.locator(".graph-node rect").first();
   for (const name of [

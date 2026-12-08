@@ -148,7 +148,7 @@ export function approvalsView(
       ? ui('<p role="status">Loading pending approvals...</p>')
       : ui`<p class="approval-summary">${page.pendingChanges} ${page.pendingChanges === 1 ? tx("change") : tx("changes")} awaiting approval</p>${
           !proposals.length
-            ? ui`<div class="empty"><h2>No pending approvals</h2><p>You are up to date. Browse definitions and source coverage in Knowledge.</p>${button("navigate", tx("Open Knowledge"), 'data-screen="catalog"')}</div>`
+            ? ui`<div class="empty"><h2>No pending approvals</h2><p>You are up to date. Browse definitions and source coverage in Knowledge.</p>${button("openTool", tx("Open Knowledge"), 'data-tool="catalog"')}</div>`
             : ui`<h2>Pending changes</h2>${proposals.map((p) => proposalView(p, drafts, statuses[p.id])).join("")}`
         }${baselines.length ? ui`<details class="baseline-review" ${drafts.baselineReviewOpen === "true" ? "open" : ""}><summary>Optional baseline review</summary><p>These observations are documented and indexed. Reviewing them establishes approved behavior; they do not block implementation or completion.</p>${baselines.map((r) => recordView(r, drafts, statuses[r.id], true)).join("")}</details>` : ""}${pagination(offset, page.nextOffset !== null || page.proposalsNextOffset !== null)}`
   }</section>`;
@@ -157,8 +157,9 @@ export function catalogView(
   page: CatalogPage | undefined,
   drafts: Record<string, string>,
   offset: number,
+  filtersOpenByDefault: boolean,
 ) {
-  return ui`<section class="catalog-view"><div class="section-heading"><h1>Project knowledge</h1>${button("catalogRefresh", tx("Refresh"), "", "small")}</div><p>Browse project definitions, their sources, history and file coverage.</p>${button("navigate", tx("Open Approvals"), 'data-screen="approvals"', "small")}<details class="catalog-search" ${drafts.catalogSearchOpen === "true" ? "open" : ""}><summary>Find definitions & coverage</summary><form id="catalog-form"><label>Find a definition<input name="catalogQuery" value="${escape(drafts.catalogQuery ?? "")}"></label><label>File or directory<input name="catalogPath" value="${escape(drafts.catalogPath ?? "")}"></label><label>Category<select name="catalogCategory">${[
+  return ui`<section class="catalog-view"><div class="section-heading"><h1>Project knowledge</h1><div class="detail-actions">${button("openApprovals", tx("Open Approvals"), "", "small")}${button("catalogRefresh", tx("Refresh"), "", "small")}</div></div><div class="knowledge-layout"><aside class="knowledge-filters"><details class="catalog-search" ${(drafts.catalogSearchOpen ?? String(filtersOpenByDefault)) === "true" ? "open" : ""}><summary>Find definitions & coverage</summary><form id="catalog-form"><label>Find a definition<input name="catalogQuery" value="${escape(drafts.catalogQuery ?? "")}"></label><label>File or directory<input name="catalogPath" value="${escape(drafts.catalogPath ?? "")}"></label><label>Category<select name="catalogCategory">${[
     ["", tx("All categories")],
     ["file", tx("Files")],
     ["rule", tx("Rules")],
@@ -171,9 +172,9 @@ export function catalogView(
     )
     .join(
       "",
-    )}</select></label><button type="submit">Search knowledge</button></form></details>${
+    )}</select></label><button type="submit">Search knowledge</button></form></details>${page ? ui`<details class="catalog-inventory"><summary>Source coverage & file inventory</summary><p>${page.inventory.described} of ${page.inventory.total} files have a catalog entry in this path scope. Generated descriptions still need semantic review.</p><ul>${page.inventory.files.map((f) => ui`<li>${sourceButton({ path: f.path })} &middot; ${f.described ? "indexed" : "description missing"}</li>`).join("")}</ul></details>` : ""}</aside><section class="knowledge-results">${
     !page
       ? ui('<p role="status">Loading project knowledge...</p>')
-      : ui`<p>${page.entries} entries &middot; ${page.approved} human-approved &middot; ${page.policyApproved ?? 0} agent/policy approved &middot; ${page.observed} observed &middot; ${page.retired} retired.</p><p class="muted">Test references describe intended validation. Execution evidence remains in the specification. File counts do not prove complete rule or interface coverage.</p><h2>Definitions</h2>${page.records.map((r) => recordView(r, drafts)).join("") || ui("<p>No definitions match.</p>")}<details class="catalog-inventory"><summary>Source coverage & file inventory</summary><p>${page.inventory.described} of ${page.inventory.total} files have a catalog entry in this path scope. Generated descriptions still need semantic review.</p><ul>${page.inventory.files.map((f) => ui`<li>${sourceButton({ path: f.path })} &middot; ${f.described ? "indexed" : "description missing"}</li>`).join("")}</ul></details>${pagination(offset, page.nextOffset !== null || page.inventory.nextOffset !== null)}`
-  }</section>`;
+      : ui`<p>${page.entries} entries &middot; ${page.approved} human-approved &middot; ${page.policyApproved ?? 0} agent/policy approved &middot; ${page.observed} observed &middot; ${page.retired} retired.</p><p class="muted">Test references describe intended validation. Execution evidence remains in the specification. File counts do not prove complete rule or interface coverage.</p><h2>Definitions</h2><div class="knowledge-definitions">${page.records.map((r) => recordView(r, drafts)).join("") || ui("<p>No definitions match.</p>")}</div>${pagination(offset, page.nextOffset !== null || page.inventory.nextOffset !== null)}`
+  }</section></div></section>`;
 }

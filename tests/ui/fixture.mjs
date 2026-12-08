@@ -198,6 +198,36 @@ const graph = {
   gaps: ["Static possible paths only. Runtime dispatch may be unresolved."],
 };
 const send = (data) => window.postMessage(data, "*");
+const previewTabs = new Map();
+const preview = (window.contextoryPreview = window.opener
+  ?.contextoryPreview ?? {
+  sidebar: window,
+  openTool(message) {
+    const { tool, path, recordId } = message;
+    const current = previewTabs.get(tool);
+    const navigation =
+      path !== undefined || recordId !== undefined
+        ? { type: "navigate", screen: tool, path, recordId }
+        : undefined;
+    if (current && !current.window.closed) {
+      if (navigation && current.ready)
+        current.window.postMessage(navigation, location.origin);
+      else if (navigation) current.navigation = navigation;
+      current.window.focus();
+    } else {
+      const tab = window.open(`/${tool}.html${location.search}`, "_blank");
+      if (tab) previewTabs.set(tool, { window: tab, navigation });
+    }
+  },
+  ready(tool, tab) {
+    const current = previewTabs.get(tool);
+    if (current?.window !== tab) return;
+    current.ready = true;
+    if (current.navigation)
+      tab.postMessage(current.navigation, location.origin);
+    current.navigation = undefined;
+  },
+});
 const related = (entity) => ({
   id: entity.id,
   kind: entity.kind,
@@ -724,6 +754,7 @@ window.acquireVsCodeApi = () => ({
       }
       if (message.type === "ready" || message.type === "refresh")
         send({ type: "restore", dashboard, automation });
+      if (message.type === "ready") preview.ready(message.surface, window);
       if (message.type === "approvalPolicy") {
         dashboard.approvalPolicy = {
           enabled: message.enabled,
@@ -745,14 +776,18 @@ window.acquireVsCodeApi = () => ({
         else window.open("/relationships.html", "_blank");
       }
       if (message.type === "openRecord")
-        window.opener?.postMessage(
+        preview.sidebar.postMessage(
           { type: "selectRecord", id: message.id },
           location.origin,
         );
       if (message.type === "trace" || message.type === "expand")
         send({ type: "flow", graph });
-      if (message.type === "architecturePanel")
-        window.open("/architecture.html", "_blank");
+      if (message.type === "openTool") preview.openTool(message);
+      if (message.type === "openApprovals")
+        preview.sidebar.postMessage(
+          { type: "navigate", screen: "approvals" },
+          location.origin,
+        );
       if (message.type === "referenceAdd") {
         dashboard.references = [referenceCodebase];
         send({

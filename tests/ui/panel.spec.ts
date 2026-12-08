@@ -119,9 +119,10 @@ async function shellFits(page: Page, height: number) {
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await expect(
-    page.getByRole("group", { name: "Native agents" }),
-  ).toBeVisible();
+  if ((await page.locator("body").getAttribute("data-surface")) === "sidebar")
+    await expect(
+      page.getByRole("group", { name: "Native agents" }),
+    ).toBeVisible();
 }
 
 for (const size of [
@@ -152,7 +153,7 @@ for (const size of [
       "Checkout",
     );
     await page.screenshot({
-      path: `artifacts/panel-overview-${size.width}.png`,
+      path: test.info().outputPath(`panel-overview-${size.width}.png`),
     });
     const last = page.locator('.work-row[data-id="REQ-demo"]');
     await last.focus();
@@ -184,7 +185,7 @@ test("moving between panel and sidebar retains the spec, detail tab, expanded mi
   await expect(
     page.getByText("Reuse the original key for every attempt."),
   ).toBeAttached();
-  await page.screenshot({ path: "artifacts/panel-requests.png" });
+  await page.screenshot({ path: test.info().outputPath("panel-requests.png") });
   await page.getByRole("button", { name: "+ New request" }).click();
   await page
     .getByLabel("Title", { exact: true })
@@ -233,12 +234,15 @@ test("workspace identity stays visible on every tab, layout and standalone view,
   await page.setViewportSize({ width: 1280, height: 420 });
   await page.goto("/sidebar.html");
   for (const name of ["Work", "Requests", "History", "Code map"]) {
-    if (["History", "Code map"].includes(name)) await openTool(page, name);
-    else await page.getByRole("button", { name, exact: true }).click();
-    await expect(page.locator(".app-header .workspace-name")).toHaveText(
+    const tool = ["History", "Code map"].includes(name)
+      ? await openTool(page, name)
+      : undefined;
+    if (!tool) await page.getByRole("button", { name, exact: true }).click();
+    const view = tool ?? page;
+    await expect(view.locator(".app-header .workspace-name")).toHaveText(
       "Checkout",
     );
-    await expect(page.locator(".app-header .workspace-name")).toBeInViewport();
+    await expect(view.locator(".app-header .workspace-name")).toBeInViewport();
   }
   await page.evaluate(() => {
     document.body.dataset.workspaceName =
@@ -265,33 +269,38 @@ test("workspace identity stays visible on every tab, layout and standalone view,
   }
 });
 
-test("history and source flow use bounded panel scrolling and retain their position on refresh", async ({
+test("history and source flow use bounded editor scrolling and retain their position on refresh", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 420 });
   await page.goto("/sidebar.html");
-  await openTool(page, "History");
-  await expect(page.locator(".history-feed .activity li")).toHaveCount(40);
-  await page.screenshot({ path: "artifacts/panel-history.png" });
-  await page
+  const history = await openTool(page, "History");
+  await expect(history.locator(".history-feed .activity li")).toHaveCount(40);
+  await history.screenshot({
+    path: test.info().outputPath("panel-history.png"),
+  });
+  await history
     .locator(".history-feed")
     .evaluate((element) => (element.scrollTop = 450));
-  await page.getByRole("button", { name: "Refresh", exact: true }).click();
+  await history.getByRole("button", { name: "Refresh", exact: true }).click();
   await expect
     .poll(() =>
-      page.locator(".history-feed").evaluate((element) => element.scrollTop),
+      history.locator(".history-feed").evaluate((element) => element.scrollTop),
     )
     .toBe(450);
-  await shellFits(page, 420);
-  await openTool(page, "Code map");
+  await shellFits(history, 420);
+  page = await openTool(page, "Code map");
   await page.getByRole("button", { name: "Trace current symbol" }).click();
   await expect(page.locator(".flow-diagram")).toBeVisible();
+  await page.locator(".diagram-scroll").scrollIntoViewIfNeeded();
   const diagram = (await page.locator(".diagram-scroll").boundingBox())!;
   expect(diagram.height).toBeGreaterThan(150);
   expect(diagram.y + diagram.height).toBeLessThan(
     (await page.locator("footer").boundingBox())!.y,
   );
-  await page.screenshot({ path: "artifacts/panel-flow.png" });
+  await page.screenshot({ path: test.info().outputPath("panel-flow.png") });
+  const zoom = page.getByRole("button", { name: "Zoom in" });
+  for (let i = 0; i < 3; i++) await zoom.click();
   await page
     .locator(".diagram-scroll")
     .evaluate((element) => (element.scrollTop = 35));
@@ -317,15 +326,18 @@ test("short panels keep specification controls reachable and a useful source dia
   await expect(
     page.getByLabel("Specification details", { exact: true }),
   ).toBeInViewport();
-  await page.screenshot({ path: "artifacts/panel-requests-760.png" });
-  await openTool(page, "Code map");
+  await page.screenshot({
+    path: test.info().outputPath("panel-requests-760.png"),
+  });
+  page = await openTool(page, "Code map");
   await page.getByRole("button", { name: "Trace current symbol" }).click();
   await expect(page.locator(".flow-diagram")).toBeVisible();
+  await page.locator(".diagram-scroll").scrollIntoViewIfNeeded();
   expect(
     (await page.locator(".diagram-scroll").boundingBox())!.height,
   ).toBeGreaterThanOrEqual(120);
   await expect(page.locator(".diagram-scroll")).toBeInViewport({ ratio: 1 });
-  await page.screenshot({ path: "artifacts/panel-flow-760.png" });
+  await page.screenshot({ path: test.info().outputPath("panel-flow-760.png") });
   await page.locator(".analysis-limits summary").scrollIntoViewIfNeeded();
   await expect(page.locator(".analysis-limits summary")).toBeInViewport();
   await shellFits(page, 260);
@@ -336,7 +348,7 @@ test("panel follows the active theme and a tall narrow view keeps the sidebar la
 }) => {
   await page.setViewportSize({ width: 1280, height: 420 });
   await page.goto("/sidebar.html?theme=light");
-  await page.screenshot({ path: "artifacts/panel-light.png" });
+  await page.screenshot({ path: test.info().outputPath("panel-light.png") });
   await page.evaluate(() =>
     document.documentElement.style.setProperty(
       "--vscode-panel-background",
@@ -362,7 +374,9 @@ test("panel follows the active theme and a tall narrow view keeps the sidebar la
     "background-color",
     "rgb(0, 0, 0)",
   );
-  await page.screenshot({ path: "artifacts/panel-sidebar-320.png" });
+  await page.screenshot({
+    path: test.info().outputPath("panel-sidebar-320.png"),
+  });
   expect((await page.locator(".main-nav").boundingBox())!.y).toBeGreaterThan(
     (await page.locator(".app-header").boundingBox())!.y,
   );
