@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.1 (unreleased)
+
+- Synchronized the extension, lockfile, runtime and documentation versions.
+- Refreshed the bilingual documentation and rebuilt the versioned VSIX from source. The published install links point to 0.13.0.
+
 ## 0.13.0 (2026-12-07)
 
 ### Commits

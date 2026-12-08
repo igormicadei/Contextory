@@ -2,7 +2,7 @@
 
 Contextory connects requests, specifications, source code, decisions and verification evidence in a local project ledger. Keep working in native **Codex**, **Claude Code** or **IBM Bob** chat while the extension preserves the project context needed for the next session.
 
-**Current version: 0.13.0.** This preview is qualified on Windows with trusted local project folders in VS Code and IBM Bob. The project is **UNLICENSED**.
+**Current source build is 0.13.1.** This preview is for Windows with trusted local project folders in VS Code and IBM Bob. The project is **UNLICENSED**.
 
 ## Install and start
 
@@ -39,7 +39,7 @@ A green agent light means MCP traffic was observed in the current service. Nativ
 - [Project documentation](docs/PROJECT-DOCUMENTATION.md): explanations, source/change links and the bundled documentation/Carbon workflow.
 - [Knowledge](docs/PROJECT-KNOWLEDGE.md) and [Versions](docs/PROJECT-RELEASES.md): definitions, review, releases and provenance.
 - [Architecture](docs/NATIVE-AGENT-ARCHITECTURE.md), [development](docs/DEVELOPMENT.md) and [validation](docs/VALIDATION.md).
-- [Release notes](docs/releases/v0.13.0.md) and [changelog](CHANGELOG.md): current release notes and changelog.
+- [Published 0.13.0 release notes](docs/releases/v0.13.0.md) and [changelog](CHANGELOG.md).
 
 The rewritten website uses the documentation skill's **default Carbon layouts** with English and Brazilian Portuguese content, local search, responsive navigation, Markdown and LLM exports. Previous page URLs and heading fragments are preserved. The original English documents remain in the migration archive; current guides in `docs/` are generated from the bilingual corpus.
 
@@ -55,13 +55,13 @@ npm run docs:preview
 
 Documentation tooling requires **Python 3.11+**. Preview opens at `http://127.0.0.1:4173/en/overview.html`. Edit [.documentation/project.json](.documentation/project.json), then review the source fingerprint and rebuild. See the [documentation workflow](.documentation/README.md) for source ownership, archives, consumer guidance and validation limits.
 
-`npm run package:vsix` refreshes the local package/checksum. Building or packaging does not publish the site, release the repository or install into a live editor. Native project records live in editor-managed storage; standalone mode defaults to `<root>/.contextory-local/service`. Back up the authoritative storage you use.
+`npm run package:vsix` builds the current source and writes the versioned VSIX and checksum to `artifacts/`. Building or packaging does not publish the site, release the repository or install into a live editor. Native project records live in editor-managed storage; standalone mode defaults to `<root>/.contextory-local/service`. Back up the authoritative storage you use.
 
 ## Português brasileiro
 
 O Contextory conecta pedidos, especificações, código, decisões e evidências em um registro local do projeto. Continue no chat nativo do **Codex**, **Claude Code** ou **IBM Bob** e recupere o contexto nas próximas sessões.
 
-Instale **Node.js 24+**, VS Code **1.96+** ou IBM Bob e o VSIX **0.13.0**. Baixe o pacote e seu `.sha256` na release do GitHub e confira o checksum antes de instalar. Abra um projeto local confiável, revise a configuração MCP/hooks pelo cliente nativo e configure uma verificação útil do projeto. Se a configuração for inválida, use **Auto-fix safe issues** na barra lateral ou **Contextory: Corrigir configurações de verificações**; campos de comando ambíguos continuam disponíveis para revisão manual. Python **3.10+** é necessário para análise Python e **3.11+** para geração de documentação sob demanda. A consulta de explicações dispensa Python e instalação de outro plugin. A prévia é qualificada no Windows; permissões e autenticação continuam no cliente nativo.
+A versão atual do código-fonte é **0.13.1**. Para usar o pacote publicado, instale **Node.js 24+**, VS Code **1.96+** ou IBM Bob e o VSIX **0.13.0**. Baixe o pacote e seu `.sha256` na release do GitHub e confira o checksum antes de instalar. Abra um projeto local confiável, revise a configuração MCP/hooks pelo cliente nativo e configure uma verificação útil do projeto. Se a configuração for inválida, use **Auto-fix safe issues** na barra lateral ou **Contextory: Corrigir configurações de verificações**; campos de comando ambíguos continuam disponíveis para revisão manual. Python **3.10+** é necessário para análise Python e **3.11+** para geração de documentação sob demanda. A consulta de explicações dispensa Python e instalação de outro plugin. A prévia é qualificada no Windows; permissões e autenticação continuam no cliente nativo.
 
 A interface segue o idioma do VS Code em inglês ou português brasileiro, e agentes devem escrever novas entradas no mesmo idioma. Conflitos de processo/resultado aguardam revisão humana; manutenção compatível e conflitos de implementação podem receber autoaprovação auditada.
 
