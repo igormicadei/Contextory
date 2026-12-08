@@ -48,9 +48,7 @@ body.vscode-dark,
 body.vscode-high-contrast {
   color-scheme: dark;
 }
-body[data-surface="flow"],
-body[data-surface="relationships"],
-body[data-surface="architecture"] {
+body:not([data-surface="sidebar"]) {
   --background: var(--vscode-editor-background, Canvas);
   --foreground: var(
     --vscode-editor-foreground,
@@ -1422,78 +1420,6 @@ body[data-layout="horizontal"] .request-inspector .record p {
 body[data-layout="horizontal"] .request-inspector p {
   max-width: 100ch;
 }
-body[data-layout="horizontal"] .history-view {
-  height: 100%;
-  display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: 24px;
-}
-body[data-layout="horizontal"] .history-toolbar {
-  min-width: 0;
-  overflow: auto;
-}
-body[data-layout="horizontal"] .history-toolbar .section-heading {
-  margin-bottom: 18px;
-}
-body[data-layout="horizontal"] .history-toolbar p {
-  font-size: 0.85rem;
-}
-body[data-layout="horizontal"] .history-feed .activity li {
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
-}
-body[data-layout="horizontal"] main[data-screen="map"] {
-  display: grid;
-  grid-template-columns: minmax(220px, auto) minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
-  column-gap: 18px;
-}
-body[data-layout="horizontal"] main[data-screen="map"] > .section-heading {
-  grid-area: 1 / 1;
-  margin: 0;
-  justify-content: flex-start;
-}
-body[data-layout="horizontal"] main[data-screen="map"] > p {
-  display: none;
-}
-body[data-layout="horizontal"] main[data-screen="map"] .flow-controls {
-  grid-area: 1 / 2;
-  margin: 0;
-  gap: 8px;
-}
-body[data-layout="horizontal"] main[data-screen="map"] .flow-controls label {
-  font-size: 0.8rem;
-  gap: 3px;
-}
-body[data-layout="horizontal"] main[data-screen="map"] .flow-controls input,
-body[data-layout="horizontal"] main[data-screen="map"] .flow-controls select {
-  padding: 5px 7px;
-}
-body[data-layout="horizontal"] main[data-screen="map"] .graph-summary {
-  grid-area: 2 / 1 / 3 / 3;
-  padding: 8px 0;
-}
-body[data-layout="horizontal"] main[data-screen="map"] .diagram-scroll {
-  grid-area: 3 / 1 / 4 / 3;
-  min-height: 0;
-  max-height: none;
-}
-body[data-layout="horizontal"] main[data-screen="map"] .node-detail {
-  grid-area: 4 / 1 / 5 / 3;
-  padding: 6px 0;
-}
-body[data-layout="horizontal"] main[data-screen="map"] .analysis-limits {
-  grid-area: 5 / 1 / 6 / 3;
-  margin-top: 6px;
-  max-height: 100px;
-  overflow: auto;
-}
-body[data-layout="horizontal"] main[data-screen="map"] > .empty {
-  grid-area: 2 / 1 / 6 / 3;
-  align-self: center;
-  padding: 12px;
-  margin: auto;
-}
 body[data-layout="horizontal"] main > .empty {
   max-height: 100%;
   overflow: auto;
@@ -1908,10 +1834,6 @@ body.vscode-high-contrast-light .graph-edge path {
   white-space: normal;
   margin: 10px 0;
 }
-body[data-layout="horizontal"] main[data-screen="map"] {
-  display: block;
-  overflow: auto;
-}
 @media (min-width: 900px) {
   .exploration-workspace {
     grid-template-columns: 185px minmax(0, 1fr);
@@ -1945,43 +1867,6 @@ body[data-layout="horizontal"] main[data-screen="map"] {
   }
   .map-tools > span {
     display: none;
-  }
-}
-@media (max-height: 500px) and (min-width: 760px) {
-  body[data-layout="horizontal"] .flow-explorer {
-    gap: 4px;
-  }
-  body[data-layout="horizontal"]
-    .flow-explorer:has(.graph-summary)
-    > .section-heading,
-  body[data-layout="horizontal"] .flow-explorer > p,
-  body[data-layout="horizontal"] .flow-explorer > .graph-summary,
-  body[data-layout="horizontal"] .flow-workspace > .explorer-tree {
-    display: none;
-  }
-  body[data-layout="horizontal"] .flow-explorer .flow-controls {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 4px;
-  }
-  body[data-layout="horizontal"] .flow-workspace {
-    display: block;
-    border: 0;
-    overflow: visible;
-  }
-  body[data-layout="horizontal"] .flow-workspace .explorer-main {
-    padding: 0;
-  }
-  body[data-layout="horizontal"] .flow-workspace .explorer-filters,
-  body[data-layout="horizontal"] .flow-workspace .map-tools,
-  body[data-layout="horizontal"] .flow-workspace .map-legend,
-  body[data-layout="horizontal"] .flow-workspace .explorer-main > p {
-    display: none;
-  }
-  body[data-layout="horizontal"] .flow-workspace .map-canvas {
-    height: max(160px, calc(100vh - 180px));
-    min-height: 160px;
-    max-height: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2716,19 +2601,9 @@ body[data-layout="horizontal"] main[data-screen="map"] {
   .workspace-console .request-picker {
     margin-bottom: 12px;
   }
-  .workspace-console .history-view {
-    height: 100%;
-  }
-  body[data-layout="horizontal"] .workspace-console main[data-screen="catalog"],
   body[data-layout="horizontal"]
     .workspace-console
-    main[data-screen="approvals"],
-  body[data-layout="horizontal"]
-    .workspace-console
-    main[data-screen="versions"],
-  body[data-layout="horizontal"]
-    .workspace-console
-    main[data-screen="relationships"] {
+    main[data-screen="approvals"] {
     overflow-y: auto;
   }
 }
@@ -2872,14 +2747,9 @@ body[data-layout="horizontal"] .workspace-console .work-row > .badge {
 .approval-policy .automation-toggle {
   margin-left: 8px;
 }
-.workspace-console .catalog-view > .record,
-.workspace-console .approvals-view > .record,
-.workspace-console .versions-view .record {
+.workspace-console .approvals-view > .record {
   padding: 16px;
   background: var(--surface);
-}
-.workspace-console .catalog-view h2 {
-  margin-top: 24px;
 }
 @media (min-width: 760px) and (min-aspect-ratio: 3/2) {
   .workspace-console .focus-work {
@@ -2921,20 +2791,6 @@ body[data-layout="horizontal"] .workspace-console .work-row > .badge {
   }
 }
 .documentation-view {
-  max-width: 1100px;
-  margin-inline: auto;
-  min-width: 0;
-}
-.documentation-view form {
-  margin-block: 12px 20px;
-}
-.docs-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.docs-filters > label {
-  flex: 1 1 220px;
   min-width: 0;
 }
 .documentation-prose {
@@ -2942,7 +2798,6 @@ body[data-layout="horizontal"] .workspace-console .work-row > .badge {
   overflow-wrap: anywhere;
   line-height: 1.6;
   max-width: 80ch;
-  margin-block: 16px;
 }
 .documentation-maintenance {
   margin-block: 24px;
@@ -2951,4 +2806,200 @@ body[data-layout="horizontal"] .workspace-console .work-row > .badge {
 .documentation-maintenance pre {
   overflow: auto;
   max-height: 260px;
+}
+
+.editor-tool > .app-header {
+  padding-block: 8px;
+}
+.editor-tool > main {
+  max-width: 1600px;
+  padding: clamp(12px, 2.5vh, 26px) clamp(12px, 2.6vw, 36px);
+}
+.editor-tool h1 {
+  margin: 0;
+}
+.editor-tool .section-heading {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.editor-tool .section-heading .detail-actions {
+  margin: 0;
+}
+.editor-tool .record {
+  overflow-wrap: anywhere;
+  background: var(--surface);
+}
+.editor-tool .source-link {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.editor-tool form label {
+  min-width: 0;
+}
+#documentation-form,
+#release-form,
+.documentation-reading,
+.knowledge-layout,
+.knowledge-definitions,
+.version-layout,
+.history-view,
+.architecture-controls {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#documentation-form,
+#release-form {
+  align-items: end;
+  margin-block: 16px;
+}
+#documentation-form button,
+#release-form button {
+  justify-self: start;
+}
+.documentation-section header > p,
+.documentation-section header > h2 {
+  margin: 0 0 8px;
+}
+.documentation-references {
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--line);
+}
+.documentation-references > :last-child {
+  margin-bottom: 0;
+}
+.knowledge-filters .catalog-search,
+.knowledge-results > h2:first-child,
+.version-layout h2:first-child {
+  margin-top: 0;
+}
+.knowledge-definitions {
+  align-items: start;
+}
+.knowledge-definitions > .record {
+  height: 100%;
+  margin: 0;
+}
+.version-entry [aria-pressed="true"] {
+  border-color: var(--focus);
+}
+.version-inspector .record {
+  margin-top: 0;
+}
+.version-inspector pre {
+  max-height: 24rem;
+  overflow: auto;
+}
+.release-commits {
+  overflow-wrap: anywhere;
+  padding-inline-start: 20px;
+}
+.release-commits li {
+  padding-block: 5px;
+}
+.editor-tool .history-view {
+  align-items: start;
+  gap: 20px;
+}
+.editor-tool .history-feed {
+  min-width: 0;
+}
+.editor-tool .history-feed .activity li {
+  display: grid;
+  grid-template-columns: 5px minmax(0, 1fr);
+  border-bottom: 1px solid var(--line);
+  padding-block: 14px;
+}
+.editor-tool .history-feed .activity time {
+  grid-column: 2;
+}
+.architecture-controls {
+  align-items: end;
+}
+.architecture-controls form,
+.architecture-controls .reference-codebases {
+  margin: 0;
+}
+.editor-tool .map-canvas {
+  height: clamp(190px, calc(100vh - 235px), 780px);
+  max-height: none;
+}
+@media (min-width: 680px) {
+  #documentation-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #release-form {
+    grid-template-columns: minmax(105px, 0.55fr) minmax(160px, 1fr) auto;
+    justify-content: start;
+  }
+  .documentation-reading {
+    grid-template-columns: minmax(0, 1fr) minmax(170px, 26%);
+    gap: clamp(18px, 3vw, 48px);
+  }
+  .documentation-references {
+    padding: 0 0 0 16px;
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--line);
+  }
+  .editor-tool .history-feed .activity li {
+    grid-template-columns: 5px minmax(0, 1fr) auto;
+  }
+  .editor-tool .history-feed .activity time {
+    grid-column: auto;
+  }
+}
+@media (min-width: 850px) {
+  .knowledge-layout,
+  .version-layout,
+  .editor-tool .history-view {
+    grid-template-columns: minmax(200px, 25%) minmax(0, 1fr);
+    gap: 24px;
+  }
+  .version-layout {
+    grid-template-columns: minmax(235px, 33%) minmax(0, 1fr);
+  }
+  .editor-tool .history-view {
+    height: 100%;
+  }
+  .editor-tool .history-feed {
+    align-self: stretch;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .architecture-controls {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+  .editor-tool .architecture-state > .muted {
+    flex-basis: auto;
+  }
+}
+@media (max-height: 420px) {
+  .editor-tool .map-canvas {
+    height: calc(100vh - 100px);
+    min-height: 120px;
+  }
+}
+@media (min-width: 1060px) {
+  #documentation-form {
+    grid-template-columns:
+      minmax(0, 1.5fr) minmax(0, 1fr) minmax(120px, 0.6fr)
+      auto;
+  }
+  .editor-tool .exploration-workspace {
+    grid-template-columns: minmax(150px, 17%) minmax(0, 1fr) minmax(190px, 22%);
+  }
+  .editor-tool .explorer-inspector {
+    grid-column: auto;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    max-height: max(330px, calc(100vh - 160px));
+    overflow-y: auto;
+  }
+}
+@media (min-width: 1160px) {
+  .knowledge-definitions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

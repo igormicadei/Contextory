@@ -5,7 +5,7 @@ test("project versions require explicit plan, apply and publish actions with rev
   page,
 }) => {
   await page.goto("/sidebar.html");
-  await openTool(page, "Versions");
+  page = await openTool(page, "Versions");
   await expect(
     page.getByRole("heading", { name: "Project versions", exact: true }),
   ).toBeVisible();
@@ -71,7 +71,7 @@ test("project versions require explicit plan, apply and publish actions with rev
   ).toBe(true);
   await page.locator("main").evaluate((e) => e.scrollTo(0, 0));
   await page.screenshot({
-    path: "artifacts/panel-versions.png",
+    path: test.info().outputPath("panel-versions.png"),
     fullPage: true,
   });
 });

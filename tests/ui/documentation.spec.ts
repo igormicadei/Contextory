@@ -5,7 +5,7 @@ test("documentation search, source freshness, locale, record navigation and main
   page,
 }) => {
   await page.goto("/sidebar.html");
-  await openTool(page, "Documentation");
+  page = await openTool(page, "Documentation");
   await expect(
     page.getByRole("heading", { name: "Project documentation", exact: true }),
   ).toBeVisible();
@@ -76,17 +76,31 @@ test("documentation search, source freshness, locale, record navigation and main
   ).toBeVisible();
 });
 
-test("architecture and request actions open relevant documentation without a new primary tab", async ({
+test("architecture and request actions reuse the Documentation tab and preserve their filters", async ({
   page,
 }) => {
   await page.goto("/sidebar.html");
-  await openTool(page, "Architecture");
-  await page
-    .getByRole("button", { name: "Explain this area", exact: true })
-    .click();
+  const architecture = await openTool(page, "Architecture");
+  await architecture.getByRole("searchbox").fill("charge");
+  await architecture.getByRole("button", { name: "Find context" }).click();
+  const explain = architecture.getByRole("button", {
+    name: "Explain this area",
+    exact: true,
+  });
+  await expect(explain).toHaveAttribute("data-path", "src/payments.ts");
+  const [documentation] = await Promise.all([
+    page.context().waitForEvent("page"),
+    explain.click(),
+  ]);
   await expect(
-    page.getByRole("heading", { name: "Project documentation", exact: true }),
+    documentation.getByRole("heading", {
+      name: "Project documentation",
+      exact: true,
+    }),
   ).toBeVisible();
+  await expect(documentation.getByLabel("Source path")).toHaveValue(
+    "src/payments.ts",
+  );
   await expect(page.locator(".main-nav > button")).toHaveCount(3);
   await page.getByRole("button", { name: "Requests", exact: true }).click();
   await page.locator(".request-brief summary").first().click();
@@ -94,8 +108,10 @@ test("architecture and request actions open relevant documentation without a new
     .getByRole("button", { name: "Related documentation", exact: true })
     .first()
     .click();
-  await expect(page.getByText(/Related to REQ-/)).toBeVisible();
-  const args = await page.evaluate(
+  await expect(documentation.getByText(/Related to REQ-/)).toBeVisible();
+  await expect(documentation.getByLabel("Source path")).toHaveValue("");
+  expect(page.context().pages()).toHaveLength(3);
+  const args = await documentation.evaluate(
     () =>
       (window as any).contextoryMessages
         .filter((m: any) => m.name === "contextory_docs_get")
@@ -109,7 +125,7 @@ for (const scenario of ["missing", "error"])
     page,
   }) => {
     await page.goto(`/sidebar.html?documentation=${scenario}`);
-    await openTool(page, "Documentation");
+    page = await openTool(page, "Documentation");
     await expect(
       page.getByText(
         scenario === "missing"
@@ -131,7 +147,7 @@ for (const [width, height] of [
   test(`documentation fits ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/sidebar.html");
-    await openTool(page, "Documentation");
+    page = await openTool(page, "Documentation");
     await expect(
       page.getByRole("heading", { name: "Project documentation", exact: true }),
     ).toBeVisible();
@@ -140,5 +156,7 @@ for (const [width, height] of [
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    await page.screenshot({ path: `artifacts/documentation-${width}.png` });
+    await page.screenshot({
+      path: test.info().outputPath(`documentation-${width}.png`),
+    });
   });

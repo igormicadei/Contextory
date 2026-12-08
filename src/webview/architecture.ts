@@ -47,8 +47,7 @@ function matrix(value: Architecture) {
         ui`<tr><th scope="row">${escape(a.name)}</th>${groups
           .map((b) => {
             const count = counts.get(`${a.name}\0${b.name}`) ?? 0;
-            const reciprocal =
-              count > 0 && counts.has(`${b.name}\0${a.name}`);
+            const reciprocal = count > 0 && counts.has(`${b.name}\0${a.name}`);
             return ui`<td class="heat-${count ? Math.max(1, Math.ceil((count / max) * 4)) : 0}">${count ? button("architectureScope", `${count}${reciprocal ? " ↔" : ""}`, ui`data-path="${escape(a.name)}" aria-label="${escape(ui`${a.name} depends on ${b.name}: ${count} links${reciprocal ? tx("; reciprocal dependency") : ""}`)}"`, "matrix-cell") : ui('<span aria-label="No indexed dependency">—</span>')}</td>`;
           })
           .join("")}</tr>`,
@@ -62,7 +61,6 @@ export function architectureView(
   value: Architecture | undefined,
   context: CodeContext | undefined,
   query: string,
-  only: boolean,
   state: ArchitectureState,
   references: CodebaseInfo[] = [],
   codebaseId = "current",
@@ -117,12 +115,13 @@ export function architectureView(
         kind: "dependency",
         label: ui`${d.count} links`,
       })) ?? []);
-  return ui`<section class="architecture-view"><div class="section-heading"><div><p class="eyebrow">Understand your codebase</p><h1>Architecture</h1><p class="muted">Start with a subsystem. Follow its files, symbols and connections.</p></div><div>${only ? "" : button("architecturePanel", tx("Open workbench"), "", "small")}${button("architectureRefresh", tx("Refresh code index"), "", "small")}${!reference ? button("openDocumentation", tx("Explain this area"), `data-path="${escape(selected?.path || state.file || (state.scope === "." ? "" : state.scope))}"`, "small") : ""}</div></div>
-  <div class="reference-codebases"><label>Codebase<select name="architectureCodebase"><option value="current" ${codebaseId === "current" ? "selected" : ""}>Current project</option>${references.map((r) => ui`<option value="${escape(r.id)}" ${r.id === codebaseId ? "selected" : ""}>${escape(r.name)} &middot; reference</option>`).join("")}</select></label>${button("referenceAdd", tx("Add reference"), "", "small")}${reference ? button("referenceRemove", tx("Detach reference"), "", "small") : ""}</div>
+  return ui`<section class="architecture-view"><div class="section-heading"><div><h1>Architecture</h1><p class="muted">Start with a subsystem. Follow its files, symbols and connections.</p></div><div>${button("architectureRefresh", tx("Refresh code index"), "", "small")}${!reference ? button("openDocumentation", tx("Explain this area"), `data-path="${escape(selected?.path || state.file || (state.scope === "." ? "" : state.scope))}"`, "small") : ""}</div></div>
+  <div class="architecture-controls"><div class="reference-codebases"><label>Codebase<select name="architectureCodebase"><option value="current" ${codebaseId === "current" ? "selected" : ""}>Current project</option>${references.map((r) => ui`<option value="${escape(r.id)}" ${r.id === codebaseId ? "selected" : ""}>${escape(r.name)} &middot; reference</option>`).join("")}</select></label>${button("referenceAdd", tx("Add reference"), "", "small")}${reference ? button("referenceRemove", tx("Detach reference"), "", "small") : ""}</div>
+  <form id="code-context-form" class="search-box"><label class="sr-only" for="codeQuery">Find a symbol or describe a task</label><input id="codeQuery" name="codeQuery" type="search" placeholder="Find a symbol or describe a task…" value="${escape(query)}" required><button type="submit">Find context</button></form></div>
   ${reference ? ui`<p class="reference-identity"><strong>Reference: ${escape(reference.name)}</strong><br>${escape(reference.root)}<br>Read-only analysis. Source and project records stay separate. Use this knowledge in the current project only when requested.</p>` : ""}
   <div class="architecture-state" role="status">${badge(status?.state ?? "empty")} ${status ? ui`${status.files} files · ${status.symbols} symbols · ${status.edges} relationships` : tx("Preparing the local code graph…")}${status?.indexedAt ? ui`<span class="muted">Updated ${escape(new Date(status.indexedAt).toLocaleString(language()))}</span>` : ""}</div>
   ${status?.partial ? ui`<details class="analysis-limits"><summary>Coverage is partial · ${status.gaps.length} notices</summary><ul>${status.gaps.map((g) => ui`<li>${escape(g)}</li>`).join("")}</ul></details>` : ""}
-  <form id="code-context-form" class="search-box"><label class="sr-only" for="codeQuery">Find a symbol or describe a task</label><input id="codeQuery" name="codeQuery" type="search" placeholder="Find a symbol or describe a task…" value="${escape(query)}" required><button type="submit">Find context</button></form>
+
   <nav class="explorer-breadcrumbs" aria-label="Architecture location">${button("architectureHome", tx("Project"), "", "text-button")}${state.scope ? ui`<span>/</span>${button("architectureScope", escape(state.scope), `data-path="${escape(state.scope)}"`, "text-button")}` : ""}${state.file ? ui`<span>/</span><span>${escape(state.file.split("/").pop())}</span>` : ""}${selected ? ui`<span>/</span><strong>${escape(selected.name)}</strong>` : ""}${context ? button("architectureBack", tx("← Back"), "", "small") : ""}</nav>
   ${state.loading ? ui('<p class="muted" role="status">Loading source context…</p>') : ""}${state.error ? ui`<p role="alert">${escape(state.error)}</p>` : ""}
   <div class="exploration-workspace"><aside class="explorer-tree" aria-label="Repository explorer"><h2>${scope ? tx("File shortcuts") : tx("Subsystems")}</h2>${scope ? ui`${button("architectureHome", tx("← All subsystems"), "", "text-button")}<p class="muted">${scope.paths.length} of ${scope.files} indexed files. Search within this scope for more.</p>${scope.paths.map((p) => button("architectureFile", escape(p.split("/").pop()), ui`data-path="${escape(p)}" title="${escape(p)}" aria-pressed="${state.file === p}"`, `explorer-item ${state.file === p ? "active" : ""}`)).join("")}` : value?.subsystems.map((s) => button("architectureScope", ui`<span>${escape(s.name === "." ? tx("Project root") : s.name)}</span><small>${s.files} files</small>`, `data-path="${escape(s.name)}"`, "explorer-item")).join("") || ui('<p class="muted">Readable project files appear after indexing.</p>')}${context ? ui`<h2>Symbols in context</h2>${sourceResults.map((s) => pick(s.id, `${s.name} · ${s.kind}`, s.id === state.selected)).join("")}` : ""}</aside>

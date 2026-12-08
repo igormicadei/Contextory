@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { openTool } from "./navigation";
 
 test("Portuguese follows the host locale while historical entries and source identifiers stay intact", async ({
   page,
@@ -28,36 +29,46 @@ test("Portuguese follows the host locale while historical entries and source ide
   await expect(
     page.getByRole("button", { name: "Aprovar", exact: true }).first(),
   ).toBeVisible();
-  await page.locator(".workspace-tools > summary").click();
-  await page.getByRole("button", { name: "Conhecimento", exact: true }).click();
+  const knowledge = await openTool(page, "Conhecimento");
   await expect(
-    page.getByRole("heading", { name: "Conhecimento do projeto", exact: true }),
+    knowledge.getByRole("heading", {
+      name: "Conhecimento do projeto",
+      exact: true,
+    }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Payment retries", exact: true }),
+    knowledge.getByRole("heading", { name: "Payment retries", exact: true }),
   ).toBeVisible();
-  await page.screenshot({ path: "artifacts/knowledge-pt-BR.png" });
-  await page.locator(".workspace-tools > summary").click();
-  await page.getByRole("button", { name: "Documentação", exact: true }).click();
+  await knowledge.screenshot({
+    path: test.info().outputPath("knowledge-pt-BR.png"),
+  });
+  const documentation = await openTool(page, "Documentação");
   await expect(
-    page.getByRole("heading", { name: "Documentação do projeto", exact: true }),
+    documentation.getByRole("heading", {
+      name: "Documentação do projeto",
+      exact: true,
+    }),
   ).toBeVisible();
   await expect(
-    page.getByRole("combobox", { name: "Idioma", exact: true }),
+    documentation.getByRole("combobox", { name: "Idioma", exact: true }),
   ).toHaveValue("pt-BR");
 });
 
-for (const surface of ["architecture", "flow", "relationships"])
+for (const [surface, heading] of Object.entries({
+  architecture: "Arquitetura",
+  documentation: "Documentação do projeto",
+  catalog: "Conhecimento do projeto",
+  versions: "Versões do projeto",
+  history: "Histórico",
+  map: "Fluxo do código",
+  flow: "Fluxo do código",
+  relationships: "Relações",
+}))
   test(`Portuguese standalone ${surface} preserves navigation and fits a narrow view`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto(`/${surface}.html?locale=pt-BR`);
-    const heading = {
-      architecture: "Arquitetura",
-      flow: "Fluxo do código",
-      relationships: "Relações",
-    }[surface]!;
     await expect(
       page.getByRole("heading", { name: heading, exact: true }).first(),
     ).toBeVisible();

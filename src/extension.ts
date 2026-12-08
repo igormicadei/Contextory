@@ -21,6 +21,12 @@ import {
 } from "./providers/startup";
 import { editorCallGraph } from "./editor/calls";
 import { webviewDocument } from "./webview/document";
+import {
+  isEditorTool,
+  toolLabels,
+  type EditorTool,
+  type WebviewSurface,
+} from "./webview/tools";
 import type {
   Dashboard,
   AgentAutomation,
@@ -30,6 +36,23 @@ import type {
   RelationshipGraph,
   WorkspaceInfo,
 } from "./contracts/model";
+type ToolNavigation = { path?: string; recordId?: string };
+type ToolTab = {
+  panel: vscode.WebviewPanel;
+  ready: boolean;
+  navigation?: ToolNavigation;
+};
+type SidebarNavigation =
+  | { type: "selectRecord"; id: string }
+  | { type: "navigate"; screen: "approvals" };
+type WorkspaceState =
+  | { type: "projectChanging"; targetProjectId?: string }
+  | {
+      type: "restore";
+      dashboard: Dashboard;
+      projectId: string;
+      automation: AgentAutomation;
+    };
 let active: ServiceClient | undefined;
 const running = new Set<ServiceClient>();
 export async function deactivate() {
@@ -42,15 +65,12 @@ export async function activate(context: vscode.ExtensionContext) {
   const output = vscode.window.createOutputChannel(tx("Contextory"));
   context.subscriptions.push(output);
   let view: vscode.WebviewView | undefined;
-  let panel: vscode.WebviewPanel | undefined;
+  const toolTabs = new Map<EditorTool, ToolTab>();
+  let workspaceState: WorkspaceState | undefined;
   let relationshipPanel: vscode.WebviewPanel | undefined;
-  let architecturePanel: vscode.WebviewPanel | undefined;
   let lastRelationships: RelationshipGraph | undefined;
   let relationshipRequest = 0;
-  let pendingRecord: string | undefined;
-  let pendingDocumentation:
-    | { path: string; root: string | undefined }
-    | undefined;
+  let sidebarNavigation: SidebarNavigation | undefined;
   const projectClients = new Map<string, Promise<ServiceClient>>();
   const clientFolders = new Map<ServiceClient, vscode.WorkspaceFolder>();
   const failedClients = new Set<ServiceClient>();
@@ -152,9 +172,15 @@ export async function activate(context: vscode.ExtensionContext) {
   );
   const post = (message: unknown) => {
     void view?.webview.postMessage(message);
-    void panel?.webview.postMessage(message);
     void relationshipPanel?.webview.postMessage(message);
-    void architecturePanel?.webview.postMessage(message);
+    for (const { panel } of toolTabs.values())
+      if (panel.visible) void panel.webview.postMessage(message);
+  };
+  const publishWorkspaceState = (state: WorkspaceState) => {
+    workspaceState = state;
+    if (state.type === "projectChanging")
+      for (const tab of toolTabs.values()) tab.navigation = undefined;
+    post(state);
   };
   const root = () => {
     const folders = vscode.workspace.workspaceFolders;
@@ -203,7 +229,7 @@ export async function activate(context: vscode.ExtensionContext) {
     const observed = latestNativeAgent(dashboard.connections);
     if (observed) await rememberAgent(observed, client.root);
     if (!selectedClient(client)) return;
-    post({
+    publishWorkspaceState({
       type: "restore",
       dashboard,
       projectId: dashboard.projectId,
@@ -271,12 +297,8 @@ export async function activate(context: vscode.ExtensionContext) {
         const folder = clientFolders.get(client);
         if (!folder) return;
         await selectProjectRoot(folder.uri.fsPath);
-        await vscode.commands.executeCommand("contextory.tasks.focus");
-        post({
-          type: "navigate",
-          screen: "approvals",
-          projectId: dashboard.projectId,
-        });
+        if (selectedClient(client))
+          await showSidebar({ type: "navigate", screen: "approvals" });
       })
       .catch((error: Error) =>
         output.appendLine(ui`Knowledge review notification: ${error.message}`),
@@ -742,28 +764,6 @@ export async function activate(context: vscode.ExtensionContext) {
     await prepareStartupAgents(client);
     await refresh();
   };
-  const showMap = () => {
-    if (!panel) {
-      panel = vscode.window.createWebviewPanel(
-        "contextory.flow",
-        tx("Contextory · Source Flow"),
-        vscode.ViewColumn.Beside,
-        { enableScripts: true, localResourceRoots: [context.extensionUri] },
-      );
-      panel.webview.html = document(panel.webview, "flow");
-      panel.webview.onDidReceiveMessage(
-        (message) => {
-          void receive(message, panel?.webview);
-        },
-        undefined,
-        context.subscriptions,
-      );
-      panel.onDidDispose(() => {
-        panel = undefined;
-      });
-    }
-    panel.reveal(vscode.ViewColumn.Beside, true);
-  };
   const trace = async (
     provided?: FlowInput,
     options?: Pick<FlowInput, "view" | "limits">,
@@ -815,13 +815,13 @@ export async function activate(context: vscode.ExtensionContext) {
     );
     if (!selectedClient(client)) return graph;
     lastGraph = graph;
-    if (inPanel) showMap();
+    if (inPanel) showTool("map", undefined, true);
     postProject(client, { type: "flow", graph });
     return graph;
   };
   const document = (
     webview: vscode.Webview,
-    surface: "sidebar" | "flow" | "relationships" | "architecture" = "sidebar",
+    surface: WebviewSurface = "sidebar",
   ) =>
     webviewDocument({
       language: vscode.env.language,
@@ -881,28 +881,68 @@ export async function activate(context: vscode.ExtensionContext) {
     });
     return graph;
   };
-  const showArchitecture = () => {
-    if (!architecturePanel) {
-      const created = vscode.window.createWebviewPanel(
-        "contextory.architecture",
-        tx("Contextory: Architecture"),
-        vscode.ViewColumn.Beside,
-        { enableScripts: true, localResourceRoots: [context.extensionUri] },
-      );
-      architecturePanel = created;
-      created.webview.html = document(created.webview, "architecture");
-      created.webview.onDidReceiveMessage(
-        (message) => {
-          void receive(message, created.webview);
-        },
-        undefined,
-        context.subscriptions,
-      );
-      created.onDidDispose(() => {
-        architecturePanel = undefined;
+  const syncTool = (tool: EditorTool, tab: ToolTab) => {
+    if (!tab.ready || !tab.panel.visible) return;
+    if (workspaceState) {
+      void tab.panel.webview.postMessage({
+        ...workspaceState,
+        synchronize: true,
+      });
+      if (tool === "map" && lastGraph && workspaceState.type === "restore")
+        void tab.panel.webview.postMessage({
+          type: "flow",
+          graph: lastGraph,
+          projectId: workspaceState.projectId,
+        });
+    }
+    if (tab.navigation) {
+      const navigation = tab.navigation;
+      tab.navigation = undefined;
+      void tab.panel.webview.postMessage({
+        type: "navigate",
+        screen: tool,
+        ...navigation,
       });
     }
-    architecturePanel.reveal(vscode.ViewColumn.Beside);
+  };
+  const showTool = (
+    tool: EditorTool,
+    navigation?: ToolNavigation,
+    beside = false,
+  ) => {
+    const existing = toolTabs.get(tool);
+    if (existing) {
+      if (navigation) existing.navigation = navigation;
+      existing.panel.reveal(undefined, beside);
+      syncTool(tool, existing);
+      return;
+    }
+    const panel = vscode.window.createWebviewPanel(
+      `contextory.${tool}`,
+      tx(toolLabels[tool]),
+      {
+        viewColumn: beside
+          ? vscode.ViewColumn.Beside
+          : vscode.ViewColumn.Active,
+        preserveFocus: beside,
+      },
+      {
+        enableScripts: true,
+        retainContextWhenHidden: true,
+        localResourceRoots: [context.extensionUri],
+      },
+    );
+    const tab = { panel, ready: false, navigation };
+    toolTabs.set(tool, tab);
+    context.subscriptions.push(panel);
+    panel.webview.onDidReceiveMessage((message) => {
+      void receive(message, panel.webview);
+    });
+    panel.onDidChangeViewState(({ webviewPanel }) => {
+      if (webviewPanel.visible) syncTool(tool, tab);
+    });
+    panel.onDidDispose(() => toolTabs.delete(tool));
+    panel.webview.html = document(panel.webview, tool);
   };
   const openSource = async (source: {
     codebaseId?: string;
@@ -964,27 +1004,19 @@ export async function activate(context: vscode.ExtensionContext) {
     await vscode.window.showTextDocument(uri);
     return uri;
   };
-  const deliverRecord = async (webview?: vscode.Webview) => {
-    const id = pendingRecord;
+  const deliverSidebarNavigation = async (webview?: vscode.Webview) => {
+    const navigation = sidebarNavigation;
     if (
-      id &&
-      (await webview?.postMessage({ type: "selectRecord", id })) &&
-      pendingRecord === id
+      navigation &&
+      (await webview?.postMessage(navigation)) &&
+      sidebarNavigation === navigation
     )
-      pendingRecord = undefined;
+      sidebarNavigation = undefined;
   };
-  const deliverDocumentation = async (webview?: vscode.Webview) => {
-    const pending = pendingDocumentation;
-    if (
-      pending &&
-      pending.root === selectedRoot &&
-      (await webview?.postMessage({
-        type: "navigate",
-        screen: "documentation",
-        path: pending.path,
-      }))
-    )
-      pendingDocumentation = undefined;
+  const showSidebar = async (navigation: SidebarNavigation) => {
+    sidebarNavigation = navigation;
+    await vscode.commands.executeCommand("contextory.tasks.focus");
+    await deliverSidebarNavigation(view?.webview);
   };
   const selectProjectRoot = async (path: string, recordId?: string) => {
     if (
@@ -996,12 +1028,13 @@ export async function activate(context: vscode.ExtensionContext) {
         tx("The selected project is no longer in this workspace."),
       );
     selectedRoot = path;
-    pendingDocumentation = undefined;
     lastGraph = undefined;
     lastRelationships = undefined;
     relationshipRequest++;
-    pendingRecord = recordId;
-    post({
+    sidebarNavigation = recordId
+      ? { type: "selectRecord", id: recordId }
+      : undefined;
+    publishWorkspaceState({
       type: "projectChanging",
       targetProjectId: workspaceInfo?.projects.find((p) =>
         [...clientFolders].some(
@@ -1013,7 +1046,7 @@ export async function activate(context: vscode.ExtensionContext) {
     if (selectedRoot !== path) return;
     await refresh();
     if (selectedRoot !== path) return;
-    await deliverRecord(view?.webview);
+    await deliverSidebarNavigation(view?.webview);
   };
   const receive = async (raw: unknown, sender?: vscode.Webview) => {
     if (!raw || typeof raw !== "object") return;
@@ -1063,30 +1096,52 @@ export async function activate(context: vscode.ExtensionContext) {
           break;
         }
         case "ready":
+          if (isEditorTool(message.surface)) {
+            const tab = toolTabs.get(message.surface);
+            if (tab && tab.panel.webview === sender) {
+              tab.ready = true;
+              syncTool(message.surface, tab);
+            }
+          }
           await refresh();
-          if (lastGraph && message.surface === "flow")
-            void sender?.postMessage({ type: "flow", graph: lastGraph });
+          if (
+            message.surface === "map" &&
+            lastGraph &&
+            workspaceState?.type === "restore"
+          )
+            void sender?.postMessage({
+              type: "flow",
+              graph: lastGraph,
+              projectId: workspaceState.projectId,
+            });
           if (lastRelationships && message.surface === "relationships")
             void sender?.postMessage({
               type: "relationships",
               graph: lastRelationships,
             });
-          if (message.surface === "sidebar") await deliverRecord(sender);
-          if (message.surface === "sidebar") await deliverDocumentation(sender);
+          if (message.surface === "sidebar")
+            await deliverSidebarNavigation(sender);
           break;
-        case "documentationOpen":
-          pendingDocumentation = {
-            path: typeof message.path === "string" ? message.path : "",
-            root: selectedRoot,
-          };
-          await vscode.commands.executeCommand("contextory.tasks.focus");
-          await deliverDocumentation(view?.webview);
+        case "openApprovals":
+          await showSidebar({ type: "navigate", screen: "approvals" });
+          break;
+        case "openTool":
+          if (!isEditorTool(message.tool)) break;
+          if (
+            typeof message.path === "string" ||
+            typeof message.recordId === "string"
+          )
+            showTool(message.tool, {
+              path: typeof message.path === "string" ? message.path : undefined,
+              recordId:
+                typeof message.recordId === "string"
+                  ? message.recordId
+                  : undefined,
+            });
+          else showTool(message.tool);
           break;
         case "refresh":
           await refresh();
-          break;
-        case "architecturePanel":
-          showArchitecture();
           break;
         case "referenceAdd": {
           const client = await service();
@@ -1291,11 +1346,8 @@ export async function activate(context: vscode.ExtensionContext) {
             await showRelationships(message.id);
           break;
         case "openRecord":
-          if (typeof message.id === "string") {
-            pendingRecord = message.id;
-            await vscode.commands.executeCommand("contextory.tasks.focus");
-            await deliverRecord(view?.webview);
-          }
+          if (typeof message.id === "string")
+            await showSidebar({ type: "selectRecord", id: message.id });
           break;
         case "report":
           await exportReport(
@@ -1440,7 +1492,7 @@ export async function activate(context: vscode.ExtensionContext) {
       await client.call("index.vectors", {}, 600000);
     return result;
   });
-  command("contextory.openArchitecture", async () => showArchitecture());
+  command("contextory.openArchitecture", async () => showTool("architecture"));
   command("contextory.prepareSemantic", async () => {
     const client = await service();
     await mkdir(client.embeddings, { recursive: true });
@@ -1551,8 +1603,8 @@ export async function activate(context: vscode.ExtensionContext) {
       membership = "";
       lastGraph = undefined;
       lastRelationships = undefined;
-      pendingRecord = undefined;
-      post({ type: "projectChanging" });
+      sidebarNavigation = undefined;
+      publishWorkspaceState({ type: "projectChanging" });
       if (!vscode.workspace.workspaceFolders?.length) {
         reconnect.reset();
         for (const pending of projectClients.values())

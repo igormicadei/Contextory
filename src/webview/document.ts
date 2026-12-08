@@ -1,4 +1,5 @@
 import { normalizeLanguage, translate } from "../i18n";
+import type { WebviewSurface } from "./tools";
 
 export function webviewDocument(options: {
   language?: string;
@@ -6,7 +7,7 @@ export function webviewDocument(options: {
   stylesheet: string;
   cspSource: string;
   nonce: string;
-  surface?: "sidebar" | "flow" | "relationships" | "architecture";
+  surface?: WebviewSurface;
   workspaceName?: string;
   workspacePath?: string;
 }): string {

@@ -52,7 +52,7 @@ test("architecture query, provenance notices, source navigation and refresh work
       .length,
   ).toBeGreaterThan(1);
   await page.screenshot({
-    path: "artifacts/architecture-dark.png",
+    path: test.info().outputPath("architecture-dark.png"),
     fullPage: true,
   });
 });
@@ -163,7 +163,7 @@ test("reference codebases scope maps, context, source and trace navigation and i
     ),
   ).toBe(true);
   await page.screenshot({
-    path: "artifacts/architecture-reference-320.png",
+    path: test.info().outputPath("architecture-reference-320.png"),
     fullPage: true,
   });
   await picker.selectOption("current");
@@ -216,7 +216,7 @@ test("architecture stays usable at narrow widths, in light theme and with no que
   page,
 }) => {
   await page.goto("/sidebar.html?theme=light");
-  await openTool(page, "Architecture");
+  page = await openTool(page, "Architecture");
   await page.setViewportSize({ width: 320, height: 900 });
   await expect(page.getByRole("searchbox")).toBeInViewport();
   await page.getByRole("searchbox").fill("missing");
@@ -228,7 +228,7 @@ test("architecture stays usable at narrow widths, in light theme and with no que
     ),
   ).toBe(true);
   await page.screenshot({
-    path: "artifacts/architecture-light-320.png",
+    path: test.info().outputPath("architecture-light-320.png"),
     fullPage: true,
   });
 });

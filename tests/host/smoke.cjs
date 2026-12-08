@@ -143,7 +143,28 @@ exports.run = async function () {
     const health = await api.health();
     assert.ok(Number(health.node.split(".")[0]) >= 24);
     result.checks.push("isolated Node 24 workspace service");
+    const portuguese = vscode.env.language.toLowerCase().startsWith("pt");
+    const toolTabs = (label) =>
+      vscode.window.tabGroups.all
+        .flatMap((group) => group.tabs)
+        .filter(
+          (tab) =>
+            tab.label === label && tab.input instanceof vscode.TabInputWebview,
+        );
+    const expectToolTab = async (label) => {
+      const deadline = Date.now() + 5000;
+      while (!toolTabs(label).length && Date.now() < deadline)
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      assert.equal(
+        toolTabs(label).length,
+        1,
+        `Native tabs: ${vscode.window.tabGroups.all.flatMap((group) => group.tabs.map((tab) => tab.label)).join(", ")}`,
+      );
+    };
     await vscode.commands.executeCommand("contextory.openArchitecture");
+    await vscode.commands.executeCommand("contextory.openArchitecture");
+    await expectToolTab(portuguese ? "Arquitetura" : "Architecture");
+    result.checks.push("Architecture command reuses a native editor tab");
     const architecture = await api.tool("contextory_code_architecture_get", {
       refresh: true,
     });
@@ -255,6 +276,8 @@ exports.run = async function () {
     });
     assert.ok(unsaved.unsaved);
     assert.ok(unsaved.nodes.some((n) => n.label === "unsaved"));
+    await expectToolTab(portuguese ? "Mapa do código" : "Code map");
+    result.checks.push("Editor traces reuse the Code map tab");
     result.checks.push(
       "unsaved buffer overlay survives UI to service boundary",
     );
