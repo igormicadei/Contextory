@@ -1,9 +1,10 @@
 import { lstat, mkdir, readFile } from "node:fs/promises";
-import { join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { ContextoryError, type Actor } from "../contracts/model";
 import type { Input } from "../contracts/tools";
 import type { Ledger } from "../storage/ledger";
 import { writeAtomic } from "../storage/atomic";
+import { editorProjectOwnsStorage } from "../storage/project-location";
 import { hookEvents } from "./clients";
 import { rebuildProviderHooks } from "./registration";
 
@@ -70,6 +71,12 @@ export class HookRecovery {
       descriptor: join(this.storage, `${input.provider}.json`),
       hook,
       hookDescriptor: join(this.storage, `${input.provider}-hook.json`),
+      editorProjects: (await editorProjectOwnsStorage(
+        this.ledger.root,
+        this.storage,
+      ))
+        ? dirname(this.storage)
+        : undefined,
     });
     if (launcherChanged) await writeAtomic(hook, source);
     const result = {

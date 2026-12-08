@@ -1,6 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFile, writeFile, mkdir, unlink, symlink } from "node:fs/promises";
+import {
+  cp,
+  readFile,
+  rename,
+  writeFile,
+  mkdir,
+  unlink,
+  symlink,
+} from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
@@ -14,6 +22,216 @@ import { createServer } from "node:http";
 import { fixture, operationId, claimed, waitJob } from "../helpers";
 import type { Entity } from "../../src/contracts/model";
 import { toolDefinitions } from "../../src/contracts/tools";
+import {
+  legacyProjectStorageKey,
+  resolveEditorProjectStorage,
+} from "../../src/storage/project-location";
+import { hookCommand } from "../../src/providers/registration";
+import { hookEvents } from "../../src/providers/clients";
+
+test("a legacy editor ledger, project knowledge and source mapping survive a rename and a copied-directory move", async (t) => {
+  const f = await fixture(t);
+  const projects = join(f.storage, "projects");
+  const storage = join(projects, legacyProjectStorageKey(f.root));
+  let service = await startService({ ...f, storage, headless: true });
+  f.cleanups.push(() => service.close());
+  const call = (name: string, args: object) =>
+    rpc<any>(join(storage, "codex.json"), "tools/call", {
+      name,
+      arguments: args,
+    });
+  // The old editor version wrote the ledger here and had no portable identity.
+  const projectId = service.app.ledger.projectId;
+  const { request, spec, leaseId } = await claimed(call);
+  const definition = await call("contextory_catalog_change", {
+    action: "create",
+    operationId: operationId(),
+    specId: spec.id,
+    leaseId,
+    reason: "Exercise retained catalog content",
+    content: {
+      category: "file",
+      title: "Retained project knowledge",
+      description: "The original source is indexed.",
+      sources: [{ path: "main.ts" }],
+      tests: [],
+      testGap: "Fixture",
+    },
+  });
+  await mkdir(join(storage, "artifacts"), { recursive: true });
+  await writeFile(
+    join(storage, "artifacts", "retained.txt"),
+    "retained evidence",
+  );
+  const lookup = () =>
+    call("contextory_code_context_get", {
+      query: "hello",
+      paths: ["main.ts"],
+      budgetTokens: 1600,
+    });
+  const first = (await lookup()).symbols.find(
+    (symbol: { name: string }) => symbol.name === "hello",
+  );
+  assert.ok(first);
+  await service.close();
+
+  assert.deepEqual(
+    await Promise.all([
+      resolveEditorProjectStorage(f.root, projects),
+      resolveEditorProjectStorage(f.root, projects),
+    ]),
+    [storage, storage],
+  );
+  const renamed = join(f.directory, "renamed project");
+  await rename(f.root, renamed);
+  await assert.rejects(startService({ ...f, root: renamed, storage }), {
+    code: "WRONG_WORKSPACE",
+  });
+  assert.equal(await resolveEditorProjectStorage(renamed, projects), storage);
+  service = await startService({
+    ...f,
+    root: renamed,
+    storage,
+    editorProject: true,
+    headless: true,
+  });
+  assert.equal(service.app.ledger.projectId, projectId);
+  assert.equal(
+    (await call("contextory_entity_get", { id: request.id })).entity.title,
+    request.title,
+  );
+  assert.equal(
+    (await call("contextory_entity_get", { id: definition.id })).entity.title,
+    definition.title,
+  );
+  assert.equal(
+    (await lookup()).symbols.find(
+      (symbol: { name: string }) => symbol.name === "hello",
+    )?.id,
+    first.id,
+  );
+  assert.equal(
+    await readFile(join(storage, "artifacts", "retained.txt"), "utf8"),
+    "retained evidence",
+  );
+  assert.equal(
+    await rpc(join(storage, "ui.json"), "source.resolve", { path: "main.ts" }),
+    join(renamed, "main.ts"),
+  );
+
+  const copied = join(f.directory, "still a copy");
+  await cp(renamed, copied, { recursive: true });
+  await assert.rejects(
+    startService({ ...f, root: copied, storage, editorProject: true }),
+    { code: "SERVICE_BUSY" },
+  );
+  const copiedStorage = await resolveEditorProjectStorage(copied, projects);
+  assert.notEqual(copiedStorage, storage);
+  const copyService = await startService({
+    ...f,
+    root: copied,
+    storage: copiedStorage,
+    editorProject: true,
+    headless: true,
+  });
+  f.cleanups.push(() => copyService.close());
+  assert.notEqual(copyService.app.ledger.projectId, projectId);
+  await assert.rejects(
+    rpc(join(copiedStorage, "ui.json"), "tools/call", {
+      name: "contextory_entity_get",
+      arguments: { id: request.id },
+    }),
+    { code: "NOT_FOUND" },
+  );
+  await service.close();
+
+  // A move across disks copies the folder and leaves its old location absent.
+  const moved = join(f.directory, "transferred project");
+  await cp(renamed, moved, { recursive: true });
+  await rename(renamed, join(f.directory, "transfer source backup"));
+  assert.equal(await resolveEditorProjectStorage(moved, projects), storage);
+  service = await startService({
+    ...f,
+    root: moved,
+    storage,
+    editorProject: true,
+    headless: true,
+  });
+  assert.equal(service.app.ledger.projectId, projectId);
+  assert.equal(
+    (await call("contextory_entity_get", { id: definition.id })).entity.title,
+    definition.title,
+  );
+  assert.equal(
+    await rpc(join(storage, "ui.json"), "source.resolve", { path: "main.ts" }),
+    join(moved, "main.ts"),
+  );
+
+  await mkdir(f.root);
+  assert.notEqual(await resolveEditorProjectStorage(f.root, projects), storage);
+
+  // Rebuilding after relocation removes old generated routes and leaves MCP untouched.
+  const obsolete = join(projects, legacyProjectStorageKey(renamed));
+  const stale = hookCommand({
+    root: moved,
+    provider: "codex",
+    node: process.execPath,
+    hook: join(obsolete, "runtime/contextory-hook.mjs"),
+    hookDescriptor: join(obsolete, "codex-hook.json"),
+    proxy: join(obsolete, "runtime/mcp-proxy.mjs"),
+    descriptor: join(obsolete, "codex.json"),
+  });
+  await mkdir(join(moved, ".codex"), { recursive: true });
+  const hookFile = join(moved, ".codex/hooks.json");
+  await writeFile(
+    hookFile,
+    JSON.stringify({
+      hooks: { Stop: [{ hooks: [{ type: "command", command: stale }] }] },
+    }),
+  );
+  const repair = () =>
+    call("contextory_hooks_rebuild", {
+      provider: "codex",
+      operationId: operationId(),
+    });
+  assert.equal((await repair()).status, "rebuilt");
+  const result = JSON.parse(await readFile(hookFile, "utf8"));
+  for (const event of hookEvents("codex")) {
+    assert.equal(result.hooks[event].length, 1);
+    assert.notEqual(result.hooks[event][0].hooks[0].command, stale);
+  }
+  assert.equal((await repair()).status, "unchanged");
+  await assert.rejects(readFile(join(moved, ".codex/config.toml")), {
+    code: "ENOENT",
+  });
+});
+
+test("a copied or forged workspace marker cannot bind a different project", async (t) => {
+  const f = await fixture(t);
+  const projects = join(f.storage, "projects");
+  const storage = await resolveEditorProjectStorage(f.root, projects);
+  // Independent profiles may use the same folder without replacing each other's binding.
+  const otherProfile = await resolveEditorProjectStorage(
+    f.root,
+    join(f.storage, "other profile"),
+  );
+  assert.notEqual(otherProfile, storage);
+  assert.equal(await resolveEditorProjectStorage(f.root, projects), storage);
+  const copy = join(f.directory, "copy");
+  await cp(f.root, copy, { recursive: true });
+  await assert.rejects(
+    startService({ ...f, root: copy, storage, editorProject: true }),
+    { code: "PROJECT_STORAGE_UNAVAILABLE" },
+  );
+  const marker = join(copy, ".contextory-local/editor-project/identity.json");
+  const original = JSON.parse(await readFile(marker, "utf8"));
+  original.profiles[legacyProjectStorageKey(projects)].token = "0".repeat(64);
+  await writeFile(marker, JSON.stringify(original));
+  await assert.rejects(resolveEditorProjectStorage(copy, projects), {
+    code: "PROJECT_STORAGE_UNAVAILABLE",
+  });
+  assert.equal(await resolveEditorProjectStorage(f.root, projects), storage);
+});
 
 test("MCP hook rebuild restores the launcher, retains operation results and cannot impersonate hook trust", async (t) => {
   const f = await fixture(t);

@@ -13,6 +13,7 @@ import { Application } from "./application";
 import { normalizeLanguage } from "../i18n";
 import { Ledger } from "../storage/ledger";
 import { writeAtomic } from "../storage/atomic";
+import { verifyEditorProjectLocation } from "../storage/project-location";
 import { toolDefinitions } from "../contracts/tools";
 import { watchCodebase } from "../codebase/watch";
 import { watchReleases } from "../releases/watch";
@@ -36,6 +37,7 @@ export interface ServiceOptions {
   workerPath: string;
   embeddingDirectory: string;
   headless?: boolean;
+  editorProject?: boolean;
 }
 export async function writePrivate(path: string, value: unknown) {
   await writeAtomic(path, JSON.stringify(value));
@@ -71,7 +73,16 @@ export async function startService(options: ServiceOptions) {
   await lock.close();
   let cleanup: (() => Promise<void>) | undefined;
   try {
-    const ledger = new Ledger(join(options.storage, "project.sqlite3"), root);
+    const location = options.editorProject
+      ? await verifyEditorProjectLocation(root, options.storage)
+      : undefined;
+    const ledger = new Ledger(
+      join(options.storage, "project.sqlite3"),
+      root,
+      location?.previousRoot,
+    );
+    cleanup = async () => ledger.db.close();
+    await location?.retain();
     const app = new Application(
       ledger,
       options.storage,
@@ -101,8 +112,26 @@ export async function startService(options: ServiceOptions) {
       }
     >();
     let changed = false;
-    const stopCodeWatch = watchCodebase(app.codebase);
-    const stopReleaseWatch = watchReleases(app.releases);
+    let closed = false;
+    let stopWatching: (() => void) | undefined;
+    const startWatching = () => {
+      if (closed || stopWatching) return;
+      const stopCodeWatch = watchCodebase(app.codebase);
+      const stopReleaseWatch = watchReleases(app.releases);
+      stopWatching = () => {
+        stopCodeWatch();
+        stopReleaseWatch();
+        stopWatching = undefined;
+      };
+    };
+    const detachWorkspace = (id: string) => {
+      clients.delete(id);
+      app.workspace.detach(id);
+      // Directory watchers can keep a folder from being renamed on Windows.
+      // Keep the service available during its normal reconnect grace period.
+      if (options.editorProject && !clients.size) stopWatching?.();
+    };
+    startWatching();
     let changeTimer: NodeJS.Timeout | undefined;
     const notify = (value: unknown) => {
       for (const stream of streams)
@@ -166,6 +195,7 @@ export async function startService(options: ServiceOptions) {
           root,
           node: process.versions.node,
           projectId: ledger.projectId,
+          editorProject: options.editorProject === true,
         };
       if (method === "conversation.get") {
         if (!actor.human)
@@ -284,10 +314,10 @@ export async function startService(options: ServiceOptions) {
           );
         case "client.attach":
           clients.set(String(params.id), Date.now());
+          startWatching();
           return { attached: true };
         case "client.detach":
-          clients.delete(String(params.id));
-          app.workspace.detach(String(params.id));
+          detachWorkspace(String(params.id));
           return { detached: true };
         case "workspace.configure":
           if (!clients.has(String(params.clientId)))
@@ -453,8 +483,7 @@ export async function startService(options: ServiceOptions) {
       }
     });
     cleanup = async () => {
-      stopCodeWatch();
-      stopReleaseWatch();
+      stopWatching?.();
       clearTimeout(changeTimer);
       for (const stream of streams) stream.end();
       http.closeAllConnections();
@@ -481,12 +510,10 @@ export async function startService(options: ServiceOptions) {
       await writePrivate(join(options.storage, `${role}.json`), descriptor);
       descriptors.set(role, descriptor);
     }
-    let closed = false;
     const close = async () => {
       if (closed) return;
       closed = true;
-      stopCodeWatch();
-      stopReleaseWatch();
+      stopWatching?.();
       clearInterval(lifetime);
       clearTimeout(changeTimer);
       ledger.onChange = () => {};
@@ -517,12 +544,14 @@ export async function startService(options: ServiceOptions) {
     const began = Date.now();
     const lifetime = setInterval(() => {
       for (const [id, seen] of clients)
-        if (Date.now() - seen > 60000) {
-          clients.delete(id);
-          app.workspace.detach(id);
-        }
+        if (Date.now() - seen > 60000) detachWorkspace(id);
       if (!options.headless && !clients.size && Date.now() - began > 60000)
         void close();
+      else if (options.editorProject && !clients.size)
+        void realpath(root).catch((error) => {
+          if (["ENOENT", "ENOTDIR"].includes(error.code) && !clients.size)
+            return close();
+        });
     }, 10000);
     lifetime.unref();
     return { app, descriptors, close, port: address.port };

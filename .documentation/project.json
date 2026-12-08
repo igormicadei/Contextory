@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "0f90c529129e77e819d6e2d347f4ea10e2aff065d39df37c8ad4749763bda69c"
+    "reviewedSourceFingerprint": "601619e36a72f10023899d3631f2d6e52b36f0a4eb88ed8e8f32233bf644b3e5"
   },
   "features": [
     {
@@ -73,12 +73,16 @@
       },
       "sources": [
         {
+          "path": "src/storage/project-location.ts"
+        },
+        {
           "path": "src/webview/main.ts"
         }
       ],
       "pages": [
         "user-guide",
-        "walkthroughs"
+        "walkthroughs",
+        "reference"
       ]
     },
     {
@@ -1622,6 +1626,9 @@
           "path": "src/service/workspace.ts"
         },
         {
+          "path": "src/storage/project-location.ts"
+        },
+        {
           "path": "src/core/usage.ts"
         },
         {
@@ -1710,6 +1717,13 @@
               "text": {
                 "pt-BR": "Abra até 16 pastas locais confiáveis e não aninhadas. O seletor Project delimita Requests, Approvals, Knowledge, History, Versions e Architecture. Registros, verificações, evidências, grafos de código, referências e releases pertencem a cada projeto de forma independente. Remover uma pasta a desconecta, preservando seu armazenamento.",
                 "en": "Open up to 16 trusted local, non-nested folders. The Project selector scopes Requests, Approvals, Knowledge, History, Versions and Architecture. Records, checks, evidence, source graphs, reference repositories and releases belong to each project independently. Removing a folder detaches it while retaining its storage."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "pt-BR": "Para mover um projeto existente, abra-o uma vez no caminho original depois de atualizar o Contextory. Feche o workspace, mova a pasta inteira, incluindo .contextory-local/editor-project, e reabra no mesmo perfil do VS Code. O projeto mantém seu histórico e seu conhecimento, e os hooks gerenciados passam a usar a localização atual. Use Contextory: Rebuild Agent Hooks para reparar a configuração do provedor. O cliente nativo pode pedir uma nova revisão de confiança para o caminho atualizado.",
+                "en": "To move an existing project, open it once at its original path after updating Contextory. Close the workspace, move the entire folder including .contextory-local/editor-project, and reopen it in the same VS Code profile. The project keeps its history and knowledge, and managed hooks use the current location. Use Contextory: Rebuild Agent Hooks to repair a provider's hook configuration. The native client may ask you to review trust for the new path."
               }
             },
             {
@@ -3547,6 +3561,9 @@
           "path": "src/storage/ledger.ts"
         },
         {
+          "path": "src/storage/project-location.ts"
+        },
+        {
           "path": "scripts/documentation/build.py"
         },
         {
@@ -3995,8 +4012,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Registros, revisões, eventos de auditoria, artefatos e credenciais do serviço ficam no armazenamento global do editor para contextory-local.contextory-workspace, separados pelo caminho canônico do projeto. O local exato depende do editor/perfil. Mover um projeto altera sua identidade nesta prévia. Configurações de agentes e skills portáteis ficam no workspace.",
-                "en": "Editor records, revisions, audit events, artifacts and service credentials live in editor-managed global storage for contextory-local.contextory-workspace, namespaced by canonical project path. Exact locations depend on the editor/profile. Moving a project changes its identity in this preview. Agent bridge configuration and portable skills live in the workspace."
+                "pt-BR": "Registros, revisões, eventos de auditoria, artefatos, índices e descritores do serviço ficam no armazenamento global do editor para contextory-local.contextory-workspace. O arquivo privado .contextory-local/editor-project/identity.json vincula a pasta ao armazenamento existente. Ao mover a pasta inteira no mesmo perfil do editor, preserve esse arquivo junto com o projeto. Se a pasta original ainda estiver presente, uma cópia recebe identidade e armazenamento próprios. Configurações de agentes e skills portáteis ficam no workspace.",
+                "en": "Records, revisions, audit events, artifacts, indexes and service descriptors live in editor-managed global storage for contextory-local.contextory-workspace. The private .contextory-local/editor-project/identity.json file links the folder to its existing storage. Keep it with the project when moving the entire folder within the same editor profile. A copy receives its own identity and storage if the original folder still owns its identity. Agent bridge configuration and portable skills live in the workspace."
               }
             },
             {
