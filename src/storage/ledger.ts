@@ -19,6 +19,7 @@ export class Ledger {
   constructor(
     path: string,
     readonly root: string,
+    previousRoot?: string,
   ) {
     mkdirSync(dirname(path), { recursive: true });
     // Editor global-storage paths plus per-reference cache directories can
@@ -68,7 +69,7 @@ export class Ledger {
         this.index(entity.id, entity.title, entity.data);
       }
     const storedRoot = this.meta("root");
-    if (storedRoot && storedRoot !== root) {
+    if (storedRoot && storedRoot !== root && storedRoot !== previousRoot) {
       this.db.close();
       throw new ContextoryError(
         "WRONG_WORKSPACE",
@@ -82,6 +83,23 @@ export class Ledger {
     this.db
       .prepare("INSERT OR IGNORE INTO meta VALUES (?,?)")
       .run("projectId", this.projectId);
+    if (storedRoot && storedRoot !== root) {
+      const actor = { id: "project-storage", human: false };
+      this.transaction(
+        randomUUID(),
+        actor,
+        "project.relocate",
+        { root },
+        () => {
+          this.setMeta("root", root);
+          this.audit("project.relocated", this.projectId, actor, {
+            previousRoot: storedRoot,
+            root,
+          });
+          return { root };
+        },
+      );
+    }
     this.db
       .prepare("UPDATE jobs SET state='interrupted' WHERE state='running'")
       .run();

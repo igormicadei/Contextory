@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdir, readFile, symlink, writeFile, access } from "node:fs/promises";
 import { join } from "node:path";
 import { parse } from "jsonc-parser";
+import { parse as parseToml } from "smol-toml";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import {
@@ -15,7 +16,7 @@ import {
 } from "../../src/providers/registration";
 import { fixture } from "../helpers";
 import { skillFiles } from "../../src/providers/skill-content";
-import { clientIds, clients } from "../../src/providers/clients";
+import { clientIds, clients, hookEvents } from "../../src/providers/clients";
 const registration = (
   root: string,
   provider: Registration["provider"],
@@ -28,6 +29,107 @@ const registration = (
   descriptor: "C:/data/provider.json",
   hookDescriptor: "C:/data/hook.json",
 });
+
+for (const provider of clientIds)
+  test(`${provider}: registration reconciles stale editor-owned routes and preserves unowned settings`, async (t) => {
+    const { root, directory } = await fixture(t);
+    const projects = join(directory, "editor storage", "projects");
+    const make = (key: string): Registration => {
+      const storage = join(projects, key);
+      return {
+        root,
+        provider,
+        node: process.execPath,
+        editorProjects: projects,
+        hook: join(storage, "runtime/contextory-hook.mjs"),
+        hookDescriptor: join(storage, `${provider}-hook.json`),
+        proxy: join(storage, "runtime/mcp-proxy.mjs"),
+        descriptor: join(storage, `${provider}.json`),
+      };
+    };
+    const previous = make("a".repeat(24));
+    const current = make("b".repeat(24));
+    const initial = await configureProvider(previous);
+    const configPath = initial.files[0];
+    const config = await readFile(configPath, "utf8");
+    const personal = { command: "user-tool", args: ["personal"] };
+    await writeFile(
+      configPath,
+      provider === "codex"
+        ? `# Personal setting\n[mcp_servers.personal]\ncommand = "user-tool"\nargs = ["personal"]\n\n${config}`
+        : JSON.stringify({
+            userSetting: true,
+            mcpServers: { personal, ...parse(config).mcpServers },
+          }),
+    );
+
+    if (provider !== "generic") {
+      const hooksPath = join(root, clients[provider].hooksPath);
+      const hooks = JSON.parse(await readFile(hooksPath, "utf8")).hooks;
+      const userHook = { type: "command", command: "echo personal" };
+      const wrapper = {
+        type: "command",
+        command: `wrapper ${hookCommand(previous)}`,
+      };
+      const foreign = {
+        type: "command",
+        command: hookCommand({
+          ...previous,
+          hookDescriptor: join(directory, "foreign", `${provider}-hook.json`),
+        }),
+      };
+      hooks.Stop.push({
+        hooks: [userHook, hooks.Stop[0].hooks[0], wrapper, foreign],
+      });
+      hooks.UnsupportedEvent = [{ hooks: [hooks.Stop[0].hooks[0], userHook] }];
+      await writeFile(
+        hooksPath,
+        JSON.stringify({ hooks, permissions: { allow: ["custom"] } }),
+      );
+      const beforeRepair = await readFile(configPath, "utf8");
+      await rebuildProviderHooks(current);
+      assert.equal(await readFile(configPath, "utf8"), beforeRepair);
+      const repaired = JSON.parse(await readFile(hooksPath, "utf8"));
+      for (const event of hookEvents(provider)) {
+        const commands = repaired.hooks[event].flatMap(
+          (row: { hooks: { command: string }[] }) =>
+            row.hooks.map(({ command }) => command),
+        );
+        assert.equal(
+          commands.filter((command: string) => command === hookCommand(current))
+            .length,
+          1,
+        );
+        assert.ok(!commands.includes(hookCommand(previous)));
+      }
+      assert.deepEqual(repaired.hooks.Stop[0].hooks, [
+        userHook,
+        wrapper,
+        foreign,
+      ]);
+      assert.deepEqual(repaired.hooks.UnsupportedEvent, [
+        { hooks: [userHook] },
+      ]);
+      assert.deepEqual(repaired.permissions, { allow: ["custom"] });
+      assert.deepEqual(await rebuildProviderHooks(current), []);
+    }
+
+    const renamed = await configureProvider(current);
+    const after = await readFile(configPath, "utf8");
+    const servers =
+      provider === "codex"
+        ? parseToml(after).mcp_servers
+        : parse(after).mcpServers;
+    assert.deepEqual(
+      Object.keys(servers as object).sort(),
+      [renamed.name, "personal"].sort(),
+    );
+    assert.deepEqual(
+      { ...(servers as Record<string, typeof personal>).personal },
+      personal,
+    );
+    assert.deepEqual((await configureProvider(current)).changedFiles, []);
+  });
 
 test("hook-only rebuild repairs all native providers, deduplicates stale launchers and preserves user config", async (t) => {
   for (const provider of ["codex", "claude", "bob"] as const) {
