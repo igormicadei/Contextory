@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { rpc, readDescriptor } from "./rpc";
 import { ContextoryError, version } from "../contracts/model";
 import { toolDefinitions } from "../contracts/tools";
+import { sameProjectPath } from "../storage/project-location";
 export class ServiceClient {
   readonly id = randomUUID();
   readonly descriptor: string;
@@ -24,6 +25,7 @@ export class ServiceClient {
     readonly embeddings: string,
     private event: (event: Record<string, unknown>) => void,
     private log: (text: string) => void,
+    private editorProject = false,
   ) {
     this.descriptor = join(storage, "ui.json");
   }
@@ -64,8 +66,21 @@ export class ServiceClient {
       );
     }
     this.bridgeFingerprint = bridgeHash.digest("hex");
+    const healthAtRoot = async () => {
+      const health = await this.call<{
+        version?: string;
+        root: string;
+        editorProject?: boolean;
+      }>("health");
+      if (!health.root || !sameProjectPath(health.root, this.root))
+        throw new ContextoryError(
+          "WRONG_WORKSPACE",
+          "Connected service belongs to a different root.",
+        );
+      return health;
+    };
     try {
-      await this.call("health");
+      await healthAtRoot();
     } catch {
       const child = spawn(
         this.node,
@@ -75,6 +90,7 @@ export class ServiceClient {
           this.storage,
           join(this.extensionRoot, "dist/analysis-worker.mjs"),
           this.embeddings,
+          ...(this.editorProject ? ["editor-project"] : []),
         ],
         { windowsHide: true, stdio: ["ignore", "pipe", "pipe"], shell: false },
       );
@@ -89,19 +105,19 @@ export class ServiceClient {
       const deadline = Date.now() + 12000;
       while (Date.now() < deadline) {
         try {
-          await this.call("health");
+          await healthAtRoot();
           break;
         } catch {
           if (failure) throw failure;
           await new Promise((resolve) => setTimeout(resolve, 100));
         }
       }
-      await this.call("health");
     }
-    const health = await this.call<{ version?: string }>("health");
+    const health = await healthAtRoot();
     const catalog = await this.call<{ tools: unknown[] }>("tools/list");
     if (
       health.version !== version ||
+      (this.editorProject && !health.editorProject) ||
       JSON.stringify(catalog.tools) !== JSON.stringify(toolDefinitions())
     )
       throw new ContextoryError(
@@ -109,7 +125,7 @@ export class ServiceClient {
         "The running Contextory service has a different version or tool contract. Use Contextory: Restart Agent Extensions; if it persists, close the editors for this project for 65 seconds and reopen it. Existing project data is retained.",
       );
     const descriptor = await readDescriptor(this.descriptor);
-    if (descriptor.root.toLowerCase() !== this.root.toLowerCase())
+    if (!sameProjectPath(descriptor.root, this.root))
       throw new ContextoryError(
         "WRONG_WORKSPACE",
         "Connected service belongs to a different root.",

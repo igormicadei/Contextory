@@ -84,6 +84,7 @@
   "Contextory operation failed.": "Falha na operação do Contextory.",
   "Contextory service disconnected. Refresh to reconnect; native work can continue.": "O serviço Contextory desconectou. Atualize para reconectar; respeite as aprovações pendentes antes de continuar a implementação.",
   "Contextory supports up to 16 local project folders per workspace.": "O Contextory aceita até 16 pastas de projeto locais por workspace.",
+  "Contextory could not verify this folder's project identity in this VS Code profile.": "O Contextory não conseguiu verificar a identidade do projeto desta pasta neste perfil do VS Code.",
   "Contextory views": "Visualizações do Contextory",
   "Contextory · Source Flow": "Contextory · Fluxo do código",
   "Contextory — Workspace Tasks": "Contextory — Tarefas do workspace",

@@ -119,26 +119,44 @@ exports.run = async function () {
       groupId: group.id,
     });
     assert.equal(incomplete.state, "incomplete");
+    const fixture = path.dirname(fs.realpathSync(alpha.root));
+    assert.equal(path.dirname(fs.realpathSync(beta.root)), fixture);
+    const relocated = path.join(fixture, "renamed beta");
+    await waitFor(() => {
+      try {
+        fs.renameSync(beta.root, relocated);
+        return true;
+      } catch (error) {
+        if (!["EPERM", "EBUSY", "EACCES"].includes(error.code)) throw error;
+        return false;
+      }
+    });
     await waitFor(async () =>
       vscode.workspace.updateWorkspaceFolders(1, 0, {
-        uri: vscode.Uri.file(beta.root),
+        uri: vscode.Uri.file(relocated),
         name: "Beta",
       }),
     );
     await waitFor(
       async () =>
         vscode.workspace.workspaceFolders.length === 2 &&
-        (await api.projects()).projects.length === 2,
+        (await api.projects().catch(() => undefined))?.projects.length === 2,
     );
     await api.selectProject(beta.id);
     assert.equal(await api.storage(), betaStorage);
+    assert.equal((await api.health()).root, fs.realpathSync(relocated));
     assert.equal(
       (await api.tool("contextory_workspace_get", { groupId: group.id }))
         .partial,
       false,
     );
+    const hooks = JSON.parse(
+      fs.readFileSync(path.join(relocated, ".codex/hooks.json"), "utf8"),
+    ).hooks;
+    assert.equal(hooks.SessionStart.length, 1);
+    assert.equal(hooks.Stop.length, 1);
     result.checks.push(
-      "remove selected folder detaches routing; re-add preserves stable storage, identity and request records",
+      "remove and rename the selected folder; VS Code reopens it with the same ID, storage, coordinated request and native hooks",
     );
     result.passed = true;
   } catch (error) {

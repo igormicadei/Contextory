@@ -4,9 +4,10 @@ import { conversationRecovery } from "./providers/conversations";
 import type { Conversation } from "./core/conversations";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { mkdir, realpath } from "node:fs/promises";
-import { join, relative } from "node:path";
+import { basename, join, relative } from "node:path";
 import { spawn } from "node:child_process";
 import { ServiceClient } from "./service/client";
+import { resolveEditorProjectStorage } from "./storage/project-location";
 import { repairCheckRecipes } from "./verification/recipe-validation";
 import { ReconnectLoop } from "./service/reconnect";
 import { configureProvider } from "./providers/registration";
@@ -136,11 +137,24 @@ export async function activate(context: vscode.ExtensionContext) {
       .update(process.platform === "win32" ? path.toLowerCase() : path)
       .digest("hex")
       .slice(0, 24)}`;
-  const rememberAgent = async (agent: RememberedAgent, path = root()) => {
-    const key = projectKey(agentKey, path);
-    const workspace = context.workspaceState.get<RememberedAgent>(key);
+  const editorPreferenceKey = (key: string, client: ServiceClient) =>
+    `${key}:editor-project:${basename(client.storage)}`;
+  const editorPreference = <T>(key: string, client: ServiceClient) =>
+    context.globalState.get<T>(editorPreferenceKey(key, client)) ??
+    context.workspaceState.get<T>(projectKey(key, client.root)) ??
+    (vscode.workspace.workspaceFolders?.length === 1
+      ? context.workspaceState.get<T>(key)
+      : undefined);
+  const rememberAgent = async (
+    agent: RememberedAgent,
+    client: ServiceClient,
+  ) => {
+    const workspace = editorPreference<RememberedAgent>(agentKey, client);
     if (!workspace || agent.at > workspace.at)
-      await context.workspaceState.update(key, agent);
+      await context.globalState.update(
+        editorPreferenceKey(agentKey, client),
+        agent,
+      );
     const global = context.globalState.get<RememberedAgent>(agentKey);
     if (!global || agent.at > global.at)
       await context.globalState.update(agentKey, agent);
@@ -227,7 +241,7 @@ export async function activate(context: vscode.ExtensionContext) {
     dashboard.workspace = workspaceInfo;
     dashboard.configurationError = configurationErrors.get(client.root);
     const observed = latestNativeAgent(dashboard.connections);
-    if (observed) await rememberAgent(observed, client.root);
+    if (observed) await rememberAgent(observed, client);
     if (!selectedClient(client)) return;
     publishWorkspaceState({
       type: "restore",
@@ -451,13 +465,9 @@ export async function activate(context: vscode.ExtensionContext) {
     let openingClient: ServiceClient | undefined;
     const opening = (async () => {
       const path = await realpath(folderRoot);
-      const storage = join(
-        context.globalStorageUri.fsPath,
-        "projects",
-        createHash("sha256")
-          .update(process.platform === "win32" ? path.toLowerCase() : path)
-          .digest("hex")
-          .slice(0, 24),
+      const storage = await resolveEditorProjectStorage(
+        path,
+        join(context.globalStorageUri.fsPath, "projects"),
       );
       const client = new ServiceClient(
         path,
@@ -469,12 +479,21 @@ export async function activate(context: vscode.ExtensionContext) {
         join(context.globalStorageUri.fsPath, "embeddings"),
         (event) => handleEvent(client, event),
         (text) => output.appendLine(text),
+        true,
       );
       openingClient = client;
       clientFolders.set(client, folder);
       running.add(client);
       if (folderRoot === root()) active = client;
       await client.start();
+      for (const key of [agentKey, disabledKey]) {
+        const stableKey = editorPreferenceKey(key, client);
+        if (context.globalState.get(stableKey) === undefined)
+          await context.globalState.update(
+            stableKey,
+            editorPreference(key, client),
+          );
+      }
       await configureClient(client, folder);
       try {
         await prepareStartupAgents(client, true);
@@ -589,6 +608,7 @@ export async function activate(context: vscode.ExtensionContext) {
         hook: join(client.storage, "runtime/contextory-hook.mjs"),
         descriptor: join(client.storage, `${provider}.json`),
         hookDescriptor: join(client.storage, `${provider}-hook.json`),
+        editorProjects: join(context.globalStorageUri.fsPath, "projects"),
       },
       remove,
     );
@@ -616,23 +636,12 @@ export async function activate(context: vscode.ExtensionContext) {
       const preference = vscode.workspace
         .getConfiguration("contextory", vscode.Uri.file(client.root))
         .get<StartupAgent>("startupAgent", "auto");
-      const disabled = context.workspaceState.get<Provider[]>(
-        projectKey(disabledKey, client.root),
-        vscode.workspace.workspaceFolders?.length === 1
-          ? context.workspaceState.get<Provider[]>(disabledKey, [])
-          : [],
-      );
+      const disabled = editorPreference<Provider[]>(disabledKey, client) ?? [];
       const providers = startupProviders({
         preference,
         enabled: state.enabled,
         detected: state.detected,
-        workspace:
-          context.workspaceState.get<RememberedAgent>(
-            projectKey(agentKey, client.root),
-          ) ??
-          (vscode.workspace.workspaceFolders?.length === 1
-            ? context.workspaceState.get<RememberedAgent>(agentKey)
-            : undefined),
+        workspace: editorPreference<RememberedAgent>(agentKey, client),
         global: context.globalState.get<RememberedAgent>(agentKey),
         connections: current.connections,
         disabled,
@@ -670,18 +679,15 @@ export async function activate(context: vscode.ExtensionContext) {
     const client = await service();
     const result = await queueConnections(async () => {
       const result = await registerAgent(client, provider, remove);
-      const disabled = context.workspaceState
-        .get<
-          Provider[]
-        >(projectKey(disabledKey, client.root), vscode.workspace.workspaceFolders?.length === 1 ? context.workspaceState.get<Provider[]>(disabledKey, []) : [])
-        .filter((p) => p !== provider);
+      const disabled = (
+        editorPreference<Provider[]>(disabledKey, client) ?? []
+      ).filter((p) => p !== provider);
       if (remove) disabled.push(provider);
-      await context.workspaceState.update(
-        projectKey(disabledKey, client.root),
+      await context.globalState.update(
+        editorPreferenceKey(disabledKey, client),
         disabled,
       );
-      if (!remove)
-        await rememberAgent({ provider, at: Date.now() }, client.root);
+      if (!remove) await rememberAgent({ provider, at: Date.now() }, client);
       return result;
     });
     postProject(client, { type: "notice", text: result.instruction });
