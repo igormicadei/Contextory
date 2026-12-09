@@ -1,8 +1,8 @@
 # Contextory (en)
 
-Version: 0.16.0
-Source revision: 8c16585bf3e7bf286f8a4bd06b1498f8edfcef5e
-Source fingerprint: 46e30c317d9144536797bbe82347ad484d87a302c3932cd53c4bca8027ed331a
+Version: 0.17.0
+Source revision: ae61007ce6b7f338c886cf3aaf892433b0865760
+Source fingerprint: 28244bcf8f3a0ddf6d9783b31697ab5ca2c57f5148f55b29cbad1d12a1f0925a
 
 # Contextory
 
@@ -10,7 +10,7 @@ Source fingerprint: 46e30c317d9144536797bbe82347ad484d87a302c3932cd53c4bca8027ed
 
 Contextory connects requests, specifications, source code, decisions and verification evidence in a local project ledger. Work in the native Codex, Claude Code or IBM Bob chat, then use Contextory to recover what was requested, what changed and why.
 
-This guide covers Contextory 0.16.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation.
+This guide covers Contextory 0.17.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation.
 
 [Install Contextory](install.md)
 
@@ -82,19 +82,19 @@ python --version
 
 ## Install the VSIX
 
-1. Download contextory-workspace-0.16.0.vsix and its .sha256 from the v0.16.0 GitHub release.
+1. Download contextory-workspace-0.17.0.vsix and its .sha256 from the v0.17.0 GitHub release.
 2. Compare the package SHA-256 with the accompanying checksum.
 3. In Extensions, open the … menu, select Install from VSIX… and choose the downloaded file. Reload if prompted.
 4. Open a trusted local project. The service and configured startup agents prepare in the background; open Contextory whenever you want to inspect work. The initial project has no requests.
 
-[Download version 0.16.0](https://github.com/igormicadei/Contextory/releases/tag/v0.16.0)
+[Download version 0.17.0](https://github.com/igormicadei/Contextory/releases/tag/v0.17.0)
 
 Verify and install the release package
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.16.0.vsix).Hash.ToLowerInvariant()
-Get-Content .\contextory-workspace-0.16.0.sha256
-code --install-extension .\contextory-workspace-0.16.0.vsix
+(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.17.0.vsix).Hash.ToLowerInvariant()
+Get-Content .\contextory-workspace-0.17.0.sha256
+code --install-extension .\contextory-workspace-0.17.0.vsix
 ```
 
 End users do not need npm, Rust, a database server or an embedding model. Install and sign in to the native agent through its own interface. Restart the editor after installing Node if its PATH has not refreshed.
@@ -369,6 +369,14 @@ Startup choices are auto, last-used, codex, claude, bob and none. Contextory pre
 
 Contextory sidebar captured from the application; records are examples.
 
+## Start an agent conversation
+
+In a trusted local project, open Tools > Agents. Choose Codex, Claude Code or IBM Bob, enter a prompt and select Send prompt. The tab shows the response and progress. Use Send follow-up to continue or Stop conversation to end the run. When the agent requests permission, review the operation and choose Allow once or Deny.
+
+Contextory looks for the Codex or Claude Code CLI in the installed extension or on PATH. For IBM Bob, install and sign into Bob Shell. The IBM Bob editor has its own integration. If needed, set an absolute path in the contextory.agentExecutable.codex, contextory.agentExecutable.claude or contextory.agentExecutable.bob user setting.
+
+In Versions & Releases, Prepare release with agent fills an editable review prompt for the selected project. Send the prompt to ask for the proposed version, release notes and checks. Apply and publish are separate actions in the release plan.
+
 ## Configure checks
 
 Example workspace recipe
@@ -431,6 +439,9 @@ Ask your agent to use contextory-plan for a substantial request. It traces the c
 
 ## Sources
 
+- src/webview/agent-runs.ts
+- src/webview/versions.ts
+- src/providers/interaction/runtime.ts
 - src/webview/main.ts
 - src/providers/clients.ts
 - src/providers/registration.ts
@@ -808,7 +819,7 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 
 > Implementing software or rewriting documentation does not authorize releasing the repository. Release publication and a live editor installation remain separate user actions.
 
-[Read the 0.16.0 release notes](release-v0-16-0.md)
+[Read the 0.17.0 release notes](release-v0-17-0.md)
 
 ## Configure version adapters
 
@@ -946,6 +957,10 @@ Native MCP proxies connect to private local service descriptors. Hooks provide b
 
 Native hooks enforce pending approval decisions before implementation and Stop, in addition to lifecycle reminders and normalized metadata. Agents may auto-approve only implementation maintenance/conflicts; process/outcome conflicts wait for human Approvals. Enforcement requires the host to trust and invoke the updated hooks.
 
+## Editor-started agent conversations
+
+The Extension Host starts one conversation per project using Codex App Server, the streaming Claude Code CLI, or Bob Shell ACP. The adapters match responses and permissions to their own sessions. Each runtime receives the project's MCP server and uses its native authentication and policies. The tab keeps the current transcript in Extension Host memory. Reloading the host ends that run. The native client continues to manage its existing chats.
+
 ## Preserve authoritative records
 
 Requests, contracts, immutable revisions, decisions, check evidence, outcomes, Knowledge definitions and release records are authoritative project history. The source graph and lexical/vector indexes are projections that can be rebuilt. Rebuilding source analysis must not erase workflow history.
@@ -960,6 +975,9 @@ Contextory stores concise project explanations and observed metadata rather than
 
 ## Sources
 
+- src/providers/interaction/runs.ts
+- src/providers/interaction/protocol.ts
+- tests/integration/agent-interaction.test.ts
 - src/extension.ts
 - src/service/server.ts
 - src/service/application.ts
@@ -1462,7 +1480,9 @@ Checks cover locale normalization/fallback, static message and manifest coverage
 
 # Release history and preserved documents
 
-## Contextory 0.15.0
+## Contextory 0.17.0
+
+Version 0.17.0 adds a project-scoped Agents tab for Codex, Claude Code and IBM Bob, plus a release preparation prompt in Versions & Releases.
 
 Version 0.16.0 groups the Help guides by topic, improves the layouts of the Contextory editor tabs and combines version history with tagged release notes and local release files.
 
@@ -1472,7 +1492,9 @@ Version 0.14.0 gives the six workspace tools dedicated, responsive editor tabs a
 
 Version 0.13.0 adds actionable check-recipe validation and a user-invoked safe repair command, request/milestone Git synchronization with readiness-gated merges, audited criterion waivers and truthful cancellation reporting. Approval continuation retains exact-session safeguards and the Approvals UI fallback. Earlier release pages remain preserved below.
 
-[Install the 0.16.0 package](install.md)
+[Install the 0.17.0 package](install.md)
+
+[Read the 0.17.0 release notes](release-v0-17-0.md)
 
 [Read the 0.16.0 release notes](release-v0-16-0.md)
 
@@ -1504,7 +1526,7 @@ The original changelog, release notes, implementation plans, validation records 
 
 ## Read the advertised contract
 
-Contextory 0.16.0 defines 41 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible.
+Contextory 0.17.0 defines 41 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible.
 
 Every tool additionally accepts optional projectId and workspaceId. Omitted/current project scope stays on that server’s project. Source tools additionally accept optional codebaseId where their schema/advertised contract permits it. Lines/characters in product tool source references are zero-based; documentation citation lines are one-based.
 
@@ -2549,6 +2571,47 @@ Run mapping/validation/build/export/preview without publishing or approving sour
 - tests/core/i18n.test.ts
 - tests/integration/i18n.test.ts
 - tests/ui/i18n.spec.ts
+
+
+---
+
+# Release v0.17.0
+
+## Start a conversation from Contextory
+
+Open Tools > Agents from a trusted local project and send a prompt to Codex, Claude Code or IBM Bob. Follow replies as they arrive, send a follow-up, stop a run or respond to a permission request in the tab. Each conversation uses the selected project's Contextory tools.
+
+[Read the agent setup guide](user-guide.md)
+
+## Draft release notes with an agent
+
+In Versions & Releases, choose Prepare release with agent to open an editable prompt. Send it to request a proposed version, release notes and checks for the selected project.
+
+## Native runtime verification
+
+Installed Codex and Claude Code runtimes completed prompts and follow-ups with local model fixtures. The IBM Bob IDE passed its editor smoke test. Bob Shell reached its ACP sign-in requirement. An authenticated Bob model reply still needs verification.
+
+## Install and verify
+
+1. Download contextory-workspace-0.17.0.vsix and its matching .sha256 from the v0.17.0 GitHub release.
+2. Compare the package SHA-256 with the accompanying checksum.
+3. Choose Extensions > Install from VSIX, select the package, and reload the editor.
+
+[Download the 0.17.0 release](https://github.com/igormicadei/Contextory/releases/tag/v0.17.0)
+
+## Sources
+
+- src/extension.ts
+- src/webview/agent-runs.ts
+- src/webview/versions.ts
+- src/providers/interaction/runs.ts
+- src/providers/interaction/codex.ts
+- src/providers/interaction/claude.ts
+- src/providers/interaction/bob.ts
+- tests/integration/agent-interaction.test.ts
+- tests/ui/agent-runs.spec.ts
+- scripts/agent-dispatch-smoke.ts
+- tests/host/smoke.cjs
 
 
 ---

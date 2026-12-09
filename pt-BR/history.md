@@ -1,6 +1,8 @@
 # Histórico de releases e documentos preservados
 
-## Contextory 0.15.0
+## Contextory 0.17.0
+
+A versão 0.17.0 adiciona uma aba Agentes por projeto para Codex, Claude Code e IBM Bob, além de uma mensagem de preparação em Versões e lançamentos.
 
 A vers?o 0.16.0 agrupa os guias de ajuda por assunto, melhora os layouts das abas do Contextory no editor e re?ne o hist?rico de vers?es, as notas das tags e os arquivos locais de lan?amento.
 
@@ -10,7 +12,9 @@ A versão 0.14.0 abre as seis ferramentas do workspace em abas próprias e respo
 
 A versão 0.13.0 adiciona validação de receitas de verificação com diagnósticos e correção segura iniciada pelo usuário, sincronização Git de pedidos e marcos com confirmação de prontidão antes da integração, dispensas auditáveis de critérios e relatórios que distinguem o cancelamento da conclusão. A continuação após aprovação mantém as proteções por sessão e a interface de Aprovações como alternativa. As páginas das releases anteriores estão preservadas abaixo.
 
-[Instalar o pacote 0.16.0](install.md)
+[Instalar o pacote 0.17.0](install.md)
+
+[Leia as notas da versão 0.17.0](release-v0-17-0.md)
 
 [Leia as notas da vers?o 0.16.0](release-v0-16-0.md)
 

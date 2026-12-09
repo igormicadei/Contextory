@@ -28,6 +28,14 @@ As opções de inicialização são auto, last-used, codex, claude, bob e none. 
 
 Barra lateral capturada da aplicação; os registros são exemplos.
 
+## Inicie uma conversa com um agente
+
+Em um projeto local confiável, abra Ferramentas > Agentes. Escolha Codex, Claude Code ou IBM Bob, escreva a mensagem e selecione Enviar mensagem. A aba mostra a resposta e o andamento. Use Enviar próxima mensagem para continuar ou Interromper conversa para finalizar a execução. Quando o agente solicitar permissão, confira a operação e escolha Permitir uma vez ou Negar.
+
+O Contextory procura a CLI do Codex ou do Claude Code na extensão instalada ou no PATH. Para o IBM Bob, instale o Bob Shell e autentique-se nele. O editor IBM Bob tem sua própria integração. Se necessário, indique o caminho absoluto em contextory.agentExecutable.codex, contextory.agentExecutable.claude ou contextory.agentExecutable.bob nas configurações de usuário.
+
+Em Versões e lançamentos, Preparar versão com agente preenche uma mensagem editável de revisão para o projeto selecionado. Envie a mensagem para pedir a versão sugerida, notas de lançamento e verificações. As ações de aplicar e publicar continuam disponíveis no plano de lançamento.
+
 ## Configure verificações
 
 Exemplo de receita do workspace
@@ -90,6 +98,9 @@ Peça ao agente para usar contextory-plan em um pedido que exige investigação.
 
 ## Fontes
 
+- src/webview/agent-runs.ts
+- src/webview/versions.ts
+- src/providers/interaction/runtime.ts
 - src/webview/main.ts
 - src/providers/clients.ts
 - src/providers/registration.ts

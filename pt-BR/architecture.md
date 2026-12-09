@@ -14,6 +14,10 @@ Proxies MCP nativos conectam-se a descritores privados do serviço local. Hooks 
 
 Além de lembretes e metadados normalizados, hooks nativos impõem decisões de aprovação pendentes antes da implementação e de Stop. Agentes só aprovam automaticamente manutenção/conflitos de implementação; conflitos de processo/resultado aguardam revisão humana. A imposição depende de o cliente confiar e executar os hooks atualizados.
 
+## Conversas iniciadas pelo editor
+
+O Extension Host abre uma sessão por projeto com o App Server do Codex, a CLI do Claude Code em stream JSON ou o ACP do Bob Shell. Os adaptadores associam respostas e permissões à própria sessão. Cada runtime recebe o servidor MCP do projeto e usa sua autenticação e suas políticas nativas. A aba mantém a conversa atual em memória no Extension Host. Uma recarga encerra essa execução. As conversas abertas no cliente nativo continuam sob controle dele.
+
 ## Preserve os registros autoritativos
 
 Pedidos, contratos, revisões imutáveis, decisões, evidências, resultados, definições Knowledge e releases são histórico autoritativo. O grafo de código e os índices lexicais/vetoriais são projeções reconstruíveis. Reconstruir a análise não deve apagar o histórico de trabalho.
@@ -28,6 +32,9 @@ O Contextory armazena explicações concisas e metadados observados, não transc
 
 ## Fontes
 
+- src/providers/interaction/runs.ts
+- src/providers/interaction/protocol.ts
+- tests/integration/agent-interaction.test.ts
 - src/extension.ts
 - src/service/server.ts
 - src/service/application.ts
