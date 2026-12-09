@@ -33,8 +33,72 @@ function blockView(block: HelpBlock, directory: HelpDirectory) {
   }
 }
 
-const entries = (items: HelpDirectory["skills"]) =>
-  `<dl>${items.map(({ name, description }) => `<dt><code>${escape(name)}</code></dt><dd>${escape(description)}</dd>`).join("")}</dl>`;
+const entries = (items: HelpDirectory["skills"], cards = false) =>
+  `<dl class="${cards ? "help-cards" : "help-entries"}">${items.map(({ name, description }) => `<div><dt><code>${escape(name)}</code></dt><dd>${escape(description)}</dd></div>`).join("")}</dl>`;
+
+const referenceSections = (directory: HelpDirectory) => [
+  {
+    id: "skills",
+    title: tx("Portable skills"),
+    description: tx("Ask your agent to use a skill by name."),
+    items: directory.skills,
+  },
+  {
+    id: "agents",
+    title: tx("Supported agents and clients"),
+    items: directory.agents.map(({ name, skillPath, hooks }) => ({
+      name,
+      description: ui`${skillPath} · ${hooks ? tx("MCP and lifecycle hooks") : tx("MCP connection")}`,
+    })),
+  },
+  {
+    id: "tools",
+    title: tx("Agent commands (MCP)"),
+    description: tx("Use these tool names in a connected Contextory session."),
+    items: directory.tools,
+  },
+  {
+    id: "editor",
+    title: tx("VS Code commands"),
+    description: tx("Use the Command Palette to run these commands."),
+    items: directory.editor,
+  },
+  {
+    id: "cli",
+    title: tx("Contextory CLI commands"),
+    description: "node dist/contextory.mjs <command>",
+    items: directory.cli,
+  },
+];
+
+export function helpReferenceResults(directory: HelpDirectory, query: string) {
+  const words = query.toLowerCase().trim().split(/\s+/);
+  const sections = referenceSections(directory)
+    .map((section) => ({
+      ...section,
+      items: section.items.filter(({ name, description }) => {
+        const text = `${name} ${description}`.toLowerCase();
+        return words.every((word) => text.includes(word));
+      }),
+    }))
+    .filter(({ items }) => items.length);
+  return (
+    sections
+      .map(
+        ({
+          id,
+          title,
+          description,
+          items,
+        }) => ui`<section class="help-reference-section" id="help-reference-${id}">
+    <h2>${escape(title)}</h2>${description ? `<p class="muted">${id === "cli" ? `<code>${escape(description)}</code>` : escape(description)}</p>` : ""}
+    ${entries(items, id === "skills" || id === "agents")}
+  </section>`,
+      )
+      .join("") ||
+    ui`<p role="status">No matching skills, agents or commands.</p>`
+  );
+}
 
 export function helpView(
   directory: HelpDirectory | undefined,
@@ -42,6 +106,7 @@ export function helpView(
   selection: string,
   reference: boolean,
   error: string,
+  query: string,
 ) {
   return ui`<main class="help-view" data-screen="help"><header class="section-heading"><h1>Contextory Help</h1></header>
     ${
@@ -57,15 +122,20 @@ export function helpView(
       ${
         reference
           ? ui`<div class="help-reference">
-        <section class="record"><h2>Portable skills</h2><p>Ask your agent to use a skill by name.</p>${entries(directory.skills)}</section>
-        <section class="record"><h2>Supported agents and clients</h2><dl>${directory.agents.map((agent) => ui`<dt>${escape(agent.name)}</dt><dd><code>${escape(agent.skillPath)}</code><br>${agent.hooks ? tx("MCP and lifecycle hooks") : tx("MCP connection")}</dd>`).join("")}</dl></section>
-        <section class="record"><h2>Agent commands (MCP)</h2><p>Use these tool names in a connected Contextory session.</p>${entries(directory.tools)}</section>
-        <section class="record"><h2>VS Code commands</h2><p>Use the Command Palette to run these commands.</p>${entries(directory.editor)}</section>
-        <section class="record"><h2>Contextory CLI commands</h2><p><code>node dist/contextory.mjs &lt;command&gt;</code></p>${entries(directory.cli)}</section>
+        <div class="help-reference-search"><label class="sr-only" for="help-search">Search the reference</label><input id="help-search" name="helpSearch" type="search" placeholder="Search skills, agents and commands…" value="${escape(query)}"></div>
+        <nav class="tool-rail help-reference-nav" aria-label="Reference categories">${referenceSections(
+          directory,
+        )
+          .map(
+            ({ id, title }) =>
+              `<a class="tool-list-item" href="#help-reference-${id}">${escape(title)}</a>`,
+          )
+          .join("")}</nav>
+        <div class="help-reference-main" id="help-reference-results">${helpReferenceResults(directory, query)}</div>
       </div>`
           : ui`<div class="help-reading">
-        <aside><label for="help-guide">Contextory guides</label><select id="help-guide" name="helpGuide">${directory.guides.map((page) => `<option value="${escape(page.id)}" ${page.id === selection ? "selected" : ""}>${escape(page.title)}</option>`).join("")}</select></aside>
-        ${guide ? ui`<article class="record help-guide"><h2 tabindex="-1">${escape(guide.title)}</h2>${guide.sections.map((section) => ui`<section id="help-${escape(section.id)}"><h3 tabindex="-1">${escape(section.title)}</h3>${section.blocks.map((block) => blockView(block, directory)).join("")}</section>`).join("")}</article>` : ui`<p role="status">Loading guide…</p>`}
+        <nav class="tool-rail help-guides" aria-label="Contextory guides"><h2>Guides</h2>${directory.guides.map((page) => button("helpGuide", escape(page.title), `data-id="${escape(page.id)}" aria-current="${page.id === selection ? "page" : "false"}"`, "tool-list-item")).join("")}</nav>
+        ${guide ? ui`<article class="help-guide"><h2 tabindex="-1">${escape(guide.title)}</h2>${guide.sections.length > 2 ? ui`<nav class="help-outline" aria-label="On this page">${guide.sections.map(({ id, title }) => `<a href="#help-${escape(id)}">${escape(title)}</a>`).join("")}</nav>` : ""}${guide.sections.map((section) => ui`<section id="help-${escape(section.id)}"><h3 tabindex="-1">${escape(section.title)}</h3>${section.blocks.map((block) => blockView(block, directory)).join("")}</section>`).join("")}</article>` : ui`<p role="status">Loading guide…</p>`}
       </div>`
       }`
     }

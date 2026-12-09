@@ -443,6 +443,36 @@ const releaseFixture = entity(
   undefined,
   "prepared",
 );
+const previousRelease = entity(
+  "REL-previous",
+  "release",
+  "Version 0.14.0",
+  {
+    version: "0.14.0",
+    tag: "v0.14.0",
+    commits: [
+      { hash: "f17da44", subject: "feat: reliable workspace navigation" },
+    ],
+    semantic: [],
+    files: [],
+  },
+  undefined,
+  "observed",
+);
+const olderRelease = entity(
+  "REL-older",
+  "release",
+  "Version 0.13.0",
+  {
+    version: "0.13.0",
+    tag: "v0.13.0",
+    commits: [{ hash: "a18114a", subject: "fix: preserve request history" }],
+    semantic: [],
+    files: [],
+  },
+  undefined,
+  "observed",
+);
 let releasePrepared = false;
 window.acquireVsCodeApi = () => ({
   getState() {},
@@ -521,6 +551,7 @@ window.acquireVsCodeApi = () => ({
       send({
         type: "releaseFiles",
         requestId: message.requestId,
+        windowsTerminal: true,
         files: [
           {
             version: "0.14.0",
@@ -616,14 +647,31 @@ window.acquireVsCodeApi = () => ({
           total: items.length,
           nextOffset: null,
         });
+        const releases = [
+          ...(releasePrepared ? [releaseFixture] : []),
+          previousRelease,
+          olderRelease,
+        ];
+        const release = releases.find(
+          (record) => record.id === message.arguments.releaseId,
+        );
         send({
           type: "toolResult",
           requestId: message.requestId,
-          result: message.arguments.releaseId
+          result: release
             ? {
-                release: releaseFixture,
-                commits: paged(releaseFixture.data.commits),
-                semantic: paged(releaseFixture.data.semantic),
+                release,
+                commits: paged(release.data.commits),
+                semantic: paged(release.data.semantic),
+                notes:
+                  release === previousRelease
+                    ? {
+                        path: "docs/releases/v0.14.0.md",
+                        markdown:
+                          '<!-- Generated release notes -->\n\n<a id="changes"></a>\n\n## What’s changed\n\n- **Workspace navigation** is more reliable.\n- [Read the full guide](https://example.com/guide)\n- [Local reference](../USER-GUIDE.md)\n\n<script>unsafe</script>',
+                        truncated: false,
+                      }
+                    : undefined,
               }
             : {
                 available: true,
@@ -637,17 +685,13 @@ window.acquireVsCodeApi = () => ({
                 gaps: [],
                 unreleased: paged(releaseFixture.data.commits),
                 releases: paged(
-                  releasePrepared
-                    ? [
-                        {
-                          ...releaseFixture,
-                          ...releaseFixture.data,
-                          commitCount: 1,
-                          semanticCount: 1,
-                          files: ["package.json"],
-                        },
-                      ]
-                    : [],
+                  releases.map((record) => ({
+                    ...record,
+                    ...record.data,
+                    commitCount: record.data.commits.length,
+                    semanticCount: record.data.semantic.length,
+                    files: record.data.files.map(({ path }) => path),
+                  })),
                 ),
               },
         });

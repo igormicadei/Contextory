@@ -55,6 +55,13 @@ export class ReleaseGit {
   async dirty() {
     return this.run(["status", "--porcelain=v1", "--untracked-files=normal"]);
   }
+  async textAt(commit: string, path: string) {
+    if (!/^[a-f0-9]{40,64}$/.test(commit)) return;
+    const object = `${commit}:${path}`;
+    const size = await this.run(["cat-file", "-s", object]).catch(() => "");
+    if (!/^\d+$/.test(size) || Number(size) > 1024 * 1024) return;
+    return this.run(["cat-file", "blob", object]).catch(() => undefined);
+  }
   async ancestor(before: string, after: string) {
     try {
       await this.run(["merge-base", "--is-ancestor", before, after]);

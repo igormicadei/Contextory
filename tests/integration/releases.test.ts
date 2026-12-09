@@ -138,6 +138,8 @@ test("global releases capture exact commits, cross-request definitions, preserve
   })) as any;
   assert.equal(view.commits.nextOffset, 1);
   assert.equal(view.commits.items[0].hash, second);
+  assert.equal(view.notes.path, "CHANGELOG.md");
+  assert.ok(view.notes.markdown.includes(second));
   assert.equal(
     (
       (await f.call("contextory_project_export", {
@@ -156,6 +158,45 @@ test("global releases capture exact commits, cross-request definitions, preserve
     ).length,
     0,
   );
+});
+
+test("release notes come from the recorded tag commit, with a version-scoped changelog fallback", async (t) => {
+  const f = await repository(t);
+  await mkdir(join(f.root, "docs", "releases"), { recursive: true });
+  const authored = join(f.root, "docs", "releases", "v1.1.0.md");
+  const changelog = join(f.root, "CHANGELOG.md");
+  await writeFile(authored, "## Improvements\n\n- Version-specific guide\n");
+  await writeFile(
+    changelog,
+    "# Changes\n\n## [1.2.0] - 2026-01-01\n\n- Selected fix\n\n## [1.1.0] - 2025-12-01\n\n- Older material\n",
+  );
+  await f.git.run(["add", "docs/releases/v1.1.0.md", "CHANGELOG.md"]);
+  await f.git.run(["commit", "-m", "docs: releases"]);
+  await f.git.run(["tag", "v1.1.0"]);
+  const second = await f.commit("fix: selected fix");
+  await f.git.run(["tag", "v1.2.0"]);
+  const list = (await f.call("contextory_version_get", {})) as any;
+  const get = (version: string) =>
+    f.call("contextory_version_get", {
+      releaseId: list.releases.items.find(
+        (release: { version: string }) => release.version === version,
+      ).id,
+    }) as Promise<any>;
+  await writeFile(authored, "Unreleased edit");
+  await writeFile(changelog, "## 1.2.0\n\nUnreleased replacement");
+  const authoredView = await get("1.1.0");
+  assert.deepEqual(authoredView.notes, {
+    path: "docs/releases/v1.1.0.md",
+    markdown: "## Improvements\n\n- Version-specific guide",
+    truncated: false,
+  });
+  const fallback = await get("1.2.0");
+  assert.equal(fallback.notes.markdown, "- Selected fix");
+  assert.deepEqual(
+    fallback.commits.items.map(({ hash }: { hash: string }) => hash),
+    [second],
+  );
+  assert.equal((await get("1.0.0")).notes, undefined);
 });
 
 test("release plans reject dirty work, stale heads, staging conflicts and moved historical tags", async (t) => {

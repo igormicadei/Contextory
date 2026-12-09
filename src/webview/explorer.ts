@@ -141,13 +141,22 @@ export function saveMapViewports() {
         });
     });
 }
-export function restoreMapViewports() {
+export function restoreMapViewports(fitNew = false) {
   document
     .querySelectorAll<HTMLElement>(".map-canvas[id]")
     .forEach((canvas) => {
       const state = viewports.get(canvas.id),
         svg = canvas.querySelector("svg");
-      if (!state || !svg) return;
+      if (!svg) return;
+      if (!state) {
+        if (
+          fitNew &&
+          canvas.clientWidth >= 420 &&
+          svg.viewBox.baseVal.width > canvas.clientWidth
+        )
+          zoomMap(canvas.id, undefined, true);
+        return;
+      }
       svg.setAttribute(
         "width",
         String(svg.viewBox.baseVal.width * state.scale),

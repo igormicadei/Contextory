@@ -159,7 +159,7 @@ export function catalogView(
   offset: number,
   filtersOpenByDefault: boolean,
 ) {
-  return ui`<section class="catalog-view"><div class="section-heading"><h1>Project knowledge</h1><div class="detail-actions">${button("openApprovals", tx("Open Approvals"), "", "small")}${button("catalogRefresh", tx("Refresh"), "", "small")}</div></div><div class="knowledge-layout"><aside class="knowledge-filters"><details class="catalog-search" ${(drafts.catalogSearchOpen ?? String(filtersOpenByDefault)) === "true" ? "open" : ""}><summary>Find definitions & coverage</summary><form id="catalog-form"><label>Find a definition<input name="catalogQuery" value="${escape(drafts.catalogQuery ?? "")}"></label><label>File or directory<input name="catalogPath" value="${escape(drafts.catalogPath ?? "")}"></label><label>Category<select name="catalogCategory">${[
+  return ui`<section class="catalog-view"><div class="section-heading"><h1>Project knowledge</h1><div class="detail-actions">${button("openApprovals", tx("Open Approvals"), "", "small")}${button("catalogRefresh", tx("Refresh"), "", "small")}</div></div><div class="knowledge-layout"><aside class="knowledge-filters tool-rail"><details class="catalog-search" ${(drafts.catalogSearchOpen ?? String(filtersOpenByDefault)) === "true" ? "open" : ""}><summary>Find definitions & coverage</summary><form id="catalog-form"><label>Find a definition<input name="catalogQuery" value="${escape(drafts.catalogQuery ?? "")}"></label><label>File or directory<input name="catalogPath" value="${escape(drafts.catalogPath ?? "")}"></label><label>Category<select name="catalogCategory">${[
     ["", tx("All categories")],
     ["file", tx("Files")],
     ["rule", tx("Rules")],

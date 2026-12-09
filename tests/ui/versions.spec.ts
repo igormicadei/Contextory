@@ -5,9 +5,9 @@ test("project versions require explicit plan, apply and publish actions with rev
   page,
 }) => {
   await page.goto("/sidebar.html");
-  page = await openTool(page, "Versions");
+  page = await openTool(page, "Versions & Releases");
   await expect(
-    page.getByRole("heading", { name: "Project versions", exact: true }),
+    page.getByRole("heading", { name: "Versions & Releases", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByText("Current version 1.0.0", { exact: true }),
@@ -45,14 +45,18 @@ test("project versions require explicit plan, apply and publish actions with rev
   expect(
     (await mutations()).map((m: any) => m.arguments.action).filter(Boolean),
   ).toEqual(["apply"]);
+  await page.getByRole("button", { name: /v1\.1\.0/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "v1.1.0", exact: true }),
+  ).toBeVisible();
   await page
-    .getByRole("button", { name: "Inspect version", exact: true })
+    .getByText("Ledger entries recorded in this interval", { exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Version 1.1.0 commits", exact: true }),
+    page.getByText("DEC-demo@1: Keep navigation stable", { exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText("DEC-demo@1: Keep navigation stable", { exact: true }),
+    page.getByText("feat: navigation <script>unsafe</script>", { exact: true }),
   ).toBeVisible();
   await expect(page.locator(".release-commits script")).toHaveCount(0);
   await page
