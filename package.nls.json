@@ -1,4 +1,5 @@
 {
+  "contextory.lattixEnabled.description": "Connect to Lattix when installed in a trusted workspace and expose project-scoped read-only catalog context to agents.",
   "extension.displayName": "Contextory - Requests & Agent Context",
   "extension.description": "Manage requests, milestones and specs. Give native agents shared context through decisions, evidence, workspace search and code flow.",
   "contributes.viewsContainers.activitybar.0.title": "Contextory",

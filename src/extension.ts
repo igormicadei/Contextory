@@ -18,6 +18,10 @@ import {
   editorRegistrationName,
 } from "./providers/registration";
 import { AgentRuns } from "./providers/interaction/runs";
+import { draftRequest } from "./editor/intake";
+import type { IntakeNotice } from "./contracts/intake";
+import type { Entity } from "./contracts/model";
+import { tmpdir } from "node:os";
 import {
   agentConnections,
   findAgentLaunch,
@@ -350,6 +354,55 @@ export async function activate(context: vscode.ExtensionContext) {
         output.appendLine(ui`Knowledge review notification: ${error.message}`),
       );
   };
+  const lattixConfiguration = new WeakMap<ServiceClient, symbol>();
+  const configureLattix = async (
+    client: ServiceClient,
+    folder: vscode.WorkspaceFolder,
+  ) => {
+    const attempt = Symbol();
+    lattixConfiguration.set(client, attempt);
+    const enabled = () =>
+      vscode.workspace.isTrusted &&
+      vscode.workspace
+        .getConfiguration("contextory", folder.uri)
+        .get("lattixEnabled", true);
+    const installed = vscode.extensions.getExtension<{
+      mcpConfiguration?: () => Promise<{ args?: unknown }>;
+    }>("lattix-local.lattix");
+    let launch:
+      | { node: string; script: string; descriptor: string }
+      | undefined;
+    if (installed && enabled()) {
+      try {
+        const api = await installed.activate();
+        const entry = await api?.mcpConfiguration?.();
+        const args = entry?.args;
+        const script = join(installed.extensionPath, "dist", "mcp.cjs");
+        if (
+          Array.isArray(args) &&
+          args.length === 2 &&
+          typeof args[0] === "string" &&
+          sameProjectPath(args[0], script) &&
+          typeof args[1] === "string" &&
+          isAbsolute(args[1])
+        )
+          launch = { node: client.node, script, descriptor: args[1] };
+      } catch {
+        // An optional companion must not delay or break the Contextory service.
+      }
+    }
+    if (
+      !clientFolders.has(client) ||
+      lattixConfiguration.get(client) !== attempt
+    )
+      return;
+    await client
+      .call("lattix.configure", {
+        clientId: client.id,
+        launch: enabled() ? launch : undefined,
+      })
+      .catch(() => {});
+  };
   const configureClient = async (
     client: ServiceClient,
     folder: vscode.WorkspaceFolder,
@@ -371,6 +424,7 @@ export async function activate(context: vscode.ExtensionContext) {
       configurationErrors.set(client.root, text);
       output.appendLine(text);
     }
+    void configureLattix(client, folder);
   };
   const autoFixCheckSettings = async (client: ServiceClient) => {
     const folder = clientFolders.get(client);
@@ -747,8 +801,76 @@ export async function activate(context: vscode.ExtensionContext) {
         ],
       });
     },
-    scheduleAgentSync,
+    (project) => {
+      scheduleAgentSync();
+      void offerManagedIntake(project);
+    },
   ));
+  async function offerManagedIntake(project: AgentProject) {
+    const run = agentRuns.snapshot(project);
+    const client = [...clientFolders.keys()].find((item) =>
+      sameProjectPath(item.root, project.root),
+    );
+    if (!client || run?.status !== "ready" || !vscode.workspace.isTrusted)
+      return;
+    try {
+      const next = await client.call<IntakeNotice | null>("intake.offer", {
+        runId: run.id,
+      });
+      const current = agentRuns.snapshot(project);
+      if (next && current?.id === run.id && current.status === "ready")
+        await agentRuns.send(
+          project,
+          run.id,
+          run.provider,
+          `A separate user request was queued while you were working. Use contextory_request_queue_take with id=${JSON.stringify(next.id)} to load the next request and follow the normal project workflow. If it is unavailable, stop without creating a replacement.`,
+        );
+    } catch (error) {
+      output.appendLine(String(error));
+    }
+  }
+
+  async function draftQueuedRequest(
+    client: ServiceClient,
+    project: AgentProject,
+    entry: Entity,
+  ) {
+    const locale = normalizeLanguage(vscode.env.language);
+    let result;
+    try {
+      const draft = await draftRequest(
+        String(entry.data.original),
+        locale,
+        async () => {
+          const launch = await findAgentLaunch({
+            provider: "codex",
+            cwd: project.root,
+            node: client.node,
+            configured: vscode.workspace
+              .getConfiguration("contextory")
+              .inspect<string>("agentExecutable.codex")?.globalValue,
+            bundled: await codexExecutable(),
+          });
+          return { ...launch, cwd: await realpath(tmpdir()) };
+        },
+      );
+      result = { ok: true, draft };
+    } catch {
+      result = {
+        ok: false,
+        error: tx(
+          "Could not draft the request. Check the available model or Codex connection and retry.",
+        ),
+      };
+    }
+    await client.call("intake.finish", {
+      id: entry.id,
+      operationId: randomUUID(),
+      attempt: entry.data.attempt,
+      result,
+    });
+    void offerManagedIntake(project);
+  }
   context.subscriptions.push({
     dispose: () => {
       clearTimeout(agentSync);
@@ -1277,6 +1399,48 @@ export async function activate(context: vscode.ExtensionContext) {
             message.provider,
             message.prompt,
           );
+        } else if (
+          message.action === "queue" &&
+          typeof message.prompt === "string" &&
+          typeof message.operationId === "string"
+        ) {
+          const client = active;
+          const run = agentRuns.snapshot(project);
+          const entry = await client.call<Entity>("intake.start", {
+            operationId: message.operationId,
+            prompt: message.prompt,
+            runId:
+              run && ["starting", "running"].includes(run.status)
+                ? run.id
+                : undefined,
+          });
+          void sender.postMessage({
+            type: "agentIntakeAccepted",
+            projectId: project.id,
+          });
+          void draftQueuedRequest(client, project, entry).catch((error) =>
+            output.appendLine(String(error)),
+          );
+        } else if (
+          message.action === "retryIntake" &&
+          typeof message.id === "string"
+        ) {
+          const client = active;
+          const entry = await client.call<Entity>("intake.retry", {
+            id: message.id,
+            operationId: randomUUID(),
+          });
+          void draftQueuedRequest(client, project, entry).catch((error) =>
+            output.appendLine(String(error)),
+          );
+        } else if (
+          message.action === "discardIntake" &&
+          typeof message.id === "string"
+        ) {
+          await active.call("intake.discard", {
+            id: message.id,
+            operationId: randomUUID(),
+          });
         } else if (message.action === "stop") {
           await agentRuns.stop(project, message.runId);
         } else if (message.action === "reset") {
@@ -1296,7 +1460,11 @@ export async function activate(context: vscode.ExtensionContext) {
       } catch (error) {
         if (agentProject()?.id === project.id)
           void sender.postMessage({
-            type: "agentError",
+            type: ["queue", "retryIntake", "discardIntake"].includes(
+              String(message.action),
+            )
+              ? "agentIntakeError"
+              : "agentError",
             projectId: project.id,
             text:
               error instanceof Error
@@ -1903,6 +2071,10 @@ export async function activate(context: vscode.ExtensionContext) {
     await refresh();
   });
   context.subscriptions.push(
+    vscode.extensions.onDidChange(() => {
+      for (const [client, folder] of clientFolders)
+        void configureLattix(client, folder);
+    }),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (!event.affectsConfiguration("contextory")) return;
       void (async () => {
@@ -1920,7 +2092,8 @@ export async function activate(context: vscode.ExtensionContext) {
             event.affectsConfiguration(
               "contextory.pythonExecutable",
               folder.uri,
-            )
+            ) ||
+            event.affectsConfiguration("contextory.lattixEnabled", folder.uri)
           ) {
             await configureClient(client, folder);
           }
@@ -1997,8 +2170,12 @@ export async function activate(context: vscode.ExtensionContext) {
         return;
       void synchronizeProjects()
         .then(async () => {
-          for (const pending of projectClients.values())
-            await prepareStartupAgents(await pending);
+          for (const pending of projectClients.values()) {
+            const client = await pending;
+            const folder = clientFolders.get(client);
+            if (folder) void configureLattix(client, folder);
+            await prepareStartupAgents(client);
+          }
           offerSetupReload();
           await refresh();
         })

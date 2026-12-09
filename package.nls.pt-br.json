@@ -1,4 +1,5 @@
 {
+  "contextory.lattixEnabled.description": "Conecta ao Lattix, quando instalado em um workspace confiável, e fornece aos agentes o contexto de catálogo do projeto em modo somente leitura.",
   "command.contextory.reconnectMovedCodexChat.title": "Contextory: Reconectar conversa do Codex após mover o projeto",
   "extension.displayName": "Contextory - Pedidos e contexto para agentes",
   "extension.description": "Gerencie pedidos, marcos e especifica??es. Compartilhe contexto com agentes nativos por decis?es, evid?ncias, busca no workspace e fluxo do c?digo.",

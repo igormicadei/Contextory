@@ -15,6 +15,7 @@ import type {
 import { escape, button, badge, sourceButton } from "./html";
 import { isEditorTool, toolLabels } from "./tools";
 import { agentRunsView } from "./agent-runs";
+import { requestQueueView } from "./intake";
 import type { AgentRun } from "../providers/interaction/types";
 import { helpReferenceResults, helpView } from "./help";
 import type { HelpDirectory, HelpGuide } from "../help/content";
@@ -206,10 +207,14 @@ let hits: {
   revision: string;
 }[] = [];
 const drafts: Record<string, string> = {};
+let intakeSubmitting = false;
+let intakeError = "";
 function resetProject() {
   agentRun = undefined;
   agentError = "";
   agentSubmitting = false;
+  intakeSubmitting = false;
+  intakeError = "";
   releaseFiles = undefined;
   releaseMenuPath = "";
   windowsTerminal = false;
@@ -702,7 +707,15 @@ function workspaceContent() {
     );
   switch (screen) {
     case "agents":
-      return agentRunsView(agentRun, drafts, agentError, agentSubmitting);
+      return (
+        agentRunsView(agentRun, drafts, agentError, agentSubmitting) +
+        requestQueueView(
+          dashboard?.intake ?? [],
+          drafts.intakePrompt ?? "",
+          intakeSubmitting,
+          intakeError,
+        )
+      );
     case "documentation":
       return documentationView(
         documentationPage,
@@ -1266,6 +1279,11 @@ function action(element: Element) {
         allowed: data.allow === "true",
       });
       break;
+    case "retryIntake":
+    case "discardIntake":
+      intakeError = "";
+      send({ type: "agentAction", action: data.action, id: data.id });
+      break;
     case "versionsNext":
       versionsOffset += 20;
       selectedVersion = undefined;
@@ -1785,6 +1803,20 @@ app.addEventListener("submit", (event) => {
     render();
     return;
   }
+  if (form.id === "intake-form") {
+    const prompt = drafts.intakePrompt?.trim();
+    if (!prompt || intakeSubmitting) return;
+    intakeSubmitting = true;
+    intakeError = "";
+    send({
+      type: "agentAction",
+      action: "queue",
+      prompt,
+      operationId: crypto.randomUUID(),
+    });
+    render();
+    return;
+  }
   if (form.id === "code-context-form" && drafts.codeQuery?.trim()) {
     rememberArchitecture();
     requestCode(drafts.codeQuery);
@@ -1913,6 +1945,18 @@ window.addEventListener("message", (event) => {
   if (editorTool === "agents" && message.type === "agentError") {
     agentError = message.text;
     agentSubmitting = false;
+    render();
+    return;
+  }
+  if (editorTool === "agents" && message.type === "agentIntakeError") {
+    intakeError = message.text;
+    intakeSubmitting = false;
+    render();
+    return;
+  }
+  if (editorTool === "agents" && message.type === "agentIntakeAccepted") {
+    drafts.intakePrompt = "";
+    intakeSubmitting = false;
     render();
     return;
   }

@@ -55,6 +55,8 @@ const reads = new Set([
   "contextory_report_export",
   "contextory_docs_get",
   "contextory_disk_usage_get",
+  "contextory_request_queue_get",
+  "contextory_lattix_get",
 ]);
 export function approvalSafeTool(tool = "") {
   const name = tool.replace(/^mcp__[^\s]+__/, "");

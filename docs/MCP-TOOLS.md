@@ -1009,6 +1009,42 @@ z.object({
     })
 ```
 
+<a id="contextory-request-queue-get"></a>
+
+## Request queue status
+
+List up to 30 queued requests for the selected project with their drafting states and IDs. Ready entries can be taken during handoff.
+
+Input schema · src/contracts/tools.ts:686
+
+```typescript
+z.object({})
+```
+
+<a id="contextory-request-queue-take"></a>
+
+## Take the next ready request
+
+Use the ID of the first ready entry after work and reviews finish. This creates a tracked request from the original user text and independent draft. Retrying an already taken entry returns the same request.
+
+Input schema · src/contracts/tools.ts:690
+
+```typescript
+z.object({ id })
+```
+
+<a id="contextory-lattix-get"></a>
+
+## Read optional Lattix context
+
+Read matching project metadata and up to 40 dependency observations for the exact Contextory folder via the trusted editor. Status describes a connected, unmatched, unsupported or unavailable integration. Partial results identify limited coverage.
+
+Input schema · src/contracts/tools.ts:694
+
+```typescript
+z.object({})
+```
+
 ## Sources
 
 - src/contracts/tools.ts
@@ -1024,3 +1060,10 @@ z.object({
 - tests/core/i18n.test.ts
 - tests/integration/i18n.test.ts
 - tests/ui/i18n.spec.ts
+- src/core/intake.ts
+- src/editor/intake.ts
+- src/webview/intake.ts
+- tests/integration/intake.test.ts
+- tests/ui/agent-runs.spec.ts
+- src/service/lattix.ts
+- tests/integration/lattix.test.ts

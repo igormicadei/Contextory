@@ -144,6 +144,13 @@ async function run() {
           "Contextory saved this decision for the exact originating session, but this client cannot resume from a Stop hook. Reopen or resume that session; the response remains queued for its next trusted hook.\n",
         );
       }
+    } else if (event === "Stop" && brief.queuedRequest) {
+      const { id } = brief.queuedRequest;
+      const output = approvalResumeOutput(
+        provider,
+        `The user submitted another request through Contextory while you were working. The completed work can stay closed. Use contextory_request_queue_take with id=${JSON.stringify(id)} to load the next request, then follow the normal project workflow. If the request is unavailable, stop without creating a replacement. ${contentLanguageInstruction(normalizeLanguage(brief.uiLanguage))}`,
+      );
+      if (output) process.stdout.write(output);
     } else if (
       (messages.length > 0 ||
         [
