@@ -91,12 +91,12 @@ npm run storage:audit
 npm run storage:audit -- --record
 npm run storage:audit -- --projects C:/Projetos --full
 npm run release:retain
-npm run release:retain -- --apply
+npm run release:finish
 ```
 
 Record the local baseline weekly. Free-space status warns below 80 GiB and becomes critical below 50 GiB. The baseline compares completed samples and flags growth of at least 10 GiB. Share the collection report with the agent performing the cleanup. Its ranked paths are sampled logical sizes. Check active jobs, linked worktrees and pinned evidence before authorized cleanup, then run the same audit again.
 
-Keep generated binaries, copied runtimes and validation payloads in Git-ignored locations. For an authorized release, upload the exact qualified VSIX and checksum to the matching GitHub Release. Preview local retention first. Applying it verifies the latest GitHub pair in artifacts/ and removes only older untracked files whose SHA-256 matches an uploaded asset.
+Keep generated binaries, copied runtimes and validation payloads in Git-ignored locations. For an authorized release, upload the exact qualified VSIX and checksum to the matching GitHub Release and close development and validation processes in the release checkout. Run npm run release:finish on the release workstation. It verifies the published tag, downloadable assets and documentation, keeps the latest stable pair in artifacts/, retires byte-identical obsolete copies and the matching qualification copy, and cleans generated build output. Use npm run release:verify to check publication read-only or npm run release:retain to preview local retention separately.
 
 <a id="localize-interface"></a>
 
@@ -149,3 +149,4 @@ Add the matching Portuguese message to src/i18n/pt-BR.json and preserve numbered
 - scripts/host-smoke.ps1
 - skills/contextory-storage/SKILL.md
 - .gitignore
+- scripts/verify-release.mjs

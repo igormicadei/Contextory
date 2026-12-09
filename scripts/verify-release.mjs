@@ -2,6 +2,12 @@ import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
+import { retainLatestRelease, verifyPair } from "./retain-release.mjs";
+
+const [arg, ...extra] = process.argv.slice(2);
+if (extra.length || (arg && arg !== "--finish"))
+  throw new Error("Use npm run release:verify or npm run release:finish.");
+const finish = arg === "--finish";
 
 const repo = "igormicadei/Contextory";
 const version = JSON.parse(await readFile("package.json", "utf8")).version;
@@ -32,29 +38,24 @@ for (const suffix of ["vsix", "sha256"]) {
   const name = `contextory-workspace-${version}.${suffix}`;
   const asset = release.assets.find((a) => a.name === name);
   assert.ok(asset, `Missing release asset ${name}`);
-  const local = await readFile(`artifacts/${name}`);
   const response = await fetch(asset.browser_download_url, {
     signal: AbortSignal.timeout(30000),
     cache: "no-store",
   });
   assert.equal(response.status, 200, `Cannot download ${name}`);
   const remote = Buffer.from(await response.arrayBuffer());
-  assert.equal(
-    sha256(remote),
-    sha256(local),
-    `Published ${name} differs from the local package`,
-  );
-  assert.equal(asset.size, local.length);
+  assert.equal(asset.size, remote.length, `Published ${name} size differs`);
   verifiedAssets.push({ name, bytes: remote.length, sha256: sha256(remote) });
 }
-const checksum = (
-  await readFile(`artifacts/contextory-workspace-${version}.sha256`, "utf8")
-).split(/\s+/)[0];
-assert.equal(
-  checksum,
-  verifiedAssets[0].sha256,
-  "Checksum file does not match the VSIX",
+const names = verifiedAssets.map(({ name }) => name);
+const digests = new Map(
+  verifiedAssets.map(({ name, sha256 }) => [name, `sha256:${sha256}`]),
 );
+if (finish)
+  await verifyPair(".contextory-local/package", names, digests).catch(() =>
+    verifyPair("artifacts", names, digests),
+  );
+else await verifyPair("artifacts", names, digests);
 const pages = api("pages");
 assert.equal(pages.source.branch, "gh-pages");
 assert.equal(pages.source.path, "/");
@@ -130,6 +131,9 @@ for (const path of [
   });
   assert.equal(exported.status, 200, `Published export unavailable: ${path}`);
 }
+const cleanup = finish
+  ? await retainLatestRelease({ apply: true, verified: { tag, digests } })
+  : undefined;
 console.log(
   JSON.stringify(
     {
@@ -141,6 +145,7 @@ console.log(
       orphanRoot: root.sha,
       pagesCommit: pagesCommit.sha,
       verified: true,
+      cleanup,
     },
     null,
     2,
