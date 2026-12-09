@@ -203,11 +203,11 @@ const preview = (window.contextoryPreview = window.opener
   ?.contextoryPreview ?? {
   sidebar: window,
   openTool(message) {
-    const { tool, path, recordId } = message;
+    const { tool, path, recordId, agentPrompt } = message;
     const current = previewTabs.get(tool);
     const navigation =
-      path !== undefined || recordId !== undefined
-        ? { type: "navigate", screen: tool, path, recordId }
+      path !== undefined || recordId !== undefined || agentPrompt !== undefined
+        ? { type: "navigate", screen: tool, path, recordId, agentPrompt }
         : undefined;
     if (current && !current.window.closed) {
       if (navigation && current.ready)
@@ -933,6 +933,12 @@ window.acquireVsCodeApi = () => ({
       if (message.type === "trace" || message.type === "expand")
         send({ type: "flow", graph });
       if (message.type === "openTool") preview.openTool(message);
+      if (message.type === "agentRelease")
+        preview.openTool({
+          tool: "agents",
+          agentPrompt:
+            "Review unreleased changes in Checkout and draft release notes.",
+        });
       if (message.type === "openApprovals")
         preview.sidebar.postMessage(
           { type: "navigate", screen: "approvals" },

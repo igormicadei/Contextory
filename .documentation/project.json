@@ -17,9 +17,46 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "46e30c317d9144536797bbe82347ad484d87a302c3932cd53c4bca8027ed331a"
+    "reviewedSourceFingerprint": "d3e69f6ec3fd4ea4bb47747058d10706e6225b04a9f187793a7df60b37158236"
   },
   "features": [
+    {
+      "id": "agent-dispatch",
+      "name": {
+        "pt-BR": "Iniciar conversas com agentes no projeto",
+        "en": "Start project-scoped agent conversations"
+      },
+      "sources": [
+        {
+          "path": "src/providers/interaction/runs.ts"
+        },
+        {
+          "path": "src/providers/interaction/codex.ts"
+        },
+        {
+          "path": "src/providers/interaction/claude.ts"
+        },
+        {
+          "path": "src/providers/interaction/bob.ts"
+        },
+        {
+          "path": "src/webview/agent-runs.ts"
+        },
+        {
+          "path": "src/webview/versions.ts"
+        },
+        {
+          "path": "tests/integration/agent-interaction.test.ts"
+        },
+        {
+          "path": "tests/ui/agent-runs.spec.ts"
+        }
+      ],
+      "pages": [
+        "user-guide",
+        "architecture"
+      ]
+    },
     {
       "id": "requests",
       "name": {
@@ -1627,6 +1664,15 @@
       },
       "sources": [
         {
+          "path": "src/webview/agent-runs.ts"
+        },
+        {
+          "path": "src/webview/versions.ts"
+        },
+        {
+          "path": "src/providers/interaction/runtime.ts"
+        },
+        {
           "path": "src/webview/main.ts"
         },
         {
@@ -1836,6 +1882,36 @@
               "alt": {
                 "pt-BR": "Barra lateral do Contextory com progresso dos pedidos e controles dos agentes nativos.",
                 "en": "Contextory sidebar with request progress and native agent controls."
+              }
+            }
+          ]
+        },
+        {
+          "id": "start-an-agent-conversation",
+          "title": {
+            "pt-BR": "Inicie uma conversa com um agente",
+            "en": "Start an agent conversation"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "pt-BR": "Em um projeto local confiável, abra Ferramentas > Agentes. Escolha Codex, Claude Code ou IBM Bob, escreva a mensagem e selecione Enviar mensagem. A aba mostra a resposta e o andamento. Use Enviar próxima mensagem para continuar ou Interromper conversa para finalizar a execução. Quando o agente solicitar permissão, confira a operação e escolha Permitir uma vez ou Negar.",
+                "en": "In a trusted local project, open Tools > Agents. Choose Codex, Claude Code or IBM Bob, enter a prompt and select Send prompt. The tab shows the response and progress. Use Send follow-up to continue or Stop conversation to end the run. When the agent requests permission, review the operation and choose Allow once or Deny."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "pt-BR": "O Contextory procura a CLI do Codex ou do Claude Code na extensão instalada ou no PATH. Para o IBM Bob, instale o Bob Shell e autentique-se nele. O editor IBM Bob tem sua própria integração. Se necessário, indique o caminho absoluto em contextory.agentExecutable.codex, contextory.agentExecutable.claude ou contextory.agentExecutable.bob nas configurações de usuário.",
+                "en": "Contextory looks for the Codex or Claude Code CLI in the installed extension or on PATH. For IBM Bob, install and sign into Bob Shell. The IBM Bob editor has its own integration. If needed, set an absolute path in the contextory.agentExecutable.codex, contextory.agentExecutable.claude or contextory.agentExecutable.bob user setting."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "pt-BR": "Em Versões e lançamentos, Preparar versão com agente preenche uma mensagem editável de revisão para o projeto selecionado. Envie a mensagem para pedir a versão sugerida, notas de lançamento e verificações. As ações de aplicar e publicar continuam disponíveis no plano de lançamento.",
+                "en": "In Versions & Releases, Prepare release with agent fills an editable review prompt for the selected project. Send the prompt to ask for the proposed version, release notes and checks. Apply and publish are separate actions in the release plan."
               }
             }
           ]
@@ -3447,6 +3523,15 @@
       },
       "sources": [
         {
+          "path": "src/providers/interaction/runs.ts"
+        },
+        {
+          "path": "src/providers/interaction/protocol.ts"
+        },
+        {
+          "path": "tests/integration/agent-interaction.test.ts"
+        },
+        {
           "path": "src/extension.ts"
         },
         {
@@ -3565,6 +3650,22 @@
               "text": {
                 "en": "Native hooks enforce pending approval decisions before implementation and Stop, in addition to lifecycle reminders and normalized metadata. Agents may auto-approve only implementation maintenance/conflicts; process/outcome conflicts wait for human Approvals. Enforcement requires the host to trust and invoke the updated hooks.",
                 "pt-BR": "Além de lembretes e metadados normalizados, hooks nativos impõem decisões de aprovação pendentes antes da implementação e de Stop. Agentes só aprovam automaticamente manutenção/conflitos de implementação; conflitos de processo/resultado aguardam revisão humana. A imposição depende de o cliente confiar e executar os hooks atualizados."
+              }
+            }
+          ]
+        },
+        {
+          "id": "editor-started-agent-conversations",
+          "title": {
+            "pt-BR": "Conversas iniciadas pelo editor",
+            "en": "Editor-started agent conversations"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "pt-BR": "O Extension Host abre uma sessão por projeto com o App Server do Codex, a CLI do Claude Code em stream JSON ou o ACP do Bob Shell. Os adaptadores associam respostas e permissões à própria sessão. Cada runtime recebe o servidor MCP do projeto e usa sua autenticação e suas políticas nativas. A aba mantém a conversa atual em memória no Extension Host. Uma recarga encerra essa execução. As conversas abertas no cliente nativo continuam sob controle dele.",
+                "en": "The Extension Host starts one conversation per project using Codex App Server, the streaming Claude Code CLI, or Bob Shell ACP. The adapters match responses and permissions to their own sessions. Each runtime receives the project's MCP server and uses its native authentication and policies. The tab keeps the current transcript in Extension Host memory. Reloading the host ends that run. The native client continues to manage its existing chats."
               }
             }
           ]

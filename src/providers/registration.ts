@@ -32,6 +32,9 @@ export interface Registration {
 export function registrationName(root: string) {
   return `contextory_companion_${legacyProjectStorageKey(realpathSync(root)).slice(0, 12)}`;
 }
+export function editorRegistrationName(storage: string) {
+  return `contextory_companion_${basename(storage).slice(0, 12)}`;
+}
 function quote(value: string) {
   if (process.platform === "win32") {
     if (/["%!\r\n]/.test(value))
@@ -341,7 +344,7 @@ export async function configureProvider(r: Registration, remove = false) {
   const edits: Edit[] = [];
   const adapter = clients[r.provider];
   const name = r.editorProjects
-    ? `contextory_companion_${basename(dirname(r.descriptor)).slice(0, 12)}`
+    ? editorRegistrationName(dirname(r.descriptor))
     : registrationName(r.root);
   const config = {
     type: "stdio",

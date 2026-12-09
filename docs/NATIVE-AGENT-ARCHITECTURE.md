@@ -26,6 +26,12 @@ Native MCP proxies connect to private local service descriptors. Hooks provide b
 
 Native hooks enforce pending approval decisions before implementation and Stop, in addition to lifecycle reminders and normalized metadata. Agents may auto-approve only implementation maintenance/conflicts; process/outcome conflicts wait for human Approvals. Enforcement requires the host to trust and invoke the updated hooks.
 
+<a id="editor-started-agent-conversations"></a>
+
+## Editor-started agent conversations
+
+The Extension Host starts one conversation per project using Codex App Server, the streaming Claude Code CLI, or Bob Shell ACP. The adapters match responses and permissions to their own sessions. Each runtime receives the project's MCP server and uses its native authentication and policies. The tab keeps the current transcript in Extension Host memory. Reloading the host ends that run. The native client continues to manage its existing chats.
+
 <a id="authoritative-versus-derived"></a>
 
 ## Preserve authoritative records
@@ -44,6 +50,9 @@ Contextory stores concise project explanations and observed metadata rather than
 
 ## Sources
 
+- src/providers/interaction/runs.ts
+- src/providers/interaction/protocol.ts
+- tests/integration/agent-interaction.test.ts
 - src/extension.ts
 - src/service/server.ts
 - src/service/application.ts

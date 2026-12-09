@@ -7,10 +7,25 @@ import { lstat, mkdir, realpath } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative } from "node:path";
 import { spawn } from "node:child_process";
 import { ServiceClient } from "./service/client";
-import { resolveEditorProjectStorage } from "./storage/project-location";
+import {
+  resolveEditorProjectStorage,
+  sameProjectPath,
+} from "./storage/project-location";
 import { repairCheckRecipes } from "./verification/recipe-validation";
 import { ReconnectLoop } from "./service/reconnect";
-import { configureProvider } from "./providers/registration";
+import {
+  configureProvider,
+  editorRegistrationName,
+} from "./providers/registration";
+import { AgentRuns } from "./providers/interaction/runs";
+import {
+  agentConnections,
+  findAgentLaunch,
+} from "./providers/interaction/runtime";
+import {
+  isAgentProvider,
+  type AgentProject,
+} from "./providers/interaction/types";
 import {
   carryCodexTrust,
   movedCodexThreads,
@@ -46,7 +61,11 @@ import type {
   RelationshipGraph,
   WorkspaceInfo,
 } from "./contracts/model";
-type ToolNavigation = { path?: string; recordId?: string };
+type ToolNavigation = {
+  path?: string;
+  recordId?: string;
+  agentPrompt?: string;
+};
 type ToolTab = {
   panel: vscode.WebviewPanel;
   ready: boolean;
@@ -64,8 +83,11 @@ type WorkspaceState =
       automation: AgentAutomation;
     };
 let active: ServiceClient | undefined;
+let interactions: AgentRuns | undefined;
 const running = new Set<ServiceClient>();
 export async function deactivate() {
+  await interactions?.dispose();
+  interactions = undefined;
   await Promise.allSettled([...running].map((client) => client.close()));
   running.clear();
   active = undefined;
@@ -204,6 +226,7 @@ export async function activate(context: vscode.ExtensionContext) {
     if (state.type === "projectChanging")
       for (const tab of toolTabs.values()) tab.navigation = undefined;
     post(state);
+    if (state.type === "restore") scheduleAgentSync();
   };
   const root = () => {
     const folders = vscode.workspace.workspaceFolders;
@@ -536,6 +559,7 @@ export async function activate(context: vscode.ExtensionContext) {
         if (folders.some((folder) => folder.uri.fsPath === path)) continue;
         const removed = await pending.catch(() => undefined);
         if (removed) {
+          await agentRuns.removeRoot(removed.root);
           await removed.close();
           running.delete(removed);
           clientFolders.delete(removed);
@@ -656,6 +680,81 @@ export async function activate(context: vscode.ExtensionContext) {
       ? executable
       : undefined;
   };
+  const agentProject = (): AgentProject | undefined => {
+    if (
+      workspaceState?.type !== "restore" ||
+      !active ||
+      !selectedClient(active)
+    )
+      return;
+    const projectId = workspaceState.projectId;
+    const project = workspaceInfo?.projects.find(
+      ({ id, root }) => id === projectId && root === active?.root,
+    );
+    return project && { id: project.id, root: project.root };
+  };
+  const syncAgents = (tab = toolTabs.get("agents")) => {
+    const project = agentProject();
+    if (!project || !tab?.ready || !tab.panel.visible) return;
+    void tab.panel.webview.postMessage({
+      type: "agentState",
+      projectId: project.id,
+      agent: agentRuns.snapshot(project),
+    });
+  };
+  let agentSync: ReturnType<typeof setTimeout> | undefined;
+  function scheduleAgentSync() {
+    agentSync ??= setTimeout(() => {
+      agentSync = undefined;
+      syncAgents();
+    }, 50);
+  }
+  const agentRuns = (interactions = new AgentRuns(
+    async (project, provider, events) => {
+      const client = [...clientFolders.keys()].find(
+        (client) => client.root === project.root,
+      );
+      if (!client || !vscode.workspace.isTrusted)
+        throw new Error(tx("Open a trusted local folder to use Contextory."));
+      const configured = vscode.workspace
+        .getConfiguration("contextory")
+        .inspect<string>(`agentExecutable.${provider}`)?.globalValue;
+      const claude = vscode.extensions.getExtension("anthropic.claude-code");
+      const bundled =
+        provider === "codex"
+          ? await codexExecutable()
+          : provider === "claude" && claude
+            ? join(
+                claude.extensionPath,
+                "resources",
+                "native-binary",
+                process.platform === "win32" ? "claude.exe" : "claude",
+              )
+            : undefined;
+      const launch = await findAgentLaunch({
+        provider,
+        cwd: project.root,
+        node: client.node,
+        configured,
+        bundled,
+      });
+      return agentConnections[provider](launch, events, {
+        name: editorRegistrationName(client.storage),
+        command: client.node,
+        args: [
+          join(client.storage, "runtime/mcp-proxy.mjs"),
+          join(client.storage, `${provider}.json`),
+        ],
+      });
+    },
+    scheduleAgentSync,
+  ));
+  context.subscriptions.push({
+    dispose: () => {
+      clearTimeout(agentSync);
+      void agentRuns.dispose();
+    },
+  });
   const prepareMovedCodex = async (client: ServiceClient) => {
     const [previous] = await client.call<string[]>("project.previousRoots");
     if (!previous || !(await oldCodexPath(previous))) return;
@@ -998,6 +1097,7 @@ export async function activate(context: vscode.ExtensionContext) {
           projectId: workspaceState.projectId,
         });
     }
+    if (tool === "agents") syncAgents(tab);
     if (tab.navigation) {
       const navigation = tab.navigation;
       tab.navigation = undefined;
@@ -1154,6 +1254,58 @@ export async function activate(context: vscode.ExtensionContext) {
   const receive = async (raw: unknown, sender?: vscode.Webview) => {
     if (!raw || typeof raw !== "object") return;
     const message = raw as Record<string, unknown>;
+    if (message.type === "agentAction" || message.type === "agentRelease") {
+      const tool = message.type === "agentAction" ? "agents" : "versions";
+      if (!sender || sender !== toolTabs.get(tool)?.panel.webview) return;
+      const project = agentProject();
+      if (!project || message.projectId !== project.id) return;
+      try {
+        root();
+        if (!active || !sameProjectPath(active.root, project.root)) return;
+        if (message.type === "agentRelease") {
+          showTool("agents", {
+            agentPrompt: ui`Review the current branch and unreleased changes in ${basename(project.root)}. Propose the next version, draft release notes, and list the checks and artifacts the release needs. Use Contextory's versions and project records for evidence. Keep this turn to review and preparation in chat. Ask for separate authorization before editing files, committing, tagging, pushing, or publishing.`,
+          });
+        } else if (
+          message.action === "send" &&
+          isAgentProvider(message.provider) &&
+          typeof message.prompt === "string"
+        ) {
+          await agentRuns.send(
+            project,
+            message.runId,
+            message.provider,
+            message.prompt,
+          );
+        } else if (message.action === "stop") {
+          await agentRuns.stop(project, message.runId);
+        } else if (message.action === "reset") {
+          await agentRuns.reset(project, message.runId);
+        } else if (
+          message.action === "permission" &&
+          typeof message.permissionId === "string" &&
+          typeof message.allowed === "boolean"
+        ) {
+          agentRuns.decide(
+            project,
+            message.runId,
+            message.permissionId,
+            message.allowed,
+          );
+        }
+      } catch (error) {
+        if (agentProject()?.id === project.id)
+          void sender.postMessage({
+            type: "agentError",
+            projectId: project.id,
+            text:
+              error instanceof Error
+                ? error.message
+                : tx("Contextory operation failed."),
+          });
+      }
+      return;
+    }
     if (sender && sender === toolTabs.get("help")?.panel.webview) {
       if (message.type !== "helpGuide" || typeof message.id !== "string")
         return;
@@ -1706,6 +1858,7 @@ export async function activate(context: vscode.ExtensionContext) {
     return result;
   });
   command("contextory.openArchitecture", async () => showTool("architecture"));
+  command("contextory.openAgents", async () => showTool("agents"));
   command("contextory.prepareSemantic", async () => {
     const client = await service();
     await mkdir(client.embeddings, { recursive: true });
@@ -1820,6 +1973,7 @@ export async function activate(context: vscode.ExtensionContext) {
       publishWorkspaceState({ type: "projectChanging" });
       if (!vscode.workspace.workspaceFolders?.length) {
         reconnect.reset();
+        void agentRuns.dispose();
         for (const pending of projectClients.values())
           void pending.then((client) => client.close());
         projectClients.clear();
