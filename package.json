@@ -302,6 +302,7 @@
     "docs:check": "npm run docs:validate && npm run docs:build && node --test tests/documentation/site.test.mjs",
     "docs:integrations": "node scripts/docs.mjs integrations",
     "release:verify": "node scripts/verify-release.mjs",
+    "release:finish": "node scripts/verify-release.mjs --finish && npm run build:clean",
     "release:retain": "node scripts/retain-release.mjs",
     "i18n:check": "node scripts/check-localization.mjs"
   },

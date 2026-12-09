@@ -52,7 +52,13 @@ function publishedAssets(releases) {
   return published;
 }
 
-export async function planRetention(directory, latest, releases, tracked) {
+export async function planRetention(
+  directory,
+  latest,
+  releases,
+  tracked,
+  verified,
+) {
   const keep = ["vsix", "sha256"].map(
     (suffix) => `contextory-workspace-${latest.tag_name.slice(1)}.${suffix}`,
   );
@@ -60,6 +66,14 @@ export async function planRetention(directory, latest, releases, tracked) {
   if (keep.some((name) => !published.has(name)))
     throw new Error(
       "Latest stable release must have uploaded VSIX and checksum assets with GitHub digests.",
+    );
+  if (
+    verified &&
+    (latest.tag_name !== verified.tag ||
+      keep.some((name) => published.get(name) !== verified.digests.get(name)))
+  )
+    throw new Error(
+      "The latest stable tag or its assets changed after verification.",
     );
   const retire = [],
     preserved = [];
@@ -98,10 +112,12 @@ async function matches(path, expected) {
   );
 }
 
-async function verifyPair(directory, keep, published) {
+export async function verifyPair(directory, keep, published) {
   for (const name of keep)
     if (!(await matches(join(directory, name), published.get(name))))
-      throw new Error(`Published digest does not match ${name}`);
+      throw new Error(
+        `Published digest does not match ${join(directory, name)}`,
+      );
   const [hash, file, extra] = (await readFile(join(directory, keep[1]), "utf8"))
     .trim()
     .split(/\s+/);
@@ -111,10 +127,20 @@ async function verifyPair(directory, keep, published) {
     );
 }
 
-async function main() {
-  const [arg, ...extra] = process.argv.slice(2);
-  if (extra.length || (arg && arg !== "--apply"))
-    throw new Error("Usage: npm run release:retain [-- --apply]");
+export async function retireVerifiedPreview(directory, keep, published) {
+  if (!(await plainPath(directory))?.isDirectory()) return [];
+  const present = [];
+  for (const name of keep) {
+    const path = join(directory, name);
+    if (!(await plainPath(path))) continue;
+    if (!(await matches(path, published.get(name)))) return [];
+    present.push(name);
+  }
+  for (const name of present) await unlink(join(directory, name));
+  return present;
+}
+
+export async function retainLatestRelease({ apply = false, verified } = {}) {
   const root = await realpath(".");
   const directory = join(root, "artifacts");
   const local = join(root, ".contextory-local");
@@ -144,12 +170,10 @@ async function main() {
     latest,
     releases,
     tracked(),
+    verified,
   );
   const result = { release: latest.html_url, keep, retire, preserved };
-  if (arg !== "--apply") {
-    console.log(JSON.stringify({ ...result, applied: false }, null, 2));
-    return;
-  }
+  if (!apply) return { ...result, applied: false };
   await outputDirectory(local);
   const removed = [];
   await withOutputLock(join(local, "release-retain.lock"), async () => {
@@ -207,8 +231,26 @@ async function main() {
       }
     }
   });
-  console.log(JSON.stringify({ ...result, applied: true, removed }, null, 2));
+  const previewRemoved = verified
+    ? await withOutputLock(join(local, "package.lock"), () =>
+        retireVerifiedPreview(join(local, "package"), keep, published),
+      )
+    : [];
+  return { ...result, applied: true, removed, previewRemoved };
 }
 
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url)
-  await main();
+if (
+  process.argv[1] &&
+  pathToFileURL(process.argv[1]).href === import.meta.url
+) {
+  const [arg, ...extra] = process.argv.slice(2);
+  if (extra.length || (arg && arg !== "--apply"))
+    throw new Error("Usage: npm run release:retain [-- --apply]");
+  console.log(
+    JSON.stringify(
+      await retainLatestRelease({ apply: arg === "--apply" }),
+      null,
+      2,
+    ),
+  );
+}
