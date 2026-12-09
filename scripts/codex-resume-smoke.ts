@@ -1,13 +1,27 @@
-// Optional native-client qualification. No credentials, model turns or user chats.
+// Optional native-client qualification with a disposable profile and offline provider.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  realpath,
+  rename,
+  writeFile,
+} from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { setTimeout as delay } from "node:timers/promises";
 import { configureProvider } from "../src/providers/registration";
 import { startService } from "../src/service/server";
 import { toolDefinitions } from "../src/contracts/tools";
+import { resolveEditorProjectStorage } from "../src/storage/project-location";
+import {
+  carryCodexTrust,
+  movedCodexThreads,
+  resumeMovedCodexThread,
+  withCodex,
+} from "../src/providers/codex-relocation";
 
 async function main() {
   const executable = process.argv[2];
@@ -16,41 +30,46 @@ async function main() {
       "Usage: node --import tsx scripts/codex-resume-smoke.ts <codex executable>",
     );
   await mkdir(resolve(".contextory-local"), { recursive: true });
-  const directory = await mkdtemp(resolve(".contextory-local/codex-resume-"));
+  const directory = await realpath(
+    await mkdtemp(resolve(".contextory-local/codex-resume-")),
+  );
   const root = join(directory, "workspace"),
-    storage = join(directory, "storage"),
+    projects = join(directory, "projects"),
     home = join(directory, "codex-home");
-  await Promise.all([root, storage, home].map((path) => mkdir(path)));
+  await Promise.all([root, home].map((path) => mkdir(path)));
+  const storage = await resolveEditorProjectStorage(root, projects);
   await writeFile(join(root, "main.ts"), "export const nativeSmoke = true;\n");
   await writeFile(
     join(home, "config.toml"),
-    `model_provider = "offline_smoke"\nmodel = "offline-smoke"\n[model_providers.offline_smoke]\nname = "No model calls"\nbase_url = "http://127.0.0.1:9/v1"\nwire_api = "responses"\n[projects.${JSON.stringify(root)}]\ntrust_level = "trusted"\n`,
+    `model_provider = "offline_smoke"\nmodel = "offline-smoke"\n[model_providers.offline_smoke]\nname = "Offline fixture"\nbase_url = "http://127.0.0.1:9/v1"\nwire_api = "responses"\nrequest_max_retries = 0\nstream_max_retries = 0\n[projects.${JSON.stringify(root)}]\ntrust_level = "trusted"\n`,
   );
-  const registration = await configureProvider({
+  const provider = {
     root,
-    provider: "codex",
+    provider: "codex" as const,
     node: process.execPath,
     proxy: resolve("dist/mcp-proxy.mjs"),
     hook: resolve("dist/contextory-hook.mjs"),
     descriptor: join(storage, "codex.json"),
     hookDescriptor: join(storage, "codex-hook.json"),
-  });
+    editorProjects: projects,
+  };
+  const registration = await configureProvider(provider);
   const options = {
     root,
     storage,
     workerPath: resolve("dist/analysis-worker.mjs"),
     embeddingDirectory: join(directory, "embeddings"),
+    editorProject: true,
   };
   let service = await startService(options);
   const clients: ReturnType<typeof connect>[] = [];
-  function connect() {
-    const env = { ...process.env, CODEX_HOME: home };
-    // An isolated home and offline provider must never borrow the user's auth.
-    for (const key of Object.keys(env))
-      if (/^(?:OPENAI|AZURE_OPENAI|CODEX_API|CHATGPT)/.test(key))
-        delete env[key];
+  const env = { ...process.env, CODEX_HOME: home };
+  // An isolated home and offline provider must never borrow the user's auth.
+  for (const key of Object.keys(env))
+    if (/^(?:OPENAI|AZURE_OPENAI|CODEX_API|CHATGPT)/.test(key)) delete env[key];
+  function connect(cwd = directory) {
     const child = spawn(executable, ["app-server"], {
-      cwd: root,
+      cwd,
       env,
       windowsHide: true,
       stdio: "pipe",
@@ -219,6 +238,106 @@ async function main() {
     report.checks.push(
       "a fresh native app-server process resumes persisted history and recovers the full tool inventory and MCP calls",
     );
+    assert.ok(resumed.thread.path);
+    // The native history picker only lists threads with a submitted user event.
+    await reopened.call("turn/start", {
+      threadId,
+      input: [
+        {
+          type: "text",
+          text: "Disposable offline user message",
+          text_elements: [],
+        },
+      ],
+    });
+    for (let attempt = 0; ; attempt++) {
+      if (
+        (await readFile(resumed.thread.path, "utf8")).includes(
+          "Disposable offline user message",
+        )
+      )
+        break;
+      assert.ok(attempt < 40, "The disposable native turn did not settle");
+      await delay(150);
+    }
+    await reopened.call("turn/interrupt", { threadId }).catch(() => undefined);
+    await reopened.close();
+    await service.close();
+    const moved = join(directory, "renamed workspace");
+    for (let attempt = 0; ; attempt++) {
+      try {
+        await rename(root, moved);
+        break;
+      } catch (error) {
+        if (
+          attempt >= 20 ||
+          !["EBUSY", "EPERM", "EACCES"].includes(
+            (error as NodeJS.ErrnoException).code ?? "",
+          )
+        )
+          throw error;
+        await delay(150);
+      }
+    }
+    assert.equal(await resolveEditorProjectStorage(moved, projects), storage);
+    service = await startService({ ...options, root: moved });
+    assert.equal(service.app.ledger.projectId, projectId);
+    const movedRegistration = await configureProvider({
+      ...provider,
+      root: moved,
+    });
+    assert.equal(movedRegistration.name, registration.name);
+    const configBefore = await readFile(join(home, "config.toml"), "utf8");
+    assert.ok(!configBefore.includes("renamed workspace"));
+    await withCodex(
+      executable,
+      moved,
+      async (rpc) => {
+        assert.equal(
+          await carryCodexTrust(rpc, join(directory, "unrelated"), moved),
+          false,
+        );
+        assert.equal(await carryCodexTrust(rpc, root, moved), true);
+        assert.equal(await carryCodexTrust(rpc, root, moved), false);
+        const thread = (await movedCodexThreads(rpc, [root])).find(
+          (item) => item.id === threadId,
+        );
+        assert.ok(thread);
+        assert.equal(
+          await resumeMovedCodexThread(rpc, thread, moved),
+          threadId,
+        );
+      },
+      env,
+    );
+    const movedClient = connect(moved);
+    clients.push(movedClient);
+    await movedClient.initialize();
+    const latest = await movedClient.call("thread/resume", {
+      threadId,
+      excludeTurns: true,
+    });
+    assert.equal(latest.thread.id, threadId);
+    assert.equal(latest.cwd, moved);
+    assert.equal(latest.thread.path, resumed.thread.path);
+    assert.match(
+      await readFile(latest.thread.path, "utf8"),
+      /Disposable reconnect smoke history/,
+    );
+    const movedTools = await movedClient.call("mcpServerStatus/list", {
+      threadId,
+    });
+    assert.ok(
+      movedTools.data.some(
+        (entry: any) =>
+          entry.name === registration.name &&
+          entry.tools.contextory_workspace_get,
+      ),
+    );
+    assert.ok(!(await call(movedClient, "contextory_workspace_get")).isError);
+    report.checks.push(
+      "verified rename carries Codex folder trust and persists the same chat, history and MCP tools across native restart",
+    );
     report.passed = true;
   } catch (error) {
     report.error = error instanceof Error ? error.stack : String(error);
@@ -227,7 +346,7 @@ async function main() {
     for (const client of clients.reverse()) await client.close();
     await service.close();
     await writeFile(
-      resolve("artifacts/codex-resume.json"),
+      join(directory, "report.json"),
       JSON.stringify(report, null, 2) + "\n",
     );
     console.log(JSON.stringify(report, null, 2));

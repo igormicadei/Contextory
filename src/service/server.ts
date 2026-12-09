@@ -328,6 +328,13 @@ export async function startService(options: ServiceOptions) {
           return app.workspace.configure(params);
         case "dashboard":
           return app.dashboard();
+        case "project.previousRoots":
+          return ledger.db
+            .prepare(
+              "SELECT data FROM audit WHERE type = 'project.relocated' AND entity_id = ? ORDER BY sequence DESC LIMIT 25",
+            )
+            .all(ledger.projectId)
+            .map((row) => JSON.parse(String(row.data)).previousRoot as string);
         case "source.resolve":
           return app.resolveSource(
             String(params.path),

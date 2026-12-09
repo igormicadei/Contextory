@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "4ca0012cd2b8c62d784c4f12658656fb459a60a6745dd48bccc9afe15ef4e1e4"
+    "reviewedSourceFingerprint": "22768527823c735680c46cd60d6c9c536a189c91df1a286620c4e72ac66b507b"
   },
   "features": [
     {
@@ -1386,6 +1386,15 @@
         },
         {
           "path": "tests/integration/registration.test.ts"
+        },
+        {
+          "path": "src/webview/releases.ts"
+        },
+        {
+          "path": "src/releases/files.ts"
+        },
+        {
+          "path": "tests/ui/tools.spec.ts"
         }
       ],
       "sections": [
@@ -1412,8 +1421,12 @@
                   "en": "Expand a milestone, select its spec and open Specification details for the plan, issues, decisions, evidence, outcome, usage or history. The evidence counts describe recorded verification; they do not estimate time remaining."
                 },
                 {
-                  "pt-BR": "Use Tools para abrir Documentation, Knowledge, Versions, History, Code map e Architecture em abas próprias do editor. Ao escolher uma ferramenta novamente, o Contextory ativa a aba existente. Use os grupos do editor para organizar essas abas.",
-                  "en": "Use Tools to open Documentation, Knowledge, Versions, History, Code map and Architecture in their own editor tabs. Selecting a tool again reveals its existing tab. Use editor groups to arrange the tabs."
+                  "pt-BR": "Use Tools para abrir Documentation, Knowledge, Versions, Releases, History, Code map e Architecture em abas próprias do editor. Ao escolher uma ferramenta novamente, o Contextory ativa a aba existente. Use os grupos do editor para organizar essas abas.",
+                  "en": "Use Tools to open Documentation, Knowledge, Versions, Releases, History, Code map and Architecture in their own editor tabs. Selecting a tool again reveals its existing tab. Use editor groups to arrange the tabs."
+                },
+                {
+                  "pt-BR": "Abra Tools > Releases para encontrar pacotes e checksums de versões do projeto atual em artifacts ou dist. Clique no arquivo para abri-lo ou use o menu de contexto para abrir sua pasta no gerenciador de arquivos.",
+                  "en": "Open Tools > Releases to find packages and checksums for the current project in artifacts or dist. Click a file to open it or use its context menu to show the file in its containing folder."
                 }
               ]
             },
@@ -1702,6 +1715,12 @@
         },
         {
           "path": "tests/ui/sidebar.spec.ts"
+        },
+        {
+          "path": "src/providers/codex-relocation.ts"
+        },
+        {
+          "path": "scripts/codex-resume-smoke.ts"
         }
       ],
       "sections": [
@@ -1724,6 +1743,13 @@
               "text": {
                 "pt-BR": "Para mover um projeto existente, abra-o uma vez no caminho original depois de atualizar o Contextory. Feche o workspace, mova a pasta inteira, incluindo .contextory-local/editor-project, e reabra no mesmo perfil do VS Code. O projeto mantém seu histórico e seu conhecimento, e os hooks gerenciados passam a usar a localização atual. Use Contextory: Rebuild Agent Hooks para reparar a configuração do provedor. O cliente nativo pode pedir uma nova revisão de confiança para o caminho atualizado.",
                 "en": "To move an existing project, open it once at its original path after updating Contextory. Close the workspace, move the entire folder including .contextory-local/editor-project, and reopen it in the same VS Code profile. The project keeps its history and knowledge, and managed hooks use the current location. Use Contextory: Rebuild Agent Hooks to repair a provider's hook configuration. The native client may ask you to review trust for the new path."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "pt-BR": "Quando o Contextory confirma a mudança de pasta, ele pode aplicar ao novo caminho a confiança que o usuário já concedeu à pasta anterior no Codex antes de reiniciar o host. O Codex mantém a configuração de confiança já definida no destino e revisa cada hook separadamente. Para recuperar uma conversa existente, deixe a resposta em andamento terminar e escolha Tools > Reconnect moved Codex chat. Selecione a conversa salva do caminho anterior, reinicie o host quando solicitado e reabra a mesma conversa pelo histórico do Codex.",
+                "en": "After a verified move, Contextory can carry the user's existing Codex folder trust to the new path before restarting the Extension Host. Codex retains any explicit trust already set for the destination and reviews individual hooks separately. To recover an existing chat, let its active turn finish and choose Tools > Reconnect moved Codex chat. Select the saved chat from the old path, restart the Extension Host when prompted, and reopen the same chat from Codex history."
               }
             },
             {

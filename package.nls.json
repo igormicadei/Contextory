@@ -20,6 +20,7 @@
   "contributes.configuration.properties.contextory.checks.description": "Independent check recipes runnable by connected native agents. Commands execute trusted workspace code. Use executable and argument arrays, without shell fragments.",
   "capabilities.untrustedWorkspaces.description": "The sidebar opens read-only; connecting agents, source analysis and checks require a trusted local workspace.",
   "command.contextory.restartAgentExtensions.title": "Contextory: Restart Agent Extensions",
+  "command.contextory.reconnectMovedCodexChat.title": "Contextory: Reconnect Moved Codex Chat",
   "command.contextory.checkConnections.title": "Contextory: Check Native Connections",
   "command.contextory.autoFixCheckSettings.title": "Contextory: Auto-fix Check Settings",
   "command.contextory.rebuildHooks.title": "Contextory: Rebuild Agent Hooks",
