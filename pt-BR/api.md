@@ -2,7 +2,7 @@
 
 ## Leia o contrato anunciado
 
-O Contextory 0.17.0 define 41 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.
+O Contextory 0.18.0 define 45 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.
 
 Toda ferramenta também aceita projectId e workspaceId opcionais. O escopo omitido/current permanece no projeto do servidor. Ferramentas de código também aceitam codebaseId opcional onde o schema/contrato anunciado permitir. Linhas/caracteres nas referências das ferramentas do produto começam em zero; linhas das citações da documentação começam em um.
 
@@ -900,6 +900,48 @@ z.object({
     })
 ```
 
+## Consultar uso do disco
+
+Consulte o espaço livre e os tamanhos lógicos dos arquivos em uma varredura limitada no projeto selecionado. Os caminhos opcionais são relativos ao workspace. A ferramenta sinaliza varreduras parciais, ignora diretórios vinculados e repositórios Git aninhados e orienta a revisão quando o armazenamento precisa de atenção.
+
+Schema de entrada · src/contracts/tools.ts:679
+
+```typescript
+z.object({
+      paths: z.array(z.string().min(1).max(240)).min(1).max(12).optional(),
+    })
+```
+
+## Consultar fila de solicitações
+
+Liste até 30 solicitações do projeto selecionado, com seus estados de preparação e IDs. As entradas prontas podem ser assumidas na transição entre trabalhos.
+
+Schema de entrada · src/contracts/tools.ts:686
+
+```typescript
+z.object({})
+```
+
+## Assumir a próxima solicitação pronta
+
+Use o ID da primeira entrada pronta após concluir o trabalho e as revisões. A ferramenta cria uma solicitação rastreada a partir do texto original e do rascunho independente. Repetir uma retirada já concluída devolve a mesma solicitação.
+
+Schema de entrada · src/contracts/tools.ts:690
+
+```typescript
+z.object({ id })
+```
+
+## Consultar contexto opcional do Lattix
+
+Consulte os metadados do projeto correspondente e até 40 observações de dependências da pasta exata do Contextory por meio do editor confiável. O status indica se a integração está conectada, sem correspondência, sem suporte ou indisponível. Resultados parciais identificam cobertura limitada.
+
+Schema de entrada · src/contracts/tools.ts:694
+
+```typescript
+z.object({})
+```
+
 ## Módulos, classes, métodos e funções
 
 ### scripts/documentation/build.py:1 — <module>
@@ -1047,4 +1089,11 @@ Executa mapa/validação/build/export/preview sem publicar nem aprovar fontes.
 - tests/core/i18n.test.ts
 - tests/integration/i18n.test.ts
 - tests/ui/i18n.spec.ts
+- src/core/intake.ts
+- src/editor/intake.ts
+- src/webview/intake.ts
+- tests/integration/intake.test.ts
+- tests/ui/agent-runs.spec.ts
+- src/service/lattix.ts
+- tests/integration/lattix.test.ts
 

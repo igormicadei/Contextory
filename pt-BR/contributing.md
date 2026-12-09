@@ -57,9 +57,25 @@ Gerar o pacote local
 npm run package:vsix
 ```
 
-O empacotamento atualiza VSIX e checksum da versão, mas não publica, altera a versão ou instala em um editor ativo. Mudanças no transporte/registro MCP precisam de verificações de integração headless/serviço/registro. Execute smoke tests em hosts reais quando houver alterações de host e registre com precisão limites dos chats nativos autenticados.
+O empacotamento prepara o runtime em uma área temporária e deixa um VSIX versionado de qualificação e seu checksum em .contextory-local/package/. Use Extensions > Install from VSIX para testar esse pacote. O desenvolvimento usa o runtime em dist/. Feche o host de desenvolvimento e as ferramentas headless antes de executar npm run build:clean. Os testes de host guardam um relatório JSON e removem os perfis temporários ao terminar.
 
 [Consultar evidências de qualificação](validation.md)
+
+## Meça e limpe o armazenamento gerado
+
+Auditar o projeto local e um conjunto de projetos
+
+```powershell
+npm run storage:audit
+npm run storage:audit -- --record
+npm run storage:audit -- --projects C:/Projetos --full
+npm run release:retain
+npm run release:finish
+```
+
+Registre a linha de base local semanalmente. O espaço livre gera um aviso abaixo de 80 GiB e passa ao estado crítico abaixo de 50 GiB. Compare amostras completas e investigue crescimento de pelo menos 10 GiB. Compartilhe o relatório de projetos com o agente responsável pela limpeza. A lista usa amostras de tamanhos lógicos. Confira tarefas ativas, worktrees e evidências fixadas antes da limpeza autorizada e repita a auditoria ao terminar.
+
+Mantenha binários gerados, cópias de runtimes e dados de validação em locais ignorados pelo Git. Em uma release autorizada, envie o VSIX qualificado e seu checksum à GitHub Release correspondente e feche os processos de desenvolvimento e validação no checkout da release. Na estação de trabalho da release, execute npm run release:finish. O comando verifica a tag publicada, os assets disponíveis para download e a documentação, mantém o par estável mais recente em artifacts/, remove cópias antigas idênticas e a cópia de qualificação correspondente e limpa saídas geradas pelo build. Use npm run release:verify para verificar a publicação somente para leitura ou npm run release:retain para conferir a prévia da retenção local separadamente.
 
 ## Manter traduções da interface com segurança
 
@@ -103,4 +119,12 @@ Adicione a mensagem correspondente a src/i18n/pt-BR.json e preserve os marcadore
 - tests/host/smoke.cjs
 - .vscode/launch.json
 - scripts/prepare-debug.mjs
+- src/storage/disk-usage.mts
+- scripts/storage.mjs
+- scripts/build-paths.mjs
+- scripts/retain-release.mjs
+- scripts/host-smoke.ps1
+- skills/contextory-storage/SKILL.md
+- .gitignore
+- scripts/verify-release.mjs
 

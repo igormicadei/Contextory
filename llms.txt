@@ -1,6 +1,6 @@
 # Contextory
 
-> plugin · 0.17.0
+> plugin · 0.18.0
 
 ## pt-BR
 
@@ -25,6 +25,7 @@
 - [Validação e limites das evidências](pt-BR/validation.md)
 - [Histórico de releases e documentos preservados](pt-BR/history.md)
 - [Referência da API MCP](pt-BR/api.md)
+- [Lançamento v0.18.0](pt-BR/release-v0-18-0.md)
 - [Lançamento v0.17.0](pt-BR/release-v0-17-0.md)
 - [Lan?amento v0.16.0](pt-BR/release-v0-16-0.md)
 - [Release v0.15.0](pt-BR/release-v0-15-0.md)
@@ -74,6 +75,7 @@
 - [Validation and evidence boundaries](en/validation.md)
 - [Release history and preserved documents](en/history.md)
 - [MCP API reference](en/api.md)
+- [Release v0.18.0](en/release-v0-18-0.md)
 - [Release v0.17.0](en/release-v0-17-0.md)
 - [Release v0.16.0](en/release-v0-16-0.md)
 - [Release v0.15.0](en/release-v0-15-0.md)

@@ -36,6 +36,20 @@ O Contextory procura a CLI do Codex ou do Claude Code na extensão instalada ou 
 
 Em Versões e lançamentos, Preparar versão com agente preenche uma mensagem editável de revisão para o projeto selecionado. Envie a mensagem para pedir a versão sugerida, notas de lançamento e verificações. As ações de aplicar e publicar continuam disponíveis no plano de lançamento.
 
+## Coloque uma solicitação na fila enquanto o agente trabalha
+
+No workspace confiável selecionado, abra Ferramentas > Agentes > Fila de solicitações, escreva a nova solicitação e escolha Adicionar à fila. O Contextory salva o texto original no histórico do projeto. Uma chamada separada ao modelo de linguagem do VS Code prepara título, descrição e critérios. Quando o VS Code não oferece um modelo, o Contextory usa uma conversa temporária do Codex em modo somente leitura, se disponível. A conversa atual recebe a próxima mensagem quando estiver apta a continuar. A fila aceita até 30 entradas pendentes por projeto.
+
+Expanda a entrada para conferir o texto original e o rascunho. Se a preparação falhar ou for interrompida, use Tentar preparar novamente ou Remover da fila. As entradas prontas são retiradas na ordem de envio. O texto original define o escopo e o rascunho sugere como documentá-lo.
+
+Uma conversa gerenciada pode assumir uma solicitação enviada durante sua execução quando ficar ociosa e terminar o trabalho ou as revisões que bloqueavam a fila. Um hook Stop confiável do Codex ou do Claude Code pode oferecer a próxima solicitação pronta à sessão que concluiu o trabalho rastreado. Em outros clientes ou se a sessão já tiver encerrado, peça ao agente para consultar contextory_request_queue_get e usar contextory_request_queue_take quando estiver pronto. O hook UserPromptSubmit cuida da configuração da conversa normal, e novos itens da fila são enviados pelo formulário dedicado.
+
+## Conecte ao Lattix quando disponível
+
+Com o Lattix disponível no mesmo host de extensões confiável do VS Code, o Contextory usa a configuração MCP publicada pelo Lattix. Vincule a pasta exata do projeto no Lattix. Peça ao agente para usar contextory_lattix_get e consultar os metadados do catálogo e as versões de dependências observadas para essa pasta. Confira as versões nas fontes do projeto antes de fazer alterações.
+
+Defina contextory.lattixEnabled como false para desativar a conexão no projeto. A ferramenta informa a disponibilidade e indica resultados parciais quando necessário. As solicitações e ferramentas de código do Contextory continuam funcionando de forma independente.
+
 ## Configure verificações
 
 Exemplo de receita do workspace
@@ -138,4 +152,11 @@ Peça ao agente para usar contextory-plan em um pedido que exige investigação.
 - skills/contextory-plan/SKILL.md
 - skills/contextory-implement/SKILL.md
 - src/agents/instructions.ts
+- src/core/intake.ts
+- src/editor/intake.ts
+- src/webview/intake.ts
+- tests/integration/intake.test.ts
+- tests/ui/agent-runs.spec.ts
+- src/service/lattix.ts
+- tests/integration/lattix.test.ts
 

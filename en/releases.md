@@ -27,7 +27,7 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 
 > Implementing software or rewriting documentation does not authorize releasing the repository. Release publication and a live editor installation remain separate user actions.
 
-[Read the 0.17.0 release notes](release-v0-17-0.md)
+[Read the 0.18.0 release notes](release-v0-18-0.md)
 
 ## Configure version adapters
 

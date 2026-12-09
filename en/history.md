@@ -1,6 +1,8 @@
 # Release history and preserved documents
 
-## Contextory 0.17.0
+## Contextory 0.18.0
+
+Version 0.18.0 adds an independent request queue in Agents, an optional Lattix connection, and disk audits and verified cleanup for release builds.
 
 Version 0.17.0 adds a project-scoped Agents tab for Codex, Claude Code and IBM Bob, plus a release preparation prompt in Versions & Releases.
 
@@ -12,7 +14,9 @@ Version 0.14.0 gives the six workspace tools dedicated, responsive editor tabs a
 
 Version 0.13.0 adds actionable check-recipe validation and a user-invoked safe repair command, request/milestone Git synchronization with readiness-gated merges, audited criterion waivers and truthful cancellation reporting. Approval continuation retains exact-session safeguards and the Approvals UI fallback. Earlier release pages remain preserved below.
 
-[Install the 0.17.0 package](install.md)
+[Install the 0.18.0 package](install.md)
+
+[Read the 0.18.0 release notes](release-v0-18-0.md)
 
 [Read the 0.17.0 release notes](release-v0-17-0.md)
 

@@ -2,7 +2,7 @@
 
 ## Read the advertised contract
 
-Contextory 0.17.0 defines 41 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible.
+Contextory 0.18.0 defines 45 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible.
 
 Every tool additionally accepts optional projectId and workspaceId. Omitted/current project scope stays on that server’s project. Source tools additionally accept optional codebaseId where their schema/advertised contract permits it. Lines/characters in product tool source references are zero-based; documentation citation lines are one-based.
 
@@ -900,6 +900,48 @@ z.object({
     })
 ```
 
+## Disk usage get
+
+Read free space and bounded logical file sizes in the selected project. Optional paths are relative to the workspace. The tool reports partial scans, skips linked directories and nested Git checkouts, and returns review instructions when storage needs attention.
+
+Input schema · src/contracts/tools.ts:679
+
+```typescript
+z.object({
+      paths: z.array(z.string().min(1).max(240)).min(1).max(12).optional(),
+    })
+```
+
+## Request queue status
+
+List up to 30 queued requests for the selected project with their drafting states and IDs. Ready entries can be taken during handoff.
+
+Input schema · src/contracts/tools.ts:686
+
+```typescript
+z.object({})
+```
+
+## Take the next ready request
+
+Use the ID of the first ready entry after work and reviews finish. This creates a tracked request from the original user text and independent draft. Retrying an already taken entry returns the same request.
+
+Input schema · src/contracts/tools.ts:690
+
+```typescript
+z.object({ id })
+```
+
+## Read optional Lattix context
+
+Read matching project metadata and up to 40 dependency observations for the exact Contextory folder via the trusted editor. Status describes a connected, unmatched, unsupported or unavailable integration. Partial results identify limited coverage.
+
+Input schema · src/contracts/tools.ts:694
+
+```typescript
+z.object({})
+```
+
 ## Modules, classes, methods and functions
 
 ### scripts/documentation/build.py:1 — <module>
@@ -1047,4 +1089,11 @@ Run mapping/validation/build/export/preview without publishing or approving sour
 - tests/core/i18n.test.ts
 - tests/integration/i18n.test.ts
 - tests/ui/i18n.spec.ts
+- src/core/intake.ts
+- src/editor/intake.ts
+- src/webview/intake.ts
+- tests/integration/intake.test.ts
+- tests/ui/agent-runs.spec.ts
+- src/service/lattix.ts
+- tests/integration/lattix.test.ts
 

@@ -1,8 +1,8 @@
 # Contextory (en)
 
-Version: 0.17.0
-Source revision: ae61007ce6b7f338c886cf3aaf892433b0865760
-Source fingerprint: 28244bcf8f3a0ddf6d9783b31697ab5ca2c57f5148f55b29cbad1d12a1f0925a
+Version: 0.18.0
+Source revision: 181d011e543146b6a02b98bc389d49f88edb7211
+Source fingerprint: f1057b444d78f2df1a059522299e8e1707698c26e0f3e8117720d0f3644806eb
 
 # Contextory
 
@@ -10,7 +10,7 @@ Source fingerprint: 28244bcf8f3a0ddf6d9783b31697ab5ca2c57f5148f55b29cbad1d12a1f0
 
 Contextory connects requests, specifications, source code, decisions and verification evidence in a local project ledger. Work in the native Codex, Claude Code or IBM Bob chat, then use Contextory to recover what was requested, what changed and why.
 
-This guide covers Contextory 0.17.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation.
+This guide covers Contextory 0.18.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation.
 
 [Install Contextory](install.md)
 
@@ -82,19 +82,19 @@ python --version
 
 ## Install the VSIX
 
-1. Download contextory-workspace-0.17.0.vsix and its .sha256 from the v0.17.0 GitHub release.
+1. Download contextory-workspace-0.18.0.vsix and its .sha256 from the v0.18.0 GitHub release.
 2. Compare the package SHA-256 with the accompanying checksum.
 3. In Extensions, open the … menu, select Install from VSIX… and choose the downloaded file. Reload if prompted.
 4. Open a trusted local project. The service and configured startup agents prepare in the background; open Contextory whenever you want to inspect work. The initial project has no requests.
 
-[Download version 0.17.0](https://github.com/igormicadei/Contextory/releases/tag/v0.17.0)
+[Download version 0.18.0](https://github.com/igormicadei/Contextory/releases/tag/v0.18.0)
 
 Verify and install the release package
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.17.0.vsix).Hash.ToLowerInvariant()
-Get-Content .\contextory-workspace-0.17.0.sha256
-code --install-extension .\contextory-workspace-0.17.0.vsix
+(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.18.0.vsix).Hash.ToLowerInvariant()
+Get-Content .\contextory-workspace-0.18.0.sha256
+code --install-extension .\contextory-workspace-0.18.0.vsix
 ```
 
 End users do not need npm, Rust, a database server or an embedding model. Install and sign in to the native agent through its own interface. Restart the editor after installing Node if its PATH has not refreshed.
@@ -377,6 +377,20 @@ Contextory looks for the Codex or Claude Code CLI in the installed extension or 
 
 In Versions & Releases, Prepare release with agent fills an editable review prompt for the selected project. Send the prompt to ask for the proposed version, release notes and checks. Apply and publish are separate actions in the release plan.
 
+## Queue a request while an agent works
+
+Open Tools > Agents > Request queue in the selected trusted workspace, enter the new request and choose Queue request. Contextory saves the original text to the project ledger. A separate VS Code language-model call prepares a title, description and checks. When VS Code offers no model, Contextory uses an ephemeral read-only Codex conversation if available. The current chat receives its next prompt only when eligible for handoff. The queue accepts up to 30 pending entries per project.
+
+Expand an entry to review the original text and draft. If drafting fails or is interrupted, use Retry draft or Remove from queue. Ready entries are picked in submission order. The original text governs the work and the draft suggests how to document it.
+
+A managed conversation can pick up a request queued during that run once it is idle and blocking work and reviews have ended. A trusted Codex or Claude Code Stop hook can offer the next ready request to the session that finished its tracked request. For other clients or if the session has already stopped, ask the agent to inspect contextory_request_queue_get and use contextory_request_queue_take when ready. The UserPromptSubmit hook handles normal chat setup, and queue submissions go through the dedicated form.
+
+## Connect to Lattix when available
+
+With Lattix available in the same trusted VS Code extension host, Contextory uses its published MCP configuration. Link the exact project folder in Lattix. Ask the agent to use contextory_lattix_get for catalog metadata and dependency versions observed for that folder. Review version observations against project sources before making changes.
+
+Set contextory.lattixEnabled to false to disable the connection for a project. The tool reports availability and partial results when relevant. Contextory requests and code tools continue to work independently.
+
 ## Configure checks
 
 Example workspace recipe
@@ -479,6 +493,13 @@ Ask your agent to use contextory-plan for a substantial request. It traces the c
 - skills/contextory-plan/SKILL.md
 - skills/contextory-implement/SKILL.md
 - src/agents/instructions.ts
+- src/core/intake.ts
+- src/editor/intake.ts
+- src/webview/intake.ts
+- tests/integration/intake.test.ts
+- tests/ui/agent-runs.spec.ts
+- src/service/lattix.ts
+- tests/integration/lattix.test.ts
 
 
 ---
@@ -819,7 +840,7 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 
 > Implementing software or rewriting documentation does not authorize releasing the repository. Release publication and a live editor installation remain separate user actions.
 
-[Read the 0.17.0 release notes](release-v0-17-0.md)
+[Read the 0.18.0 release notes](release-v0-18-0.md)
 
 ## Configure version adapters
 
@@ -1355,9 +1376,25 @@ Build the local distributable
 npm run package:vsix
 ```
 
-Packaging refreshes the versioned VSIX and checksum but does not publish, change a version or install into a live editor. Changes to MCP transport/registration need headless/service/registration integration checks. Run real editor-host smoke checks for host changes and record authenticated native chat limitations accurately.
+Packaging stages its runtime separately and leaves one versioned qualification VSIX and checksum under .contextory-local/package/. Use Extensions > Install from VSIX to test that package. Development uses the runtime under dist/. Close the development host and headless tools before running npm run build:clean. Host smoke runs keep a JSON report and remove their temporary profiles on exit.
 
 [Review qualification evidence](validation.md)
+
+## Measure and clean generated storage
+
+Audit locally and across projects
+
+```powershell
+npm run storage:audit
+npm run storage:audit -- --record
+npm run storage:audit -- --projects C:/Projetos --full
+npm run release:retain
+npm run release:finish
+```
+
+Record the local baseline weekly. Free-space status warns below 80 GiB and becomes critical below 50 GiB. The baseline compares completed samples and flags growth of at least 10 GiB. Share the collection report with the agent performing the cleanup. Its ranked paths are sampled logical sizes. Check active jobs, linked worktrees and pinned evidence before authorized cleanup, then run the same audit again.
+
+Keep generated binaries, copied runtimes and validation payloads in Git-ignored locations. For an authorized release, upload the exact qualified VSIX and checksum to the matching GitHub Release and close development and validation processes in the release checkout. Run npm run release:finish on the release workstation. It verifies the published tag, downloadable assets and documentation, keeps the latest stable pair in artifacts/, retires byte-identical obsolete copies and the matching qualification copy, and cleans generated build output. Use npm run release:verify to check publication read-only or npm run release:retain to preview local retention separately.
 
 ## Maintain interface translations safely
 
@@ -1401,6 +1438,14 @@ Add the matching Portuguese message to src/i18n/pt-BR.json and preserve numbered
 - tests/host/smoke.cjs
 - .vscode/launch.json
 - scripts/prepare-debug.mjs
+- src/storage/disk-usage.mts
+- scripts/storage.mjs
+- scripts/build-paths.mjs
+- scripts/retain-release.mjs
+- scripts/host-smoke.ps1
+- skills/contextory-storage/SKILL.md
+- .gitignore
+- scripts/verify-release.mjs
 
 
 ---
@@ -1480,7 +1525,9 @@ Checks cover locale normalization/fallback, static message and manifest coverage
 
 # Release history and preserved documents
 
-## Contextory 0.17.0
+## Contextory 0.18.0
+
+Version 0.18.0 adds an independent request queue in Agents, an optional Lattix connection, and disk audits and verified cleanup for release builds.
 
 Version 0.17.0 adds a project-scoped Agents tab for Codex, Claude Code and IBM Bob, plus a release preparation prompt in Versions & Releases.
 
@@ -1492,7 +1539,9 @@ Version 0.14.0 gives the six workspace tools dedicated, responsive editor tabs a
 
 Version 0.13.0 adds actionable check-recipe validation and a user-invoked safe repair command, request/milestone Git synchronization with readiness-gated merges, audited criterion waivers and truthful cancellation reporting. Approval continuation retains exact-session safeguards and the Approvals UI fallback. Earlier release pages remain preserved below.
 
-[Install the 0.17.0 package](install.md)
+[Install the 0.18.0 package](install.md)
+
+[Read the 0.18.0 release notes](release-v0-18-0.md)
 
 [Read the 0.17.0 release notes](release-v0-17-0.md)
 
@@ -1526,7 +1575,7 @@ The original changelog, release notes, implementation plans, validation records 
 
 ## Read the advertised contract
 
-Contextory 0.17.0 defines 41 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible.
+Contextory 0.18.0 defines 45 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible.
 
 Every tool additionally accepts optional projectId and workspaceId. Omitted/current project scope stays on that server’s project. Source tools additionally accept optional codebaseId where their schema/advertised contract permits it. Lines/characters in product tool source references are zero-based; documentation citation lines are one-based.
 
@@ -2424,6 +2473,48 @@ z.object({
     })
 ```
 
+## Disk usage get
+
+Read free space and bounded logical file sizes in the selected project. Optional paths are relative to the workspace. The tool reports partial scans, skips linked directories and nested Git checkouts, and returns review instructions when storage needs attention.
+
+Input schema · src/contracts/tools.ts:679
+
+```typescript
+z.object({
+      paths: z.array(z.string().min(1).max(240)).min(1).max(12).optional(),
+    })
+```
+
+## Request queue status
+
+List up to 30 queued requests for the selected project with their drafting states and IDs. Ready entries can be taken during handoff.
+
+Input schema · src/contracts/tools.ts:686
+
+```typescript
+z.object({})
+```
+
+## Take the next ready request
+
+Use the ID of the first ready entry after work and reviews finish. This creates a tracked request from the original user text and independent draft. Retrying an already taken entry returns the same request.
+
+Input schema · src/contracts/tools.ts:690
+
+```typescript
+z.object({ id })
+```
+
+## Read optional Lattix context
+
+Read matching project metadata and up to 40 dependency observations for the exact Contextory folder via the trusted editor. Status describes a connected, unmatched, unsupported or unavailable integration. Partial results identify limited coverage.
+
+Input schema · src/contracts/tools.ts:694
+
+```typescript
+z.object({})
+```
+
 ## Modules, classes, methods and functions
 
 ### scripts/documentation/build.py:1 — <module>
@@ -2571,6 +2662,61 @@ Run mapping/validation/build/export/preview without publishing or approving sour
 - tests/core/i18n.test.ts
 - tests/integration/i18n.test.ts
 - tests/ui/i18n.spec.ts
+- src/core/intake.ts
+- src/editor/intake.ts
+- src/webview/intake.ts
+- tests/integration/intake.test.ts
+- tests/ui/agent-runs.spec.ts
+- src/service/lattix.ts
+- tests/integration/lattix.test.ts
+
+
+---
+
+# Release v0.18.0
+
+## Queue the next request while an agent works
+
+Open Tools > Agents > Request queue to submit another request during the current job. Contextory saves the original text and uses a separate model call to draft the title, description and checks. You can review the draft, retry when drafting fails or remove a pending item.
+
+A managed conversation or a trusted Codex or Claude Code Stop hook can offer the first ready request after the current work and its reviews finish. Agents can also check and take the next ready item through MCP.
+
+[Read the request queue guide](user-guide.md)
+
+## Read project context from Lattix
+
+When the Lattix extension is available in the same trusted VS Code host, contextory_lattix_get returns catalog metadata and dependency observations for the exact linked folder. The project setting contextory.lattixEnabled controls the optional connection.
+
+[Read the Lattix setup guide](user-guide.md)
+
+## Audit disk use and clean release output
+
+Use contextory_disk_usage_get to inspect generated output for a project, or the disk-audit CLI to rank a directory of projects. After publishing a Contextory release, npm run release:finish verifies the tag, downloads and documentation, keeps the latest stable VSIX and checksum locally, and cleans the build output.
+
+[Read the build and storage workflow](contributing.md)
+
+## Install and verify
+
+1. Download contextory-workspace-0.18.0.vsix and the matching .sha256 from the v0.18.0 GitHub release.
+2. Compare the package SHA-256 with the accompanying checksum.
+3. Choose Extensions > Install from VSIX, select the package, and reload the editor.
+
+[Download the 0.18.0 release](https://github.com/igormicadei/Contextory/releases/tag/v0.18.0)
+
+## Sources
+
+- src/webview/intake.ts
+- src/core/intake.ts
+- src/editor/intake.ts
+- src/hooks/launcher.ts
+- src/service/lattix.ts
+- src/storage/disk-usage.mts
+- scripts/verify-release.mjs
+- scripts/retain-release.mjs
+- tests/integration/intake.test.ts
+- tests/integration/lattix.test.ts
+- tests/integration/storage-maintenance.test.ts
+- tests/ui/agent-runs.spec.ts
 
 
 ---
