@@ -1,8 +1,12 @@
+import MarkdownIt from "markdown-it";
 import { ui, tx } from "../i18n";
 import type { Entity } from "../contracts/model";
 import type { VersionStatus } from "../releases/manager";
 import type { GitCommit } from "../releases/git";
+import type { ReleaseNotes } from "../releases/notes";
+import type { LocalReleaseFile } from "../releases/files";
 import { escape, button, badge } from "./html";
+import { releaseFilesView } from "./releases";
 
 interface Page<T> {
   items: T[];
@@ -17,19 +21,56 @@ export interface VersionDetail {
   release: Entity;
   commits: Page<GitCommit>;
   semantic: Page<{ id: string; revision: number; title: string }>;
+  notes?: ReleaseNotes;
 }
+const markdown = new MarkdownIt({ html: true });
+markdown.disable("image");
+// Parse documentation comments and anchors as HTML tokens, then emit only text.
+markdown.renderer.rules.html_block = (tokens, index) => {
+  const content = tokens[index].content.trim();
+  return /^(?:<!--[\s\S]*?-->|<a id="[\w.-]+"><\/a>)$/.test(content)
+    ? ""
+    : `<p>${escape(content)}</p>`;
+};
+markdown.renderer.rules.html_inline = (tokens, index) =>
+  escape(tokens[index].content);
+markdown.core.ruler.push("release_link_labels", (state) => {
+  for (const [index, inline] of state.tokens.entries()) {
+    if (
+      inline.type === "inline" &&
+      /^<a id="[\w.-]+"><\/a>$/.test(inline.content) &&
+      state.tokens[index - 1]?.type === "paragraph_open"
+    ) {
+      state.tokens[index - 1].hidden = true;
+      state.tokens[index + 1].hidden = true;
+      inline.children = [];
+    }
+    let inertLink = false;
+    for (const token of inline.children ?? []) {
+      if (token.type === "link_open") {
+        inertLink = !/^https?:\/\//i.test(String(token.attrGet("href") ?? ""));
+        if (inertLink) {
+          token.tag = "span";
+          token.attrs = null;
+        }
+      } else if (token.type === "link_close" && inertLink) {
+        token.tag = "span";
+        inertLink = false;
+      }
+    }
+  }
+});
 const commits = (items: GitCommit[]) =>
-  ui`<ol class="release-commits">${items.map((c) => ui`<li><code>${escape(c.hash)}</code> ${escape(c.subject)}</li>`).join("")}</ol>`;
-function detailView(detail: VersionDetail) {
-  return ui`<article class="record" id="version-details">
-    <h2 tabindex="-1">Version ${escape(detail.release.data.version)} commits</h2>
-    <p>${detail.commits.total} exact Git members</p>
-    ${commits(detail.commits.items)}
-    <h3>Ledger entries recorded in this interval</h3>
-    <p>These are recording-time associations; they do not prove shipped inclusion.</p>
-    <ul>${detail.semantic.items.map((e) => ui`<li>${escape(e.id)}@${e.revision}: ${escape(e.title)}</li>`).join("")}</ul>
-    ${detail.commits.nextOffset !== null || detail.semantic.nextOffset !== null ? button("versionMore", tx("Next version details page")) : ""}
-  </article>`;
+  `<ul class="release-commits">${items.map((c) => `<li><span>${escape(c.subject)}</span><code title="${escape(c.hash)}">${escape(c.hash.slice(0, 10))}</code></li>`).join("")}</ul>`;
+
+function detailView(detail?: VersionDetail) {
+  if (!detail) return "";
+  return ui`<section class="record release-changes">
+    <h3>Commits in this version</h3>
+    ${detail.commits.total ? commits(detail.commits.items) : ui`<p class="muted">No commits in this interval.</p>`}
+    ${detail.semantic.total ? ui`<details><summary>Ledger entries recorded in this interval</summary><p>These are recording-time associations; they do not prove shipped inclusion.</p><ul>${detail.semantic.items.map((e) => `<li>${escape(e.id)}@${e.revision}: ${escape(e.title)}</li>`).join("")}</ul></details>` : ""}
+    ${detail.commits.nextOffset !== null || detail.semantic.nextOffset !== null ? button("versionMore", tx("Load more changes")) : ""}
+  </section>`;
 }
 
 function planView(plan: Entity) {
@@ -54,47 +95,100 @@ function planView(plan: Entity) {
   </article>`;
 }
 
-export function versionsView(
-  page: VersionsPage | undefined,
-  detail: VersionDetail | undefined,
-  plan: Entity | undefined,
-  drafts: Record<string, string>,
-  offset: number,
-) {
-  const heading = ui`<div class="section-heading"><h1>Project versions</h1>${button("versionsRefresh", tx("Refresh"), "", "small")}</div>`;
+interface VersionsViewState {
+  page?: VersionsPage;
+  detail?: VersionDetail;
+  detailError: string;
+  plan?: Entity;
+  drafts: Record<string, string>;
+  offset: number;
+  selection?: string;
+  files?: LocalReleaseFile[];
+  menuPath: string;
+  windowsTerminal: boolean;
+}
+
+export function versionsView({
+  page,
+  detail,
+  detailError,
+  plan,
+  drafts,
+  offset,
+  selection,
+  files,
+  menuPath,
+  windowsTerminal,
+}: VersionsViewState) {
+  const heading = `<div class="section-heading"><h1>${escape(tx("Versions & Releases"))}</h1>${button("versionsRefresh", tx("Refresh"), "", "small")}</div>`;
   if (!page)
     return ui`<section class="versions-view">${heading}<p role="status">Loading versions...</p></section>`;
+  const selected = page.releases.items.find(
+    (release) => release.id === selection,
+  );
+  const release =
+    selected ??
+    (detail && {
+      id: detail.release.id,
+      version: String(detail.release.data.version),
+      tag: String(detail.release.data.tag),
+      state: detail.release.state,
+    });
+  const notes = detail?.notes;
   return ui`<section class="versions-view">${heading}
-    ${page.available ? ui`<p><strong>Current version ${escape(page.currentVersion)}</strong> &middot; ${escape(page.branch ?? "detached HEAD")} &middot; ${page.dirty ? tx("uncommitted work") : tx("clean worktree")}</p><p><code>${escape(page.head)}</code></p><p>${page.unreleasedCount} unreleased commits &middot; suggested ${escape(tx(page.recommendedBump))} bump (Conventional Commits heuristic).</p>` : `<p>${escape(page.reason)}</p>`}
+    ${page.available ? ui`<div class="tool-toolbar version-status"><strong>Current version ${escape(page.currentVersion)}</strong><span>${escape(page.branch ?? tx("detached HEAD"))} · ${page.dirty ? tx("uncommitted work") : tx("clean worktree")}</span><code title="${escape(page.head)}">${escape(page.head?.slice(0, 10))}</code></div>` : `<p>${escape(page.reason)}</p>`}
     ${page.gaps.map((g) => ui`<p class="notice">${escape(g)}</p>`).join("")}
-    <form id="release-form">
-      <label>Version bump<select name="releaseBump">${["auto", "patch", "minor", "major"].map((v) => ui`<option value="${v}" ${drafts.releaseBump === v ? "selected" : ""}>${tx(v)}</option>`).join("")}</select></label>
-      <label>Exact version (optional)<input name="releaseVersion" value="${escape(drafts.releaseVersion ?? "")}" placeholder="1.2.3"></label>
-      <button type="submit" ${!page.available || page.dirty ? "disabled" : ""}>Prepare release plan</button>
-    </form>
     <div class="version-layout">
-      <section class="version-history">
+      <nav class="version-history tool-rail" aria-label="Version history">
         <h2>Version history</h2>
+        ${button("versionSelect", ui`<strong>Unreleased</strong><small>${page.unreleasedCount ?? 0} commits</small>`, `data-id="" aria-current="${selection === ""}"`, "tool-list-item")}
         ${
           page.releases.items
             .map((r) => {
               const attrs = `data-id="${escape(r.id)}"`;
-              return ui`<article class="record version-entry">
-            <h3>${escape(r.version)} ${badge(r.state)}</h3>
-            <p>${escape(r.tag)} &middot; ${r.commitCount} commits &middot; ${r.semanticCount} ledger entries</p>
-            ${r.error ? ui`<p class="notice">${escape(r.error)}</p>` : ""}
-            ${button("versionSelect", tx("Inspect version"), `${attrs} aria-pressed="${detail?.release.id === r.id}"`)}
-            ${r.files.length ? button("versionPlan", tx("Review release plan"), attrs) : ""}
-          </article>`;
+              return button(
+                "versionSelect",
+                ui`<strong>${escape(r.tag)}</strong>${badge(r.state)}`,
+                `${attrs} aria-current="${selection === r.id}"`,
+                "tool-list-item",
+              );
             })
             .join("") || ui("<p>No version tags or release plans yet.</p>")
         }
         <div class="detail-actions">${offset ? button("versionsPrevious", tx("Previous page")) : ""}${page.releases.nextOffset !== null || page.unreleased.nextOffset !== null ? button("versionsNext", tx("Next page")) : ""}</div>
-      </section>
+      </nav>
       <div class="version-inspector">
-        ${detail ? detailView(detail) : ""}
         ${plan ? planView(plan) : ""}
-        <section><h2>Unreleased commits</h2>${commits(page.unreleased.items)}</section>
+        ${
+          selection
+            ? ui`<article id="version-details" class="version-detail" aria-busy="${!detail && !detailError}">
+          ${release ? ui`<header class="section-heading"><div><h2 tabindex="-1">${escape(release.tag)}</h2>${badge(release.state)}</div>${selected?.files.length ? button("versionPlan", tx("Review release plan"), `data-id="${escape(release.id)}"`) : ""}</header>` : ""}
+          ${selected?.error ? `<p class="notice">${escape(selected.error)}</p>` : ""}
+          ${detailError ? `<p class="notice" role="alert">${escape(detailError)}</p>` : !detail ? ui`<p role="status">Loading release changes…</p>` : ""}
+          <div class="release-content">
+          ${
+            release
+              ? releaseFilesView(
+                  files?.filter((file) => file.version === release.version),
+                  menuPath,
+                  windowsTerminal,
+                )
+              : ""
+          }
+          <div class="release-summary">
+            ${notes ? ui`<section class="record release-notes"><h3>Release notes</h3><div class="release-markdown">${markdown.render(notes.markdown)}</div><p class="muted">Source <code>${escape(notes.path)}</code>${notes.truncated ? ui` · Notes shortened` : ""}</p></section>` : ""}
+            ${detailView(detail)}
+          </div></div>
+        </article>`
+            : ui`<section id="version-details" class="record"><h2 tabindex="-1">Unreleased commits</h2><p class="muted">${page.unreleasedCount ?? 0} unreleased commits${page.recommendedBump ? ui` · suggested ${tx(page.recommendedBump)} bump (Conventional Commits heuristic)` : ""}</p>${page.unreleased.total ? commits(page.unreleased.items) : ui`<p>No unreleased changes.</p>`}</section>`
+        }
+        <section class="record version-prepare"><h3>Plan a release</h3>
+          <form id="release-form">
+            <label>Version bump<select name="releaseBump">${["auto", "patch", "minor", "major"].map((v) => ui`<option value="${v}" ${drafts.releaseBump === v ? "selected" : ""}>${tx(v)}</option>`).join("")}</select></label>
+            <label>Exact version (optional)<input name="releaseVersion" value="${escape(drafts.releaseVersion ?? "")}" placeholder="1.2.3"></label>
+            <button type="submit" ${!page.available || page.dirty ? "disabled" : ""}>Prepare release plan</button>
+          </form>
+        </section>
       </div>
     </div>
   </section>`;

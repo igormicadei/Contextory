@@ -23,7 +23,7 @@ Python **3.10+** is needed for Python source analysis and **3.11+** for on-deman
 | Coordinate projects          | Independent records and graphs per folder, with linked requests across explicitly selected projects.           |
 | Review application knowledge | File responsibilities, rules/features, test links and UI contracts with selective approval and audited history.                          |
 | Explain the project          | Source-backed bilingual documentation, stale-section review and bundled Carbon generation without extra plugins. |
-| Inspect versions             | Repository-wide Git history, release plans and local packages from Tools > Releases.                 |
+| Inspect versions             | Tagged release notes, Git changes, release plans and local packages from Tools > Versions & Releases. |
 | Use your preferred client    | Shared portable skills, native adapters, generic MCP and standalone CLI.                                       |
 
 Controls follow the VS Code display language in English or Brazilian Portuguese. Agents receive instructions to write new UI-facing entries in that language. Process/outcome conflicts wait for human review; compatible maintenance and implementation conflicts may be auto-approved with an audit record.

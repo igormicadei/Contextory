@@ -14,8 +14,7 @@ import type {
 } from "../contracts/model";
 import { escape, button, badge, sourceButton } from "./html";
 import { isEditorTool, toolLabels } from "./tools";
-import { releasesView } from "./releases";
-import { helpView } from "./help";
+import { helpReferenceResults, helpView } from "./help";
 import type { HelpDirectory, HelpGuide } from "../help/content";
 import type { LocalReleaseFile } from "../releases/files";
 import { relationshipView } from "./relationships";
@@ -178,6 +177,10 @@ let versionsPage: VersionsPage | undefined;
 let releaseFiles: LocalReleaseFile[] | undefined;
 let releaseFilesRequest = 0;
 let releaseMenuPath = "";
+let windowsTerminal = false;
+let selectedVersion: string | undefined;
+let versionDetailError = "";
+let focusVersionHeading = false;
 let versionDetail: VersionDetail | undefined;
 let releasePlan: Entity | undefined;
 let releaseActionPending = false;
@@ -200,6 +203,7 @@ const drafts: Record<string, string> = {};
 function resetProject() {
   releaseFiles = undefined;
   releaseMenuPath = "";
+  windowsTerminal = false;
   releaseFilesRequest++;
   dashboard = undefined;
   entitiesById.clear();
@@ -241,6 +245,9 @@ function resetProject() {
   catalogReviews.clear();
   versionsPage = undefined;
   versionDetail = undefined;
+  selectedVersion = undefined;
+  versionDetailError = "";
+  focusVersionHeading = false;
   releasePlan = undefined;
   releaseActionPending = false;
   versionsOffset = 0;
@@ -668,15 +675,98 @@ function attentionStrip() {
 function map() {
   return flowView(graph, nodeId, drafts);
 }
+function workspaceContent() {
+  if (projectPending)
+    return empty(
+      tx("Switching project"),
+      tx("Loading this project's records..."),
+    );
+  if (!dashboard && screen !== "map" && screen !== "relationships")
+    return empty(
+      serviceConnection.state === "reconnecting"
+        ? tx("Restoring your workspace")
+        : tx("Your workspace, connected"),
+      tx(
+        "Contextory keeps trying automatically while the service starts. Your project records stay in place.",
+      ),
+      button("refresh", tx("Retry now"), "", "primary"),
+    );
+  switch (screen) {
+    case "documentation":
+      return documentationView(
+        documentationPage,
+        drafts,
+        documentationOffset,
+        documentationError,
+        documentationLoading,
+        documentationJob,
+      );
+    case "versions":
+      return versionsView({
+        page: versionsPage,
+        detail: versionDetail,
+        detailError: versionDetailError,
+        plan: releasePlan,
+        drafts,
+        offset: versionsOffset,
+        selection: selectedVersion,
+        files: releaseFiles,
+        menuPath: releaseMenuPath,
+        windowsTerminal,
+      });
+    case "catalog":
+      return catalogView(
+        catalogPage,
+        drafts,
+        catalogOffset,
+        window.matchMedia("(min-width: 850px)").matches,
+      );
+    case "approvals":
+      return approvalsView(
+        approvalsPage,
+        drafts,
+        approvalsOffset,
+        catalogStatuses,
+        dashboard?.approvalPolicy,
+      );
+    case "architecture":
+      return architectureView(
+        architecture,
+        codeContext,
+        drafts.codeQuery ?? "",
+        architectureState,
+        dashboard?.references ?? [],
+        architectureCodebase,
+      );
+    case "relationships":
+      return relationshipView(relationships);
+    case "requests":
+      return requestTree();
+    case "history":
+      return historyView();
+    case "map":
+      return map();
+    default:
+      return overview();
+  }
+}
 function render() {
+  app.classList.toggle("editor-tool", Boolean(editorTool));
   if (editorTool === "help") {
+    const guideScroll =
+      app.querySelector<HTMLElement>(".help-guides")?.scrollTop;
     app.innerHTML = helpView(
       helpDirectory,
       helpGuide,
       helpSelection,
       helpReference,
       helpError,
+      drafts.helpSearch ?? "",
     );
+    const guideList = app.querySelector<HTMLElement>(".help-guides");
+    if (guideList && guideScroll !== undefined)
+      guideList.scrollTop = guideScroll;
+    updateHelpReferenceNavigation();
     return;
   }
   saveMapViewports();
@@ -700,6 +790,7 @@ function render() {
   const focusId = focused?.id;
   const focusAction = focused?.getAttribute("data-action");
   const focusNode = focused?.getAttribute("data-id");
+  const focusFileAction = focused?.getAttribute("data-file-action");
   const focusName = focused?.getAttribute("name");
   const selection =
     focused && "selectionStart" in focused ? focused.selectionStart : undefined;
@@ -715,8 +806,7 @@ function render() {
   const workspacePath =
     document.body.dataset.workspacePath || dashboard?.root || workspaceName;
   app.classList.toggle("workspace-console", surface === "sidebar");
-  app.classList.toggle("editor-tool", Boolean(editorTool));
-  app.innerHTML = ui`<header class="app-header"><div class="brand"><span class="brand-mark" aria-hidden="true">${contextoryIcon}</span><div class="brand-copy"><strong>Contextory</strong><span class="workspace-name" aria-label="Workspace" title="${escape(workspacePath)}">${escape(workspaceName)}</span></div></div>${button("refresh", "&#8635;", ui('aria-label="Refresh workspace" title="Refresh workspace"'), "icon-button")}</header>${projectSelector()}${surface === "sidebar" ? workspaceNavigation() + attentionStrip() : ""}${notice ? ui`<div class="notice" role="status"><span>${escape(notice)}</span>${button("dismiss", "?", ui('aria-label="Dismiss notification"'), "icon-button")}</div>` : ""}${busy ? ui('<div class="loading-line" role="progressbar" aria-label="Contextory is working"></div>') : ""}<main>${projectPending ? empty(tx("Switching project"), tx("Loading this project's records...")) : !dashboard && screen !== "map" && screen !== "relationships" ? empty(serviceConnection.state === "reconnecting" ? tx("Restoring your workspace") : tx("Your workspace, connected"), tx("Contextory keeps trying automatically while the service starts. Your project records stay in place."), button("refresh", tx("Retry now"), "", "primary")) : screen === "documentation" ? documentationView(documentationPage, drafts, documentationOffset, documentationError, documentationLoading, documentationJob) : screen === "versions" ? versionsView(versionsPage, versionDetail, releasePlan, drafts, versionsOffset) : screen === "releases" ? releasesView(releaseFiles, releaseMenuPath) : screen === "catalog" ? catalogView(catalogPage, drafts, catalogOffset, window.matchMedia("(min-width: 850px)").matches) : screen === "approvals" ? approvalsView(approvalsPage, drafts, approvalsOffset, catalogStatuses, dashboard?.approvalPolicy) : screen === "architecture" ? architectureView(architecture, codeContext, drafts.codeQuery ?? "", architectureState, dashboard?.references ?? [], architectureCodebase) : screen === "relationships" ? relationshipView(relationships) : screen === "requests" ? requestTree() : screen === "history" ? historyView() : screen === "map" ? map() : overview()}</main><footer>${surface === "sidebar" ? connections() : ""}<div class="workspace-status"><span class="status-dot ${serviceConnection.state === "connected" ? "online" : ""}"></span><span class="service-state" title="${escape(serviceConnection.checkedAt ? ui`Last connection check: ${new Date(serviceConnection.checkedAt).toLocaleString(language())}` : serviceConnection.text)}">${serviceConnection.state === "connected" ? tx("Service connected") : serviceConnection.state === "reconnecting" ? tx("Reconnecting?") : tx("Connecting?")}</span>${surface === "sidebar" ? rebuildHooksButton() + autoConnectSwitch() : ""}</div></footer>`;
+  app.innerHTML = ui`<header class="app-header"><div class="brand"><span class="brand-mark" aria-hidden="true">${contextoryIcon}</span><div class="brand-copy"><strong>Contextory</strong><span class="workspace-name" aria-label="Workspace" title="${escape(workspacePath)}">${escape(workspaceName)}</span></div></div>${button("refresh", "&#8635;", ui('aria-label="Refresh workspace" title="Refresh workspace"'), "icon-button")}</header>${projectSelector()}${surface === "sidebar" ? workspaceNavigation() + attentionStrip() : ""}${notice ? ui`<div class="notice" role="status"><span>${escape(notice)}</span>${button("dismiss", "?", ui('aria-label="Dismiss notification"'), "icon-button")}</div>` : ""}${busy ? ui('<div class="loading-line" role="progressbar" aria-label="Contextory is working"></div>') : ""}<main>${workspaceContent()}</main><footer>${surface === "sidebar" ? connections() : ""}<div class="workspace-status"><span class="status-dot ${serviceConnection.state === "connected" ? "online" : ""}"></span><span class="service-state" title="${escape(serviceConnection.checkedAt ? ui`Last connection check: ${new Date(serviceConnection.checkedAt).toLocaleString(language())}` : serviceConnection.text)}">${serviceConnection.state === "connected" ? tx("Service connected") : serviceConnection.state === "reconnecting" ? tx("Reconnecting?") : tx("Connecting?")}</span>${surface === "sidebar" ? rebuildHooksButton() + autoConnectSwitch() : ""}</div></footer>`;
   document.querySelector<HTMLElement>("main")!.dataset.screen = screen;
   for (const scroll of scrollAreas) {
     const replacement = document.querySelector<HTMLElement>(
@@ -748,11 +838,11 @@ function render() {
   if (content) content.scrollTop = contentScroll;
   if (!focusId && (focusAction || focusName)) {
     const selector = focusAction
-      ? `[data-action="${CSS.escape(focusAction)}"]${focusNode ? `[data-id="${CSS.escape(focusNode)}"]` : ""}`
+      ? `[data-action="${CSS.escape(focusAction)}"]${focusNode !== null && focusNode !== undefined ? `[data-id="${CSS.escape(focusNode)}"]` : ""}${focusFileAction ? `[data-file-action="${CSS.escape(focusFileAction)}"]` : ""}`
       : `[name="${CSS.escape(focusName!)}"]`;
     app.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
   }
-  restoreMapViewports();
+  restoreMapViewports(editorTool === "architecture" || editorTool === "map");
   renderedView = viewKey;
 }
 const send = (message: Record<string, unknown>) =>
@@ -772,6 +862,13 @@ function loadHelp(id = helpSelection, section = "") {
     includeDirectory: !helpDirectory,
   });
   render();
+}
+function updateHelpReferenceNavigation() {
+  const nav = app.querySelector<HTMLElement>(".help-reference-nav");
+  if (!nav) return;
+  for (const link of nav.querySelectorAll<HTMLAnchorElement>("a"))
+    link.hidden = !document.getElementById(link.hash.slice(1));
+  nav.hidden = !nav.querySelector("a:not([hidden])");
 }
 function chooseProject(projectId: string, recordId?: string) {
   send({ type: "selectProject", targetProjectId: projectId, recordId });
@@ -800,6 +897,32 @@ function loadVersionDetail(id: string) {
     requestId: versionDetailRequestId,
     arguments: { releaseId: id, offset: versionDetailOffset, limit: 20 },
   });
+}
+function selectVersion(id: string, focusHeading = false) {
+  selectedVersion = id;
+  versionDetail = undefined;
+  versionDetailRequestId = "";
+  versionDetailError = "";
+  versionDetailOffset = 0;
+  releaseMenuPath = "";
+  focusVersionHeading = focusHeading;
+  if (id) loadVersionDetail(id);
+}
+function toggleReleaseMenu(
+  path: string,
+  open = releaseMenuPath !== path,
+  first = true,
+) {
+  releaseMenuPath = open ? path : "";
+  render();
+  const row = app.querySelector<HTMLElement>(
+    `[data-release-path="${CSS.escape(path)}"]`,
+  );
+  const items = row?.querySelectorAll<HTMLElement>('[role="menuitem"]');
+  (open && items?.length
+    ? items[first ? 0 : items.length - 1]
+    : row?.querySelector<HTMLElement>(".release-menu-trigger")
+  )?.focus();
 }
 function loadDocumentation() {
   documentationLoading = true;
@@ -990,20 +1113,27 @@ function action(element: Element) {
         ?.focus();
       break;
     case "helpGuide":
-      if (data.id) loadHelp(data.id, data.section);
+      if (data.id) {
+        helpReference = false;
+        loadHelp(data.id, data.section);
+      }
       break;
     case "helpReload":
       loadHelp();
       break;
     case "refresh":
-      if (screen === "releases") loadReleaseFiles();
-      else send({ type: "refresh" });
+      send({ type: "refresh" });
       break;
-    case "openReleaseFile":
-    case "revealReleaseFile":
-      send({ type: data.action, path: data.id });
-      releaseMenuPath = "";
-      render();
+    case "releaseMenu":
+      if (data.id) toggleReleaseMenu(data.id);
+      break;
+    case "releaseFile":
+      send({
+        type: "releaseFileAction",
+        action: data.fileAction,
+        path: data.id,
+      });
+      if (releaseMenuPath) toggleReleaseMenu(releaseMenuPath, false);
       break;
     case "restartAgents":
     case "reconnectMovedCodexChat":
@@ -1076,23 +1206,34 @@ function action(element: Element) {
       send({ type: "openTool", tool: data.tool });
       break;
     case "versionsRefresh":
+      if (selectedVersion) selectVersion(selectedVersion);
+      loadReleaseFiles();
       loadVersions();
       break;
     case "versionsNext":
       versionsOffset += 20;
+      selectedVersion = undefined;
       loadVersions();
       break;
     case "versionsPrevious":
       versionsOffset = Math.max(0, versionsOffset - 20);
+      selectedVersion = undefined;
       loadVersions();
       break;
     case "versionSelect":
-      versionDetailOffset = 0;
-      loadVersionDetail(data.id!);
+      selectVersion(data.id ?? "", true);
+      render();
+      if (!selectedVersion)
+        app.querySelector<HTMLElement>("#version-details h2")?.focus();
       break;
     case "versionMore":
-      versionDetailOffset += 20;
-      if (versionDetail) loadVersionDetail(versionDetail.release.id);
+      if (versionDetail) {
+        versionDetailOffset =
+          versionDetail.commits.nextOffset ??
+          versionDetail.semantic.nextOffset ??
+          versionDetailOffset;
+        loadVersionDetail(versionDetail.release.id);
+      }
       break;
     case "versionPlan":
       versionPlanRequestId = `version-plan:${++versionsSequence}`;
@@ -1472,7 +1613,10 @@ bindMapInteraction(app);
 app.addEventListener("click", (event) => {
   const element = (event.target as Element).closest("[data-action]");
   if (element) action(element);
-  else if (releaseMenuPath) {
+  if (
+    releaseMenuPath &&
+    !(event.target as Element).closest("[data-release-path]")
+  ) {
     releaseMenuPath = "";
     render();
   }
@@ -1509,17 +1653,17 @@ app.addEventListener("keydown", (event) => {
 app.addEventListener("input", (event) => {
   const input = event.target as HTMLInputElement;
   if (input.name) drafts[input.name] = input.value;
+  if (input.name === "helpSearch" && helpDirectory) {
+    app.querySelector("#help-reference-results")!.innerHTML =
+      helpReferenceResults(helpDirectory, input.value);
+    updateHelpReferenceNavigation();
+  }
   if (input.name === "query") {
     hits = [];
     render();
   }
 });
 app.addEventListener("change", (event) => {
-  const target = event.target as HTMLInputElement;
-  if (target.name === "helpGuide") {
-    loadHelp(target.value);
-    return;
-  }
   const input = event.target as HTMLInputElement;
   if (input.name === "detailSection") {
     detailTab = input.value;
@@ -1645,7 +1789,11 @@ window.addEventListener("message", (event) => {
       const heading = helpSection
         ? document.getElementById(`help-${helpSection}`)?.querySelector("h3")
         : app.querySelector(".help-guide > h2");
-      (heading as HTMLElement | null)?.focus();
+      if (helpSection) (heading as HTMLElement | null)?.focus();
+      else
+        app
+          .querySelector<HTMLElement>('.help-guides [aria-current="page"]')
+          ?.focus({ preventScroll: true });
     } else if (message.type === "helpError") {
       helpError = message.text;
       render();
@@ -1720,17 +1868,13 @@ window.addEventListener("message", (event) => {
     };
     if (surface === "sidebar") loadWorkspaceRequests();
     if (
-      screen === "releases" &&
-      (!releaseFiles ||
-        previousVersions !== JSON.stringify(dashboard?.versioning))
-    )
-      loadReleaseFiles();
-    if (
       screen === "versions" &&
       (!versionsRequestId ||
         previousVersions !== JSON.stringify(dashboard?.versioning))
-    )
+    ) {
+      loadReleaseFiles();
       loadVersions();
+    }
   }
   if (
     message.type === "toolResult" &&
@@ -1832,18 +1976,63 @@ window.addEventListener("message", (event) => {
       }
     }
   }
-  if (message.type === "toolResult" && message.requestId === versionsRequestId)
+  if (
+    message.type === "toolResult" &&
+    message.requestId === versionsRequestId
+  ) {
     versionsPage = message.result;
+    if (selectedVersion === undefined) {
+      const items = versionsPage?.releases.items ?? [];
+      selectVersion(
+        (items.find(({ tag }) => tag === versionsPage?.latestTag) ?? items[0])
+          ?.id ?? "",
+      );
+    } else if (
+      selectedVersion &&
+      versionDetail &&
+      versionsPage?.releases.items.some(
+        (release) =>
+          release.id === selectedVersion &&
+          release.revision !== versionDetail?.release.revision,
+      )
+    )
+      selectVersion(selectedVersion);
+  }
   if (
     message.type === "releaseFiles" &&
     message.requestId === releaseFilesRequest
-  )
+  ) {
     releaseFiles = message.files;
+    windowsTerminal = message.windowsTerminal === true;
+  }
   if (
     message.type === "toolResult" &&
     message.requestId === versionDetailRequestId
+  ) {
+    const next: VersionDetail = message.result;
+    if (!versionDetailOffset || !versionDetail) versionDetail = next;
+    else if (versionDetail.release.revision !== next.release.revision)
+      selectVersion(next.release.id);
+    else
+      versionDetail = {
+        ...next,
+        notes: versionDetail.notes,
+        commits: {
+          ...next.commits,
+          items: [...versionDetail.commits.items, ...next.commits.items],
+        },
+        semantic: {
+          ...next.semantic,
+          items: [...versionDetail.semantic.items, ...next.semantic.items],
+        },
+      };
+    versionDetailError = "";
+  }
+  if (
+    message.type === "toolError" &&
+    message.requestId === versionDetailRequestId
   )
-    versionDetail = message.result;
+    versionDetailError = message.text;
   if (
     message.type === "toolResult" &&
     message.requestId === versionPlanRequestId
@@ -1984,13 +2173,14 @@ window.addEventListener("message", (event) => {
   render();
   if (screen === "versions" && message.type === "toolResult") {
     const target =
-      message.requestId === versionDetailRequestId
+      message.requestId === versionDetailRequestId && focusVersionHeading
         ? "#version-details h2"
         : message.requestId === versionPlanRequestId ||
             String(message.requestId).startsWith("release-action:")
           ? "#release-plan h2"
           : "";
     if (target) {
+      if (target === "#version-details h2") focusVersionHeading = false;
       const heading = app.querySelector<HTMLElement>(target);
       heading?.focus({ preventScroll: true });
       heading?.scrollIntoView({ block: "start" });
@@ -1999,24 +2189,43 @@ window.addEventListener("message", (event) => {
 });
 app.addEventListener("contextmenu", (event) => {
   const file = (event.target as Element).closest<HTMLElement>(
-    "[data-action=openReleaseFile]",
+    "[data-release-path]",
   );
-  if (!file?.dataset.id) return;
+  if (!file?.dataset.releasePath) return;
   event.preventDefault();
-  releaseMenuPath = file.dataset.id;
-  render();
-  app.querySelector<HTMLElement>(".release-file-menu button")?.focus();
+  toggleReleaseMenu(file.dataset.releasePath, true);
 });
 app.addEventListener("keydown", (event) => {
-  if (event.key !== "Escape" || !releaseMenuPath) return;
-  const path = releaseMenuPath;
-  releaseMenuPath = "";
-  render();
-  app
-    .querySelector<HTMLElement>(
-      `[data-action=openReleaseFile][data-id="${CSS.escape(path)}"]`,
-    )
-    ?.focus();
+  const target = event.target as HTMLElement;
+  const menu = target.closest(".release-file-menu");
+  if (!menu) {
+    if (
+      target.dataset.action === "releaseMenu" &&
+      target.dataset.id &&
+      ["ArrowDown", "ArrowUp"].includes(event.key)
+    ) {
+      event.preventDefault();
+      toggleReleaseMenu(target.dataset.id, true, event.key === "ArrowDown");
+    }
+    return;
+  }
+  if (event.key === "Escape" || event.key === "Tab") {
+    if (event.key === "Escape") event.preventDefault();
+    toggleReleaseMenu(releaseMenuPath, false);
+    return;
+  }
+  if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+  event.preventDefault();
+  const items = [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+  const index = items.indexOf(target);
+  const next =
+    event.key === "Home"
+      ? 0
+      : event.key === "End"
+        ? items.length - 1
+        : (index + (event.key === "ArrowDown" ? 1 : -1) + items.length) %
+          items.length;
+  items[next]?.focus();
 });
 app.addEventListener(
   "toggle",

@@ -4,6 +4,7 @@ import { ContextoryError, type Actor, type Entity } from "../contracts/model";
 import type { Input } from "../contracts/tools";
 import { Ledger, digest } from "../storage/ledger";
 import { ReleaseGit, type GitCommit, redactGit } from "./git";
+import { releaseNotes } from "./notes";
 import { withRepositoryGitLock } from "../git/lock";
 import {
   releaseConfig,
@@ -393,6 +394,19 @@ export class ReleaseManager {
           },
           commits: page(d.commits, p.offset, p.limit),
           semantic: page(d.semantic, p.offset, p.limit),
+          notes:
+            d.tagObject && p.offset === 0
+              ? await releaseNotes(
+                  this.git,
+                  {
+                    version: d.version,
+                    tag: d.tag,
+                    commit: d.releaseCommit ?? d.head,
+                  },
+                  (await releaseConfig(this.ledger.root).catch(() => undefined))
+                    ?.changelogPath ?? "CHANGELOG.md",
+                )
+              : undefined,
           provenance:
             "Commits are Git membership; semantic entries were recorded in the ledger interval and are not proof of shipped inclusion.",
         };
