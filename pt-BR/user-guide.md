@@ -6,6 +6,8 @@ Abra até 16 pastas locais confiáveis e não aninhadas. O seletor Project delim
 
 Para mover um projeto existente, abra-o uma vez no caminho original depois de atualizar o Contextory. Feche o workspace, mova a pasta inteira, incluindo .contextory-local/editor-project, e reabra no mesmo perfil do VS Code. O projeto mantém seu histórico e seu conhecimento, e os hooks gerenciados passam a usar a localização atual. Use Contextory: Rebuild Agent Hooks para reparar a configuração do provedor. O cliente nativo pode pedir uma nova revisão de confiança para o caminho atualizado.
 
+Quando o Contextory confirma a mudança de pasta, ele pode aplicar ao novo caminho a confiança que o usuário já concedeu à pasta anterior no Codex antes de reiniciar o host. O Codex mantém a configuração de confiança já definida no destino e revisa cada hook separadamente. Para recuperar uma conversa existente, deixe a resposta em andamento terminar e escolha Tools > Reconnect moved Codex chat. Selecione a conversa salva do caminho anterior, reinicie o host quando solicitado e reabra a mesma conversa pelo histórico do Codex.
+
 1. Em New request, selecione todos os projetos afetados. Cada projeto selecionado recebe seu próprio pedido local vinculado.
 2. Inspecione Across projects para conferir os ramos. Cada ramo precisa de marcos, especificações, lease, verificações e resultado concluído próprios.
 3. Se a criação for parcial, use Retry missing branches no responsável original. Preserve o ID da operação e os dados originais na automação do agente. Ramos ausentes ou offline mantêm o grupo incompleto.
@@ -80,6 +82,12 @@ Os controles usam português brasileiro; as definições de exemplo preservam ex
 
 O idioma do projeto só é definido pela configuração autenticada do editor e persiste no armazenamento do serviço daquele projeto. Projetos independentes/headless usam inglês por padrão; ao usar o registro gerenciado pelo editor, preservam o último idioma configurado. Hooks nativos repetem a orientação de idioma no início da sessão e antes das ferramentas, inclusive em respostas de aprovação pendente. Essa é uma instrução ao agente nativo, não um detector de idioma nem tradução automática de sua saída.
 
+## Abra a ajuda do Contextory e use as skills de planejamento e implementação
+
+Abra Tools > Help para ler os guias incluídos no Contextory sem conectar um projeto. Escolha Skills, agentes e comandos para consultar as skills portáteis registradas, os clientes compatíveis, os nomes das ferramentas MCP, os comandos do VS Code e a referência da CLI.
+
+Peça ao agente para usar contextory-plan em um pedido que exige investigação. A skill examina o código atual, reproduz regressões, compara abordagens e planeja a refatoração do trecho afetado com verificações baseadas no comportamento. Peça ao agente de implementação para usar contextory-implement com o mesmo plano rastreado. Ele registra a implementação e executa as verificações de aceitação e regressão. A mesma sessão nativa pode assumir os dois papéis.
+
 ## Fontes
 
 - src/webview/main.ts
@@ -112,4 +120,11 @@ O idioma do projeto só é definido pela configuração autenticada do editor e 
 - package.json
 - tests/core/recipe-validation.test.ts
 - tests/ui/sidebar.spec.ts
+- src/providers/codex-relocation.ts
+- scripts/codex-resume-smoke.ts
+- src/help/content.ts
+- src/webview/help.ts
+- skills/contextory-plan/SKILL.md
+- skills/contextory-implement/SKILL.md
+- src/agents/instructions.ts
 

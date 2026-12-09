@@ -5,7 +5,8 @@
 1. Open Contextory and select the owning Project. Work shows the current specification, recorded criterion evidence, running checks, blockers and latest meaningful work. An empty project offers a new request.
 2. Choose Requests and + New request. Enter Title and What should change?, select affected projects when needed, then Create request. Open one request to inspect its plan; expand its brief and actions only when needed.
 3. Expand a milestone, select its spec and open Specification details for the plan, issues, decisions, evidence, outcome, usage or history. The evidence counts describe recorded verification; they do not estimate time remaining.
-4. Use Tools to open Documentation, Knowledge, Versions, History, Code map and Architecture in their own editor tabs. Selecting a tool again reveals its existing tab. Use editor groups to arrange the tabs.
+4. Use Tools to open Documentation, Knowledge, Versions, Releases, History, Code map and Architecture in their own editor tabs. Selecting a tool again reveals its existing tab. Use editor groups to arrange the tabs.
+5. Open Tools > Releases to find packages and checksums for the current project in artifacts or dist. Click a file to open it or use its context menu to show the file in its containing folder.
 
 ![Request list beside the selected specification.](../assets/panel-requests.png)
 
@@ -85,4 +86,7 @@ Resizing or docking preserves selection, drafts, expanded details and scroll wit
 - tests/integration/approval-conversations.test.ts
 - tests/integration/approval-policy.test.ts
 - tests/integration/registration.test.ts
+- src/webview/releases.ts
+- src/releases/files.ts
+- tests/ui/tools.spec.ts
 

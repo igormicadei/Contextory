@@ -1,12 +1,16 @@
 # Release history and preserved documents
 
-## Contextory 0.14.0
+## Contextory 0.15.0
+
+Version 0.15.0 carries existing Codex folder trust across verified workspace moves, reconnects a selected saved chat at the new path, and adds a Releases tab for local packages and checksums.
 
 Version 0.14.0 gives the six workspace tools dedicated, responsive editor tabs and retains an existing project’s storage when its folder moves within the same editor profile. Native hook setup and repair remove stale managed entries.
 
 Version 0.13.0 adds actionable check-recipe validation and a user-invoked safe repair command, request/milestone Git synchronization with readiness-gated merges, audited criterion waivers and truthful cancellation reporting. Approval continuation retains exact-session safeguards and the Approvals UI fallback. Earlier release pages remain preserved below.
 
-[Install the 0.14.0 package](install.md)
+[Install the 0.15.0 package](install.md)
+
+[Read the 0.15.0 release notes](release-v0-15-0.md)
 
 [Read the 0.14.0 release notes](release-v0-14-0.md)
 

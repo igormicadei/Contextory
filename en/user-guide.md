@@ -6,6 +6,8 @@ Open up to 16 trusted local, non-nested folders. The Project selector scopes Req
 
 To move an existing project, open it once at its original path after updating Contextory. Close the workspace, move the entire folder including .contextory-local/editor-project, and reopen it in the same VS Code profile. The project keeps its history and knowledge, and managed hooks use the current location. Use Contextory: Rebuild Agent Hooks to repair a provider's hook configuration. The native client may ask you to review trust for the new path.
 
+After a verified move, Contextory can carry the user's existing Codex folder trust to the new path before restarting the Extension Host. Codex retains any explicit trust already set for the destination and reviews individual hooks separately. To recover an existing chat, let its active turn finish and choose Tools > Reconnect moved Codex chat. Select the saved chat from the old path, restart the Extension Host when prompted, and reopen the same chat from Codex history.
+
 1. In New request, select every affected project. Each selected project receives its own linked local request.
 2. Inspect Across projects for branch status. Each branch needs its own milestones, specs, lease, checks and completed outcome.
 3. If creation partially succeeds, use Retry missing branches on the original owner. Retain the original operation ID and inputs in agent automation. Missing or offline branches keep the group incomplete.
@@ -80,6 +82,12 @@ Built-in controls follow Brazilian Portuguese; stored sample definitions remain 
 
 The project's language is set only through authenticated editor configuration and persists in that project's service storage. Standalone/headless projects default to English; attaching to an editor-managed ledger retains its last configured language. Native hooks repeat the content-language instruction after session starts and before tools, including pending-review responses. This is an instruction to the native agent, not a language detector or automatic translation of its output.
 
+## Open Contextory Help and use the planning and implementation skills
+
+Open Tools > Help to read the bundled Contextory guides without a project connection. Choose Skills, agents and commands to look up registered portable skills, client support, MCP tool names, VS Code commands and the standalone CLI reference.
+
+Ask your agent to use contextory-plan for a substantial request. It traces the current source, reproduces regressions, compares approaches and plans scoped refactoring with behavior-based checks. Ask the implementation agent to use contextory-implement with the same tracked plan. It records the implementation and executes the acceptance and regression checks. The same native session can take both roles.
+
 ## Sources
 
 - src/webview/main.ts
@@ -112,4 +120,11 @@ The project's language is set only through authenticated editor configuration an
 - package.json
 - tests/core/recipe-validation.test.ts
 - tests/ui/sidebar.spec.ts
+- src/providers/codex-relocation.ts
+- scripts/codex-resume-smoke.ts
+- src/help/content.ts
+- src/webview/help.ts
+- skills/contextory-plan/SKILL.md
+- skills/contextory-implement/SKILL.md
+- src/agents/instructions.ts
 

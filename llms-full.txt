@@ -1,8 +1,8 @@
 # Contextory (pt-BR)
 
-Version: 0.14.0
-Source revision: c8bac8e10600b426fcf816662077f41210feb163
-Source fingerprint: 4ca0012cd2b8c62d784c4f12658656fb459a60a6745dd48bccc9afe15ef4e1e4
+Version: 0.15.0
+Source revision: 2c0491e314d7be9b5390b019ad4f62a3ab3a95f0
+Source fingerprint: f050a3d4b8b1c523d027f01bf00d1cfde81d6166f76927ea07b1cf1577deccf9
 
 # Contextory
 
@@ -10,7 +10,7 @@ Source fingerprint: 4ca0012cd2b8c62d784c4f12658656fb459a60a6745dd48bccc9afe15ef4
 
 O Contextory conecta pedidos, especificações, código, decisões e evidências de verificação em um registro local do projeto. Trabalhe no chat nativo do Codex, Claude Code ou IBM Bob e use o Contextory para recuperar o que foi pedido, o que mudou e por quê.
 
-Este guia descreve o Contextory 0.14.0. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.
+Este guia descreve o Contextory 0.15.0. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.
 
 [Instalar o Contextory](install.md)
 
@@ -82,19 +82,19 @@ python --version
 
 ## Instale o VSIX
 
-1. Baixe contextory-workspace-0.14.0.vsix e seu .sha256 na release v0.14.0 do GitHub.
+1. Baixe contextory-workspace-0.15.0.vsix e seu .sha256 na release v0.15.0 do GitHub.
 2. Compare o SHA-256 do pacote com o checksum que o acompanha.
 3. Em Extensions, abra o menu …, selecione Install from VSIX… e escolha o arquivo baixado. Recarregue se solicitado.
 4. Abra um projeto local confiável. O serviço e os agentes configurados iniciam em segundo plano; abra o Contextory quando quiser inspecionar o trabalho. O projeto inicial não contém pedidos.
 
-[Baixar a versão 0.14.0](https://github.com/igormicadei/Contextory/releases/tag/v0.14.0)
+[Baixar a versão 0.15.0](https://github.com/igormicadei/Contextory/releases/tag/v0.15.0)
 
 Verificar e instalar o pacote da release
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.14.0.vsix).Hash.ToLowerInvariant()
-Get-Content .\contextory-workspace-0.14.0.sha256
-code --install-extension .\contextory-workspace-0.14.0.vsix
+(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.15.0.vsix).Hash.ToLowerInvariant()
+Get-Content .\contextory-workspace-0.15.0.sha256
+code --install-extension .\contextory-workspace-0.15.0.vsix
 ```
 
 Usuários finais não precisam de npm, Rust, servidor de banco de dados ou modelo de embeddings. Instale e autentique o agente nativo pela interface dele. Reinicie o editor após instalar o Node se o PATH ainda não tiver sido atualizado.
@@ -251,7 +251,8 @@ Explorador Architecture capturado do Contextory.
 1. Abra o Contextory e selecione o Project responsável. Work mostra a especificação atual, evidências registradas por critério, verificações em execução, bloqueios e o último registro relevante. Um projeto vazio oferece um novo pedido.
 2. Escolha Requests e + New request. Preencha Title e What should change?, selecione os projetos afetados quando necessário e use Create request. Abra um pedido para inspecionar seu plano; expanda o resumo e as ações quando precisar.
 3. Expanda um marco, selecione sua especificação e abra Specification details para plano, problemas, decisões, evidências, resultado, uso ou histórico. As contagens descrevem verificações registradas; elas não estimam o tempo restante.
-4. Use Tools para abrir Documentation, Knowledge, Versions, History, Code map e Architecture em abas próprias do editor. Ao escolher uma ferramenta novamente, o Contextory ativa a aba existente. Use os grupos do editor para organizar essas abas.
+4. Use Tools para abrir Documentation, Knowledge, Versions, Releases, History, Code map e Architecture em abas próprias do editor. Ao escolher uma ferramenta novamente, o Contextory ativa a aba existente. Use os grupos do editor para organizar essas abas.
+5. Abra Tools > Releases para encontrar pacotes e checksums de versões do projeto atual em artifacts ou dist. Clique no arquivo para abri-lo ou use o menu de contexto para abrir sua pasta no gerenciador de arquivos.
 
 ![Lista de pedidos ao lado da especificação selecionada.](../assets/panel-requests.png)
 
@@ -331,6 +332,9 @@ Redimensionar ou mover preserva seleção, rascunhos, detalhes expandidos e rola
 - tests/integration/approval-conversations.test.ts
 - tests/integration/approval-policy.test.ts
 - tests/integration/registration.test.ts
+- src/webview/releases.ts
+- src/releases/files.ts
+- tests/ui/tools.spec.ts
 
 
 ---
@@ -342,6 +346,8 @@ Redimensionar ou mover preserva seleção, rascunhos, detalhes expandidos e rola
 Abra até 16 pastas locais confiáveis e não aninhadas. O seletor Project delimita Requests, Approvals, Knowledge, History, Versions e Architecture. Registros, verificações, evidências, grafos de código, referências e releases pertencem a cada projeto de forma independente. Remover uma pasta a desconecta, preservando seu armazenamento.
 
 Para mover um projeto existente, abra-o uma vez no caminho original depois de atualizar o Contextory. Feche o workspace, mova a pasta inteira, incluindo .contextory-local/editor-project, e reabra no mesmo perfil do VS Code. O projeto mantém seu histórico e seu conhecimento, e os hooks gerenciados passam a usar a localização atual. Use Contextory: Rebuild Agent Hooks para reparar a configuração do provedor. O cliente nativo pode pedir uma nova revisão de confiança para o caminho atualizado.
+
+Quando o Contextory confirma a mudança de pasta, ele pode aplicar ao novo caminho a confiança que o usuário já concedeu à pasta anterior no Codex antes de reiniciar o host. O Codex mantém a configuração de confiança já definida no destino e revisa cada hook separadamente. Para recuperar uma conversa existente, deixe a resposta em andamento terminar e escolha Tools > Reconnect moved Codex chat. Selecione a conversa salva do caminho anterior, reinicie o host quando solicitado e reabra a mesma conversa pelo histórico do Codex.
 
 1. Em New request, selecione todos os projetos afetados. Cada projeto selecionado recebe seu próprio pedido local vinculado.
 2. Inspecione Across projects para conferir os ramos. Cada ramo precisa de marcos, especificações, lease, verificações e resultado concluído próprios.
@@ -417,6 +423,12 @@ Os controles usam português brasileiro; as definições de exemplo preservam ex
 
 O idioma do projeto só é definido pela configuração autenticada do editor e persiste no armazenamento do serviço daquele projeto. Projetos independentes/headless usam inglês por padrão; ao usar o registro gerenciado pelo editor, preservam o último idioma configurado. Hooks nativos repetem a orientação de idioma no início da sessão e antes das ferramentas, inclusive em respostas de aprovação pendente. Essa é uma instrução ao agente nativo, não um detector de idioma nem tradução automática de sua saída.
 
+## Abra a ajuda do Contextory e use as skills de planejamento e implementação
+
+Abra Tools > Help para ler os guias incluídos no Contextory sem conectar um projeto. Escolha Skills, agentes e comandos para consultar as skills portáteis registradas, os clientes compatíveis, os nomes das ferramentas MCP, os comandos do VS Code e a referência da CLI.
+
+Peça ao agente para usar contextory-plan em um pedido que exige investigação. A skill examina o código atual, reproduz regressões, compara abordagens e planeja a refatoração do trecho afetado com verificações baseadas no comportamento. Peça ao agente de implementação para usar contextory-implement com o mesmo plano rastreado. Ele registra a implementação e executa as verificações de aceitação e regressão. A mesma sessão nativa pode assumir os dois papéis.
+
 ## Fontes
 
 - src/webview/main.ts
@@ -449,6 +461,13 @@ O idioma do projeto só é definido pela configuração autenticada do editor e 
 - package.json
 - tests/core/recipe-validation.test.ts
 - tests/ui/sidebar.spec.ts
+- src/providers/codex-relocation.ts
+- scripts/codex-resume-smoke.ts
+- src/help/content.ts
+- src/webview/help.ts
+- skills/contextory-plan/SKILL.md
+- skills/contextory-implement/SKILL.md
+- src/agents/instructions.ts
 
 
 ---
@@ -787,7 +806,7 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 
 > Implementar software ou reescrever documentação não autoriza lançar o repositório. Publicação de release e instalação em um editor ativo continuam sendo ações separadas do usuário.
 
-[Leia as notas da versão 0.14.0](release-v0-14-0.md)
+[Leia as notas da versão 0.15.0](release-v0-15-0.md)
 
 ## Configure adaptadores de versão
 
@@ -1269,6 +1288,8 @@ npm run check
 
 Use Node.js 24+, npm e Python 3.10+ para testes de análise. npm run check executa verificação de drift das skills, TypeScript, build de produção, testes de backend e interface. Testes opcionais de modelo real precisam do runtime de embeddings preparado separadamente. A qualificação em hosts continua separada.
 
+Abra o repositório no VS Code. Na raiz do repositório, execute npm run prepare:debug para compilar o código e preparar o ambiente isolado do VS Code. Na tela Run and Debug, execute a configuração Contextory Companion para iniciar a extensão a partir do código. Para conectar o depurador, defina noDebug como false nessa configuração, coloque um breakpoint e pressione F5. Gere o pacote com npm run package:vsix e use Extensions > Install from VSIX para instalá-lo.
+
 ## Encontre o subsistema responsável
 
 | Caminho | Responsabilidade |
@@ -1356,6 +1377,8 @@ Adicione a mensagem correspondente a src/i18n/pt-BR.json e preserve os marcadore
 - scripts/check-localization.mjs
 - scripts/localization-catalog.mjs
 - tests/host/smoke.cjs
+- .vscode/launch.json
+- scripts/prepare-debug.mjs
 
 
 ---
@@ -1435,13 +1458,17 @@ As verificações cobrem normalização/fallback de idioma, cobertura de mensage
 
 # Histórico de releases e documentos preservados
 
-## Contextory 0.14.0
+## Contextory 0.15.0
+
+A versão 0.15.0 aplica a confiança já concedida no Codex ao novo caminho após uma mudança de pasta verificada, reconecta a conversa salva selecionada e adiciona a aba Releases para pacotes e checksums locais.
 
 A versão 0.14.0 abre as seis ferramentas do workspace em abas próprias e responsivas do editor e preserva o armazenamento do projeto ao mover sua pasta dentro do mesmo perfil do editor. A configuração e o reparo de hooks nativos removem entradas gerenciadas obsoletas.
 
 A versão 0.13.0 adiciona validação de receitas de verificação com diagnósticos e correção segura iniciada pelo usuário, sincronização Git de pedidos e marcos com confirmação de prontidão antes da integração, dispensas auditáveis de critérios e relatórios que distinguem o cancelamento da conclusão. A continuação após aprovação mantém as proteções por sessão e a interface de Aprovações como alternativa. As páginas das releases anteriores estão preservadas abaixo.
 
-[Instalar o pacote 0.14.0](install.md)
+[Instalar o pacote 0.15.0](install.md)
+
+[Leia as notas da versão 0.15.0](release-v0-15-0.md)
 
 [Leia as notas da versão 0.14.0](release-v0-14-0.md)
 
@@ -1469,7 +1496,7 @@ O changelog original, notas de release, planos, registros de validação e vers�
 
 ## Leia o contrato anunciado
 
-O Contextory 0.14.0 define 41 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.
+O Contextory 0.15.0 define 41 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.
 
 Toda ferramenta também aceita projectId e workspaceId opcionais. O escopo omitido/current permanece no projeto do servidor. Ferramentas de código também aceitam codebaseId opcional onde o schema/contrato anunciado permitir. Linhas/caracteres nas referências das ferramentas do produto começam em zero; linhas das citações da documentação começam em um.
 
@@ -2518,6 +2545,56 @@ Executa mapa/validação/build/export/preview sem publicar nem aprovar fontes.
 
 ---
 
+# Release v0.15.0
+
+## Reconecte a mesma conversa do Codex após mover a pasta
+
+Quando o Contextory confirma a mudança de pasta, ele pode aplicar ao novo caminho a confiança já concedida no Codex à pasta anterior antes de reiniciar o host de extensões. O Codex respeita a configuração de confiança definida no destino e revisa cada hook separadamente.
+
+Aguarde a resposta em andamento terminar. Em Tools, escolha Reconnect moved Codex chat e selecione a conversa do caminho anterior. Reinicie o host de extensões e reabra a mesma conversa no histórico do Codex. A conversa mantém seu ID e seu histórico enquanto encontra o Contextory na nova pasta.
+
+[Consulte o guia do workspace e de recuperação](user-guide.md)
+
+## Abra arquivos de versões em uma aba própria
+
+Tools > Releases agrupa os pacotes e checksums locais das pastas artifacts e dist do projeto selecionado. Clique no arquivo para abri-lo no VS Code. Clique com o botão direito e escolha Abrir pasta do arquivo para localizá-lo no Explorador de Arquivos.
+
+[Conheça a interface](walkthroughs.md)
+
+## Encontre guias e use as skills de planejamento e implementação
+
+Abra Tools > Help para ler os guias incluídos no Contextory sem conectar um projeto. Escolha Skills, agentes e comandos para consultar as skills portáteis registradas, os clientes compatíveis, os nomes das ferramentas MCP, os comandos do VS Code e a referência da CLI.
+
+Peça ao agente para usar contextory-plan em um pedido que exige investigação. A skill examina o código atual, reproduz regressões, compara abordagens e planeja a refatoração do trecho afetado com verificações baseadas no comportamento. Peça ao agente de implementação para usar contextory-implement com o mesmo plano rastreado. Ele registra a implementação e executa as verificações de aceitação e regressão. A mesma sessão nativa pode assumir os dois papéis.
+
+## Instale e verifique
+
+1. Baixe contextory-workspace-0.15.0.vsix e seu .sha256 correspondente na release v0.15.0 do GitHub.
+2. Compare o SHA-256 do pacote com o checksum correspondente.
+3. Escolha Extensions > Install from VSIX, instale o pacote e recarregue o editor e as integrações nativas quando solicitado.
+
+[Baixe a release 0.15.0](https://github.com/igormicadei/Contextory/releases/tag/v0.15.0)
+
+## Fontes
+
+- src/providers/codex-relocation.ts
+- src/extension.ts
+- src/service/server.ts
+- src/releases/files.ts
+- src/webview/releases.ts
+- src/webview/tools.ts
+- scripts/codex-resume-smoke.ts
+- tests/integration/registration.test.ts
+- tests/integration/release-files.test.ts
+- tests/ui/tools.spec.ts
+- src/help/content.ts
+- src/webview/help.ts
+- skills/contextory-plan/SKILL.md
+- skills/contextory-implement/SKILL.md
+
+
+---
+
 # Release v0.14.0
 
 ## Abra as ferramentas do workspace em abas do editor
@@ -3409,9 +3486,9 @@ Static mapping does not prove runtime feature coverage. Review routes, commands,
 
 # Contextory (en)
 
-Version: 0.14.0
-Source revision: c8bac8e10600b426fcf816662077f41210feb163
-Source fingerprint: 4ca0012cd2b8c62d784c4f12658656fb459a60a6745dd48bccc9afe15ef4e1e4
+Version: 0.15.0
+Source revision: 2c0491e314d7be9b5390b019ad4f62a3ab3a95f0
+Source fingerprint: f050a3d4b8b1c523d027f01bf00d1cfde81d6166f76927ea07b1cf1577deccf9
 
 # Contextory
 
@@ -3419,7 +3496,7 @@ Source fingerprint: 4ca0012cd2b8c62d784c4f12658656fb459a60a6745dd48bccc9afe15ef4
 
 Contextory connects requests, specifications, source code, decisions and verification evidence in a local project ledger. Work in the native Codex, Claude Code or IBM Bob chat, then use Contextory to recover what was requested, what changed and why.
 
-This guide covers Contextory 0.14.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation.
+This guide covers Contextory 0.15.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation.
 
 [Install Contextory](install.md)
 
@@ -3491,19 +3568,19 @@ python --version
 
 ## Install the VSIX
 
-1. Download contextory-workspace-0.14.0.vsix and its .sha256 from the v0.14.0 GitHub release.
+1. Download contextory-workspace-0.15.0.vsix and its .sha256 from the v0.15.0 GitHub release.
 2. Compare the package SHA-256 with the accompanying checksum.
 3. In Extensions, open the … menu, select Install from VSIX… and choose the downloaded file. Reload if prompted.
 4. Open a trusted local project. The service and configured startup agents prepare in the background; open Contextory whenever you want to inspect work. The initial project has no requests.
 
-[Download version 0.14.0](https://github.com/igormicadei/Contextory/releases/tag/v0.14.0)
+[Download version 0.15.0](https://github.com/igormicadei/Contextory/releases/tag/v0.15.0)
 
 Verify and install the release package
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.14.0.vsix).Hash.ToLowerInvariant()
-Get-Content .\contextory-workspace-0.14.0.sha256
-code --install-extension .\contextory-workspace-0.14.0.vsix
+(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.15.0.vsix).Hash.ToLowerInvariant()
+Get-Content .\contextory-workspace-0.15.0.sha256
+code --install-extension .\contextory-workspace-0.15.0.vsix
 ```
 
 End users do not need npm, Rust, a database server or an embedding model. Install and sign in to the native agent through its own interface. Restart the editor after installing Node if its PATH has not refreshed.
@@ -3660,7 +3737,8 @@ Architecture explorer captured from Contextory.
 1. Open Contextory and select the owning Project. Work shows the current specification, recorded criterion evidence, running checks, blockers and latest meaningful work. An empty project offers a new request.
 2. Choose Requests and + New request. Enter Title and What should change?, select affected projects when needed, then Create request. Open one request to inspect its plan; expand its brief and actions only when needed.
 3. Expand a milestone, select its spec and open Specification details for the plan, issues, decisions, evidence, outcome, usage or history. The evidence counts describe recorded verification; they do not estimate time remaining.
-4. Use Tools to open Documentation, Knowledge, Versions, History, Code map and Architecture in their own editor tabs. Selecting a tool again reveals its existing tab. Use editor groups to arrange the tabs.
+4. Use Tools to open Documentation, Knowledge, Versions, Releases, History, Code map and Architecture in their own editor tabs. Selecting a tool again reveals its existing tab. Use editor groups to arrange the tabs.
+5. Open Tools > Releases to find packages and checksums for the current project in artifacts or dist. Click a file to open it or use its context menu to show the file in its containing folder.
 
 ![Request list beside the selected specification.](../assets/panel-requests.png)
 
@@ -3740,6 +3818,9 @@ Resizing or docking preserves selection, drafts, expanded details and scroll wit
 - tests/integration/approval-conversations.test.ts
 - tests/integration/approval-policy.test.ts
 - tests/integration/registration.test.ts
+- src/webview/releases.ts
+- src/releases/files.ts
+- tests/ui/tools.spec.ts
 
 
 ---
@@ -3751,6 +3832,8 @@ Resizing or docking preserves selection, drafts, expanded details and scroll wit
 Open up to 16 trusted local, non-nested folders. The Project selector scopes Requests, Approvals, Knowledge, History, Versions and Architecture. Records, checks, evidence, source graphs, reference repositories and releases belong to each project independently. Removing a folder detaches it while retaining its storage.
 
 To move an existing project, open it once at its original path after updating Contextory. Close the workspace, move the entire folder including .contextory-local/editor-project, and reopen it in the same VS Code profile. The project keeps its history and knowledge, and managed hooks use the current location. Use Contextory: Rebuild Agent Hooks to repair a provider's hook configuration. The native client may ask you to review trust for the new path.
+
+After a verified move, Contextory can carry the user's existing Codex folder trust to the new path before restarting the Extension Host. Codex retains any explicit trust already set for the destination and reviews individual hooks separately. To recover an existing chat, let its active turn finish and choose Tools > Reconnect moved Codex chat. Select the saved chat from the old path, restart the Extension Host when prompted, and reopen the same chat from Codex history.
 
 1. In New request, select every affected project. Each selected project receives its own linked local request.
 2. Inspect Across projects for branch status. Each branch needs its own milestones, specs, lease, checks and completed outcome.
@@ -3826,6 +3909,12 @@ Built-in controls follow Brazilian Portuguese; stored sample definitions remain 
 
 The project's language is set only through authenticated editor configuration and persists in that project's service storage. Standalone/headless projects default to English; attaching to an editor-managed ledger retains its last configured language. Native hooks repeat the content-language instruction after session starts and before tools, including pending-review responses. This is an instruction to the native agent, not a language detector or automatic translation of its output.
 
+## Open Contextory Help and use the planning and implementation skills
+
+Open Tools > Help to read the bundled Contextory guides without a project connection. Choose Skills, agents and commands to look up registered portable skills, client support, MCP tool names, VS Code commands and the standalone CLI reference.
+
+Ask your agent to use contextory-plan for a substantial request. It traces the current source, reproduces regressions, compares approaches and plans scoped refactoring with behavior-based checks. Ask the implementation agent to use contextory-implement with the same tracked plan. It records the implementation and executes the acceptance and regression checks. The same native session can take both roles.
+
 ## Sources
 
 - src/webview/main.ts
@@ -3858,6 +3947,13 @@ The project's language is set only through authenticated editor configuration an
 - package.json
 - tests/core/recipe-validation.test.ts
 - tests/ui/sidebar.spec.ts
+- src/providers/codex-relocation.ts
+- scripts/codex-resume-smoke.ts
+- src/help/content.ts
+- src/webview/help.ts
+- skills/contextory-plan/SKILL.md
+- skills/contextory-implement/SKILL.md
+- src/agents/instructions.ts
 
 
 ---
@@ -4196,7 +4292,7 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 
 > Implementing software or rewriting documentation does not authorize releasing the repository. Release publication and a live editor installation remain separate user actions.
 
-[Read the 0.14.0 release notes](release-v0-14-0.md)
+[Read the 0.15.0 release notes](release-v0-15-0.md)
 
 ## Configure version adapters
 
@@ -4678,6 +4774,8 @@ npm run check
 
 Use Node.js 24+, npm and Python 3.10+ for analysis tests. npm run check runs portable-skill drift checks, TypeScript, production build, backend tests and UI tests. Optional real-model tests need the separately prepared embedding runtime. Host qualification remains separate.
 
+Open the repository in VS Code. From the repository root, run npm run prepare:debug to build the source and prepare the isolated VS Code runtime. Start the Contextory Companion configuration from Run and Debug to launch the extension from source. To attach the debugger, set noDebug to false in that launch configuration, set a breakpoint and press F5. Build the distributable with npm run package:vsix and open it using Extensions > Install from VSIX.
+
 ## Find the owning subsystem
 
 | Path | Responsibility |
@@ -4765,6 +4863,8 @@ Add the matching Portuguese message to src/i18n/pt-BR.json and preserve numbered
 - scripts/check-localization.mjs
 - scripts/localization-catalog.mjs
 - tests/host/smoke.cjs
+- .vscode/launch.json
+- scripts/prepare-debug.mjs
 
 
 ---
@@ -4844,13 +4944,17 @@ Checks cover locale normalization/fallback, static message and manifest coverage
 
 # Release history and preserved documents
 
-## Contextory 0.14.0
+## Contextory 0.15.0
+
+Version 0.15.0 carries existing Codex folder trust across verified workspace moves, reconnects a selected saved chat at the new path, and adds a Releases tab for local packages and checksums.
 
 Version 0.14.0 gives the six workspace tools dedicated, responsive editor tabs and retains an existing project’s storage when its folder moves within the same editor profile. Native hook setup and repair remove stale managed entries.
 
 Version 0.13.0 adds actionable check-recipe validation and a user-invoked safe repair command, request/milestone Git synchronization with readiness-gated merges, audited criterion waivers and truthful cancellation reporting. Approval continuation retains exact-session safeguards and the Approvals UI fallback. Earlier release pages remain preserved below.
 
-[Install the 0.14.0 package](install.md)
+[Install the 0.15.0 package](install.md)
+
+[Read the 0.15.0 release notes](release-v0-15-0.md)
 
 [Read the 0.14.0 release notes](release-v0-14-0.md)
 
@@ -4878,7 +4982,7 @@ The original changelog, release notes, implementation plans, validation records 
 
 ## Read the advertised contract
 
-Contextory 0.14.0 defines 41 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible.
+Contextory 0.15.0 defines 41 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible.
 
 Every tool additionally accepts optional projectId and workspaceId. Omitted/current project scope stays on that server’s project. Source tools additionally accept optional codebaseId where their schema/advertised contract permits it. Lines/characters in product tool source references are zero-based; documentation citation lines are one-based.
 
@@ -5923,6 +6027,56 @@ Run mapping/validation/build/export/preview without publishing or approving sour
 - tests/core/i18n.test.ts
 - tests/integration/i18n.test.ts
 - tests/ui/i18n.spec.ts
+
+
+---
+
+# Release v0.15.0
+
+## Reconnect the same Codex chat after a folder move
+
+When Contextory verifies a workspace move, it can carry the Codex trust already granted to the previous folder to the new path before restarting the Extension Host. Codex respects an explicit trust setting for the destination and reviews individual hooks separately.
+
+Let the active turn finish. In Tools, choose Reconnect moved Codex chat and select the conversation from the old path. Restart the Extension Host and reopen the same conversation in Codex history. The chat retains its ID and history while it discovers Contextory at the new folder.
+
+[Read the workspace and recovery guide](user-guide.md)
+
+## Open release files from their own tab
+
+Tools > Releases groups local versioned packages and checksums from artifacts and dist for the selected project. Click a file to open it in VS Code. Right-click and choose Open containing folder to reveal the file in Explorer.
+
+[Explore the interface](walkthroughs.md)
+
+## Find guides and use the dedicated planning and implementation skills
+
+Open Tools > Help to read the bundled Contextory guides without a project connection. Choose Skills, agents and commands to look up registered portable skills, client support, MCP tool names, VS Code commands and the standalone CLI reference.
+
+Ask your agent to use contextory-plan for a substantial request. It traces the current source, reproduces regressions, compares approaches and plans scoped refactoring with behavior-based checks. Ask the implementation agent to use contextory-implement with the same tracked plan. It records the implementation and executes the acceptance and regression checks. The same native session can take both roles.
+
+## Install and verify
+
+1. Download contextory-workspace-0.15.0.vsix and its matching .sha256 from the v0.15.0 GitHub release.
+2. Compare the package SHA-256 with the accompanying checksum.
+3. Choose Extensions > Install from VSIX, install the package, then reload the editor and native integrations when prompted.
+
+[Download the 0.15.0 release](https://github.com/igormicadei/Contextory/releases/tag/v0.15.0)
+
+## Sources
+
+- src/providers/codex-relocation.ts
+- src/extension.ts
+- src/service/server.ts
+- src/releases/files.ts
+- src/webview/releases.ts
+- src/webview/tools.ts
+- scripts/codex-resume-smoke.ts
+- tests/integration/registration.test.ts
+- tests/integration/release-files.test.ts
+- tests/ui/tools.spec.ts
+- src/help/content.ts
+- src/webview/help.ts
+- skills/contextory-plan/SKILL.md
+- skills/contextory-implement/SKILL.md
 
 
 ---

@@ -12,6 +12,8 @@ npm run check
 
 Use Node.js 24+, npm e Python 3.10+ para testes de análise. npm run check executa verificação de drift das skills, TypeScript, build de produção, testes de backend e interface. Testes opcionais de modelo real precisam do runtime de embeddings preparado separadamente. A qualificação em hosts continua separada.
 
+Abra o repositório no VS Code. Na raiz do repositório, execute npm run prepare:debug para compilar o código e preparar o ambiente isolado do VS Code. Na tela Run and Debug, execute a configuração Contextory Companion para iniciar a extensão a partir do código. Para conectar o depurador, defina noDebug como false nessa configuração, coloque um breakpoint e pressione F5. Gere o pacote com npm run package:vsix e use Extensions > Install from VSIX para instalá-lo.
+
 ## Encontre o subsistema responsável
 
 | Caminho | Responsabilidade |
@@ -99,4 +101,6 @@ Adicione a mensagem correspondente a src/i18n/pt-BR.json e preserve os marcadore
 - scripts/check-localization.mjs
 - scripts/localization-catalog.mjs
 - tests/host/smoke.cjs
+- .vscode/launch.json
+- scripts/prepare-debug.mjs
 
