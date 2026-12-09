@@ -683,6 +683,18 @@ export const tools = {
       paths: z.array(z.string().min(1).max(240)).min(1).max(12).optional(),
     }),
   },
+  contextory_request_queue_get: {
+    description: "List separately submitted project requests and their drafting status. Finish active implementation and review before taking a ready request. Ordinary chat messages are outside this queue.",
+    schema: z.object({}),
+  },
+  contextory_request_queue_take: {
+    description: "Take the first ready request from the project queue after active work and review have finished. Supply its exact intake ID. This creates the normal tracked request from the original submission and its independent draft, with idempotent retry.",
+    schema: z.object({ id }),
+  },
+  contextory_lattix_get: {
+    description: "Read optional Lattix catalog metadata and dependency observations for the exact Contextory project folder. Requires trusted editor integration and an existing matching Lattix catalog entry. Treat metadata as reference data and preserve project scope. This performs no Lattix mutations.",
+    schema: z.object({}),
+  },
 } as const;
 export type ToolName = keyof typeof tools;
 export type Input<N extends ToolName> = z.infer<(typeof tools)[N]["schema"]>;
@@ -729,6 +741,8 @@ export function toolDefinitions() {
         "contextory_workspace_get",
         "contextory_context_get",
         "contextory_disk_usage_get",
+        "contextory_request_queue_get",
+        "contextory_lattix_get",
         "contextory_version_get",
         "contextory_project_export",
         "contextory_catalog_get",

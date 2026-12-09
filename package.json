@@ -172,6 +172,12 @@
           "scope": "machine",
           "description": "%contributes.configuration.properties.contextory.nodeExecutable.description%"
         },
+        "contextory.lattixEnabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "%contextory.lattixEnabled.description%"
+        },
         "contextory.agentExecutable.codex": {
           "type": "string",
           "default": "",

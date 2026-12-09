@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "058386157af22db865b9adc27f6abd3af84033041c561575aac7dc9ad76ce383"
+    "reviewedSourceFingerprint": "f0549da98ccb5fe04c546594230bcb55d7eb32ff102dc2bf3b49007008fe3918"
   },
   "features": [
     {
@@ -478,6 +478,59 @@
         "api",
         "knowledge",
         "validation"
+      ]
+    },
+    {
+      "id": "request-queue",
+      "name": {
+        "en": "Document and queue a separate request",
+        "pt-BR": "Documentar e enfileirar uma solicitação separada"
+      },
+      "sources": [
+        {
+          "path": "src/core/intake.ts"
+        },
+        {
+          "path": "src/editor/intake.ts"
+        },
+        {
+          "path": "src/webview/intake.ts"
+        },
+        {
+          "path": "src/hooks/launcher.ts"
+        },
+        {
+          "path": "tests/integration/intake.test.ts"
+        },
+        {
+          "path": "tests/ui/agent-runs.spec.ts"
+        }
+      ],
+      "pages": [
+        "user-guide",
+        "api"
+      ]
+    },
+    {
+      "id": "lattix-context",
+      "name": {
+        "en": "Read optional Lattix project context",
+        "pt-BR": "Consultar contexto opcional de projeto no Lattix"
+      },
+      "sources": [
+        {
+          "path": "src/service/lattix.ts"
+        },
+        {
+          "path": "src/extension.ts"
+        },
+        {
+          "path": "tests/integration/lattix.test.ts"
+        }
+      ],
+      "pages": [
+        "user-guide",
+        "api"
       ]
     }
   ],
@@ -1782,6 +1835,27 @@
         },
         {
           "path": "src/agents/instructions.ts"
+        },
+        {
+          "path": "src/core/intake.ts"
+        },
+        {
+          "path": "src/editor/intake.ts"
+        },
+        {
+          "path": "src/webview/intake.ts"
+        },
+        {
+          "path": "tests/integration/intake.test.ts"
+        },
+        {
+          "path": "tests/ui/agent-runs.spec.ts"
+        },
+        {
+          "path": "src/service/lattix.ts"
+        },
+        {
+          "path": "tests/integration/lattix.test.ts"
         }
       ],
       "sections": [
@@ -1912,6 +1986,59 @@
               "text": {
                 "pt-BR": "Em Versões e lançamentos, Preparar versão com agente preenche uma mensagem editável de revisão para o projeto selecionado. Envie a mensagem para pedir a versão sugerida, notas de lançamento e verificações. As ações de aplicar e publicar continuam disponíveis no plano de lançamento.",
                 "en": "In Versions & Releases, Prepare release with agent fills an editable review prompt for the selected project. Send the prompt to ask for the proposed version, release notes and checks. Apply and publish are separate actions in the release plan."
+              }
+            }
+          ]
+        },
+        {
+          "id": "queue-a-request",
+          "title": {
+            "en": "Queue a request while an agent works",
+            "pt-BR": "Coloque uma solicitação na fila enquanto o agente trabalha"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Open Tools > Agents > Request queue in the selected trusted workspace, enter the new request and choose Queue request. Contextory saves the original text to the project ledger. A separate VS Code language-model call prepares a title, description and checks. When VS Code offers no model, Contextory uses an ephemeral read-only Codex conversation if available. The current chat receives its next prompt only when eligible for handoff. The queue accepts up to 30 pending entries per project.",
+                "pt-BR": "No workspace confiável selecionado, abra Ferramentas > Agentes > Fila de solicitações, escreva a nova solicitação e escolha Adicionar à fila. O Contextory salva o texto original no histórico do projeto. Uma chamada separada ao modelo de linguagem do VS Code prepara título, descrição e critérios. Quando o VS Code não oferece um modelo, o Contextory usa uma conversa temporária do Codex em modo somente leitura, se disponível. A conversa atual recebe a próxima mensagem quando estiver apta a continuar. A fila aceita até 30 entradas pendentes por projeto."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Expand an entry to review the original text and draft. If drafting fails or is interrupted, use Retry draft or Remove from queue. Ready entries are picked in submission order. The original text governs the work and the draft suggests how to document it.",
+                "pt-BR": "Expanda a entrada para conferir o texto original e o rascunho. Se a preparação falhar ou for interrompida, use Tentar preparar novamente ou Remover da fila. As entradas prontas são retiradas na ordem de envio. O texto original define o escopo e o rascunho sugere como documentá-lo."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "A managed conversation can pick up a request queued during that run once it is idle and blocking work and reviews have ended. A trusted Codex or Claude Code Stop hook can offer the next ready request to the session that finished its tracked request. For other clients or if the session has already stopped, ask the agent to inspect contextory_request_queue_get and use contextory_request_queue_take when ready. The UserPromptSubmit hook handles normal chat setup, and queue submissions go through the dedicated form.",
+                "pt-BR": "Uma conversa gerenciada pode assumir uma solicitação enviada durante sua execução quando ficar ociosa e terminar o trabalho ou as revisões que bloqueavam a fila. Um hook Stop confiável do Codex ou do Claude Code pode oferecer a próxima solicitação pronta à sessão que concluiu o trabalho rastreado. Em outros clientes ou se a sessão já tiver encerrado, peça ao agente para consultar contextory_request_queue_get e usar contextory_request_queue_take quando estiver pronto. O hook UserPromptSubmit cuida da configuração da conversa normal, e novos itens da fila são enviados pelo formulário dedicado."
+              }
+            }
+          ]
+        },
+        {
+          "id": "optional-lattix-connection",
+          "title": {
+            "en": "Connect to Lattix when available",
+            "pt-BR": "Conecte ao Lattix quando disponível"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "With Lattix available in the same trusted VS Code extension host, Contextory uses its published MCP configuration. Link the exact project folder in Lattix. Ask the agent to use contextory_lattix_get for catalog metadata and dependency versions observed for that folder. Review version observations against project sources before making changes.",
+                "pt-BR": "Com o Lattix disponível no mesmo host de extensões confiável do VS Code, o Contextory usa a configuração MCP publicada pelo Lattix. Vincule a pasta exata do projeto no Lattix. Peça ao agente para usar contextory_lattix_get e consultar os metadados do catálogo e as versões de dependências observadas para essa pasta. Confira as versões nas fontes do projeto antes de fazer alterações."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Set contextory.lattixEnabled to false to disable the connection for a project. The tool reports availability and partial results when relevant. Contextory requests and code tools continue to work independently.",
+                "pt-BR": "Defina contextory.lattixEnabled como false para desativar a conexão no projeto. A ferramenta informa a disponibilidade e indica resultados parciais quando necessário. As solicitações e ferramentas de código do Contextory continuam funcionando de forma independente."
               }
             }
           ]
@@ -5716,6 +5843,27 @@
         },
         {
           "path": "tests/ui/i18n.spec.ts"
+        },
+        {
+          "path": "src/core/intake.ts"
+        },
+        {
+          "path": "src/editor/intake.ts"
+        },
+        {
+          "path": "src/webview/intake.ts"
+        },
+        {
+          "path": "tests/integration/intake.test.ts"
+        },
+        {
+          "path": "tests/ui/agent-runs.spec.ts"
+        },
+        {
+          "path": "src/service/lattix.ts"
+        },
+        {
+          "path": "tests/integration/lattix.test.ts"
         }
       ],
       "sections": [
@@ -6829,6 +6977,81 @@
                 "pt-BR": "Schema de entrada · src/contracts/tools.ts:679"
               },
               "code": "z.object({\n      paths: z.array(z.string().min(1).max(240)).min(1).max(12).optional(),\n    })"
+            }
+          ]
+        },
+        {
+          "id": "contextory-request-queue-get",
+          "title": {
+            "en": "Request queue status",
+            "pt-BR": "Consultar fila de solicitações"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "List up to 30 queued requests for the selected project with their drafting states and IDs. Ready entries can be taken during handoff.",
+                "pt-BR": "Liste até 30 solicitações do projeto selecionado, com seus estados de preparação e IDs. As entradas prontas podem ser assumidas na transição entre trabalhos."
+              }
+            },
+            {
+              "type": "code",
+              "language": "typescript",
+              "caption": {
+                "en": "Input schema · src/contracts/tools.ts:686",
+                "pt-BR": "Schema de entrada · src/contracts/tools.ts:686"
+              },
+              "code": "z.object({})"
+            }
+          ]
+        },
+        {
+          "id": "contextory-request-queue-take",
+          "title": {
+            "en": "Take the next ready request",
+            "pt-BR": "Assumir a próxima solicitação pronta"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Use the ID of the first ready entry after work and reviews finish. This creates a tracked request from the original user text and independent draft. Retrying an already taken entry returns the same request.",
+                "pt-BR": "Use o ID da primeira entrada pronta após concluir o trabalho e as revisões. A ferramenta cria uma solicitação rastreada a partir do texto original e do rascunho independente. Repetir uma retirada já concluída devolve a mesma solicitação."
+              }
+            },
+            {
+              "type": "code",
+              "language": "typescript",
+              "caption": {
+                "en": "Input schema · src/contracts/tools.ts:690",
+                "pt-BR": "Schema de entrada · src/contracts/tools.ts:690"
+              },
+              "code": "z.object({ id })"
+            }
+          ]
+        },
+        {
+          "id": "contextory-lattix-get",
+          "title": {
+            "en": "Read optional Lattix context",
+            "pt-BR": "Consultar contexto opcional do Lattix"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Read matching project metadata and up to 40 dependency observations for the exact Contextory folder via the trusted editor. Status describes a connected, unmatched, unsupported or unavailable integration. Partial results identify limited coverage.",
+                "pt-BR": "Consulte os metadados do projeto correspondente e até 40 observações de dependências da pasta exata do Contextory por meio do editor confiável. O status indica se a integração está conectada, sem correspondência, sem suporte ou indisponível. Resultados parciais identificam cobertura limitada."
+              }
+            },
+            {
+              "type": "code",
+              "language": "typescript",
+              "caption": {
+                "en": "Input schema · src/contracts/tools.ts:694",
+                "pt-BR": "Schema de entrada · src/contracts/tools.ts:694"
+              },
+              "code": "z.object({})"
             }
           ]
         }

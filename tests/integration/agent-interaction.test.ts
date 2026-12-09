@@ -5,6 +5,7 @@ import { delimiter, join } from "node:path";
 import test from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { AgentRuns } from "../../src/providers/interaction/runs";
+import { codexConnection } from "../../src/providers/interaction/codex";
 import {
   agentConnections,
   findAgentLaunch,
@@ -37,7 +38,13 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   }
   if (method === 'thread/start') {
     assert.equal(params.cwd, process.cwd());
-    assert.equal(params.config['mcp_servers.contextory'].args[1], 'owned.json');
+    if (args.includes('draft')) {
+      assert.equal(params.ephemeral, true);
+      assert.equal(params.sandbox, 'read-only');
+      assert.equal(params.approvalPolicy, 'never');
+      assert.deepEqual(params.config.mcp_servers, {});
+      assert.equal(params.config['features.hooks'], false);
+    } else assert.equal(params.config['mcp_servers.contextory'].args[1], 'owned.json');
     reply({ thread: { id: 'owned', cwd: process.cwd() } });
   }
   if (method === 'turn/start') {
@@ -99,6 +106,30 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
     claude('result', { subtype: 'success' });
   }
 });`;
+
+test("a Codex draft opens an isolated thread with no project tools or approvals", async (t) => {
+  let response = "";
+  const connection = codexConnection(
+    {
+      executable: process.execPath,
+      args: ["-e", providerProgram, "codex", "app-server", "draft"],
+      cwd: tmpdir(),
+    },
+    {
+      text: (value) => {
+        response += value;
+      },
+      permission: async () => false,
+      disconnected: () => {},
+    },
+    undefined,
+    true,
+  );
+  t.after(() => connection.close());
+  await connection.open();
+  await connection.prompt("Document an isolated request.");
+  assert.equal(response, "Codex reply 1");
+});
 
 async function until(
   read: () => AgentRun | undefined,

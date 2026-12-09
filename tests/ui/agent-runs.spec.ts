@@ -103,3 +103,61 @@ test("release preparation opens an editable draft without starting a provider", 
     agents.getByRole("button", { name: "Send prompt" }),
   ).toBeEnabled();
 });
+
+test("queues a separate request while the current conversation is busy", async ({
+  page,
+}) => {
+  await page.goto("/sidebar.html");
+  const tab = await openTool(page, "Agents");
+  await tab.evaluate(() =>
+    window.postMessage(
+      {
+        type: "agentState",
+        projectId: "demo",
+        agent: {
+          id: "running",
+          provider: "codex",
+          status: "running",
+          permissions: [],
+          messages: [
+            { id: "work", role: "agent", text: "Working on the first job." },
+          ],
+        },
+      },
+      location.origin,
+    ),
+  );
+  const composer = tab.getByLabel("Prompt", { exact: true });
+  const queue = tab.getByLabel("Request for later");
+  const transcript = tab.getByRole("region", { name: "Agent conversation" });
+  await expect(composer).toBeDisabled();
+  await queue.fill("Add a keyword filter after this job.");
+  await tab.getByRole("button", { name: "Queue request" }).click();
+  await expect(queue).toBeDisabled();
+  const actions = await tab.evaluate(() =>
+    (
+      window as unknown as { contextoryMessages: { type: string }[] }
+    ).contextoryMessages.filter((message) => message.type === "agentAction"),
+  );
+  expect(actions).toEqual([
+    expect.objectContaining({
+      action: "queue",
+      projectId: "demo",
+      prompt: "Add a keyword filter after this job.",
+    }),
+  ]);
+  await tab.evaluate(() =>
+    window.postMessage(
+      {
+        type: "agentIntakeAccepted",
+        projectId: "demo",
+      },
+      location.origin,
+    ),
+  );
+  await expect(queue).toBeEnabled();
+  await expect(queue).toHaveValue("");
+  await expect(composer).toBeDisabled();
+  await expect(transcript).toContainText("Working on the first job.");
+  await expect(transcript).not.toContainText("Add a keyword filter");
+});

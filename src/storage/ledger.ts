@@ -215,6 +215,7 @@ export class Ledger {
   ): Entity {
     const prefix: Record<Kind, string> = {
       request: "REQ",
+      intake: "INT",
       milestone: "MS",
       spec: "SPEC",
       session: "SES",

@@ -250,6 +250,25 @@
         "tests/integration/storage-maintenance.test.ts", "tests/integration/headless.test.ts"
       ],
       "timeoutMs": 120000
+    },
+    {
+      "id": "request-intake-lattix",
+      "name": "Request intake isolation, exact handoff and optional Lattix scope",
+      "executable": "node",
+      "args": [
+        "--import", "tsx", "--test", "--test-concurrency=2",
+        "tests/integration/intake.test.ts",
+        "tests/integration/lattix.test.ts",
+        "tests/integration/agent-interaction.test.ts"
+      ],
+      "timeoutMs": 120000
+    },
+    {
+      "id": "request-intake-ui",
+      "name": "Independent request queue and active Agents composer",
+      "executable": "node",
+      "args": ["node_modules/@playwright/test/cli.js", "test", "tests/ui/agent-runs.spec.ts"],
+      "timeoutMs": 120000
     }
   ]
 }
