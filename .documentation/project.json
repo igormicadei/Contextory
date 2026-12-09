@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "1a7c468f8af9f889e56db595780b22955385c07b6c44a39f8cbfec472270a159"
+    "reviewedSourceFingerprint": "46e30c317d9144536797bbe82347ad484d87a302c3932cd53c4bca8027ed331a"
   },
   "features": [
     {
@@ -502,8 +502,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Este guia descreve o Contextory 0.15.0. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
-                "en": "This guide covers Contextory 0.15.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
+                "pt-BR": "Este guia descreve o Contextory 0.16.0. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
+                "en": "This guide covers Contextory 0.16.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
               }
             },
             {
@@ -793,8 +793,8 @@
               "type": "steps",
               "items": [
                 {
-                  "en": "Download contextory-workspace-0.15.0.vsix and its .sha256 from the v0.15.0 GitHub release.",
-                  "pt-BR": "Baixe contextory-workspace-0.15.0.vsix e seu .sha256 na release v0.15.0 do GitHub."
+                  "en": "Download contextory-workspace-0.16.0.vsix and its .sha256 from the v0.16.0 GitHub release.",
+                  "pt-BR": "Baixe contextory-workspace-0.16.0.vsix e seu .sha256 na release v0.16.0 do GitHub."
                 },
                 {
                   "en": "Compare the package SHA-256 with the accompanying checksum.",
@@ -812,10 +812,10 @@
             },
             {
               "type": "link",
-              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.15.0",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.16.0",
               "text": {
-                "en": "Download version 0.15.0",
-                "pt-BR": "Baixar a versão 0.15.0"
+                "en": "Download version 0.16.0",
+                "pt-BR": "Baixar a versão 0.16.0"
               }
             },
             {
@@ -825,7 +825,7 @@
                 "en": "Verify and install the release package",
                 "pt-BR": "Verificar e instalar o pacote da release"
               },
-              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.15.0.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.15.0.sha256\ncode --install-extension .\\contextory-workspace-0.15.0.vsix"
+              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.16.0.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.16.0.sha256\ncode --install-extension .\\contextory-workspace-0.16.0.vsix"
             },
             {
               "type": "paragraph",
@@ -2025,8 +2025,8 @@
             {
               "type": "paragraph",
               "text": {
-                "en": "Open Tools > Help and select a topic from the guide list. The guides are available without a project connection. Choose Skills, agents and commands to search portable skills, supported clients, MCP tools, VS Code commands and the standalone CLI by name or description.",
-                "pt-BR": "Abra Ferramentas > Ajuda e selecione um assunto na lista de guias. Os guias estão disponíveis sem conexão com um projeto. Escolha Skills, agentes e comandos para pesquisar skills portáteis, clientes compatíveis, ferramentas MCP, comandos do VS Code e da CLI por nome ou descrição."
+                "en": "Open Tools > Help and expand a guide topic. The bundled guides cover getting started, daily work, code and project knowledge, troubleshooting, development, agent skills and releases. Links between guides open the destination topic. Choose Skills, agents and commands to search the separate reference by name or description. Help is available without a project connection.",
+                "pt-BR": "Abra Ferramentas > Ajuda e expanda um assunto. Os guias incluem primeiros passos, fluxos de trabalho, c?digo e conhecimento do projeto, solu??o de problemas, desenvolvimento, skills para agentes e lan?amentos. Links entre guias abrem o assunto de destino. Escolha Skills, agentes e comandos para pesquisar a refer?ncia por nome ou descri??o. A ajuda est? dispon?vel sem conex?o com um projeto."
               }
             },
             {
@@ -3068,10 +3068,10 @@
             },
             {
               "type": "link",
-              "href": "release-v0-15-0",
+              "href": "release-v0-16-0",
               "text": {
-                "en": "Read the 0.15.0 release notes",
-                "pt-BR": "Leia as notas da versão 0.15.0"
+                "en": "Read the 0.16.0 release notes",
+                "pt-BR": "Leia as notas da versão 0.16.0"
               }
             }
           ]
@@ -5398,6 +5398,13 @@
             {
               "type": "paragraph",
               "text": {
+                "en": "Version 0.16.0 groups the Help guides by topic, improves the layouts of the Contextory editor tabs and combines version history with tagged release notes and local release files.",
+                "pt-BR": "A vers?o 0.16.0 agrupa os guias de ajuda por assunto, melhora os layouts das abas do Contextory no editor e re?ne o hist?rico de vers?es, as notas das tags e os arquivos locais de lan?amento."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
                 "en": "Version 0.15.0 carries existing Codex folder trust across verified workspace moves, reconnects a selected saved chat at the new path, and adds a Releases tab for local packages and checksums.",
                 "pt-BR": "A versão 0.15.0 aplica a confiança já concedida no Codex ao novo caminho após uma mudança de pasta verificada, reconecta a conversa salva selecionada e adiciona a aba Releases para pacotes e checksums locais."
               }
@@ -5420,9 +5427,17 @@
               "type": "link",
               "href": "install",
               "text": {
-                "en": "Install the 0.15.0 package",
-                "pt-BR": "Instalar o pacote 0.15.0"
+                "en": "Install the 0.16.0 package",
+                "pt-BR": "Instalar o pacote 0.16.0"
               }
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "Read the 0.16.0 release notes",
+                "pt-BR": "Leia as notas da vers?o 0.16.0"
+              },
+              "href": "release-v0-16-0"
             },
             {
               "type": "link",
@@ -5542,8 +5557,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "O Contextory 0.15.0 define 41 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.",
-                "en": "Contextory 0.15.0 defines 41 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
+                "pt-BR": "O Contextory 0.16.0 define 41 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.",
+                "en": "Contextory 0.16.0 defines 41 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
               }
             },
             {
@@ -6617,6 +6632,148 @@
                 "pt-BR": "Schema de entrada ? src/contracts/tools.ts:116"
               },
               "code": "z.object({\n      operationId,\n      ...lease,\n      pageId: id,\n      sectionId: id,\n      corpusFingerprint: z.string().length(64),\n      recordIds: z.array(id).max(30),\n      reason: text,\n    })"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "release-v0-16-0",
+      "title": {
+        "en": "Release v0.16.0",
+        "pt-BR": "Lan?amento v0.16.0"
+      },
+      "sources": [
+        {
+          "path": "src/help/content.ts"
+        },
+        {
+          "path": "src/webview/help.ts"
+        },
+        {
+          "path": "src/webview/main.ts"
+        },
+        {
+          "path": "media/sidebar.css"
+        },
+        {
+          "path": "src/webview/versions.ts"
+        },
+        {
+          "path": "src/webview/releases.ts"
+        },
+        {
+          "path": "src/releases/notes.ts"
+        },
+        {
+          "path": "src/extension.ts"
+        },
+        {
+          "path": "tests/ui/tools.spec.ts"
+        },
+        {
+          "path": "tests/integration/registration.test.ts"
+        },
+        {
+          "path": "tests/integration/releases.test.ts"
+        }
+      ],
+      "sections": [
+        {
+          "id": "help-topics",
+          "title": {
+            "en": "Find Help guides by topic",
+            "pt-BR": "Encontre guias de ajuda por assunto"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Open Tools > Help and expand one of seven bilingual topics. Agent skill guides and release history have their own groups. Links between guides expand the destination topic. The searchable Skills, agents and commands reference remains available in the same tab.",
+                "pt-BR": "Abra Ferramentas > Ajuda e expanda um dos sete assuntos bil?ngues. Guias de skills para agentes e o hist?rico de lan?amentos t?m seus pr?prios grupos. Links entre guias expandem o assunto de destino. A refer?ncia pesquis?vel Skills, agentes e comandos continua na mesma aba."
+              }
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "Read the user guide",
+                "pt-BR": "Leia o guia de uso"
+              },
+              "href": "user-guide"
+            }
+          ]
+        },
+        {
+          "id": "release-changes",
+          "title": {
+            "en": "Review release changes and local files together",
+            "pt-BR": "Consulte altera??es e arquivos locais na mesma aba"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Versions & Releases shows version-specific Markdown notes from the recorded tag or matching changelog section, alongside exact Git commits. Open local packages directly or use the file menu to open beside the current editor, choose an editor, reveal the file, open Windows Terminal or copy the file or its path.",
+                "pt-BR": "Vers?es e publica??es mostra notas em Markdown da tag registrada ou da se??o correspondente do changelog, junto aos commits do Git. Abra pacotes locais diretamente ou use o menu para abrir ao lado, escolher um editor, mostrar o arquivo, abrir o Windows Terminal ou copiar o arquivo ou seu caminho."
+              }
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "Read the version guide",
+                "pt-BR": "Leia o guia de vers?es"
+              },
+              "href": "releases"
+            }
+          ]
+        },
+        {
+          "id": "editor-layouts",
+          "title": {
+            "en": "Use more of the editor space",
+            "pt-BR": "Aproveite melhor o espa?o do editor"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Documentation, Knowledge, History, Code map, Architecture and Help adapt to available editor width and follow the active VS Code theme. Wide layouts keep reading, navigation and inspection alongside each other.",
+                "pt-BR": "Documenta??o, Conhecimento, Hist?rico, Mapa de c?digo, Arquitetura e Ajuda se adaptam ? largura do editor e usam o tema ativo do VS Code. Os layouts amplos mant?m leitura, navega??o e inspe??o lado a lado."
+              }
+            }
+          ]
+        },
+        {
+          "id": "install",
+          "title": {
+            "en": "Install and verify",
+            "pt-BR": "Instale e verifique"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Download contextory-workspace-0.16.0.vsix and its matching .sha256 from the v0.16.0 GitHub release.",
+                  "pt-BR": "Baixe contextory-workspace-0.16.0.vsix e o arquivo .sha256 correspondente na release v0.16.0 do GitHub."
+                },
+                {
+                  "en": "Compare the package SHA-256 with the accompanying checksum.",
+                  "pt-BR": "Compare o SHA-256 do pacote com o checksum fornecido."
+                },
+                {
+                  "en": "Choose Extensions > Install from VSIX, select the package, and reload the editor.",
+                  "pt-BR": "Escolha Extens?es > Instalar do VSIX, selecione o pacote e recarregue o editor."
+                }
+              ]
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "Download the 0.16.0 release",
+                "pt-BR": "Baixe a vers?o 0.16.0"
+              },
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.16.0"
             }
           ]
         }

@@ -120,7 +120,7 @@ The project's language is set only through authenticated editor configuration an
 
 ## Open Contextory Help and use the planning and implementation skills
 
-Open Tools > Help and select a topic from the guide list. The guides are available without a project connection. Choose Skills, agents and commands to search portable skills, supported clients, MCP tools, VS Code commands and the standalone CLI by name or description.
+Open Tools > Help and expand a guide topic. The bundled guides cover getting started, daily work, code and project knowledge, troubleshooting, development, agent skills and releases. Links between guides open the destination topic. Choose Skills, agents and commands to search the separate reference by name or description. Help is available without a project connection.
 
 Ask your agent to use contextory-plan for a substantial request. It traces the current source, reproduces regressions, compares approaches and plans scoped refactoring with behavior-based checks. Ask the implementation agent to use contextory-implement with the same tracked plan. It records the implementation and executes the acceptance and regression checks. The same native session can take both roles.
 

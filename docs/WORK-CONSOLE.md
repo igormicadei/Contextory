@@ -6,7 +6,7 @@ Use **Tools** to open **Documentation**, **Knowledge**, **Versions & Releases**,
 
 In **Versions & Releases**, select a version to see its tagged notes, Git commits, and matching files from `artifacts/` and `dist/`. Contextory reads `docs/releases/<tag>.md` or the matching section of the configured changelog from the recorded tag commit. If neither is present, the commit list still shows the changes. Click a local file to open it. Right-click or use its action button to open it beside the tab, pick an editor, reveal it in File Explorer, open the containing directory in Windows Terminal, or copy the file or its path. Release plans and unreleased commits are available in the same tab.
 
-In **Help**, pick a guide from the navigation list or search **Skills, agents and commands** by name or description. The bundled guides and reference are available independently of the project connection.
+In **Help**, expand a topic to find its guides, or search **Skills, agents and commands** by name or description. The bundled guides and reference are available independently of the project connection.
 
 The same view stacks in a narrow sidebar and splits work and details in a wide, shallow panel. Moving the view keeps the project, specification, drafts, expanded details and scroll positions. Native editor themes and keyboard controls remain active.
 
