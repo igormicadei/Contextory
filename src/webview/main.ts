@@ -105,6 +105,7 @@ let helpGuide: HelpGuide | undefined;
 let helpSelection = "overview";
 let helpSection = "";
 let helpReference = false;
+let helpExpandedGroup: string | undefined;
 let helpRequest = 0;
 let helpError = "";
 const flowOnly = surface === "flow" || editorTool === "map";
@@ -762,6 +763,7 @@ function render() {
       helpReference,
       helpError,
       drafts.helpSearch ?? "",
+      helpExpandedGroup,
     );
     const guideList = app.querySelector<HTMLElement>(".help-guides");
     if (guideList && guideScroll !== undefined)
@@ -852,6 +854,7 @@ const send = (message: Record<string, unknown>) =>
   });
 function loadHelp(id = helpSelection, section = "") {
   helpSelection = id;
+  helpExpandedGroup = undefined;
   helpSection = section;
   helpGuide = undefined;
   helpError = "";
@@ -1111,6 +1114,18 @@ function action(element: Element) {
       app
         .querySelector<HTMLElement>(`[data-action=helpMode][aria-pressed=true]`)
         ?.focus();
+      break;
+    case "helpGroup":
+      if (data.id) {
+        helpExpandedGroup =
+          element.getAttribute("aria-expanded") === "true" ? "" : data.id;
+        render();
+        app
+          .querySelector<HTMLElement>(
+            `[data-action=helpGroup][data-id="${CSS.escape(data.id)}"]`,
+          )
+          ?.focus();
+      }
       break;
     case "helpGuide":
       if (data.id) {
@@ -1793,7 +1808,7 @@ window.addEventListener("message", (event) => {
       else
         app
           .querySelector<HTMLElement>('.help-guides [aria-current="page"]')
-          ?.focus({ preventScroll: true });
+          ?.focus();
     } else if (message.type === "helpError") {
       helpError = message.text;
       render();

@@ -205,6 +205,21 @@ test("Help reads guides and the agent reference independently of the active proj
     help.getByRole("heading", { name: "Overview", exact: true }),
   ).toBeVisible();
   const guides = help.getByRole("navigation", { name: "Contextory guides" });
+  const start = guides.getByRole("button", { name: "Getting started" });
+  const recovery = guides.getByRole("button", {
+    name: "Setup and troubleshooting",
+  });
+  await expect(start).toHaveAttribute("aria-expanded", "true");
+  await expect(recovery).toHaveAttribute("aria-expanded", "false");
+  await expect(
+    guides.getByRole("button", { name: "Troubleshooting", exact: true }),
+  ).toHaveCount(0);
+  await recovery.press("Enter");
+  await expect(recovery).toBeFocused();
+  await expect(recovery).toHaveAttribute("aria-expanded", "true");
+  await expect(start).toHaveAttribute("aria-expanded", "false");
+  await start.press("Space");
+  await expect(start).toBeFocused();
   await expect(
     guides.getByRole("button", { name: "Overview" }),
   ).toHaveAttribute("aria-current", "page");
@@ -214,6 +229,15 @@ test("Help reads guides and the agent reference independently of the active proj
   await expect(
     help.getByText("Install Contextory from its VSIX package."),
   ).toBeVisible();
+  await guides.getByRole("button", { name: "Overview" }).click();
+  await help.getByRole("button", { name: "Get help with setup" }).click();
+  await expect(recovery).toHaveAttribute("aria-expanded", "true");
+  const troubleshooting = guides.getByRole("button", {
+    name: "Troubleshooting",
+    exact: true,
+  });
+  await expect(troubleshooting).toHaveAttribute("aria-current", "page");
+  await expect(troubleshooting).toBeFocused();
   await help
     .getByRole("button", { name: "Skills, agents and commands" })
     .click();
@@ -252,7 +276,5 @@ test("Help reads guides and the agent reference independently of the active proj
   ).toBe(true);
   expect(await openTool(page, "Help")).toBe(help);
   await help.getByRole("button", { name: "Guides", exact: true }).click();
-  await expect(
-    guides.getByRole("button", { name: "Installation" }),
-  ).toHaveAttribute("aria-current", "page");
+  await expect(troubleshooting).toHaveAttribute("aria-current", "page");
 });

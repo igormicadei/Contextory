@@ -473,6 +473,21 @@ const olderRelease = entity(
   undefined,
   "observed",
 );
+const demoGuideGroups = [
+  {
+    id: "start",
+    title: "Getting started",
+    guides: [
+      { id: "overview", title: "Overview" },
+      { id: "install", title: "Installation" },
+    ],
+  },
+  {
+    id: "recovery",
+    title: "Setup and troubleshooting",
+    guides: [{ id: "troubleshooting", title: "Troubleshooting" }],
+  },
+];
 let releasePrepared = false;
 window.acquireVsCodeApi = () => ({
   getState() {},
@@ -487,10 +502,7 @@ window.acquireVsCodeApi = () => ({
         ...(message.includeDirectory
           ? {
               directory: {
-                guides: [
-                  { id: "overview", title: "Overview" },
-                  { id: "install", title: "Installation" },
-                ],
+                guideGroups: demoGuideGroups,
                 skills: [
                   { name: "contextory-plan", description: "Plan a change." },
                   {
@@ -524,22 +536,36 @@ window.acquireVsCodeApi = () => ({
           : {}),
         guide: {
           id: message.id,
-          title: overview ? "Overview" : "Installation",
+          title: demoGuideGroups
+            .flatMap(({ guides }) => guides)
+            .find(({ id }) => id === message.id)?.title,
           sections: [
             {
               id: "start",
               title: "Getting started",
               blocks: [
-                overview
-                  ? {
-                      type: "link",
-                      text: "Open the installation guide",
-                      href: "install",
-                    }
-                  : {
-                      type: "paragraph",
-                      text: "Install Contextory from its VSIX package.",
-                    },
+                ...(overview
+                  ? [
+                      {
+                        type: "link",
+                        text: "Open the installation guide",
+                        href: "install",
+                      },
+                      {
+                        type: "link",
+                        text: "Get help with setup",
+                        href: "troubleshooting",
+                      },
+                    ]
+                  : [
+                      {
+                        type: "paragraph",
+                        text:
+                          message.id === "install"
+                            ? "Install Contextory from its VSIX package."
+                            : "Check your native agent connection.",
+                      },
+                    ]),
               ],
             },
           ],

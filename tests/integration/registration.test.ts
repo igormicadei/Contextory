@@ -44,6 +44,29 @@ test("product Help lists the bundled skills and the public commands from their o
   const manifest = JSON.parse(
     await readFile(join(root, "package.json"), "utf8"),
   );
+  const corpus = JSON.parse(
+    await readFile(join(root, ".documentation/project.json"), "utf8"),
+  ) as { pages: { id: string }[] };
+  const guideIds = (help: typeof en) =>
+    help.directory.guideGroups
+      .flatMap(({ guides }) => guides.map(({ id }) => id))
+      .sort();
+  const corpusIds = corpus.pages.map(({ id }) => id).sort();
+  assert.deepEqual(guideIds(en), corpusIds);
+  assert.deepEqual(guideIds(portuguese), corpusIds);
+  const firstGroup = en.directory.guideGroups.find(({ id }) => id === "start");
+  assert.equal(firstGroup?.title, "Getting started");
+  assert.ok(firstGroup.guides.some(({ id }) => id === "install"));
+  assert.equal(
+    portuguese.directory.guideGroups.find(({ id }) => id === "start")?.title,
+    "Primeiros passos",
+  );
+  const releaseGuides = en.directory.guideGroups.find(
+    ({ id }) => id === "releases",
+  )?.guides;
+  assert.ok(releaseGuides);
+  assert.ok(releaseGuides.some(({ id }) => id === "releases"));
+  assert.ok(releaseGuides.some(({ id }) => id === "release-v0-2-3"));
   assert.deepEqual(
     en.directory.editor.map(({ name }) => name),
     manifest.contributes.commands.map(

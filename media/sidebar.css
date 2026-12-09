@@ -2939,9 +2939,33 @@ body[data-layout="horizontal"] .workspace-console .work-row > .badge {
   width: auto;
 }
 .help-guides {
-  max-height: 12rem;
-  overflow-y: auto;
   scrollbar-gutter: stable;
+}
+.help-guide-group + .help-guide-group {
+  border-block-start: 1px solid var(--line);
+}
+.help-group-toggle {
+  justify-content: start;
+  font-weight: 600;
+}
+.help-group-chevron {
+  flex: 0 0 12px;
+  text-align: center;
+  font-size: 1.15em;
+  color: var(--muted);
+}
+.help-group-toggle[aria-expanded="true"] .help-group-chevron {
+  transform: rotate(90deg);
+}
+.help-group-links {
+  margin: 0 0 5px 19px;
+}
+@media (max-width: 679px) {
+  .help-group-links {
+    max-height: 10rem;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
 }
 .help-guide,
 .help-reference-main {

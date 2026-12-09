@@ -41,13 +41,92 @@ export interface HelpGuide {
   sections: { id: string; title: string; blocks: HelpBlock[] }[];
 }
 type Entry = { name: string; description: string };
+type GuideLink = { id: string; title: string };
+interface GuideGroup {
+  id: string;
+  title: string;
+  guides: GuideLink[];
+}
 export interface HelpDirectory {
-  guides: { id: string; title: string }[];
+  guideGroups: GuideGroup[];
   skills: Entry[];
   agents: { name: string; skillPath: string; hooks: boolean }[];
   tools: Entry[];
   editor: Entry[];
   cli: Entry[];
+}
+
+const guideTopics = [
+  {
+    id: "start",
+    title: { en: "Getting started", "pt-BR": "Primeiros passos" },
+    pages: ["overview", "install", "quickstart", "features"],
+  },
+  {
+    id: "work",
+    title: { en: "Daily workflows", "pt-BR": "Fluxos de trabalho" },
+    pages: ["walkthroughs", "user-guide", "outcomes", "validation"],
+  },
+  {
+    id: "knowledge",
+    title: {
+      en: "Code and project knowledge",
+      "pt-BR": "Código e conhecimento do projeto",
+    },
+    pages: ["advanced", "knowledge", "documentation"],
+  },
+  {
+    id: "recovery",
+    title: {
+      en: "Setup and troubleshooting",
+      "pt-BR": "Configuração e solução de problemas",
+    },
+    pages: ["adaptation", "troubleshooting", "faq", "edge-cases"],
+  },
+  {
+    id: "reference",
+    title: {
+      en: "Reference and development",
+      "pt-BR": "Referência e desenvolvimento",
+    },
+    pages: ["architecture", "reference", "api", "contributing"],
+  },
+  {
+    id: "skills",
+    title: {
+      en: "Agent skill guides",
+      "pt-BR": "Guias de skills para agentes",
+    },
+    pages: [],
+  },
+  {
+    id: "releases",
+    title: {
+      en: "Versions and release history",
+      "pt-BR": "Versões e histórico de lançamentos",
+    },
+    pages: ["releases", "history"],
+  },
+];
+
+function groupGuides(pages: Iterable<ProductPage>, locale: UiLanguage) {
+  const groups = new Map(
+    guideTopics.map(({ id, title }): [string, GuideGroup] => [
+      id,
+      { id, title: localized(title, locale), guides: [] },
+    ]),
+  );
+  for (const { id, title } of pages) {
+    const topic =
+      guideTopics.find(({ pages }) => pages.includes(id))?.id ??
+      (id.startsWith("release-")
+        ? "releases"
+        : id.startsWith("skill-")
+          ? "skills"
+          : "reference");
+    groups.get(topic)!.guides.push({ id, title: localized(title, locale) });
+  }
+  return [...groups.values()].filter(({ guides }) => guides.length);
 }
 
 export async function productHelp(root: string, locale: UiLanguage) {
@@ -72,10 +151,7 @@ export async function productHelp(root: string, locale: UiLanguage) {
   const nameOf = (value: Localized) => localized(value, locale);
   const pages = new Map(corpus.pages.map((page) => [page.id, page]));
   const directory: HelpDirectory = {
-    guides: corpus.pages.map((page) => ({
-      id: page.id,
-      title: nameOf(page.title),
-    })),
+    guideGroups: groupGuides(pages.values(), locale),
     skills: Object.entries(skillFiles)
       .filter(([path]) => /^[^/]+\/SKILL\.md$/.test(path))
       .map(([path, body]) => ({
