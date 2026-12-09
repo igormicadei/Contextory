@@ -2,7 +2,9 @@
 
 ## Inspecione o histórico de versões do repositório
 
-Versions pertence ao repositório inteiro, independentemente de pedidos, especificações e leases. Enquanto o serviço está ativo, ele observa o Git e registra os commits exatos de releases e alterações não lançadas. Consulte contextory_version_get ou Versions e pagine commits e registros semânticos separadamente. Observar uma tag local não comprova publicação remota.
+Abra Ferramentas > Versões e publicações para explorar as versões do repositório inteiro. Ao selecionar uma versão, a aba mostra os commits do Git e os arquivos locais correspondentes de artifacts ou dist. As notas vêm de docs/releases/<tag>.md ou da seção da versão no changelog configurado, lidas no commit registrado da tag. Quando não há notas, consulte a lista de commits da versão.
+
+Clique em um arquivo local para abri-lo. Use o menu de contexto para escolher um editor, abrir ao lado, mostrar no Explorador de Arquivos, abrir a pasta no Windows Terminal ou copiar o arquivo ou caminho. O histórico também está disponível em contextory_version_get. A observação de uma tag local não comprova a publicação remota.
 
 ![Versões do projeto e detalhes de releases no Panel do editor.](../assets/panel-versions.png)
 
@@ -25,7 +27,7 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 
 > Implementar software ou reescrever documentação não autoriza lançar o repositório. Publicação de release e instalação em um editor ativo continuam sendo ações separadas do usuário.
 
-[Leia as notas da versão 0.15.0](release-v0-15-0.md)
+[Leia as notas da versão 0.16.0](release-v0-16-0.md)
 
 ## Configure adaptadores de versão
 
@@ -38,7 +40,9 @@ Registros semânticos associados entre limites de releases continuam sendo assoc
 - src/releases/manager.ts
 - src/releases/git.ts
 - src/releases/config.ts
+- src/releases/notes.ts
 - src/webview/versions.ts
+- src/webview/releases.ts
 - tests/integration/releases.test.ts
 - contextory.release.json
 

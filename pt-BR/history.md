@@ -2,13 +2,17 @@
 
 ## Contextory 0.15.0
 
+A vers?o 0.16.0 agrupa os guias de ajuda por assunto, melhora os layouts das abas do Contextory no editor e re?ne o hist?rico de vers?es, as notas das tags e os arquivos locais de lan?amento.
+
 A versão 0.15.0 aplica a confiança já concedida no Codex ao novo caminho após uma mudança de pasta verificada, reconecta a conversa salva selecionada e adiciona a aba Releases para pacotes e checksums locais.
 
 A versão 0.14.0 abre as seis ferramentas do workspace em abas próprias e responsivas do editor e preserva o armazenamento do projeto ao mover sua pasta dentro do mesmo perfil do editor. A configuração e o reparo de hooks nativos removem entradas gerenciadas obsoletas.
 
 A versão 0.13.0 adiciona validação de receitas de verificação com diagnósticos e correção segura iniciada pelo usuário, sincronização Git de pedidos e marcos com confirmação de prontidão antes da integração, dispensas auditáveis de critérios e relatórios que distinguem o cancelamento da conclusão. A continuação após aprovação mantém as proteções por sessão e a interface de Aprovações como alternativa. As páginas das releases anteriores estão preservadas abaixo.
 
-[Instalar o pacote 0.15.0](install.md)
+[Instalar o pacote 0.16.0](install.md)
+
+[Leia as notas da vers?o 0.16.0](release-v0-16-0.md)
 
 [Leia as notas da versão 0.15.0](release-v0-15-0.md)
 

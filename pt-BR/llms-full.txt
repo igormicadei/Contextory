@@ -1,8 +1,8 @@
 # Contextory (pt-BR)
 
-Version: 0.15.0
-Source revision: 2c0491e314d7be9b5390b019ad4f62a3ab3a95f0
-Source fingerprint: f050a3d4b8b1c523d027f01bf00d1cfde81d6166f76927ea07b1cf1577deccf9
+Version: 0.16.0
+Source revision: 8c16585bf3e7bf286f8a4bd06b1498f8edfcef5e
+Source fingerprint: 46e30c317d9144536797bbe82347ad484d87a302c3932cd53c4bca8027ed331a
 
 # Contextory
 
@@ -10,7 +10,7 @@ Source fingerprint: f050a3d4b8b1c523d027f01bf00d1cfde81d6166f76927ea07b1cf1577de
 
 O Contextory conecta pedidos, especificações, código, decisões e evidências de verificação em um registro local do projeto. Trabalhe no chat nativo do Codex, Claude Code ou IBM Bob e use o Contextory para recuperar o que foi pedido, o que mudou e por quê.
 
-Este guia descreve o Contextory 0.15.0. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.
+Este guia descreve o Contextory 0.16.0. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.
 
 [Instalar o Contextory](install.md)
 
@@ -82,19 +82,19 @@ python --version
 
 ## Instale o VSIX
 
-1. Baixe contextory-workspace-0.15.0.vsix e seu .sha256 na release v0.15.0 do GitHub.
+1. Baixe contextory-workspace-0.16.0.vsix e seu .sha256 na release v0.16.0 do GitHub.
 2. Compare o SHA-256 do pacote com o checksum que o acompanha.
 3. Em Extensions, abra o menu …, selecione Install from VSIX… e escolha o arquivo baixado. Recarregue se solicitado.
 4. Abra um projeto local confiável. O serviço e os agentes configurados iniciam em segundo plano; abra o Contextory quando quiser inspecionar o trabalho. O projeto inicial não contém pedidos.
 
-[Baixar a versão 0.15.0](https://github.com/igormicadei/Contextory/releases/tag/v0.15.0)
+[Baixar a versão 0.16.0](https://github.com/igormicadei/Contextory/releases/tag/v0.16.0)
 
 Verificar e instalar o pacote da release
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.15.0.vsix).Hash.ToLowerInvariant()
-Get-Content .\contextory-workspace-0.15.0.sha256
-code --install-extension .\contextory-workspace-0.15.0.vsix
+(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.16.0.vsix).Hash.ToLowerInvariant()
+Get-Content .\contextory-workspace-0.16.0.sha256
+code --install-extension .\contextory-workspace-0.16.0.vsix
 ```
 
 Usuários finais não precisam de npm, Rust, servidor de banco de dados ou modelo de embeddings. Instale e autentique o agente nativo pela interface dele. Reinicie o editor após instalar o Node se o PATH ainda não tiver sido atualizado.
@@ -425,7 +425,7 @@ O idioma do projeto só é definido pela configuração autenticada do editor e 
 
 ## Abra a ajuda do Contextory e use as skills de planejamento e implementação
 
-Abra Tools > Help para ler os guias incluídos no Contextory sem conectar um projeto. Escolha Skills, agentes e comandos para consultar as skills portáteis registradas, os clientes compatíveis, os nomes das ferramentas MCP, os comandos do VS Code e a referência da CLI.
+Abra Ferramentas > Ajuda e expanda um assunto. Os guias incluem primeiros passos, fluxos de trabalho, c?digo e conhecimento do projeto, solu??o de problemas, desenvolvimento, skills para agentes e lan?amentos. Links entre guias abrem o assunto de destino. Escolha Skills, agentes e comandos para pesquisar a refer?ncia por nome ou descri??o. A ajuda est? dispon?vel sem conex?o com um projeto.
 
 Peça ao agente para usar contextory-plan em um pedido que exige investigação. A skill examina o código atual, reproduz regressões, compara abordagens e planeja a refatoração do trecho afetado com verificações baseadas no comportamento. Peça ao agente de implementação para usar contextory-implement com o mesmo plano rastreado. Ele registra a implementação e executa as verificações de aceitação e regressão. A mesma sessão nativa pode assumir os dois papéis.
 
@@ -783,7 +783,9 @@ Python ausente afeta apenas jobs de geração. Configure o executável e inicie 
 
 ## Inspecione o histórico de versões do repositório
 
-Versions pertence ao repositório inteiro, independentemente de pedidos, especificações e leases. Enquanto o serviço está ativo, ele observa o Git e registra os commits exatos de releases e alterações não lançadas. Consulte contextory_version_get ou Versions e pagine commits e registros semânticos separadamente. Observar uma tag local não comprova publicação remota.
+Abra Ferramentas > Versões e publicações para explorar as versões do repositório inteiro. Ao selecionar uma versão, a aba mostra os commits do Git e os arquivos locais correspondentes de artifacts ou dist. As notas vêm de docs/releases/<tag>.md ou da seção da versão no changelog configurado, lidas no commit registrado da tag. Quando não há notas, consulte a lista de commits da versão.
+
+Clique em um arquivo local para abri-lo. Use o menu de contexto para escolher um editor, abrir ao lado, mostrar no Explorador de Arquivos, abrir a pasta no Windows Terminal ou copiar o arquivo ou caminho. O histórico também está disponível em contextory_version_get. A observação de uma tag local não comprova a publicação remota.
 
 ![Versões do projeto e detalhes de releases no Panel do editor.](../assets/panel-versions.png)
 
@@ -806,7 +808,7 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 
 > Implementar software ou reescrever documentação não autoriza lançar o repositório. Publicação de release e instalação em um editor ativo continuam sendo ações separadas do usuário.
 
-[Leia as notas da versão 0.15.0](release-v0-15-0.md)
+[Leia as notas da versão 0.16.0](release-v0-16-0.md)
 
 ## Configure adaptadores de versão
 
@@ -819,7 +821,9 @@ Registros semânticos associados entre limites de releases continuam sendo assoc
 - src/releases/manager.ts
 - src/releases/git.ts
 - src/releases/config.ts
+- src/releases/notes.ts
 - src/webview/versions.ts
+- src/webview/releases.ts
 - tests/integration/releases.test.ts
 - contextory.release.json
 
@@ -1460,13 +1464,17 @@ As verificações cobrem normalização/fallback de idioma, cobertura de mensage
 
 ## Contextory 0.15.0
 
+A vers?o 0.16.0 agrupa os guias de ajuda por assunto, melhora os layouts das abas do Contextory no editor e re?ne o hist?rico de vers?es, as notas das tags e os arquivos locais de lan?amento.
+
 A versão 0.15.0 aplica a confiança já concedida no Codex ao novo caminho após uma mudança de pasta verificada, reconecta a conversa salva selecionada e adiciona a aba Releases para pacotes e checksums locais.
 
 A versão 0.14.0 abre as seis ferramentas do workspace em abas próprias e responsivas do editor e preserva o armazenamento do projeto ao mover sua pasta dentro do mesmo perfil do editor. A configuração e o reparo de hooks nativos removem entradas gerenciadas obsoletas.
 
 A versão 0.13.0 adiciona validação de receitas de verificação com diagnósticos e correção segura iniciada pelo usuário, sincronização Git de pedidos e marcos com confirmação de prontidão antes da integração, dispensas auditáveis de critérios e relatórios que distinguem o cancelamento da conclusão. A continuação após aprovação mantém as proteções por sessão e a interface de Aprovações como alternativa. As páginas das releases anteriores estão preservadas abaixo.
 
-[Instalar o pacote 0.15.0](install.md)
+[Instalar o pacote 0.16.0](install.md)
+
+[Leia as notas da vers?o 0.16.0](release-v0-16-0.md)
 
 [Leia as notas da versão 0.15.0](release-v0-15-0.md)
 
@@ -1496,7 +1504,7 @@ O changelog original, notas de release, planos, registros de validação e vers�
 
 ## Leia o contrato anunciado
 
-O Contextory 0.15.0 define 41 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.
+O Contextory 0.16.0 define 41 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.
 
 Toda ferramenta também aceita projectId e workspaceId opcionais. O escopo omitido/current permanece no projeto do servidor. Ferramentas de código também aceitam codebaseId opcional onde o schema/contrato anunciado permitir. Linhas/caracteres nas referências das ferramentas do produto começam em zero; linhas das citações da documentação começam em um.
 
@@ -2541,6 +2549,49 @@ Executa mapa/validação/build/export/preview sem publicar nem aprovar fontes.
 - tests/core/i18n.test.ts
 - tests/integration/i18n.test.ts
 - tests/ui/i18n.spec.ts
+
+
+---
+
+# Lan?amento v0.16.0
+
+## Encontre guias de ajuda por assunto
+
+Abra Ferramentas > Ajuda e expanda um dos sete assuntos bil?ngues. Guias de skills para agentes e o hist?rico de lan?amentos t?m seus pr?prios grupos. Links entre guias expandem o assunto de destino. A refer?ncia pesquis?vel Skills, agentes e comandos continua na mesma aba.
+
+[Leia o guia de uso](user-guide.md)
+
+## Consulte altera??es e arquivos locais na mesma aba
+
+Vers?es e publica??es mostra notas em Markdown da tag registrada ou da se??o correspondente do changelog, junto aos commits do Git. Abra pacotes locais diretamente ou use o menu para abrir ao lado, escolher um editor, mostrar o arquivo, abrir o Windows Terminal ou copiar o arquivo ou seu caminho.
+
+[Leia o guia de vers?es](releases.md)
+
+## Aproveite melhor o espa?o do editor
+
+Documenta??o, Conhecimento, Hist?rico, Mapa de c?digo, Arquitetura e Ajuda se adaptam ? largura do editor e usam o tema ativo do VS Code. Os layouts amplos mant?m leitura, navega??o e inspe??o lado a lado.
+
+## Instale e verifique
+
+1. Baixe contextory-workspace-0.16.0.vsix e o arquivo .sha256 correspondente na release v0.16.0 do GitHub.
+2. Compare o SHA-256 do pacote com o checksum fornecido.
+3. Escolha Extens?es > Instalar do VSIX, selecione o pacote e recarregue o editor.
+
+[Baixe a vers?o 0.16.0](https://github.com/igormicadei/Contextory/releases/tag/v0.16.0)
+
+## Fontes
+
+- src/help/content.ts
+- src/webview/help.ts
+- src/webview/main.ts
+- media/sidebar.css
+- src/webview/versions.ts
+- src/webview/releases.ts
+- src/releases/notes.ts
+- src/extension.ts
+- tests/ui/tools.spec.ts
+- tests/integration/registration.test.ts
+- tests/integration/releases.test.ts
 
 
 ---

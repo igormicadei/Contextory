@@ -3,7 +3,7 @@
   "name": "Contextory",
   "slug": "contextory",
   "kind": "plugin",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "pages": [
     {
       "id": "overview",
@@ -61,8 +61,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Este guia descreve o Contextory 0.15.0. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
-                "en": "This guide covers Contextory 0.15.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
+                "pt-BR": "Este guia descreve o Contextory 0.16.0. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
+                "en": "This guide covers Contextory 0.16.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
               }
             },
             {
@@ -352,8 +352,8 @@
               "type": "steps",
               "items": [
                 {
-                  "en": "Download contextory-workspace-0.15.0.vsix and its .sha256 from the v0.15.0 GitHub release.",
-                  "pt-BR": "Baixe contextory-workspace-0.15.0.vsix e seu .sha256 na release v0.15.0 do GitHub."
+                  "en": "Download contextory-workspace-0.16.0.vsix and its .sha256 from the v0.16.0 GitHub release.",
+                  "pt-BR": "Baixe contextory-workspace-0.16.0.vsix e seu .sha256 na release v0.16.0 do GitHub."
                 },
                 {
                   "en": "Compare the package SHA-256 with the accompanying checksum.",
@@ -371,10 +371,10 @@
             },
             {
               "type": "link",
-              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.15.0",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.16.0",
               "text": {
-                "en": "Download version 0.15.0",
-                "pt-BR": "Baixar a versão 0.15.0"
+                "en": "Download version 0.16.0",
+                "pt-BR": "Baixar a versão 0.16.0"
               }
             },
             {
@@ -384,7 +384,7 @@
                 "en": "Verify and install the release package",
                 "pt-BR": "Verificar e instalar o pacote da release"
               },
-              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.15.0.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.15.0.sha256\ncode --install-extension .\\contextory-workspace-0.15.0.vsix"
+              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.16.0.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.16.0.sha256\ncode --install-extension .\\contextory-workspace-0.16.0.vsix"
             },
             {
               "type": "paragraph",
@@ -1584,8 +1584,8 @@
             {
               "type": "paragraph",
               "text": {
-                "en": "Open Tools > Help to read the bundled Contextory guides without a project connection. Choose Skills, agents and commands to look up registered portable skills, client support, MCP tool names, VS Code commands and the standalone CLI reference.",
-                "pt-BR": "Abra Tools > Help para ler os guias incluídos no Contextory sem conectar um projeto. Escolha Skills, agentes e comandos para consultar as skills portáteis registradas, os clientes compatíveis, os nomes das ferramentas MCP, os comandos do VS Code e a referência da CLI."
+                "en": "Open Tools > Help and expand a guide topic. The bundled guides cover getting started, daily work, code and project knowledge, troubleshooting, development, agent skills and releases. Links between guides open the destination topic. Choose Skills, agents and commands to search the separate reference by name or description. Help is available without a project connection.",
+                "pt-BR": "Abra Ferramentas > Ajuda e expanda um assunto. Os guias incluem primeiros passos, fluxos de trabalho, c?digo e conhecimento do projeto, solu??o de problemas, desenvolvimento, skills para agentes e lan?amentos. Links entre guias abrem o assunto de destino. Escolha Skills, agentes e comandos para pesquisar a refer?ncia por nome ou descri??o. A ajuda est? dispon?vel sem conex?o com um projeto."
               }
             },
             {
@@ -2530,7 +2530,13 @@
           "path": "src/releases/config.ts"
         },
         {
+          "path": "src/releases/notes.ts"
+        },
+        {
           "path": "src/webview/versions.ts"
+        },
+        {
+          "path": "src/webview/releases.ts"
         },
         {
           "path": "tests/integration/releases.test.ts"
@@ -2550,8 +2556,15 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Versions pertence ao repositório inteiro, independentemente de pedidos, especificações e leases. Enquanto o serviço está ativo, ele observa o Git e registra os commits exatos de releases e alterações não lançadas. Consulte contextory_version_get ou Versions e pagine commits e registros semânticos separadamente. Observar uma tag local não comprova publicação remota.",
-                "en": "Versions belongs to the whole repository, independently of requests, specs and leases. While the service runs, it observes Git and records exact commit membership for releases and unreleased changes. Read contextory_version_get or the Versions view and page commits and semantic records separately. Local tag observation does not prove remote publication."
+                "pt-BR": "Abra Ferramentas > Versões e publicações para explorar as versões do repositório inteiro. Ao selecionar uma versão, a aba mostra os commits do Git e os arquivos locais correspondentes de artifacts ou dist. As notas vêm de docs/releases/<tag>.md ou da seção da versão no changelog configurado, lidas no commit registrado da tag. Quando não há notas, consulte a lista de commits da versão.",
+                "en": "Open Tools > Versions & Releases to browse versions for the whole repository. Select a version to see its Git commits and matching local files from artifacts or dist. Notes come from docs/releases/<tag>.md or the matching section of the configured changelog, read from the recorded tag commit. When notes are unavailable, use the version’s commit list."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "pt-BR": "Clique em um arquivo local para abri-lo. Use o menu de contexto para escolher um editor, abrir ao lado, mostrar no Explorador de Arquivos, abrir a pasta no Windows Terminal ou copiar o arquivo ou caminho. O histórico também está disponível em contextory_version_get. A observação de uma tag local não comprova a publicação remota.",
+                "en": "Click a local file to open it. Use its context menu to pick an editor, open it to the side, reveal it in File Explorer, open the folder in Windows Terminal, or copy the file or its path. Version history is also available through contextory_version_get. Local tag observation does not prove remote publication."
               }
             },
             {
@@ -2614,10 +2627,10 @@
             },
             {
               "type": "link",
-              "href": "release-v0-15-0",
+              "href": "release-v0-16-0",
               "text": {
-                "en": "Read the 0.15.0 release notes",
-                "pt-BR": "Leia as notas da versão 0.15.0"
+                "en": "Read the 0.16.0 release notes",
+                "pt-BR": "Leia as notas da versão 0.16.0"
               }
             }
           ]
@@ -4944,6 +4957,13 @@
             {
               "type": "paragraph",
               "text": {
+                "en": "Version 0.16.0 groups the Help guides by topic, improves the layouts of the Contextory editor tabs and combines version history with tagged release notes and local release files.",
+                "pt-BR": "A vers?o 0.16.0 agrupa os guias de ajuda por assunto, melhora os layouts das abas do Contextory no editor e re?ne o hist?rico de vers?es, as notas das tags e os arquivos locais de lan?amento."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
                 "en": "Version 0.15.0 carries existing Codex folder trust across verified workspace moves, reconnects a selected saved chat at the new path, and adds a Releases tab for local packages and checksums.",
                 "pt-BR": "A versão 0.15.0 aplica a confiança já concedida no Codex ao novo caminho após uma mudança de pasta verificada, reconecta a conversa salva selecionada e adiciona a aba Releases para pacotes e checksums locais."
               }
@@ -4966,9 +4986,17 @@
               "type": "link",
               "href": "install",
               "text": {
-                "en": "Install the 0.15.0 package",
-                "pt-BR": "Instalar o pacote 0.15.0"
+                "en": "Install the 0.16.0 package",
+                "pt-BR": "Instalar o pacote 0.16.0"
               }
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "Read the 0.16.0 release notes",
+                "pt-BR": "Leia as notas da vers?o 0.16.0"
+              },
+              "href": "release-v0-16-0"
             },
             {
               "type": "link",
@@ -5088,8 +5116,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "O Contextory 0.15.0 define 41 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.",
-                "en": "Contextory 0.15.0 defines 41 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
+                "pt-BR": "O Contextory 0.16.0 define 41 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.",
+                "en": "Contextory 0.16.0 defines 41 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
               }
             },
             {
@@ -6471,6 +6499,148 @@
                 "pt-BR": "Executa mapa/validação/build/export/preview sem publicar nem aprovar fontes.",
                 "en": "Run mapping/validation/build/export/preview without publishing or approving sources."
               }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "release-v0-16-0",
+      "title": {
+        "en": "Release v0.16.0",
+        "pt-BR": "Lan?amento v0.16.0"
+      },
+      "sources": [
+        {
+          "path": "src/help/content.ts"
+        },
+        {
+          "path": "src/webview/help.ts"
+        },
+        {
+          "path": "src/webview/main.ts"
+        },
+        {
+          "path": "media/sidebar.css"
+        },
+        {
+          "path": "src/webview/versions.ts"
+        },
+        {
+          "path": "src/webview/releases.ts"
+        },
+        {
+          "path": "src/releases/notes.ts"
+        },
+        {
+          "path": "src/extension.ts"
+        },
+        {
+          "path": "tests/ui/tools.spec.ts"
+        },
+        {
+          "path": "tests/integration/registration.test.ts"
+        },
+        {
+          "path": "tests/integration/releases.test.ts"
+        }
+      ],
+      "sections": [
+        {
+          "id": "help-topics",
+          "title": {
+            "en": "Find Help guides by topic",
+            "pt-BR": "Encontre guias de ajuda por assunto"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Open Tools > Help and expand one of seven bilingual topics. Agent skill guides and release history have their own groups. Links between guides expand the destination topic. The searchable Skills, agents and commands reference remains available in the same tab.",
+                "pt-BR": "Abra Ferramentas > Ajuda e expanda um dos sete assuntos bil?ngues. Guias de skills para agentes e o hist?rico de lan?amentos t?m seus pr?prios grupos. Links entre guias expandem o assunto de destino. A refer?ncia pesquis?vel Skills, agentes e comandos continua na mesma aba."
+              }
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "Read the user guide",
+                "pt-BR": "Leia o guia de uso"
+              },
+              "href": "user-guide"
+            }
+          ]
+        },
+        {
+          "id": "release-changes",
+          "title": {
+            "en": "Review release changes and local files together",
+            "pt-BR": "Consulte altera??es e arquivos locais na mesma aba"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Versions & Releases shows version-specific Markdown notes from the recorded tag or matching changelog section, alongside exact Git commits. Open local packages directly or use the file menu to open beside the current editor, choose an editor, reveal the file, open Windows Terminal or copy the file or its path.",
+                "pt-BR": "Vers?es e publica??es mostra notas em Markdown da tag registrada ou da se??o correspondente do changelog, junto aos commits do Git. Abra pacotes locais diretamente ou use o menu para abrir ao lado, escolher um editor, mostrar o arquivo, abrir o Windows Terminal ou copiar o arquivo ou seu caminho."
+              }
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "Read the version guide",
+                "pt-BR": "Leia o guia de vers?es"
+              },
+              "href": "releases"
+            }
+          ]
+        },
+        {
+          "id": "editor-layouts",
+          "title": {
+            "en": "Use more of the editor space",
+            "pt-BR": "Aproveite melhor o espa?o do editor"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Documentation, Knowledge, History, Code map, Architecture and Help adapt to available editor width and follow the active VS Code theme. Wide layouts keep reading, navigation and inspection alongside each other.",
+                "pt-BR": "Documenta??o, Conhecimento, Hist?rico, Mapa de c?digo, Arquitetura e Ajuda se adaptam ? largura do editor e usam o tema ativo do VS Code. Os layouts amplos mant?m leitura, navega??o e inspe??o lado a lado."
+              }
+            }
+          ]
+        },
+        {
+          "id": "install",
+          "title": {
+            "en": "Install and verify",
+            "pt-BR": "Instale e verifique"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Download contextory-workspace-0.16.0.vsix and its matching .sha256 from the v0.16.0 GitHub release.",
+                  "pt-BR": "Baixe contextory-workspace-0.16.0.vsix e o arquivo .sha256 correspondente na release v0.16.0 do GitHub."
+                },
+                {
+                  "en": "Compare the package SHA-256 with the accompanying checksum.",
+                  "pt-BR": "Compare o SHA-256 do pacote com o checksum fornecido."
+                },
+                {
+                  "en": "Choose Extensions > Install from VSIX, select the package, and reload the editor.",
+                  "pt-BR": "Escolha Extens?es > Instalar do VSIX, selecione o pacote e recarregue o editor."
+                }
+              ]
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "Download the 0.16.0 release",
+                "pt-BR": "Baixe a vers?o 0.16.0"
+              },
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.16.0"
             }
           ]
         }
@@ -8816,8 +8986,8 @@
     }
   ],
   "hasUserInterface": true,
-  "sourceRevision": "2c0491e314d7be9b5390b019ad4f62a3ab3a95f0",
-  "sourceFingerprint": "f050a3d4b8b1c523d027f01bf00d1cfde81d6166f76927ea07b1cf1577deccf9",
+  "sourceRevision": "8c16585bf3e7bf286f8a4bd06b1498f8edfcef5e",
+  "sourceFingerprint": "46e30c317d9144536797bbe82347ad484d87a302c3932cd53c4bca8027ed331a",
   "sources": [
     {
       "path": "scripts/documentation/build.py",
@@ -9152,14 +9322,14 @@
       },
       {
         "path": ".documentation/markdown-targets.json",
-        "sha256": "c3b42ef00004cb4692ec7e09498b3cee63eebbd17fa72f8682f20e7a03f01437",
-        "bytes": 825,
+        "sha256": "1d4edd8e682352510254262c8b381537c0d7a456aeb6d8a0bfdc0ac945a7bd4d",
+        "bytes": 874,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": ".documentation/redirects.json",
-        "sha256": "9c00922fbaa8bb972497a29b2cf187c5b64f3c0f2821c22efc18bfba66a850df",
-        "bytes": 1955,
+        "sha256": "0219cfa6bec655c5867ed8530d268e50427c57e6ac8360d54982e6a092712e93",
+        "bytes": 2006,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -9296,14 +9466,14 @@
       },
       {
         "path": "media/sidebar.css",
-        "sha256": "fbbb7a7c31eb51e72d2acc01e4297024331203af093f7f7c048bf3d80bd54a95",
-        "bytes": 63400,
+        "sha256": "a8d770adf809c280bcacc93d58e86284694d9f9f7f374fde696491d764748d1b",
+        "bytes": 70486,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "package.json",
-        "sha256": "8bebcf53eda87c577150043b3ef8acd7128eadc82e28a70ad30130dd467e52aa",
-        "bytes": 10352,
+        "sha256": "4cea2202a55549c88d8cc51b577e219d4fd9f59e85af6415ac85bceb4b9ad574",
+        "bytes": 10417,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -9554,7 +9724,7 @@
       },
       {
         "path": "src/contracts/model.ts",
-        "sha256": "e4f57d60ff982d0fc021fcb4cd558b1a14155dc9ddf1cb078a7cf4d69daee00b",
+        "sha256": "5aa52589954802bb707184b84e6d48c632da538037d7e5feb0d769dd946528f0",
         "bytes": 6119,
         "reason": "cited outside source ownership roots"
       },
@@ -9626,8 +9796,8 @@
       },
       {
         "path": "src/extension.ts",
-        "sha256": "ef7f340568e15e1a806052b821f5bea8b79b6fea600472aaf201cf2acf7ed5e7",
-        "bytes": 64973,
+        "sha256": "216da318009ae43b075a89d68c13e3069a1a67f7b6de0fb82716cacc0a8da14e",
+        "bytes": 66386,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -9638,8 +9808,8 @@
       },
       {
         "path": "src/help/content.ts",
-        "sha256": "c15079707afb8e7627ccbdf340e476fe3468066f54ccf6babd3585e7b2743bd7",
-        "bytes": 4022,
+        "sha256": "00d2bbfa9488d446fd6b0f3c1cad0e35304d8c421fcb7a76d062100fc3582af0",
+        "bytes": 6020,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -9674,8 +9844,8 @@
       },
       {
         "path": "src/i18n/pt-BR.json",
-        "sha256": "50d16206951cb9f5b94fe2d2ffde7e9b3a3fbe3bb621ca60c24ad1d002135fcb",
-        "bytes": 60340,
+        "sha256": "cd0f319818a9286fcbc62144f9914b8fac1eda29f370336dc724873bdfdb053e",
+        "bytes": 62095,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -9776,14 +9946,20 @@
       },
       {
         "path": "src/releases/git.ts",
-        "sha256": "172e2581bce2db2142064768faf1e825b54318222481cf49f51bfce7db924eb9",
-        "bytes": 3576,
+        "sha256": "b6a343d70b1cf0fbfcba59a86cb577bcb7c83505715b10416a554ae49ec4bb90",
+        "bytes": 3936,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/releases/manager.ts",
-        "sha256": "2270668a0ac9f80c8527b4872a6d5e8f322e3aa2822f67c21d13e35912224016",
-        "bytes": 34235,
+        "sha256": "2674b785c2d8dba8526b3e140386f95b0b9808610755a9b1cc92f42267c90589",
+        "bytes": 34747,
+        "reason": "cited outside source ownership roots"
+      },
+      {
+        "path": "src/releases/notes.ts",
+        "sha256": "f3e17e0e98a0d0f564a4d5268e639ce8b3268628ca49a95ed3b806746d5d5ded",
+        "bytes": 1344,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -9884,8 +10060,8 @@
       },
       {
         "path": "src/webview/catalog.ts",
-        "sha256": "7409e47c157a3fafdf94b95da32fe299cfc850b1fb57a64c7272a2e8e1f300a2",
-        "bytes": 13085,
+        "sha256": "02569a5a1880ed07205a204d4549280bb32dbef36fd3a21953f571d4455de098",
+        "bytes": 13095,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -9896,14 +10072,14 @@
       },
       {
         "path": "src/webview/documentation.ts",
-        "sha256": "4f0691eda83154d4899888069f309d66f5e6648e9428a7c87b1df51fa37964a6",
-        "bytes": 5445,
+        "sha256": "cf23b1c70b0945efa0fa09cf8b054eb3511598eaecd7ad31104bc36d5f9ad3bf",
+        "bytes": 5466,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/webview/explorer.ts",
-        "sha256": "5d5c9e1d16a152977404b0feafc28e6966d13424183268738e2fc8cc974d31a1",
-        "bytes": 8279,
+        "sha256": "83a23b1574eeea923031cf8b463021bd0998e657a5f2045726510424f19e11c6",
+        "bytes": 8513,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -9914,8 +10090,8 @@
       },
       {
         "path": "src/webview/help.ts",
-        "sha256": "68502fed487d8acd727db6f46013281237bea1a7174621a8795fcbdd340aad82",
-        "bytes": 4379,
+        "sha256": "62805a1d8f5ac00182dd3ee83fdb72b1b982135b9b55aa5f4fb21063d67e2fb2",
+        "bytes": 7426,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -9926,8 +10102,8 @@
       },
       {
         "path": "src/webview/main.ts",
-        "sha256": "3302e3e40a0b0cb7512c14a89bdda473864c8f4e0d7a6e70a6d79131e0705303",
-        "bytes": 84905,
+        "sha256": "20b9b6855243a5c92be2ea0e164ba8bbdde39ef94f394cb7dbc5d5a68065829f",
+        "bytes": 90645,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -9944,20 +10120,20 @@
       },
       {
         "path": "src/webview/releases.ts",
-        "sha256": "93ede8f57d496e763e10e96da87295e6dc74a99cdf6777b0782fcd2d6ec075d9",
-        "bytes": 1401,
+        "sha256": "4932ca1c80985a22902f4cf805ca03ad5537f19c29514f3e621b367e8977699f",
+        "bytes": 2086,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/webview/tools.ts",
-        "sha256": "4a3acb305a3173e11314093084ed3f3b4ba471a5a18e22aa81d6e84e1dd3e698",
-        "bytes": 509,
+        "sha256": "d2f76a510c8d55b6083d2a770f12df5f617ebd92c6fb4e8e420ee1b960c672ae",
+        "bytes": 496,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/webview/versions.ts",
-        "sha256": "a3a08574c5561de1188bc0a93a4f8bfd10e98c91a14317d82198b808fc4c4941",
-        "bytes": 5898,
+        "sha256": "eef1a42c2b4b6346ef443d2d788896bafb5991166195dc97389fbeb808573d37",
+        "bytes": 9733,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -10070,8 +10246,8 @@
       },
       {
         "path": "tests/integration/registration.test.ts",
-        "sha256": "954e91a476365e3094472e8388dc0bae6e2b5cb8ffc7bbc5c6e80408a97674ee",
-        "bytes": 20118,
+        "sha256": "604f7e01c30bbca09924f9b458ac177ba8ec096fa9b0c38ae5b55b0c21fca5c4",
+        "bytes": 21147,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -10082,8 +10258,8 @@
       },
       {
         "path": "tests/integration/releases.test.ts",
-        "sha256": "c495b881ffe2da9ebd027fbea5cb5e03501b0154c9b04075056a9488a79d2058",
-        "bytes": 16490,
+        "sha256": "65f7359b251a6f09b0ab5f788d1099286b28a229ecf4432d26d3279dad6d99e9",
+        "bytes": 18291,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -10124,8 +10300,8 @@
       },
       {
         "path": "tests/ui/i18n.spec.ts",
-        "sha256": "187034e808103be254b12ddafd3c34141276494b98af6cef5ae75052fb618282",
-        "bytes": 3364,
+        "sha256": "0a2da24206f08f46ef52a4b669c9795e473ab2b0e803d8948d8c6edea5a77fbf",
+        "bytes": 3400,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -10136,8 +10312,8 @@
       },
       {
         "path": "tests/ui/tools.spec.ts",
-        "sha256": "127ff3bcdf8641b9fd5ede7ec5f3a5f468621f4353b3fa41bbe52b50f277aeef",
-        "bytes": 6381,
+        "sha256": "82a92d1ea62309690e0b4c2204fff71fc6bdf20861d720dbfd146051fddfd312",
+        "bytes": 9752,
         "reason": "cited outside source ownership roots"
       },
       {

@@ -2,7 +2,9 @@
 
 ## Inspect repository-wide version history
 
-Versions belongs to the whole repository, independently of requests, specs and leases. While the service runs, it observes Git and records exact commit membership for releases and unreleased changes. Read contextory_version_get or the Versions view and page commits and semantic records separately. Local tag observation does not prove remote publication.
+Open Tools > Versions & Releases to browse versions for the whole repository. Select a version to see its Git commits and matching local files from artifacts or dist. Notes come from docs/releases/<tag>.md or the matching section of the configured changelog, read from the recorded tag commit. When notes are unavailable, use the version’s commit list.
+
+Click a local file to open it. Use its context menu to pick an editor, open it to the side, reveal it in File Explorer, open the folder in Windows Terminal, or copy the file or its path. Version history is also available through contextory_version_get. Local tag observation does not prove remote publication.
 
 ![Project versions and release details in the editor Panel.](../assets/panel-versions.png)
 
@@ -25,7 +27,7 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 
 > Implementing software or rewriting documentation does not authorize releasing the repository. Release publication and a live editor installation remain separate user actions.
 
-[Read the 0.15.0 release notes](release-v0-15-0.md)
+[Read the 0.16.0 release notes](release-v0-16-0.md)
 
 ## Configure version adapters
 
@@ -38,7 +40,9 @@ Semantic records associated between release cutoffs remain interval associations
 - src/releases/manager.ts
 - src/releases/git.ts
 - src/releases/config.ts
+- src/releases/notes.ts
 - src/webview/versions.ts
+- src/webview/releases.ts
 - tests/integration/releases.test.ts
 - contextory.release.json
 

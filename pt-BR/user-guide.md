@@ -84,7 +84,7 @@ O idioma do projeto só é definido pela configuração autenticada do editor e 
 
 ## Abra a ajuda do Contextory e use as skills de planejamento e implementação
 
-Abra Tools > Help para ler os guias incluídos no Contextory sem conectar um projeto. Escolha Skills, agentes e comandos para consultar as skills portáteis registradas, os clientes compatíveis, os nomes das ferramentas MCP, os comandos do VS Code e a referência da CLI.
+Abra Ferramentas > Ajuda e expanda um assunto. Os guias incluem primeiros passos, fluxos de trabalho, c?digo e conhecimento do projeto, solu??o de problemas, desenvolvimento, skills para agentes e lan?amentos. Links entre guias abrem o assunto de destino. Escolha Skills, agentes e comandos para pesquisar a refer?ncia por nome ou descri??o. A ajuda est? dispon?vel sem conex?o com um projeto.
 
 Peça ao agente para usar contextory-plan em um pedido que exige investigação. A skill examina o código atual, reproduz regressões, compara abordagens e planeja a refatoração do trecho afetado com verificações baseadas no comportamento. Peça ao agente de implementação para usar contextory-implement com o mesmo plano rastreado. Ele registra a implementação e executa as verificações de aceitação e regressão. A mesma sessão nativa pode assumir os dois papéis.
 

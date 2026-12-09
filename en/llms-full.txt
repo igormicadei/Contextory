@@ -1,8 +1,8 @@
 # Contextory (en)
 
-Version: 0.15.0
-Source revision: 2c0491e314d7be9b5390b019ad4f62a3ab3a95f0
-Source fingerprint: f050a3d4b8b1c523d027f01bf00d1cfde81d6166f76927ea07b1cf1577deccf9
+Version: 0.16.0
+Source revision: 8c16585bf3e7bf286f8a4bd06b1498f8edfcef5e
+Source fingerprint: 46e30c317d9144536797bbe82347ad484d87a302c3932cd53c4bca8027ed331a
 
 # Contextory
 
@@ -10,7 +10,7 @@ Source fingerprint: f050a3d4b8b1c523d027f01bf00d1cfde81d6166f76927ea07b1cf1577de
 
 Contextory connects requests, specifications, source code, decisions and verification evidence in a local project ledger. Work in the native Codex, Claude Code or IBM Bob chat, then use Contextory to recover what was requested, what changed and why.
 
-This guide covers Contextory 0.15.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation.
+This guide covers Contextory 0.16.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation.
 
 [Install Contextory](install.md)
 
@@ -82,19 +82,19 @@ python --version
 
 ## Install the VSIX
 
-1. Download contextory-workspace-0.15.0.vsix and its .sha256 from the v0.15.0 GitHub release.
+1. Download contextory-workspace-0.16.0.vsix and its .sha256 from the v0.16.0 GitHub release.
 2. Compare the package SHA-256 with the accompanying checksum.
 3. In Extensions, open the … menu, select Install from VSIX… and choose the downloaded file. Reload if prompted.
 4. Open a trusted local project. The service and configured startup agents prepare in the background; open Contextory whenever you want to inspect work. The initial project has no requests.
 
-[Download version 0.15.0](https://github.com/igormicadei/Contextory/releases/tag/v0.15.0)
+[Download version 0.16.0](https://github.com/igormicadei/Contextory/releases/tag/v0.16.0)
 
 Verify and install the release package
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.15.0.vsix).Hash.ToLowerInvariant()
-Get-Content .\contextory-workspace-0.15.0.sha256
-code --install-extension .\contextory-workspace-0.15.0.vsix
+(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.16.0.vsix).Hash.ToLowerInvariant()
+Get-Content .\contextory-workspace-0.16.0.sha256
+code --install-extension .\contextory-workspace-0.16.0.vsix
 ```
 
 End users do not need npm, Rust, a database server or an embedding model. Install and sign in to the native agent through its own interface. Restart the editor after installing Node if its PATH has not refreshed.
@@ -425,7 +425,7 @@ The project's language is set only through authenticated editor configuration an
 
 ## Open Contextory Help and use the planning and implementation skills
 
-Open Tools > Help to read the bundled Contextory guides without a project connection. Choose Skills, agents and commands to look up registered portable skills, client support, MCP tool names, VS Code commands and the standalone CLI reference.
+Open Tools > Help and expand a guide topic. The bundled guides cover getting started, daily work, code and project knowledge, troubleshooting, development, agent skills and releases. Links between guides open the destination topic. Choose Skills, agents and commands to search the separate reference by name or description. Help is available without a project connection.
 
 Ask your agent to use contextory-plan for a substantial request. It traces the current source, reproduces regressions, compares approaches and plans scoped refactoring with behavior-based checks. Ask the implementation agent to use contextory-implement with the same tracked plan. It records the implementation and executes the acceptance and regression checks. The same native session can take both roles.
 
@@ -783,7 +783,9 @@ Missing Python affects generator jobs only. Configure its executable and start a
 
 ## Inspect repository-wide version history
 
-Versions belongs to the whole repository, independently of requests, specs and leases. While the service runs, it observes Git and records exact commit membership for releases and unreleased changes. Read contextory_version_get or the Versions view and page commits and semantic records separately. Local tag observation does not prove remote publication.
+Open Tools > Versions & Releases to browse versions for the whole repository. Select a version to see its Git commits and matching local files from artifacts or dist. Notes come from docs/releases/<tag>.md or the matching section of the configured changelog, read from the recorded tag commit. When notes are unavailable, use the version’s commit list.
+
+Click a local file to open it. Use its context menu to pick an editor, open it to the side, reveal it in File Explorer, open the folder in Windows Terminal, or copy the file or its path. Version history is also available through contextory_version_get. Local tag observation does not prove remote publication.
 
 ![Project versions and release details in the editor Panel.](../assets/panel-versions.png)
 
@@ -806,7 +808,7 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 
 > Implementing software or rewriting documentation does not authorize releasing the repository. Release publication and a live editor installation remain separate user actions.
 
-[Read the 0.15.0 release notes](release-v0-15-0.md)
+[Read the 0.16.0 release notes](release-v0-16-0.md)
 
 ## Configure version adapters
 
@@ -819,7 +821,9 @@ Semantic records associated between release cutoffs remain interval associations
 - src/releases/manager.ts
 - src/releases/git.ts
 - src/releases/config.ts
+- src/releases/notes.ts
 - src/webview/versions.ts
+- src/webview/releases.ts
 - tests/integration/releases.test.ts
 - contextory.release.json
 
@@ -1460,13 +1464,17 @@ Checks cover locale normalization/fallback, static message and manifest coverage
 
 ## Contextory 0.15.0
 
+Version 0.16.0 groups the Help guides by topic, improves the layouts of the Contextory editor tabs and combines version history with tagged release notes and local release files.
+
 Version 0.15.0 carries existing Codex folder trust across verified workspace moves, reconnects a selected saved chat at the new path, and adds a Releases tab for local packages and checksums.
 
 Version 0.14.0 gives the six workspace tools dedicated, responsive editor tabs and retains an existing project’s storage when its folder moves within the same editor profile. Native hook setup and repair remove stale managed entries.
 
 Version 0.13.0 adds actionable check-recipe validation and a user-invoked safe repair command, request/milestone Git synchronization with readiness-gated merges, audited criterion waivers and truthful cancellation reporting. Approval continuation retains exact-session safeguards and the Approvals UI fallback. Earlier release pages remain preserved below.
 
-[Install the 0.15.0 package](install.md)
+[Install the 0.16.0 package](install.md)
+
+[Read the 0.16.0 release notes](release-v0-16-0.md)
 
 [Read the 0.15.0 release notes](release-v0-15-0.md)
 
@@ -1496,7 +1504,7 @@ The original changelog, release notes, implementation plans, validation records 
 
 ## Read the advertised contract
 
-Contextory 0.15.0 defines 41 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible.
+Contextory 0.16.0 defines 41 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible.
 
 Every tool additionally accepts optional projectId and workspaceId. Omitted/current project scope stays on that server’s project. Source tools additionally accept optional codebaseId where their schema/advertised contract permits it. Lines/characters in product tool source references are zero-based; documentation citation lines are one-based.
 
@@ -2541,6 +2549,49 @@ Run mapping/validation/build/export/preview without publishing or approving sour
 - tests/core/i18n.test.ts
 - tests/integration/i18n.test.ts
 - tests/ui/i18n.spec.ts
+
+
+---
+
+# Release v0.16.0
+
+## Find Help guides by topic
+
+Open Tools > Help and expand one of seven bilingual topics. Agent skill guides and release history have their own groups. Links between guides expand the destination topic. The searchable Skills, agents and commands reference remains available in the same tab.
+
+[Read the user guide](user-guide.md)
+
+## Review release changes and local files together
+
+Versions & Releases shows version-specific Markdown notes from the recorded tag or matching changelog section, alongside exact Git commits. Open local packages directly or use the file menu to open beside the current editor, choose an editor, reveal the file, open Windows Terminal or copy the file or its path.
+
+[Read the version guide](releases.md)
+
+## Use more of the editor space
+
+Documentation, Knowledge, History, Code map, Architecture and Help adapt to available editor width and follow the active VS Code theme. Wide layouts keep reading, navigation and inspection alongside each other.
+
+## Install and verify
+
+1. Download contextory-workspace-0.16.0.vsix and its matching .sha256 from the v0.16.0 GitHub release.
+2. Compare the package SHA-256 with the accompanying checksum.
+3. Choose Extensions > Install from VSIX, select the package, and reload the editor.
+
+[Download the 0.16.0 release](https://github.com/igormicadei/Contextory/releases/tag/v0.16.0)
+
+## Sources
+
+- src/help/content.ts
+- src/webview/help.ts
+- src/webview/main.ts
+- media/sidebar.css
+- src/webview/versions.ts
+- src/webview/releases.ts
+- src/releases/notes.ts
+- src/extension.ts
+- tests/ui/tools.spec.ts
+- tests/integration/registration.test.ts
+- tests/integration/releases.test.ts
 
 
 ---
