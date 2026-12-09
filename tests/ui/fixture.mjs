@@ -449,6 +449,18 @@ window.acquireVsCodeApi = () => ({
   setState() {},
   postMessage(message) {
     window.contextoryMessages.push(message);
+    if (message.type === "releaseFiles") {
+      send({
+        type: "releaseFiles",
+        requestId: message.requestId,
+        files: [
+          {
+            version: "0.14.0",
+            path: "artifacts/contextory-workspace-0.14.0.vsix",
+          },
+        ],
+      });
+    }
     if (message.type === "tool" && message.name === "contextory_docs_get") {
       const scenario = new URLSearchParams(location.search).get(
         "documentation",

@@ -2017,6 +2017,32 @@ body.vscode-high-contrast-light .graph-edge path {
 .workspace-console .tools-menu button:hover {
   background: var(--hover);
 }
+.release-files {
+  list-style: none;
+  padding: 0;
+}
+
+.release-files li {
+  position: relative;
+  margin-block: 0.3rem;
+}
+
+.release-file {
+  width: 100%;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.release-file-menu {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: 100%;
+  z-index: 4;
+  padding: 0.25rem;
+  background: var(--vscode-menu-background, var(--vscode-editor-background));
+  border: 1px solid var(--vscode-menu-border, var(--vscode-widget-border));
+}
+
 .tools-menu hr {
   width: 100%;
   border: 0;

@@ -17,6 +17,11 @@ import {
 import { fixture } from "../helpers";
 import { skillFiles } from "../../src/providers/skill-content";
 import { clientIds, clients, hookEvents } from "../../src/providers/clients";
+import {
+  carryCodexTrust,
+  movedCodexThreads,
+  resumeMovedCodexThread,
+} from "../../src/providers/codex-relocation";
 const registration = (
   root: string,
   provider: Registration["provider"],
@@ -28,6 +33,73 @@ const registration = (
   hook: "C:/path with spaces/contextory-hook.mjs",
   descriptor: "C:/data/provider.json",
   hookDescriptor: "C:/data/hook.json",
+});
+
+test("Codex carries verified prior trust with a conditional user-config edit", async (t) => {
+  const { directory } = await fixture(t);
+  const previous = join(directory, "old folder"),
+    current = join(directory, "new.folder");
+  await mkdir(current);
+  const projects: Record<string, { trust_level: string }> = {
+    [previous]: { trust_level: "trusted" },
+  };
+  const writes: object[] = [];
+  const call = async <T>(method: string, params: object): Promise<T> => {
+    if (method === "config/read")
+      return {
+        config: { projects },
+        layers: [
+          { name: { type: "user" }, config: { projects }, version: "loaded" },
+        ],
+      } as T;
+    writes.push(params);
+    return {} as T;
+  };
+  assert.equal(await carryCodexTrust(call, previous, current), true);
+  assert.deepEqual(writes, [
+    {
+      keyPath: "projects",
+      value: { [current]: { trust_level: "trusted" } },
+      mergeStrategy: "upsert",
+      expectedVersion: "loaded",
+    },
+  ]);
+  projects[current] = { trust_level: "untrusted" };
+  assert.equal(await carryCodexTrust(call, previous, current), false);
+  delete projects[current];
+  projects[directory] = { trust_level: "untrusted" };
+  assert.equal(await carryCodexTrust(call, previous, current), false);
+  delete projects[directory];
+  await mkdir(previous);
+  assert.equal(await carryCodexTrust(call, previous, current), false);
+  assert.equal(writes.length, 1);
+});
+
+test("Codex relocation resumes only the chosen chat from the verified missing path", async (t) => {
+  const { directory } = await fixture(t);
+  const previous = join(directory, "old"),
+    root = join(directory, "new");
+  const thread = { id: "exact-chat", cwd: previous };
+  const other = { id: "another-chat", cwd: join(directory, "unrelated") };
+  const resumes: object[] = [];
+  let selected = thread;
+  const call = async <T>(method: string, params: object): Promise<T> => {
+    if (method === "thread/list") return { data: [thread, other] } as T;
+    if (method === "thread/read") return { thread: selected } as T;
+    resumes.push(params);
+    return { thread, cwd: root } as T;
+  };
+  const choices = await movedCodexThreads(call, [previous]);
+  assert.deepEqual(choices, [thread]);
+  assert.equal(await resumeMovedCodexThread(call, choices[0], root), thread.id);
+  selected = other;
+  await assert.rejects(
+    resumeMovedCodexThread(call, choices[0], root),
+    /no longer/,
+  );
+  assert.deepEqual(resumes, [
+    { threadId: thread.id, cwd: root, excludeTurns: true },
+  ]);
 });
 
 for (const provider of clientIds)

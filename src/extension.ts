@@ -3,14 +3,22 @@ import * as vscode from "vscode";
 import { conversationRecovery } from "./providers/conversations";
 import type { Conversation } from "./core/conversations";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { mkdir, realpath } from "node:fs/promises";
-import { basename, join, relative } from "node:path";
+import { lstat, mkdir, realpath } from "node:fs/promises";
+import { basename, isAbsolute, join, relative } from "node:path";
 import { spawn } from "node:child_process";
 import { ServiceClient } from "./service/client";
 import { resolveEditorProjectStorage } from "./storage/project-location";
 import { repairCheckRecipes } from "./verification/recipe-validation";
 import { ReconnectLoop } from "./service/reconnect";
 import { configureProvider } from "./providers/registration";
+import {
+  carryCodexTrust,
+  movedCodexThreads,
+  oldCodexPath,
+  resumeMovedCodexThread,
+  withCodex,
+} from "./providers/codex-relocation";
+import { localReleaseFiles, openableReleaseFile } from "./releases/files";
 import { isClient, nativeClientIds, clients } from "./providers/clients";
 import { SetupReload, type ReloadMode } from "./providers/reload";
 import {
@@ -88,6 +96,8 @@ export async function activate(context: vscode.ExtensionContext) {
   let lastSourceRoot: string | undefined;
   const agentKey = "contextory.lastAgent";
   const disabledKey = "contextory.disconnectedAgents";
+  const restartExtensionHost = async () =>
+    vscode.commands.executeCommand("workbench.action.restartExtensionHost");
   const setupReload = new SetupReload(
     context.workspaceState,
     async () =>
@@ -98,10 +108,7 @@ export async function activate(context: vscode.ExtensionContext) {
         tx("Restart Extension Host"),
         tx("Later"),
       )) === tx("Restart Extension Host"),
-    async () =>
-      await vscode.commands.executeCommand(
-        "workbench.action.restartExtensionHost",
-      ),
+    restartExtensionHost,
   );
   const offerSetupReload = () => {
     void setupReload
@@ -625,6 +632,92 @@ export async function activate(context: vscode.ExtensionContext) {
       );
     return result;
   };
+  const codexExecutable = async () => {
+    const extension = vscode.extensions.getExtension("openai.chatgpt");
+    if (!extension) return undefined;
+    const configured = vscode.workspace
+      .getConfiguration("chatgpt")
+      .inspect<string>("cliExecutable")?.globalValue;
+    if (configured && !isAbsolute(configured)) return undefined;
+    const platform =
+      process.platform === "win32" ? "windows" : process.platform;
+    const arch = process.arch === "arm64" ? "aarch64" : "x86_64";
+    const executable =
+      configured ||
+      join(
+        extension.extensionPath,
+        "bin",
+        `${platform}-${arch}`,
+        process.platform === "win32" ? "codex.exe" : "codex",
+      );
+    return (await lstat(executable).catch(() => undefined))?.isFile()
+      ? executable
+      : undefined;
+  };
+  const prepareMovedCodex = async (client: ServiceClient) => {
+    const [previous] = await client.call<string[]>("project.previousRoots");
+    if (!previous || !(await oldCodexPath(previous))) return;
+    const executable = await codexExecutable();
+    if (!executable) return;
+    if (
+      await withCodex(executable, client.root, (call) =>
+        carryCodexTrust(call, previous, client.root),
+      )
+    ) {
+      await setupReload.changed(`${client.root}:codex-trust`, previous, true);
+      output.appendLine(ui`Codex folder trust restored for ${client.root}.`);
+    }
+  };
+  const reconnectMovedCodexChat = async () => {
+    const client = await service();
+    const previous = await client.call<string[]>("project.previousRoots");
+    const executable = await codexExecutable();
+    if (!previous.length || !executable) {
+      void vscode.window.showInformationMessage(
+        tx(
+          "A verified folder move and the local Codex extension are required to reconnect a saved chat.",
+        ),
+      );
+      return;
+    }
+    const threads = await withCodex(executable, client.root, (call) =>
+      movedCodexThreads(call, previous),
+    );
+    if (!threads.length) {
+      void vscode.window.showInformationMessage(
+        tx("No Codex chats were found at this project's previous paths."),
+      );
+      return;
+    }
+    const selected = await vscode.window.showQuickPick(
+      threads.map((thread) => ({
+        label: (thread.name || thread.preview || thread.id).slice(0, 140),
+        description: thread.cwd,
+        detail: thread.id,
+        thread,
+      })),
+      {
+        placeHolder: tx(
+          "Choose a saved Codex chat after its active turn finishes",
+        ),
+      },
+    );
+    if (!selected || (await service()) !== client) return;
+    await prepareMovedCodex(client);
+    await withCodex(executable, client.root, (call) =>
+      resumeMovedCodexThread(call, selected.thread, client.root),
+    );
+    const restart = tx("Restart Extension Host");
+    if (
+      (await vscode.window.showInformationMessage(
+        tx(
+          "The saved Codex chat now uses this folder. Restart the Extension Host and reopen it from Codex history.",
+        ),
+        restart,
+      )) === restart
+    )
+      await restartExtensionHost();
+  };
   const prepareStartupAgents = (
     client: ServiceClient,
     refreshExisting = false,
@@ -662,6 +755,7 @@ export async function activate(context: vscode.ExtensionContext) {
         if (!refreshExisting && configured.includes(provider)) continue;
         try {
           await registerAgent(client, provider);
+          if (provider === "codex") await prepareMovedCodex(client);
           output.appendLine(
             ui`Automatic connection ${provider}: workspace MCP/hooks ready for the native client.`,
           );
@@ -679,6 +773,7 @@ export async function activate(context: vscode.ExtensionContext) {
     const client = await service();
     const result = await queueConnections(async () => {
       const result = await registerAgent(client, provider, remove);
+      if (!remove && provider === "codex") await prepareMovedCodex(client);
       const disabled = (
         editorPreference<Provider[]>(disabledKey, client) ?? []
       ).filter((p) => p !== provider);
@@ -1068,8 +1163,11 @@ export async function activate(context: vscode.ExtensionContext) {
       switch (message.type) {
         case "restartAgents":
           await vscode.commands.executeCommand(
-            "workbench.action.restartExtensionHost",
+            "contextory.restartAgentExtensions",
           );
+          break;
+        case "reconnectMovedCodexChat":
+          await reconnectMovedCodexChat();
           break;
         case "checkConnections":
           await vscode.commands.executeCommand("contextory.checkConnections");
@@ -1146,6 +1244,42 @@ export async function activate(context: vscode.ExtensionContext) {
             });
           else showTool(message.tool);
           break;
+        case "releaseFiles":
+        case "openReleaseFile":
+        case "revealReleaseFile": {
+          if (sender !== toolTabs.get("releases")?.panel.webview) break;
+          const client = await service();
+          const dashboard = await client.call<Dashboard>("dashboard");
+          const versions =
+            dashboard.versioning?.releases.map(({ version }) => version) ?? [];
+          if (message.type === "releaseFiles") {
+            await sender?.postMessage({
+              type: "releaseFiles",
+              requestId: message.requestId,
+              projectId: dashboard.projectId,
+              files: await localReleaseFiles(client.root, versions),
+            });
+            break;
+          }
+          const path =
+            typeof message.path === "string" &&
+            (await openableReleaseFile(client.root, message.path, versions));
+          if (!path)
+            throw new Error(
+              tx("This release file is no longer available in the project."),
+            );
+          if (message.type === "revealReleaseFile")
+            await vscode.commands.executeCommand(
+              "revealFileInOS",
+              vscode.Uri.file(path),
+            );
+          else
+            await vscode.commands.executeCommand(
+              "vscode.open",
+              vscode.Uri.file(path),
+            );
+          break;
+        }
         case "refresh":
           await refresh();
           break;
@@ -1434,13 +1568,20 @@ export async function activate(context: vscode.ExtensionContext) {
       (provider?: string) => run(() => rebuildHooks(provider)),
     ),
   );
-  command(
-    "contextory.restartAgentExtensions",
-    async () =>
-      await vscode.commands.executeCommand(
-        "workbench.action.restartExtensionHost",
-      ),
-  );
+  command("contextory.restartAgentExtensions", async () => {
+    const client = await service().catch(() => undefined);
+    if (client) {
+      const dashboard = await client.call<Dashboard>("dashboard");
+      if (
+        dashboard.connections.some(
+          (c) => c.provider === "codex" && c.configured,
+        )
+      )
+        await queueConnections(() => prepareMovedCodex(client));
+    }
+    await restartExtensionHost();
+  });
+  command("contextory.reconnectMovedCodexChat", reconnectMovedCodexChat);
   command("contextory.checkConnections", async () => {
     const dashboard = await (await service()).call<Dashboard>("dashboard");
     const text =
@@ -1458,9 +1599,7 @@ export async function activate(context: vscode.ExtensionContext) {
       tx("Restart Extension Host"),
     );
     if (choice)
-      await vscode.commands.executeCommand(
-        "workbench.action.restartExtensionHost",
-      );
+      await vscode.commands.executeCommand("contextory.restartAgentExtensions");
   });
   command("contextory.autoFixCheckSettings", async () =>
     autoFixCheckSettings(await service()),

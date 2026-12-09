@@ -63,6 +63,10 @@
         "title": "%command.contextory.restartAgentExtensions.title%"
       },
       {
+        "command": "contextory.reconnectMovedCodexChat",
+        "title": "%command.contextory.reconnectMovedCodexChat.title%"
+      },
+      {
         "command": "contextory.checkConnections",
         "title": "%command.contextory.checkConnections.title%"
       },
