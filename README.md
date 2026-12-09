@@ -32,6 +32,8 @@ A green agent light means MCP traffic was observed in the current service. Nativ
 
 ## Guides
 
+Open **Tools > Help** for Contextory’s bundled guides and the full skills, agents and commands reference. Ask your agent to use `contextory-plan` for investigation and design, then `contextory-implement` for scoped refactoring and tracked verification.
+
 - [User guide](docs/USER-GUIDE.md): daily work, multiple projects, connections and recovery.
 - [Work console and recovery](docs/WORK-CONSOLE.md): the redesigned interface, review alerts, within-spec progress and automatic reconnection.
 - [Code intelligence](docs/CODEBASE-INTELLIGENCE.md): source retrieval, references, freshness and limits.

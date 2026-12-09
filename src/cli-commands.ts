@@ -1,0 +1,35 @@
+export const cliCommands = [
+  ["help", "Show this command reference"],
+  ["index", "Refresh source knowledge"],
+  ["context <task or symbol>", "Retrieve budgeted task context"],
+  ["impact <source or record>", "Inspect related source and work records"],
+  ["path <from> <to>", "Find a relationship path"],
+  ["architecture", "Summarize subsystems and entry points"],
+  ["import <workspace.json>", "Import a Graphify graph"],
+  ["references", "List isolated reference codebases"],
+  [
+    "projects [group-id]",
+    "List active workspace projects or coordinated branches",
+  ],
+  ["reference-add <folder>", "Register a local reference (optional --name)"],
+  ["reference-remove <id>", "Detach a reference, leaving its source untouched"],
+  [
+    "versions [release-id]",
+    "Current project version, commits and release history",
+  ],
+  [
+    "release-prepare [bump]",
+    "Plan auto/patch/minor/major or an exact stable version",
+  ],
+  [
+    "release-apply <id> <rev>",
+    "Create the planned version commit and annotated tag",
+  ],
+  [
+    "release-publish <id> <rev>",
+    "Publish only that tag using configured Git auth",
+  ],
+  ["release-recover <id> <rev>", "Resume an owned interrupted release"],
+  ["release-cancel <id> <rev>", "Cancel an untouched release plan"],
+  ["mcp", "Serve the same tools over stdio until EOF"],
+] as const;

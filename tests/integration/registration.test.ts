@@ -16,6 +16,8 @@ import {
 } from "../../src/providers/registration";
 import { fixture } from "../helpers";
 import { skillFiles } from "../../src/providers/skill-content";
+import { productHelp } from "../../src/help/content";
+import { tools } from "../../src/contracts/tools";
 import { clientIds, clients, hookEvents } from "../../src/providers/clients";
 import {
   carryCodexTrust,
@@ -33,6 +35,68 @@ const registration = (
   hook: "C:/path with spaces/contextory-hook.mjs",
   descriptor: "C:/data/provider.json",
   hookDescriptor: "C:/data/hook.json",
+});
+
+test("product Help lists the bundled skills and the public commands from their owners", async (t) => {
+  const root = process.cwd();
+  const en = await productHelp(root, "en");
+  const portuguese = await productHelp(root, "pt-BR");
+  const manifest = JSON.parse(
+    await readFile(join(root, "package.json"), "utf8"),
+  );
+  assert.deepEqual(
+    en.directory.editor.map(({ name }) => name),
+    manifest.contributes.commands.map(
+      ({ command }: { command: string }) => command,
+    ),
+  );
+  assert.deepEqual(
+    en.directory.tools.map(({ name }) => name),
+    Object.keys(tools),
+  );
+  assert.deepEqual(
+    en.directory.agents.map(({ name }) => name),
+    Object.values(clients).map(({ label }) => label),
+  );
+  assert.ok(en.directory.cli.some(({ name }) => name === "mcp"));
+  assert.ok(
+    en.directory.cli.some(({ name }) => name.startsWith("release-publish ")),
+  );
+  assert.equal(
+    en.guide("../package.json", (name) => name),
+    undefined,
+  );
+  assert.equal(en.guide("overview", (name) => name)?.title, "Contextory");
+  assert.equal(
+    portuguese.guide("overview", (name) => name)?.title,
+    "Contextory",
+  );
+  assert.equal(
+    en.guide("install", (name) => name)?.title,
+    "Installation and upgrades",
+  );
+  assert.equal(
+    portuguese.guide("install", (name) => name)?.title,
+    "Instalação e atualização",
+  );
+
+  const { root: consumer } = await fixture(t);
+  await syncProviderSkills(consumer, clientIds);
+  for (const name of ["contextory-plan", "contextory-implement"]) {
+    const key = `${name}/SKILL.md`;
+    assert.ok(
+      en.directory.skills.some(
+        (item) => item.name === name && item.description,
+      ),
+    );
+    const canonical = await readFile(join(root, "skills", key), "utf8");
+    for (const client of Object.values(clients)) {
+      assert.equal(
+        await readFile(join(consumer, client.skillsPath, key), "utf8"),
+        canonical,
+      );
+    }
+  }
 });
 
 test("Codex carries verified prior trust with a conditional user-config edit", async (t) => {

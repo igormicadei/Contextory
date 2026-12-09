@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "6976c019226a5d46d0a56a6f314b7fdf19eaf3667c1cc3009e7de0b76819c865"
+    "reviewedSourceFingerprint": "5d67ff2028ab7ba407576f02d248f665023029cca4e145aec6eed5bcf421185a"
   },
   "features": [
     {
@@ -1721,6 +1721,21 @@
         },
         {
           "path": "scripts/codex-resume-smoke.ts"
+        },
+        {
+          "path": "src/help/content.ts"
+        },
+        {
+          "path": "src/webview/help.ts"
+        },
+        {
+          "path": "skills/contextory-plan/SKILL.md"
+        },
+        {
+          "path": "skills/contextory-implement/SKILL.md"
+        },
+        {
+          "path": "src/agents/instructions.ts"
         }
       ],
       "sections": [
@@ -1996,6 +2011,29 @@
               "text": {
                 "en": "The project's language is set only through authenticated editor configuration and persists in that project's service storage. Standalone/headless projects default to English; attaching to an editor-managed ledger retains its last configured language. Native hooks repeat the content-language instruction after session starts and before tools, including pending-review responses. This is an instruction to the native agent, not a language detector or automatic translation of its output.",
                 "pt-BR": "O idioma do projeto só é definido pela configuração autenticada do editor e persiste no armazenamento do serviço daquele projeto. Projetos independentes/headless usam inglês por padrão; ao usar o registro gerenciado pelo editor, preservam o último idioma configurado. Hooks nativos repetem a orientação de idioma no início da sessão e antes das ferramentas, inclusive em respostas de aprovação pendente. Essa é uma instrução ao agente nativo, não um detector de idioma nem tradução automática de sua saída."
+              }
+            }
+          ]
+        },
+        {
+          "id": "help-and-portable-work",
+          "title": {
+            "en": "Open Contextory Help and use the planning and implementation skills",
+            "pt-BR": "Abra a ajuda do Contextory e use as skills de planejamento e implementação"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Open Tools > Help to read the bundled Contextory guides without a project connection. Choose Skills, agents and commands to look up registered portable skills, client support, MCP tool names, VS Code commands and the standalone CLI reference.",
+                "pt-BR": "Abra Tools > Help para ler os guias incluídos no Contextory sem conectar um projeto. Escolha Skills, agentes e comandos para consultar as skills portáteis registradas, os clientes compatíveis, os nomes das ferramentas MCP, os comandos do VS Code e a referência da CLI."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Ask your agent to use contextory-plan for a substantial request. It traces the current source, reproduces regressions, compares approaches and plans scoped refactoring with behavior-based checks. Ask the implementation agent to use contextory-implement with the same tracked plan. It records the implementation and executes the acceptance and regression checks. The same native session can take both roles.",
+                "pt-BR": "Peça ao agente para usar contextory-plan em um pedido que exige investigação. A skill examina o código atual, reproduz regressões, compara abordagens e planeja a refatoração do trecho afetado com verificações baseadas no comportamento. Peça ao agente de implementação para usar contextory-implement com o mesmo plano rastreado. Ele registra a implementação e executa as verificações de aceitação e regressão. A mesma sessão nativa pode assumir os dois papéis."
               }
             }
           ]
@@ -6607,6 +6645,18 @@
         },
         {
           "path": "tests/ui/tools.spec.ts"
+        },
+        {
+          "path": "src/help/content.ts"
+        },
+        {
+          "path": "src/webview/help.ts"
+        },
+        {
+          "path": "skills/contextory-plan/SKILL.md"
+        },
+        {
+          "path": "skills/contextory-implement/SKILL.md"
         }
       ],
       "sections": [
@@ -6661,6 +6711,29 @@
               "text": {
                 "en": "Explore the interface",
                 "pt-BR": "Conheça a interface"
+              }
+            }
+          ]
+        },
+        {
+          "id": "help-planning-and-implementation",
+          "title": {
+            "en": "Find guides and use the dedicated planning and implementation skills",
+            "pt-BR": "Encontre guias e use as skills de planejamento e implementação"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Open Tools > Help to read the bundled Contextory guides without a project connection. Choose Skills, agents and commands to look up registered portable skills, client support, MCP tool names, VS Code commands and the standalone CLI reference.",
+                "pt-BR": "Abra Tools > Help para ler os guias incluídos no Contextory sem conectar um projeto. Escolha Skills, agentes e comandos para consultar as skills portáteis registradas, os clientes compatíveis, os nomes das ferramentas MCP, os comandos do VS Code e a referência da CLI."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Ask your agent to use contextory-plan for a substantial request. It traces the current source, reproduces regressions, compares approaches and plans scoped refactoring with behavior-based checks. Ask the implementation agent to use contextory-implement with the same tracked plan. It records the implementation and executes the acceptance and regression checks. The same native session can take both roles.",
+                "pt-BR": "Peça ao agente para usar contextory-plan em um pedido que exige investigação. A skill examina o código atual, reproduz regressões, compara abordagens e planeja a refatoração do trecho afetado com verificações baseadas no comportamento. Peça ao agente de implementação para usar contextory-implement com o mesmo plano rastreado. Ele registra a implementação e executa as verificações de aceitação e regressão. A mesma sessão nativa pode assumir os dois papéis."
               }
             }
           ]
