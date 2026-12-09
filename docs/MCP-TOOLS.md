@@ -13,7 +13,7 @@
 
 ## Read the advertised contract
 
-Contextory 0.17.0 defines 41 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible.
+Contextory 0.17.0 defines 42 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible.
 
 Every tool additionally accepts optional projectId and workspaceId. Omitted/current project scope stays on that server’s project. Source tools additionally accept optional codebaseId where their schema/advertised contract permits it. Lines/characters in product tool source references are zero-based; documentation citation lines are one-based.
 
@@ -992,6 +992,20 @@ z.object({
       corpusFingerprint: z.string().length(64),
       recordIds: z.array(id).max(30),
       reason: text,
+    })
+```
+
+<a id="contextory-disk-usage-get"></a>
+
+## Disk usage get
+
+Read free space and bounded logical file sizes in the selected project. Optional paths are relative to the workspace. The tool reports partial scans, skips linked directories and nested Git checkouts, and returns review instructions when storage needs attention.
+
+Input schema · src/contracts/tools.ts:679
+
+```typescript
+z.object({
+      paths: z.array(z.string().min(1).max(240)).min(1).max(12).optional(),
     })
 ```
 

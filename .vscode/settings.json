@@ -239,6 +239,17 @@
       "executable": "node",
       "args": ["scripts/check-localization.mjs"],
       "timeoutMs": 30000
+    },
+    {
+      "id": "storage-maintenance",
+      "name": "Disk audits, Git exclusions, build cleanup and verified release retention",
+      "executable": "node",
+      "args": [
+        "--import", "tsx", "--test",
+        "--test-name-pattern", "disk|Git ignores|storage|retention|collection",
+        "tests/integration/storage-maintenance.test.ts", "tests/integration/headless.test.ts"
+      ],
+      "timeoutMs": 120000
     }
   ]
 }

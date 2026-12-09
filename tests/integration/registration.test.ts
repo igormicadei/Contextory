@@ -105,7 +105,11 @@ test("product Help lists the bundled skills and the public commands from their o
 
   const { root: consumer } = await fixture(t);
   await syncProviderSkills(consumer, clientIds);
-  for (const name of ["contextory-plan", "contextory-implement"]) {
+  for (const name of [
+    "contextory-plan",
+    "contextory-implement",
+    "contextory-storage",
+  ]) {
     const key = `${name}/SKILL.md`;
     assert.ok(
       en.directory.skills.some(
