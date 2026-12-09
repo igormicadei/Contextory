@@ -1,5 +1,91 @@
 # Changelog
 
+## 0.16.0 (2026-12-09)
+
+### Commits
+
+- 07ea914b09b2f60a6346b34b8c070e50b5d73b66: chore: record Contextory 0.15.0 VSIX checksum
+- ad6440fe3585979c8a8c91d64a372c446f0ee15b: SPEC-c568a982: Improve tool layouts and show release changes with version files \[generation 3\]
+- b6524ac9bd03ac51344884d363f9d2f7eaac6ff6: Merge MS-cae62f6f into REQ-9422b132
+- de6ee24f204498316f55e3681429796a3505c479: Merge REQ-9422b132 into main
+- d54c7091e58250ca17513304b60a76fc56f58f73: SPEC-2aa59699: Group the Contextory Help guide list \[generation 1\]
+- 212d6de4db318eccfc84eb46e66efd4eabceea7b: Merge MS-df3ebfb8 into REQ-cb28ee84
+- bb780b5ee418fd359514ae98b69596fa7e081f79: Merge REQ-cb28ee84 into main
+- 1229850b28b191d5440c3199d642627a49629262: docs: prepare Contextory 0.16.0 release
+
+### Project decisions, features and rules recorded in this interval
+
+These ledger entries are associated by recording interval, not verified commit inclusion. Refer to their immutable revisions for provenance.
+
+- DEC-8f3ab1ef@1 (decision, active): Use the recorded release commit as the source of release notes
+- ISS-355b6057@1 (finding, resolved): Generated documentation markup appeared in rendered release notes
+- KCH-1282596a@2 (knowledge_change, auto_approved): revise: Editor tool registry
+- KCH-2ef52ea8@2 (knowledge_change, auto_approved): revise: Brazilian Portuguese runtime message catalog
+- KCH-321ca80f@2 (knowledge_change, auto_approved): revise: Open and manage local release files
+- KCH-368c66f8@2 (knowledge_change, auto_approved): revise: Multi-folder editor services and project-scoped navigation
+- KCH-38955fbf@2 (knowledge_change, auto_approved): revise: Multi-folder editor services and project-scoped navigation
+- KCH-4d5451d7@2 (knowledge_change, auto_approved): revise: Human review and Git-governed request completion
+- KCH-548ff76a@2 (knowledge_change, auto_approved): revise: Automatic editor service recovery and independent recipe validation
+- KCH-5871ec96@2 (knowledge_change, auto_approved): revise: Open or reveal local release files
+- KCH-6aecfbe2@2 (knowledge_change, auto_approved): revise: Browse bundled Contextory Help and available agent capabilities
+- KCH-79639969@2 (knowledge_change, auto_approved): revise: Navigate Help guides and search the command reference
+- KCH-7eb4b87f@2 (knowledge_change, auto_approved): revise: Workspace tools in reusable editor tabs
+- KCH-7eef18d1@2 (knowledge_change, auto_approved): revise: Workspace tools in reusable editor tabs
+- KCH-7f98b234@2 (knowledge_change, auto_approved): revise: Focused workspace console in sidebar and horizontal panel
+- KCH-9ac70007@2 (knowledge_change, auto_approved): revise: Sidebar connection rendering and actions
+- KCH-a5db4fbe@2 (knowledge_change, auto_approved): revise: Extension package metadata
+- KCH-aa4f09e5@2 (knowledge_change, auto_approved): revise: Browse bundled Contextory Help and available agent capabilities
+- KCH-bc7c6033@2 (knowledge_change, auto_approved): revise: Editor tool registry
+- KCH-d7406762@2 (knowledge_change, auto_approved): revise: Focused workspace console in sidebar and horizontal panel
+- KCH-da42c0f7@2 (knowledge_change, auto_approved): revise: Automatic editor service recovery and independent recipe validation
+- KCH-e16aa95c@2 (knowledge_change, auto_approved): revise: Portable tool schemas and project scope
+- KCH-f2b028e6@2 (knowledge_change, auto_approved): revise: Human review and Git-governed request completion
+- KCH-ff6d2689@2 (knowledge_change, auto_approved): revise: Sidebar connection rendering and actions
+- KN-05a8d1c2@1 (knowledge, observed): Build the bundled Help directory
+- KN-060204e8@15 (knowledge, policy_approved): Human review and Git-governed request completion
+- KN-07312e93@13 (knowledge, policy_approved): Focused workspace console in sidebar and horizontal panel
+- KN-0b720aa8@9 (knowledge, observed): Native connection user guidance
+- KN-17b55d4f@4 (knowledge, observed): Project agent approval policy switch
+- KN-20f55f67@5 (knowledge, observed): Locked package metadata
+- KN-2a8cccd9@12 (knowledge, policy_approved): Extension package metadata
+- KN-2d6ce110@11 (knowledge, policy_approved): Sidebar connection rendering and actions
+- KN-2f368442@1 (knowledge, observed): Responsive Contextory editor tool layouts
+- KN-2f3a7207@4 (knowledge, policy_approved): Open and manage local release files
+- KN-347e0de1@3 (knowledge, policy_approved): Browse bundled Contextory Help and available agent capabilities
+- KN-3d9c6b50@8 (knowledge, observed): Persistent pending knowledge review attention and deduplicated editor alerts
+- KN-44d4ab8a@4 (knowledge, observed): Native connection qualification documentation
+- KN-6202b69f@19 (knowledge, policy_approved): Portable tool schemas and project scope
+- KN-67330941@8 (knowledge, observed): Current release overview and installation
+- KN-77e7df33@6 (knowledge, observed): Project explanations in Documentation with contextual entry points
+- KN-79441e4a@12 (knowledge, policy_approved): Multi-folder editor services and project-scoped navigation
+- KN-79bd55f9@9 (knowledge, observed): Native-agent footer retries gray connections
+- KN-7d9e9bf7@5 (knowledge, observed): Managed project changelog
+- KN-7e00cd43@5 (knowledge, policy_approved): Editor tool registry
+- KN-803cc5e9@6 (knowledge, observed): Review notification navigation is confined to the workspace console
+- KN-84afac00@7 (knowledge, observed): Required review counts and visible agent auto-approval provenance
+- KN-8aabec0e@1 (knowledge, observed): Read release notes at the recorded Git commit
+- KN-a4b4c4b4@11 (knowledge, policy_approved): Brazilian Portuguese runtime message catalog
+- KN-ab44fdf4@2 (knowledge, policy_approved): Navigate Help guides and search the command reference
+- KN-bc4d1927@4 (knowledge, observed): Owned native provider registration and setup guidance
+- KN-bf321cfd@8 (knowledge, observed): Plain-language approval and requested changes
+- KN-c131d930@3 (knowledge, observed): Project documentation presentation
+- KN-c3298ff0@7 (knowledge, observed): Primary Approvals queue separate from Knowledge browsing
+- KN-d0bf74d2@5 (knowledge, observed): Localized controls around unchanged historical project entries
+- KN-d2cc8346@6 (knowledge, observed): Recoverable knowledge review with pending items first
+- KN-dba05cbb@10 (knowledge, observed): Runtime version and shared model contracts
+- KN-e58031b2@14 (knowledge, policy_approved): Automatic editor service recovery and independent recipe validation
+- KN-ebf11eac@1 (knowledge, observed): View version changes and open local release files
+- KN-f8ecedcd@7 (knowledge, policy_approved): Workspace tools in reusable editor tabs
+- KN-fab5cebc@4 (knowledge, observed): Project knowledge review presentation
+- KN-ff771f7c@7 (knowledge, observed): Collapsible optional baseline review
+- OUT-968f7684@1 (outcome, submitted): Organized all bundled Help guides into seven expandable, localized topics.
+- OUT-b8a76927@1 (outcome, submitted): Redesigned seven dedicated editor tools and combined Versions & Releases with tagged notes, exact commit changes, and matching local package actions.
+- REQ-9422b132@5 (request, completed): Refine editor tool layouts and unify releases with version changes
+- REQ-cb28ee84@5 (request, completed): Organize the bundled Help guides into topics
+- SPEC-2aa59699@4 (spec, completed): Group the Contextory Help guide list
+- SPEC-c568a982@7 (spec, completed): Improve tool layouts and show release changes with version files
+
+
 ## 0.15.0 (2026-12-09)
 
 ### Commits
