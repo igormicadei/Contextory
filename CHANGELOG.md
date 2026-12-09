@@ -1,5 +1,75 @@
 # Changelog
 
+## 0.15.0 (2026-12-09)
+
+### Commits
+
+- b7ca846cc95fd24f710caa389efe14c4eb8a68df: chore: record Contextory 0.14.0 VSIX checksum
+- 6510d3bf068920a0bd006fde61c469a67a3719fe: SPEC-bcd7dee1: Recover Codex workspace trust and saved chats and add a Releases tab \[generation 3\]
+- 558aa316268ad0a8aa11b759486af1c75c93bb56: Merge MS-5130f8a7 into REQ-fc45353e
+- 6e4fc0ba29e9ddcf96155fda918cacce73d8a370: Merge REQ-fc45353e into main
+- 8a6e138db583cab6fecd7d2fd18d22c2704a8c5c: docs: prepare Contextory 0.15.0 release
+- fecb4feba2a3022d1f9ecb66ab6d438764f3e097: SPEC-e6f8621c: Plan and implement changes with separate portable skills and discoverable Help \[generation 1\]
+- df917f7b3a8c932052787fe4dd49b525c9e90ce7: Merge MS-73b048a2 into REQ-39f3d21a
+- ef4f535dded3f23985e0d35b30d879169abad094: Merge REQ-39f3d21a into main
+- 5f18aedab5a16221fd82500be797bcfa8b5903bc: docs: qualify the Contextory 0.15.0 source audit
+
+### Project decisions, features and rules recorded in this interval
+
+These ledger entries are associated by recording interval, not verified commit inclusion. Refer to their immutable revisions for provenance.
+
+- DEC-f204749b@1 (decision, active): Restore Codex folder trust and select the saved chat through native APIs
+- ISS-0bdf5618@1 (finding, resolved): Codex folder trust and saved threads still used the original path
+- KCH-c13df59c@2 (knowledge_change, auto_approved): revise: Workspace tools in reusable editor tabs
+- KCH-c9b7d5f2@2 (knowledge_change, auto_approved): revise: Workspace tools in reusable editor tabs
+- KN-03b14e11@6 (knowledge, observed): Patch 0.5.1 release notes
+- KN-060204e8@13 (knowledge, policy_approved): Human review and Git-governed request completion
+- KN-07312e93@11 (knowledge, policy_approved): Focused workspace console in sidebar and horizontal panel
+- KN-0b720aa8@8 (knowledge, observed): Native connection user guidance
+- KN-14c2f9cd@7 (knowledge, observed): Project-scoped managed hook recovery
+- KN-20f55f67@4 (knowledge, observed): Locked package metadata
+- KN-28afc132@3 (knowledge, observed): 0.5.1 IBM Bob package qualification
+- KN-2a8cccd9@11 (knowledge, policy_approved): Extension package metadata
+- KN-2d08b05c@3 (knowledge, observed): Service-owned hook repair and retained results
+- KN-2d6ce110@9 (knowledge, policy_approved): Sidebar connection rendering and actions
+- KN-2f3a7207@1 (knowledge, observed): Open or reveal local release files
+- KN-347e0de1@1 (knowledge, observed): Browse bundled Contextory Help and available agent capabilities
+- KN-3f2dc92e@3 (knowledge, observed): Native stdio MCP proxy and service handshake
+- KN-44d4ab8a@3 (knowledge, observed): Native connection qualification documentation
+- KN-4b871155@11 (knowledge, observed): Audited conversation continuity and bilingual agent review guidance
+- KN-525e8f49@4 (knowledge, observed): Exact-session native conversation recovery
+- KN-58e45c09@3 (knowledge, observed): Native MCP startup readiness
+- KN-6202b69f@18 (knowledge, policy_approved): Portable tool schemas and project scope
+- KN-66e941b0@9 (knowledge, observed): Rebuild hooks from the selected project
+- KN-67330941@7 (knowledge, observed): Current release overview and installation
+- KN-707ace6c@1 (knowledge, observed): Recover a saved Codex chat after a verified project move
+- KN-79441e4a@10 (knowledge, policy_approved): Multi-folder editor services and project-scoped navigation
+- KN-79bd55f9@8 (knowledge, observed): Native-agent footer retries gray connections
+- KN-7d9e9bf7@4 (knowledge, observed): Managed project changelog
+- KN-7e00cd43@3 (knowledge, observed): Editor tool registry
+- KN-a4b4c4b4@10 (knowledge, policy_approved): Brazilian Portuguese runtime message catalog
+- KN-aa55407e@1 (knowledge, observed): Plan and implement tracked work with separate portable skills
+- KN-b65188ed@7 (knowledge, observed): Version 0.6.0 documentation and upgrade guidance
+- KN-bae604bf@3 (knowledge, observed): Automatic recovery when the native client starts before Contextory
+- KN-bc4d1927@3 (knowledge, observed): Owned native provider registration and setup guidance
+- KN-bd31c018@6 (knowledge, observed): New agent-authored UI content uses the project editor language
+- KN-cbcd54c3@5 (knowledge, observed): Catalog pending-only query before pagination
+- KN-cd597472@6 (knowledge, observed): Sidebar connection action regression coverage
+- KN-d0bb2583@13 (knowledge, policy_approved): Authenticated service transport and scoped dispatch
+- KN-daf148c0@8 (knowledge, observed): Native connection setup feedback
+- KN-dba05cbb@9 (knowledge, observed): Runtime version and shared model contracts
+- KN-dd938bd3@8 (knowledge, observed): Hook repair preserves client trust and verifies observations separately
+- KN-e58031b2@12 (knowledge, policy_approved): Automatic editor service recovery and independent recipe validation
+- KN-f6d011ed@3 (knowledge, observed): 0.5.1 VS Code package qualification
+- KN-f8ecedcd@5 (knowledge, policy_approved): Workspace tools in reusable editor tabs
+- OUT-398e6b8e@1 (outcome, submitted): Added complementary planning and implementation skills plus a reusable offline product Help tab.
+- OUT-5594bc05@1 (outcome, submitted): Verified Codex folder trust and same-chat recovery after a project move, and added the Releases file browser.
+- REQ-39f3d21a@5 (request, completed): Add planning and implementation skills and an in-editor Help tab
+- REQ-fc45353e@5 (request, completed): Keep Codex chats connected after moves and expose release files
+- SPEC-bcd7dee1@8 (spec, completed): Recover Codex workspace trust and saved chats and add a Releases tab
+- SPEC-e6f8621c@5 (spec, completed): Plan and implement changes with separate portable skills and discoverable Help
+
+
 ## 0.14.0 (2026-12-08)
 
 ### Commits
