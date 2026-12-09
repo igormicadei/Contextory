@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "d3e69f6ec3fd4ea4bb47747058d10706e6225b04a9f187793a7df60b37158236"
+    "reviewedSourceFingerprint": "28244bcf8f3a0ddf6d9783b31697ab5ca2c57f5148f55b29cbad1d12a1f0925a"
   },
   "features": [
     {
@@ -539,8 +539,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Este guia descreve o Contextory 0.16.0. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
-                "en": "This guide covers Contextory 0.16.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
+                "pt-BR": "Este guia descreve o Contextory 0.17.0. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
+                "en": "This guide covers Contextory 0.17.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
               }
             },
             {
@@ -830,8 +830,8 @@
               "type": "steps",
               "items": [
                 {
-                  "en": "Download contextory-workspace-0.16.0.vsix and its .sha256 from the v0.16.0 GitHub release.",
-                  "pt-BR": "Baixe contextory-workspace-0.16.0.vsix e seu .sha256 na release v0.16.0 do GitHub."
+                  "en": "Download contextory-workspace-0.17.0.vsix and its .sha256 from the v0.17.0 GitHub release.",
+                  "pt-BR": "Baixe contextory-workspace-0.17.0.vsix e seu .sha256 na release v0.17.0 do GitHub."
                 },
                 {
                   "en": "Compare the package SHA-256 with the accompanying checksum.",
@@ -849,10 +849,10 @@
             },
             {
               "type": "link",
-              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.16.0",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.17.0",
               "text": {
-                "en": "Download version 0.16.0",
-                "pt-BR": "Baixar a versão 0.16.0"
+                "en": "Download version 0.17.0",
+                "pt-BR": "Baixar a versão 0.17.0"
               }
             },
             {
@@ -862,7 +862,7 @@
                 "en": "Verify and install the release package",
                 "pt-BR": "Verificar e instalar o pacote da release"
               },
-              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.16.0.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.16.0.sha256\ncode --install-extension .\\contextory-workspace-0.16.0.vsix"
+              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.17.0.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.17.0.sha256\ncode --install-extension .\\contextory-workspace-0.17.0.vsix"
             },
             {
               "type": "paragraph",
@@ -3144,10 +3144,10 @@
             },
             {
               "type": "link",
-              "href": "release-v0-16-0",
+              "href": "release-v0-17-0",
               "text": {
-                "en": "Read the 0.16.0 release notes",
-                "pt-BR": "Leia as notas da versão 0.16.0"
+                "en": "Read the 0.17.0 release notes",
+                "pt-BR": "Leia as notas da versão 0.17.0"
               }
             }
           ]
@@ -5492,10 +5492,17 @@
         {
           "id": "current-version",
           "title": {
-            "en": "Contextory 0.15.0",
-            "pt-BR": "Contextory 0.15.0"
+            "en": "Contextory 0.17.0",
+            "pt-BR": "Contextory 0.17.0"
           },
           "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Version 0.17.0 adds a project-scoped Agents tab for Codex, Claude Code and IBM Bob, plus a release preparation prompt in Versions & Releases.",
+                "pt-BR": "A versão 0.17.0 adiciona uma aba Agentes por projeto para Codex, Claude Code e IBM Bob, além de uma mensagem de preparação em Versões e lançamentos."
+              }
+            },
             {
               "type": "paragraph",
               "text": {
@@ -5528,9 +5535,17 @@
               "type": "link",
               "href": "install",
               "text": {
-                "en": "Install the 0.16.0 package",
-                "pt-BR": "Instalar o pacote 0.16.0"
+                "en": "Install the 0.17.0 package",
+                "pt-BR": "Instalar o pacote 0.17.0"
               }
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "Read the 0.17.0 release notes",
+                "pt-BR": "Leia as notas da versão 0.17.0"
+              },
+              "href": "release-v0-17-0"
             },
             {
               "type": "link",
@@ -5658,8 +5673,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "O Contextory 0.16.0 define 41 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.",
-                "en": "Contextory 0.16.0 defines 41 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
+                "pt-BR": "O Contextory 0.17.0 define 41 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.",
+                "en": "Contextory 0.17.0 defines 41 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
               }
             },
             {
@@ -6733,6 +6748,140 @@
                 "pt-BR": "Schema de entrada ? src/contracts/tools.ts:116"
               },
               "code": "z.object({\n      operationId,\n      ...lease,\n      pageId: id,\n      sectionId: id,\n      corpusFingerprint: z.string().length(64),\n      recordIds: z.array(id).max(30),\n      reason: text,\n    })"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "release-v0-17-0",
+      "title": {
+        "en": "Release v0.17.0",
+        "pt-BR": "Lançamento v0.17.0"
+      },
+      "sources": [
+        {
+          "path": "src/extension.ts"
+        },
+        {
+          "path": "src/webview/agent-runs.ts"
+        },
+        {
+          "path": "src/webview/versions.ts"
+        },
+        {
+          "path": "src/providers/interaction/runs.ts"
+        },
+        {
+          "path": "src/providers/interaction/codex.ts"
+        },
+        {
+          "path": "src/providers/interaction/claude.ts"
+        },
+        {
+          "path": "src/providers/interaction/bob.ts"
+        },
+        {
+          "path": "tests/integration/agent-interaction.test.ts"
+        },
+        {
+          "path": "tests/ui/agent-runs.spec.ts"
+        },
+        {
+          "path": "scripts/agent-dispatch-smoke.ts"
+        },
+        {
+          "path": "tests/host/smoke.cjs"
+        }
+      ],
+      "sections": [
+        {
+          "id": "agents",
+          "title": {
+            "en": "Start a conversation from Contextory",
+            "pt-BR": "Inicie uma conversa pelo Contextory"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Open Tools > Agents from a trusted local project and send a prompt to Codex, Claude Code or IBM Bob. Follow replies as they arrive, send a follow-up, stop a run or respond to a permission request in the tab. Each conversation uses the selected project's Contextory tools.",
+                "pt-BR": "Abra Ferramentas > Agentes em um projeto local confiável e envie uma mensagem ao Codex, Claude Code ou IBM Bob. Acompanhe as respostas, envie outra mensagem, interrompa a execução ou responda a uma solicitação de permissão na aba. Cada conversa usa as ferramentas do Contextory no projeto selecionado."
+              }
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "Read the agent setup guide",
+                "pt-BR": "Leia o guia de configuração dos agentes"
+              },
+              "href": "user-guide"
+            }
+          ]
+        },
+        {
+          "id": "prepare-a-release",
+          "title": {
+            "en": "Draft release notes with an agent",
+            "pt-BR": "Redija notas de lançamento com um agente"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "In Versions & Releases, choose Prepare release with agent to open an editable prompt. Send it to request a proposed version, release notes and checks for the selected project.",
+                "pt-BR": "Em Versões e lançamentos, selecione Preparar versão com agente para abrir uma mensagem editável. Envie a mensagem para pedir uma sugestão de versão, notas de lançamento e verificações para o projeto selecionado."
+              }
+            }
+          ]
+        },
+        {
+          "id": "native-qualification",
+          "title": {
+            "en": "Native runtime verification",
+            "pt-BR": "Verificação dos runtimes nativos"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Installed Codex and Claude Code runtimes completed prompts and follow-ups with local model fixtures. The IBM Bob IDE passed its editor smoke test. Bob Shell reached its ACP sign-in requirement. An authenticated Bob model reply still needs verification.",
+                "pt-BR": "Os runtimes instalados do Codex e do Claude Code concluíram mensagens e continuações com modelos simulados localmente. O editor IBM Bob passou no teste de integração. O Bob Shell chegou à etapa de autenticação do ACP. A resposta de um modelo autenticado do Bob ainda precisa ser verificada."
+              }
+            }
+          ]
+        },
+        {
+          "id": "install",
+          "title": {
+            "en": "Install and verify",
+            "pt-BR": "Instale e verifique"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Download contextory-workspace-0.17.0.vsix and its matching .sha256 from the v0.17.0 GitHub release.",
+                  "pt-BR": "Baixe contextory-workspace-0.17.0.vsix e o arquivo .sha256 correspondente na release v0.17.0 do GitHub."
+                },
+                {
+                  "en": "Compare the package SHA-256 with the accompanying checksum.",
+                  "pt-BR": "Compare o SHA-256 do pacote com o checksum fornecido."
+                },
+                {
+                  "en": "Choose Extensions > Install from VSIX, select the package, and reload the editor.",
+                  "pt-BR": "Escolha Extensões > Instalar do VSIX, selecione o pacote e recarregue o editor."
+                }
+              ]
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "Download the 0.17.0 release",
+                "pt-BR": "Baixe a versão 0.17.0"
+              },
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.17.0"
             }
           ]
         }
