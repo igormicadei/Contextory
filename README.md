@@ -2,12 +2,12 @@
 
 Contextory connects requests, specifications, source code, decisions and verification evidence in a local project ledger. Keep working in native **Codex**, **Claude Code** or **IBM Bob** chat while the extension preserves the project context needed for the next session.
 
-**Current version is 0.14.0.** This preview is for Windows with trusted local project folders in VS Code and IBM Bob. The project is **UNLICENSED**.
+**Current version is 0.15.0.** This preview is for Windows with trusted local project folders in VS Code and IBM Bob. The project is **UNLICENSED**.
 
 ## Install and start
 
 1. Install **Node.js 24+** and VS Code **1.96+** or IBM Bob. Install and authenticate your preferred native agent separately.
-2. Download the [0.14.0 VSIX and checksum](https://github.com/igormicadei/Contextory/releases/tag/v0.14.0), verify the SHA-256 and choose **Extensions > Install from VSIX…**.
+2. Download the [0.15.0 VSIX and checksum](https://github.com/igormicadei/Contextory/releases/tag/v0.15.0), verify the SHA-256 and choose **Extensions > Install from VSIX…**.
 3. Open a trusted local project and select **Contextory** in the activity bar. Automatic setup prepares detected supported agents; review MCP/hooks through the native client's own trust controls.
 4. Configure a meaningful project check recipe. If settings are invalid, use **Auto-fix safe issues** in the sidebar or **Contextory: Auto-fix Check Settings**; ambiguous command fields stay available for manual review. Then ask your agent to track an authorized change with acceptance criteria, decisions and test evidence.
 
@@ -23,7 +23,7 @@ Python **3.10+** is needed for Python source analysis and **3.11+** for on-deman
 | Coordinate projects          | Independent records and graphs per folder, with linked requests across explicitly selected projects.           |
 | Review application knowledge | File responsibilities, rules/features, test links and UI contracts with selective approval and audited history.                          |
 | Explain the project          | Source-backed bilingual documentation, stale-section review and bundled Carbon generation without extra plugins. |
-| Inspect versions             | Repository-wide Git history, concrete release plans and separately authorized tag publication.                 |
+| Inspect versions             | Repository-wide Git history, release plans and local packages from Tools > Releases.                 |
 | Use your preferred client    | Shared portable skills, native adapters, generic MCP and standalone CLI.                                       |
 
 Controls follow the VS Code display language in English or Brazilian Portuguese. Agents receive instructions to write new UI-facing entries in that language. Process/outcome conflicts wait for human review; compatible maintenance and implementation conflicts may be auto-approved with an audit record.
@@ -39,7 +39,7 @@ A green agent light means MCP traffic was observed in the current service. Nativ
 - [Project documentation](docs/PROJECT-DOCUMENTATION.md): explanations, source/change links and the bundled documentation/Carbon workflow.
 - [Knowledge](docs/PROJECT-KNOWLEDGE.md) and [Versions](docs/PROJECT-RELEASES.md): definitions, review, releases and provenance.
 - [Architecture](docs/NATIVE-AGENT-ARCHITECTURE.md), [development](docs/DEVELOPMENT.md) and [validation](docs/VALIDATION.md).
-- [0.14.0 release notes](docs/releases/v0.14.0.md) and [changelog](CHANGELOG.md).
+- [0.15.0 release notes](docs/releases/v0.15.0.md) and [changelog](CHANGELOG.md).
 
 The rewritten website uses the documentation skill's **default Carbon layouts** with English and Brazilian Portuguese content, local search, responsive navigation, Markdown and LLM exports. Previous page URLs and heading fragments are preserved. The original English documents remain in the migration archive; current guides in `docs/` are generated from the bilingual corpus.
 
@@ -61,7 +61,7 @@ Documentation tooling requires **Python 3.11+**. Preview opens at `http://127.0.
 
 O Contextory conecta pedidos, especificações, código, decisões e evidências em um registro local do projeto. Continue no chat nativo do **Codex**, **Claude Code** ou **IBM Bob** e recupere o contexto nas próximas sessões.
 
-A versão atual é **0.14.0**. Instale **Node.js 24+**, VS Code **1.96+** ou IBM Bob e o VSIX **0.14.0**. Baixe o pacote e seu `.sha256` na release do GitHub e confira o checksum antes de instalar. Abra um projeto local confiável, revise a configuração MCP/hooks pelo cliente nativo e configure uma verificação útil do projeto. Se a configuração for inválida, use **Auto-fix safe issues** na barra lateral ou **Contextory: Corrigir configurações de verificações**. Campos de comando ambíguos continuam disponíveis para revisão manual. Python **3.10+** é necessário para análise Python e **3.11+** para geração de documentação sob demanda. A consulta de explicações dispensa Python e instalação de outro plugin. A prévia é qualificada no Windows. Permissões e autenticação continuam no cliente nativo.
+A versão atual é **0.15.0**. Instale **Node.js 24+**, VS Code **1.96+** ou IBM Bob e o VSIX **0.15.0**. Baixe o pacote e seu `.sha256` na release do GitHub e confira o checksum antes de instalar. Abra um projeto local confiável, revise a configuração MCP/hooks pelo cliente nativo e configure uma verificação útil do projeto. Se a configuração for inválida, use **Auto-fix safe issues** na barra lateral ou **Contextory: Corrigir configurações de verificações**. Campos de comando ambíguos continuam disponíveis para revisão manual. Python **3.10+** é necessário para análise Python e **3.11+** para geração de documentação sob demanda. A consulta de explicações dispensa Python e instalação de outro plugin. A prévia é qualificada no Windows. Permissões e autenticação continuam no cliente nativo.
 
 A interface segue o idioma do VS Code em inglês ou português brasileiro, e agentes devem escrever novas entradas no mesmo idioma. Conflitos de processo/resultado aguardam revisão humana; manutenção compatível e conflitos de implementação podem receber autoaprovação auditada.
 

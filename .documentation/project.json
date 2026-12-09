@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "22768527823c735680c46cd60d6c9c536a189c91df1a286620c4e72ac66b507b"
+    "reviewedSourceFingerprint": "6976c019226a5d46d0a56a6f314b7fdf19eaf3667c1cc3009e7de0b76819c865"
   },
   "features": [
     {
@@ -502,8 +502,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Este guia descreve o Contextory 0.14.0. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
-                "en": "This guide covers Contextory 0.14.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
+                "pt-BR": "Este guia descreve o Contextory 0.15.0. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
+                "en": "This guide covers Contextory 0.15.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
               }
             },
             {
@@ -793,8 +793,8 @@
               "type": "steps",
               "items": [
                 {
-                  "en": "Download contextory-workspace-0.14.0.vsix and its .sha256 from the v0.14.0 GitHub release.",
-                  "pt-BR": "Baixe contextory-workspace-0.14.0.vsix e seu .sha256 na release v0.14.0 do GitHub."
+                  "en": "Download contextory-workspace-0.15.0.vsix and its .sha256 from the v0.15.0 GitHub release.",
+                  "pt-BR": "Baixe contextory-workspace-0.15.0.vsix e seu .sha256 na release v0.15.0 do GitHub."
                 },
                 {
                   "en": "Compare the package SHA-256 with the accompanying checksum.",
@@ -812,10 +812,10 @@
             },
             {
               "type": "link",
-              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.14.0",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.15.0",
               "text": {
-                "en": "Download version 0.14.0",
-                "pt-BR": "Baixar a versão 0.14.0"
+                "en": "Download version 0.15.0",
+                "pt-BR": "Baixar a versão 0.15.0"
               }
             },
             {
@@ -825,7 +825,7 @@
                 "en": "Verify and install the release package",
                 "pt-BR": "Verificar e instalar o pacote da release"
               },
-              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.14.0.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.14.0.sha256\ncode --install-extension .\\contextory-workspace-0.14.0.vsix"
+              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.15.0.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.15.0.sha256\ncode --install-extension .\\contextory-workspace-0.15.0.vsix"
             },
             {
               "type": "paragraph",
@@ -3017,10 +3017,10 @@
             },
             {
               "type": "link",
-              "href": "release-v0-14-0",
+              "href": "release-v0-15-0",
               "text": {
-                "en": "Read the 0.14.0 release notes",
-                "pt-BR": "Leia as notas da versão 0.14.0"
+                "en": "Read the 0.15.0 release notes",
+                "pt-BR": "Leia as notas da versão 0.15.0"
               }
             }
           ]
@@ -4797,6 +4797,12 @@
         },
         {
           "path": "tests/host/smoke.cjs"
+        },
+        {
+          "path": ".vscode/launch.json"
+        },
+        {
+          "path": "scripts/prepare-debug.mjs"
         }
       ],
       "sections": [
@@ -4821,6 +4827,13 @@
               "text": {
                 "pt-BR": "Use Node.js 24+, npm e Python 3.10+ para testes de análise. npm run check executa verificação de drift das skills, TypeScript, build de produção, testes de backend e interface. Testes opcionais de modelo real precisam do runtime de embeddings preparado separadamente. A qualificação em hosts continua separada.",
                 "en": "Use Node.js 24+, npm and Python 3.10+ for analysis tests. npm run check runs portable-skill drift checks, TypeScript, production build, backend tests and UI tests. Optional real-model tests need the separately prepared embedding runtime. Host qualification remains separate."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Open the repository in VS Code. From the repository root, run npm run prepare:debug to build the source and prepare the isolated VS Code runtime. Start the Contextory Companion configuration from Run and Debug to launch the extension from source. To attach the debugger, set noDebug to false in that launch configuration, set a breakpoint and press F5. Build the distributable with npm run package:vsix and open it using Extensions > Install from VSIX.",
+                "pt-BR": "Abra o repositório no VS Code. Na raiz do repositório, execute npm run prepare:debug para compilar o código e preparar o ambiente isolado do VS Code. Na tela Run and Debug, execute a configuração Contextory Companion para iniciar a extensão a partir do código. Para conectar o depurador, defina noDebug como false nessa configuração, coloque um breakpoint e pressione F5. Gere o pacote com npm run package:vsix e use Extensions > Install from VSIX para instalá-lo."
               }
             }
           ]
@@ -5327,10 +5340,17 @@
         {
           "id": "current-version",
           "title": {
-            "en": "Contextory 0.14.0",
-            "pt-BR": "Contextory 0.14.0"
+            "en": "Contextory 0.15.0",
+            "pt-BR": "Contextory 0.15.0"
           },
           "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Version 0.15.0 carries existing Codex folder trust across verified workspace moves, reconnects a selected saved chat at the new path, and adds a Releases tab for local packages and checksums.",
+                "pt-BR": "A versão 0.15.0 aplica a confiança já concedida no Codex ao novo caminho após uma mudança de pasta verificada, reconecta a conversa salva selecionada e adiciona a aba Releases para pacotes e checksums locais."
+              }
+            },
             {
               "type": "paragraph",
               "text": {
@@ -5349,8 +5369,16 @@
               "type": "link",
               "href": "install",
               "text": {
-                "en": "Install the 0.14.0 package",
-                "pt-BR": "Instalar o pacote 0.14.0"
+                "en": "Install the 0.15.0 package",
+                "pt-BR": "Instalar o pacote 0.15.0"
+              }
+            },
+            {
+              "type": "link",
+              "href": "release-v0-15-0",
+              "text": {
+                "en": "Read the 0.15.0 release notes",
+                "pt-BR": "Leia as notas da versão 0.15.0"
               }
             },
             {
@@ -5463,8 +5491,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "O Contextory 0.14.0 define 41 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.",
-                "en": "Contextory 0.14.0 defines 41 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
+                "pt-BR": "O Contextory 0.15.0 define 41 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.",
+                "en": "Contextory 0.15.0 defines 41 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
               }
             },
             {
@@ -6538,6 +6566,136 @@
                 "pt-BR": "Schema de entrada ? src/contracts/tools.ts:116"
               },
               "code": "z.object({\n      operationId,\n      ...lease,\n      pageId: id,\n      sectionId: id,\n      corpusFingerprint: z.string().length(64),\n      recordIds: z.array(id).max(30),\n      reason: text,\n    })"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "release-v0-15-0",
+      "title": {
+        "en": "Release v0.15.0",
+        "pt-BR": "Release v0.15.0"
+      },
+      "sources": [
+        {
+          "path": "src/providers/codex-relocation.ts"
+        },
+        {
+          "path": "src/extension.ts"
+        },
+        {
+          "path": "src/service/server.ts"
+        },
+        {
+          "path": "src/releases/files.ts"
+        },
+        {
+          "path": "src/webview/releases.ts"
+        },
+        {
+          "path": "src/webview/tools.ts"
+        },
+        {
+          "path": "scripts/codex-resume-smoke.ts"
+        },
+        {
+          "path": "tests/integration/registration.test.ts"
+        },
+        {
+          "path": "tests/integration/release-files.test.ts"
+        },
+        {
+          "path": "tests/ui/tools.spec.ts"
+        }
+      ],
+      "sections": [
+        {
+          "id": "reconnect-moved-codex-chat",
+          "title": {
+            "en": "Reconnect the same Codex chat after a folder move",
+            "pt-BR": "Reconecte a mesma conversa do Codex após mover a pasta"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "When Contextory verifies a workspace move, it can carry the Codex trust already granted to the previous folder to the new path before restarting the Extension Host. Codex respects an explicit trust setting for the destination and reviews individual hooks separately.",
+                "pt-BR": "Quando o Contextory confirma a mudança de pasta, ele pode aplicar ao novo caminho a confiança já concedida no Codex à pasta anterior antes de reiniciar o host de extensões. O Codex respeita a configuração de confiança definida no destino e revisa cada hook separadamente."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Let the active turn finish. In Tools, choose Reconnect moved Codex chat and select the conversation from the old path. Restart the Extension Host and reopen the same conversation in Codex history. The chat retains its ID and history while it discovers Contextory at the new folder.",
+                "pt-BR": "Aguarde a resposta em andamento terminar. Em Tools, escolha Reconnect moved Codex chat e selecione a conversa do caminho anterior. Reinicie o host de extensões e reabra a mesma conversa no histórico do Codex. A conversa mantém seu ID e seu histórico enquanto encontra o Contextory na nova pasta."
+              }
+            },
+            {
+              "type": "link",
+              "href": "user-guide",
+              "text": {
+                "en": "Read the workspace and recovery guide",
+                "pt-BR": "Consulte o guia do workspace e de recuperação"
+              }
+            }
+          ]
+        },
+        {
+          "id": "local-release-files",
+          "title": {
+            "en": "Open release files from their own tab",
+            "pt-BR": "Abra arquivos de versões em uma aba própria"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Tools > Releases groups local versioned packages and checksums from artifacts and dist for the selected project. Click a file to open it in VS Code. Right-click and choose Open containing folder to reveal the file in Explorer.",
+                "pt-BR": "Tools > Releases agrupa os pacotes e checksums locais das pastas artifacts e dist do projeto selecionado. Clique no arquivo para abri-lo no VS Code. Clique com o botão direito e escolha Abrir pasta do arquivo para localizá-lo no Explorador de Arquivos."
+              }
+            },
+            {
+              "type": "link",
+              "href": "walkthroughs",
+              "text": {
+                "en": "Explore the interface",
+                "pt-BR": "Conheça a interface"
+              }
+            }
+          ]
+        },
+        {
+          "id": "install",
+          "title": {
+            "en": "Install and verify",
+            "pt-BR": "Instale e verifique"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Download contextory-workspace-0.15.0.vsix and its matching .sha256 from the v0.15.0 GitHub release.",
+                  "pt-BR": "Baixe contextory-workspace-0.15.0.vsix e seu .sha256 correspondente na release v0.15.0 do GitHub."
+                },
+                {
+                  "en": "Compare the package SHA-256 with the accompanying checksum.",
+                  "pt-BR": "Compare o SHA-256 do pacote com o checksum correspondente."
+                },
+                {
+                  "en": "Choose Extensions > Install from VSIX, install the package, then reload the editor and native integrations when prompted.",
+                  "pt-BR": "Escolha Extensions > Install from VSIX, instale o pacote e recarregue o editor e as integrações nativas quando solicitado."
+                }
+              ]
+            },
+            {
+              "type": "link",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.15.0",
+              "text": {
+                "en": "Download the 0.15.0 release",
+                "pt-BR": "Baixe a release 0.15.0"
+              }
             }
           ]
         }
