@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "f0549da98ccb5fe04c546594230bcb55d7eb32ff102dc2bf3b49007008fe3918"
+    "reviewedSourceFingerprint": "f1057b444d78f2df1a059522299e8e1707698c26e0f3e8117720d0f3644806eb"
   },
   "features": [
     {
@@ -592,8 +592,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Este guia descreve o Contextory 0.17.0. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
-                "en": "This guide covers Contextory 0.17.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
+                "pt-BR": "Este guia descreve o Contextory 0.18.0. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
+                "en": "This guide covers Contextory 0.18.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
               }
             },
             {
@@ -883,8 +883,8 @@
               "type": "steps",
               "items": [
                 {
-                  "en": "Download contextory-workspace-0.17.0.vsix and its .sha256 from the v0.17.0 GitHub release.",
-                  "pt-BR": "Baixe contextory-workspace-0.17.0.vsix e seu .sha256 na release v0.17.0 do GitHub."
+                  "en": "Download contextory-workspace-0.18.0.vsix and its .sha256 from the v0.18.0 GitHub release.",
+                  "pt-BR": "Baixe contextory-workspace-0.18.0.vsix e seu .sha256 na release v0.18.0 do GitHub."
                 },
                 {
                   "en": "Compare the package SHA-256 with the accompanying checksum.",
@@ -902,10 +902,10 @@
             },
             {
               "type": "link",
-              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.17.0",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.18.0",
               "text": {
-                "en": "Download version 0.17.0",
-                "pt-BR": "Baixar a versão 0.17.0"
+                "en": "Download version 0.18.0",
+                "pt-BR": "Baixar a versão 0.18.0"
               }
             },
             {
@@ -915,7 +915,7 @@
                 "en": "Verify and install the release package",
                 "pt-BR": "Verificar e instalar o pacote da release"
               },
-              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.17.0.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.17.0.sha256\ncode --install-extension .\\contextory-workspace-0.17.0.vsix"
+              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.18.0.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.18.0.sha256\ncode --install-extension .\\contextory-workspace-0.18.0.vsix"
             },
             {
               "type": "paragraph",
@@ -3271,10 +3271,10 @@
             },
             {
               "type": "link",
-              "href": "release-v0-17-0",
+              "href": "release-v0-18-0",
               "text": {
-                "en": "Read the 0.17.0 release notes",
-                "pt-BR": "Leia as notas da versão 0.17.0"
+                "en": "Read the 0.18.0 release notes",
+                "pt-BR": "Leia as notas da versão 0.18.0"
               }
             }
           ]
@@ -5675,10 +5675,17 @@
         {
           "id": "current-version",
           "title": {
-            "en": "Contextory 0.17.0",
-            "pt-BR": "Contextory 0.17.0"
+            "en": "Contextory 0.18.0",
+            "pt-BR": "Contextory 0.18.0"
           },
           "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Version 0.18.0 adds an independent request queue in Agents, an optional Lattix connection, and disk audits and verified cleanup for release builds.",
+                "pt-BR": "A versão 0.18.0 adiciona uma fila independente de solicitações em Agentes, uma conexão opcional com o Lattix e auditorias de disco e limpeza verificada de builds de lançamento."
+              }
+            },
             {
               "type": "paragraph",
               "text": {
@@ -5718,9 +5725,17 @@
               "type": "link",
               "href": "install",
               "text": {
-                "en": "Install the 0.17.0 package",
-                "pt-BR": "Instalar o pacote 0.17.0"
+                "en": "Install the 0.18.0 package",
+                "pt-BR": "Instalar o pacote 0.18.0"
               }
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "Read the 0.18.0 release notes",
+                "pt-BR": "Leia as notas da versão 0.18.0"
+              },
+              "href": "release-v0-18-0"
             },
             {
               "type": "link",
@@ -5877,8 +5892,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "O Contextory 0.17.0 define 42 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.",
-                "en": "Contextory 0.17.0 defines 42 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
+                "pt-BR": "O Contextory 0.18.0 define 45 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.",
+                "en": "Contextory 0.18.0 defines 45 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
               }
             },
             {
@@ -7052,6 +7067,166 @@
                 "pt-BR": "Schema de entrada · src/contracts/tools.ts:694"
               },
               "code": "z.object({})"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "release-v0-18-0",
+      "title": {
+        "en": "Release v0.18.0",
+        "pt-BR": "Lançamento v0.18.0"
+      },
+      "sources": [
+        {
+          "path": "src/webview/intake.ts"
+        },
+        {
+          "path": "src/core/intake.ts"
+        },
+        {
+          "path": "src/editor/intake.ts"
+        },
+        {
+          "path": "src/hooks/launcher.ts"
+        },
+        {
+          "path": "src/service/lattix.ts"
+        },
+        {
+          "path": "src/storage/disk-usage.mts"
+        },
+        {
+          "path": "scripts/verify-release.mjs"
+        },
+        {
+          "path": "scripts/retain-release.mjs"
+        },
+        {
+          "path": "tests/integration/intake.test.ts"
+        },
+        {
+          "path": "tests/integration/lattix.test.ts"
+        },
+        {
+          "path": "tests/integration/storage-maintenance.test.ts"
+        },
+        {
+          "path": "tests/ui/agent-runs.spec.ts"
+        }
+      ],
+      "sections": [
+        {
+          "id": "request-queue",
+          "title": {
+            "en": "Queue the next request while an agent works",
+            "pt-BR": "Enfileire a próxima solicitação enquanto o agente trabalha"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Open Tools > Agents > Request queue to submit another request during the current job. Contextory saves the original text and uses a separate model call to draft the title, description and checks. You can review the draft, retry when drafting fails or remove a pending item.",
+                "pt-BR": "Abra Ferramentas > Agentes > Fila de solicitações para enviar outra solicitação durante o trabalho atual. O Contextory guarda o texto original e usa uma chamada separada ao modelo para preparar o título, a descrição e os critérios. Você pode revisar o rascunho, repetir a preparação se houver falha ou remover um item pendente."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "A managed conversation or a trusted Codex or Claude Code Stop hook can offer the first ready request after the current work and its reviews finish. Agents can also check and take the next ready item through MCP.",
+                "pt-BR": "Uma conversa gerenciada ou um hook Stop confiável do Codex ou do Claude Code pode oferecer a primeira solicitação pronta após a conclusão do trabalho atual e de suas revisões. Os agentes também podem consultar e assumir o próximo item pronto pelo MCP."
+              }
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "Read the request queue guide",
+                "pt-BR": "Leia o guia da fila de solicitações"
+              },
+              "href": "user-guide"
+            }
+          ]
+        },
+        {
+          "id": "lattix",
+          "title": {
+            "en": "Read project context from Lattix",
+            "pt-BR": "Consulte o contexto do projeto no Lattix"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "When the Lattix extension is available in the same trusted VS Code host, contextory_lattix_get returns catalog metadata and dependency observations for the exact linked folder. The project setting contextory.lattixEnabled controls the optional connection.",
+                "pt-BR": "Quando a extensão Lattix está disponível no mesmo host confiável do VS Code, contextory_lattix_get consulta metadados do catálogo e observações de dependências da pasta vinculada. A configuração de projeto contextory.lattixEnabled controla a conexão opcional."
+              }
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "Read the Lattix setup guide",
+                "pt-BR": "Leia o guia de configuração do Lattix"
+              },
+              "href": "user-guide"
+            }
+          ]
+        },
+        {
+          "id": "storage",
+          "title": {
+            "en": "Audit disk use and clean release output",
+            "pt-BR": "Audite o uso do disco e limpe os arquivos de lançamento"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Use contextory_disk_usage_get to inspect generated output for a project, or the disk-audit CLI to rank a directory of projects. After publishing a Contextory release, npm run release:finish verifies the tag, downloads and documentation, keeps the latest stable VSIX and checksum locally, and cleans the build output.",
+                "pt-BR": "Use contextory_disk_usage_get para inspecionar os arquivos gerados de um projeto ou a CLI disk-audit para comparar os projetos de uma pasta. Após publicar uma versão do Contextory, npm run release:finish verifica a tag, os downloads e a documentação, mantém localmente o VSIX estável mais recente e seu checksum, e limpa os arquivos do build."
+              }
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "Read the build and storage workflow",
+                "pt-BR": "Leia o fluxo de build e armazenamento"
+              },
+              "href": "contributing"
+            }
+          ]
+        },
+        {
+          "id": "install",
+          "title": {
+            "en": "Install and verify",
+            "pt-BR": "Instale e verifique"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Download contextory-workspace-0.18.0.vsix and the matching .sha256 from the v0.18.0 GitHub release.",
+                  "pt-BR": "Baixe contextory-workspace-0.18.0.vsix e o arquivo .sha256 correspondente na release v0.18.0 do GitHub."
+                },
+                {
+                  "en": "Compare the package SHA-256 with the accompanying checksum.",
+                  "pt-BR": "Compare o SHA-256 do pacote com o checksum fornecido."
+                },
+                {
+                  "en": "Choose Extensions > Install from VSIX, select the package, and reload the editor.",
+                  "pt-BR": "Escolha Extensões > Instalar do VSIX, selecione o pacote e recarregue o editor."
+                }
+              ]
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "Download the 0.18.0 release",
+                "pt-BR": "Baixe a versão 0.18.0"
+              },
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.18.0"
             }
           ]
         }
