@@ -1,4 +1,4 @@
-export const version = "0.16.0";
+export const version = "0.17.0";
 export type Provider = import("../providers/clients").ClientId;
 export type Kind =
   | "request"

@@ -1,5 +1,92 @@
 # Changelog
 
+## 0.17.0 (2026-12-09)
+
+### Commits
+
+- 85208c6dc811c39077880adcb726a52cf718109d: chore: record Contextory 0.16.0 VSIX checksum
+- 9ef2f0a23c43fe4460a59788e50ecaa7d6a1af9b: SPEC-f8751e85: Send a project-scoped prompt to Codex, Claude Code and IBM Bob \[generation 5\]
+- 9d932eefdde122d2d8a8d9b344232cdb05e85ee7: Merge MS-b47f3cba into REQ-7167c569
+- f64fb9eea7074dee5997345f9b9344b581a9658b: Merge REQ-7167c569 into main
+- 798c252867de4cd6cc8faa1326ab7b77b4356395: docs: prepare Contextory 0.17.0 release
+
+### Project decisions, features and rules recorded in this interval
+
+These ledger entries are associated by recording interval, not verified commit inclusion. Refer to their immutable revisions for provenance.
+
+- DEC-3daaa603@1 (decision, active): Use provider-owned conversations inside the Agents tab
+- ISS-5fb88e58@1 (finding, deferred): Bob Shell requires its own sign-in for a model turn
+- KN-053f4a2f@8 (knowledge, observed): Version 0.10.0 local package and source qualification
+- KN-060204e8@17 (knowledge, policy_approved): Human review and Git-governed request completion
+- KN-07312e93@15 (knowledge, policy_approved): Focused workspace console in sidebar and horizontal panel
+- KN-0b720aa8@10 (knowledge, observed): Native connection user guidance
+- KN-14c2f9cd@9 (knowledge, observed): Project-scoped managed hook recovery
+- KN-17b55d4f@6 (knowledge, observed): Project agent approval policy switch
+- KN-26b91bb9@1 (knowledge, observed): Agent executable discovery
+- KN-28afc132@4 (knowledge, observed): 0.5.1 IBM Bob package qualification
+- KN-2a8cccd9@13 (knowledge, policy_approved): Extension package metadata
+- KN-2cde575f@8 (knowledge, observed): Contextory follows English or Brazilian Portuguese editor language
+- KN-2d6ce110@13 (knowledge, policy_approved): Sidebar connection rendering and actions
+- KN-2f368442@3 (knowledge, observed): Responsive Contextory editor tool layouts
+- KN-2f3a7207@5 (knowledge, policy_approved): Open and manage local release files
+- KN-342ebc2c@3 (knowledge, observed): Audited criterion waivers and truthful completion
+- KN-347e0de1@4 (knowledge, policy_approved): Browse bundled Contextory Help and available agent capabilities
+- KN-391f8bdf@1 (knowledge, observed): Owned agent stdio transport
+- KN-3d9c6b50@10 (knowledge, observed): Persistent pending knowledge review attention and deduplicated editor alerts
+- KN-4b871155@13 (knowledge, observed): Audited conversation continuity and bilingual agent review guidance
+- KN-54e12752@1 (knowledge, observed): Bind agent prompts and permission decisions to a project and conversation
+- KN-63e3ce90@3 (knowledge, observed): Version 0.7.0 extracted VS Code qualification
+- KN-66e941b0@12 (knowledge, observed): Rebuild hooks from the selected project
+- KN-6d548c6a@7 (knowledge, observed): Version 0.11.0 package, release notes and publication qualification
+- KN-7063a5e9@3 (knowledge, observed): Reconcile managed hooks when a workspace changes location
+- KN-707ace6c@2 (knowledge, observed): Recover a saved Codex chat after a verified project move
+- KN-71fd416e@9 (knowledge, observed): Within-spec recorded progress and provenance
+- KN-77e7df33@8 (knowledge, observed): Project explanations in Documentation with contextual entry points
+- KN-787dd5ed@8 (knowledge, observed): Native hook reload is distinct from service health and managed-file repair
+- KN-79441e4a@13 (knowledge, policy_approved): Multi-folder editor services and project-scoped navigation
+- KN-79bd55f9@11 (knowledge, observed): Native-agent footer retries gray connections
+- KN-7e00cd43@6 (knowledge, policy_approved): Editor tool registry
+- KN-8028a73d@5 (knowledge, observed): Repair or review invalid check settings
+- KN-803cc5e9@9 (knowledge, observed): Review notification navigation is confined to the workspace console
+- KN-84afac00@9 (knowledge, observed): Required review counts and visible agent auto-approval provenance
+- KN-85f84837@12 (knowledge, observed): Project selector, ownership badges and cross-project branch navigation
+- KN-9a6d5517@6 (knowledge, observed): Later failed checks revoke earlier passing progress for their recipe
+- KN-9d5c8c1b@1 (knowledge, observed): Prepare release notes in an agent conversation
+- KN-a2fee8b0@3 (knowledge, observed): Isolated editor startup scenario launcher
+- KN-a4b4c4b4@12 (knowledge, policy_approved): Brazilian Portuguese runtime message catalog
+- KN-a5867748@1 (knowledge, observed): Agent conversation state and lifecycle
+- KN-ab44fdf4@4 (knowledge, policy_approved): Navigate Help guides and search the command reference
+- KN-ad405216@2 (knowledge, observed): Default extension contribution messages
+- KN-aecdbe22@4 (knowledge, observed): Canonical bilingual documentation corpus
+- KN-b084b3bc@3 (knowledge, observed): Version 0.7.0 extracted IBM Bob qualification
+- KN-b4564b3f@1 (knowledge, observed): Start and continue a conversation in Agents
+- KN-b65188ed@8 (knowledge, observed): Version 0.6.0 documentation and upgrade guidance
+- KN-ba31325c@8 (knowledge, observed): Timeout-aware service diagnostics and usable panel work actions
+- KN-bc4d1927@6 (knowledge, observed): Owned native provider registration and setup guidance
+- KN-bd31c018@7 (knowledge, observed): New agent-authored UI content uses the project editor language
+- KN-bf321cfd@10 (knowledge, observed): Plain-language approval and requested changes
+- KN-c26043ab@4 (knowledge, observed): Background startup qualification entry point
+- KN-c3298ff0@9 (knowledge, observed): Primary Approvals queue separate from Knowledge browsing
+- KN-d0bf74d2@7 (knowledge, observed): Localized controls around unchanged historical project entries
+- KN-d2cc8346@8 (knowledge, observed): Recoverable knowledge review with pending items first
+- KN-d42a6f6a@8 (knowledge, observed): Version 0.9.0 release assembly and qualification
+- KN-daf148c0@11 (knowledge, observed): Native connection setup feedback
+- KN-dd938bd3@10 (knowledge, observed): Hook repair preserves client trust and verifies observations separately
+- KN-e58031b2@16 (knowledge, policy_approved): Automatic editor service recovery and independent recipe validation
+- KN-e7479217@2 (knowledge, observed): Preserve an editor project when its folder moves
+- KN-e9a1c43e@8 (knowledge, observed): Delayed dashboard restores cannot change a settled project selection
+- KN-eb763793@2 (knowledge, observed): Portuguese extension contribution messages
+- KN-ebf11eac@3 (knowledge, observed): View version changes and open local release files
+- KN-f6d011ed@4 (knowledge, observed): 0.5.1 VS Code package qualification
+- KN-f8ecedcd@9 (knowledge, policy_approved): Workspace tools in reusable editor tabs
+- KN-fca87b4c@3 (knowledge, observed): Check recipe auto-fix preserves configured command intent
+- KN-fd09867e@9 (knowledge, observed): Visibility-independent background startup and readiness recovery
+- KN-ff771f7c@9 (knowledge, observed): Collapsible optional baseline review
+- OUT-e8a49b72@1 (outcome, submitted): Added an Agents editor tab for project-scoped Codex, Claude Code and IBM Bob conversations and an editable release preparation prompt from Versions & Releases.
+- REQ-7167c569@5 (request, completed): Start project-scoped agent interactions from Contextory
+- SPEC-f8751e85@10 (spec, completed): Send a project-scoped prompt to Codex, Claude Code and IBM Bob
+
+
 ## 0.16.0 (2026-12-09)
 
 ### Commits
