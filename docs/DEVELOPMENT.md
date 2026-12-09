@@ -76,9 +76,27 @@ Build the local distributable
 npm run package:vsix
 ```
 
-Packaging refreshes the versioned VSIX and checksum but does not publish, change a version or install into a live editor. Changes to MCP transport/registration need headless/service/registration integration checks. Run real editor-host smoke checks for host changes and record authenticated native chat limitations accurately.
+Packaging stages its runtime separately and leaves one versioned qualification VSIX and checksum under .contextory-local/package/. Use Extensions > Install from VSIX to test that package. Development uses the runtime under dist/. Close the development host and headless tools before running npm run build:clean. Host smoke runs keep a JSON report and remove their temporary profiles on exit.
 
 [Review qualification evidence](VALIDATION.md)
+
+<a id="generated-storage"></a>
+
+## Measure and clean generated storage
+
+Audit locally and across projects
+
+```powershell
+npm run storage:audit
+npm run storage:audit -- --record
+npm run storage:audit -- --projects C:/Projetos --full
+npm run release:retain
+npm run release:retain -- --apply
+```
+
+Record the local baseline weekly. Free-space status warns below 80 GiB and becomes critical below 50 GiB. The baseline compares completed samples and flags growth of at least 10 GiB. Share the collection report with the agent performing the cleanup. Its ranked paths are sampled logical sizes. Check active jobs, linked worktrees and pinned evidence before authorized cleanup, then run the same audit again.
+
+Keep generated binaries, copied runtimes and validation payloads in Git-ignored locations. For an authorized release, upload the exact qualified VSIX and checksum to the matching GitHub Release. Preview local retention first. Applying it verifies the latest GitHub pair in artifacts/ and removes only older untracked files whose SHA-256 matches an uploaded asset.
 
 <a id="localize-interface"></a>
 
@@ -124,3 +142,10 @@ Add the matching Portuguese message to src/i18n/pt-BR.json and preserve numbered
 - tests/host/smoke.cjs
 - .vscode/launch.json
 - scripts/prepare-debug.mjs
+- src/storage/disk-usage.mts
+- scripts/storage.mjs
+- scripts/build-paths.mjs
+- scripts/retain-release.mjs
+- scripts/host-smoke.ps1
+- skills/contextory-storage/SKILL.md
+- .gitignore
