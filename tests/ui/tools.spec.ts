@@ -107,3 +107,38 @@ test("a tool revealed after a project switch reloads its data and drops foreign 
   );
   await expect(tab.locator(".history-feed .activity li")).toHaveCount(40);
 });
+
+test("Releases opens a local package and offers its containing folder on right-click", async ({
+  page,
+}) => {
+  await page.goto("/sidebar.html");
+  const tab = await openTool(page, "Releases");
+  const packageFile = "contextory-workspace-0.14.0.vsix";
+  const artifact = tab.getByRole("button", { name: packageFile, exact: true });
+  await expect(
+    tab.getByRole("heading", { name: "Releases", exact: true }),
+  ).toBeVisible();
+  await expect(
+    tab.getByRole("heading", { name: "0.14.0", exact: true }),
+  ).toBeVisible();
+  await artifact.click();
+  await artifact.click({ button: "right" });
+  await expect(
+    tab.getByRole("menuitem", { name: "Open containing folder" }),
+  ).toBeFocused();
+  await tab.getByRole("menuitem", { name: "Open containing folder" }).click();
+  expect(
+    await tab.evaluate(() =>
+      (window as any).contextoryMessages.filter((message: any) =>
+        ["openReleaseFile", "revealReleaseFile"].includes(message.type),
+      ),
+    ),
+  ).toEqual(
+    ["openReleaseFile", "revealReleaseFile"].map((type) => ({
+      type,
+      path: `artifacts/${packageFile}`,
+      projectId: "demo",
+    })),
+  );
+  await expect(tab.getByRole("menu")).toHaveCount(0);
+});
