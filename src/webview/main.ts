@@ -14,6 +14,8 @@ import type {
 } from "../contracts/model";
 import { escape, button, badge, sourceButton } from "./html";
 import { isEditorTool, toolLabels } from "./tools";
+import { agentRunsView } from "./agent-runs";
+import type { AgentRun } from "../providers/interaction/types";
 import { helpReferenceResults, helpView } from "./help";
 import type { HelpDirectory, HelpGuide } from "../help/content";
 import type { LocalReleaseFile } from "../releases/files";
@@ -62,6 +64,9 @@ let workspace: WorkspaceInfo | undefined;
 let currentProjectId = "";
 let projectPending = false;
 let expectedProjectId = "";
+let agentRun: AgentRun | undefined;
+let agentError = "";
+let agentSubmitting = false;
 const requestProjects = new Set<string>();
 const workspaceRequests = new Map<string, WorkspaceRequestStatus>();
 let automation: AgentAutomation | undefined;
@@ -202,6 +207,9 @@ let hits: {
 }[] = [];
 const drafts: Record<string, string> = {};
 function resetProject() {
+  agentRun = undefined;
+  agentError = "";
+  agentSubmitting = false;
   releaseFiles = undefined;
   releaseMenuPath = "";
   windowsTerminal = false;
@@ -693,6 +701,8 @@ function workspaceContent() {
       button("refresh", tx("Retry now"), "", "primary"),
     );
   switch (screen) {
+    case "agents":
+      return agentRunsView(agentRun, drafts, agentError, agentSubmitting);
     case "documentation":
       return documentationView(
         documentationPage,
@@ -780,6 +790,10 @@ function render() {
             key: element.dataset.scroll!,
             top: element.scrollTop,
             left: element.scrollLeft,
+            follow:
+              element.dataset.scroll === "agentTranscript" &&
+              element.scrollHeight - element.scrollTop - element.clientHeight <
+                24,
           }),
         )
       : [];
@@ -815,7 +829,9 @@ function render() {
       `[data-scroll="${scroll.key}"]`,
     );
     if (replacement) {
-      replacement.scrollTop = scroll.top;
+      replacement.scrollTop = scroll.follow
+        ? replacement.scrollHeight
+        : scroll.top;
       replacement.scrollLeft = scroll.left;
     }
   }
@@ -1224,6 +1240,31 @@ function action(element: Element) {
       if (selectedVersion) selectVersion(selectedVersion);
       loadReleaseFiles();
       loadVersions();
+      break;
+    case "agentRelease":
+      send({ type: "agentRelease" });
+      break;
+    case "agentStop":
+    case "agentReset":
+      if (data.action === "agentReset") {
+        agentError = "";
+        if (agentRun?.status === "failed" && !drafts.agentPrompt)
+          drafts.agentPrompt = agentRun.messages.at(-2)?.text ?? "";
+      }
+      send({
+        type: "agentAction",
+        action: data.action === "agentStop" ? "stop" : "reset",
+        runId: agentRun?.id,
+      });
+      break;
+    case "agentPermission":
+      send({
+        type: "agentAction",
+        action: "permission",
+        runId: agentRun?.id,
+        permissionId: data.id,
+        allowed: data.allow === "true",
+      });
       break;
     case "versionsNext":
       versionsOffset += 20;
@@ -1725,6 +1766,25 @@ app.addEventListener("change", (event) => {
 app.addEventListener("submit", (event) => {
   event.preventDefault();
   const form = event.target as HTMLFormElement;
+  if (
+    form.id === "agent-form" &&
+    !agentSubmitting &&
+    (!agentRun || agentRun.status === "ready")
+  ) {
+    const prompt = drafts.agentPrompt?.trim();
+    if (!prompt) return;
+    agentSubmitting = true;
+    agentError = "";
+    send({
+      type: "agentAction",
+      action: "send",
+      runId: agentRun?.id,
+      provider: agentRun?.provider ?? drafts.agentProvider ?? "codex",
+      prompt,
+    });
+    render();
+    return;
+  }
   if (form.id === "code-context-form" && drafts.codeQuery?.trim()) {
     rememberArchitecture();
     requestCode(drafts.codeQuery);
@@ -1837,6 +1897,25 @@ window.addEventListener("message", (event) => {
   if (projectPending && message.type !== "restore" && message.type !== "notice")
     return;
   if (message.automation) automation = message.automation;
+  if (editorTool === "agents" && message.type === "agentState") {
+    if (
+      agentSubmitting &&
+      message.agent?.messages.at(-2)?.role === "user" &&
+      message.agent.messages.at(-2)?.id !== agentRun?.messages.at(-2)?.id
+    ) {
+      drafts.agentPrompt = "";
+      agentSubmitting = false;
+    }
+    agentRun = message.agent;
+    render();
+    return;
+  }
+  if (editorTool === "agents" && message.type === "agentError") {
+    agentError = message.text;
+    agentSubmitting = false;
+    render();
+    return;
+  }
   if (message.type === "restore") {
     const synchronize = Boolean(editorTool && message.synchronize);
     if (
@@ -1943,6 +2022,8 @@ window.addEventListener("message", (event) => {
     if (screen === "approvals") loadCatalog();
   }
   if (message.type === "navigate" && message.screen === editorTool) {
+    if (editorTool === "agents" && typeof message.agentPrompt === "string")
+      drafts.agentPrompt = message.agentPrompt;
     if (editorTool === "documentation") {
       drafts.docsPath = message.path ?? "";
       drafts.docsRecord = message.recordId ?? "";

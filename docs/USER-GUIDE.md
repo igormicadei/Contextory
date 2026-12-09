@@ -52,6 +52,16 @@ Startup choices are auto, last-used, codex, claude, bob and none. Contextory pre
 
 Contextory sidebar captured from the application; records are examples.
 
+<a id="start-an-agent-conversation"></a>
+
+## Start an agent conversation
+
+In a trusted local project, open Tools > Agents. Choose Codex, Claude Code or IBM Bob, enter a prompt and select Send prompt. The tab shows the response and progress. Use Send follow-up to continue or Stop conversation to end the run. When the agent requests permission, review the operation and choose Allow once or Deny.
+
+Contextory looks for the Codex or Claude Code CLI in the installed extension or on PATH. For IBM Bob, install and sign into Bob Shell. The IBM Bob editor has its own integration. If needed, set an absolute path in the contextory.agentExecutable.codex, contextory.agentExecutable.claude or contextory.agentExecutable.bob user setting.
+
+In Versions & Releases, Prepare release with agent fills an editable review prompt for the selected project. Send the prompt to ask for the proposed version, release notes and checks. Apply and publish are separate actions in the release plan.
+
 <a id="configure-checks"></a>
 
 ## Configure checks
@@ -126,6 +136,9 @@ Ask your agent to use contextory-plan for a substantial request. It traces the c
 
 ## Sources
 
+- src/webview/agent-runs.ts
+- src/webview/versions.ts
+- src/providers/interaction/runtime.ts
 - src/webview/main.ts
 - src/providers/clients.ts
 - src/providers/registration.ts

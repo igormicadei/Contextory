@@ -20,7 +20,7 @@ createServer(async (request, response) => {
   const url = new URL(request.url ?? "/", "http://127.0.0.1");
   const path = url.pathname;
   const surface =
-    /^\/(sidebar|flow|relationships|documentation|catalog|versions|history|map|architecture|help)\.html$/.exec(
+    /^\/(sidebar|flow|relationships|documentation|catalog|versions|agents|history|map|architecture|help)\.html$/.exec(
       path,
     )?.[1];
   const language = /^pt(?:-br)?$/i.test(url.searchParams.get("locale") ?? "")

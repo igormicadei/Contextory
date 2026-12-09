@@ -87,6 +87,10 @@
         "title": "%command.contextory.openArchitecture.title%"
       },
       {
+        "command": "contextory.openAgents",
+        "title": "%command.contextory.openAgents.title%"
+      },
+      {
         "command": "contextory.toggleAutoConnect",
         "title": "%command.contextory.toggleAutoConnect.title%"
       },
@@ -167,6 +171,24 @@
           "default": "node",
           "scope": "machine",
           "description": "%contributes.configuration.properties.contextory.nodeExecutable.description%"
+        },
+        "contextory.agentExecutable.codex": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "%contextory.agentExecutable.codex.description%"
+        },
+        "contextory.agentExecutable.claude": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "%contextory.agentExecutable.claude.description%"
+        },
+        "contextory.agentExecutable.bob": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "%contextory.agentExecutable.bob.description%"
         },
         "contextory.restartAfterSetup": {
           "type": "string",

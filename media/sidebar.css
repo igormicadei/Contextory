@@ -2831,6 +2831,90 @@ body[data-layout="horizontal"] .workspace-console .work-row > .badge {
 .editor-tool .section-heading .detail-actions {
   margin: 0;
 }
+
+.agent-runs {
+  display: grid;
+  grid-template-rows: auto minmax(10rem, 1fr) auto auto auto;
+  min-height: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  gap: 12px;
+}
+
+.agent-runs > header p {
+  margin: 5px 0 0;
+  color: var(--vscode-descriptionForeground);
+}
+
+.agent-transcript {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 12px;
+  max-height: max(14rem, 53vh);
+  overflow: auto;
+  border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border));
+  border-radius: 8px;
+}
+
+.agent-message,
+.agent-permission {
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--vscode-editorWidget-background);
+}
+
+.agent-message[data-role="user"] {
+  margin-inline-start: clamp(0px, 5vw, 48px);
+  border-inline-start: 2px solid var(--vscode-focusBorder);
+}
+
+.agent-message h2,
+.agent-permission h2 {
+  font-size: 1em;
+  margin: 0 0 6px;
+}
+
+.agent-message p,
+.agent-permission pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.agent-permissions:empty,
+.agent-status:empty {
+  display: none;
+}
+
+.agent-permissions,
+.agent-composer {
+  display: grid;
+  gap: 8px;
+}
+
+.agent-permission {
+  display: grid;
+  gap: 8px;
+  border: 1px solid var(--vscode-inputValidation-warningBorder, var(--vscode-panel-border));
+}
+
+.agent-permission pre {
+  max-height: 10rem;
+  overflow: auto;
+}
+
+.agent-composer select {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.agent-composer textarea {
+  resize: vertical;
+  min-height: 6rem;
+}
 .editor-tool .record {
   overflow-wrap: anywhere;
   background: var(--surface);
