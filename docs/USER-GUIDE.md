@@ -116,6 +116,14 @@ Built-in controls follow Brazilian Portuguese; stored sample definitions remain 
 
 The project's language is set only through authenticated editor configuration and persists in that project's service storage. Standalone/headless projects default to English; attaching to an editor-managed ledger retains its last configured language. Native hooks repeat the content-language instruction after session starts and before tools, including pending-review responses. This is an instruction to the native agent, not a language detector or automatic translation of its output.
 
+<a id="help-and-portable-work"></a>
+
+## Open Contextory Help and use the planning and implementation skills
+
+Open Tools > Help to read the bundled Contextory guides without a project connection. Choose Skills, agents and commands to look up registered portable skills, client support, MCP tool names, VS Code commands and the standalone CLI reference.
+
+Ask your agent to use contextory-plan for a substantial request. It traces the current source, reproduces regressions, compares approaches and plans scoped refactoring with behavior-based checks. Ask the implementation agent to use contextory-implement with the same tracked plan. It records the implementation and executes the acceptance and regression checks. The same native session can take both roles.
+
 ## Sources
 
 - src/webview/main.ts
@@ -150,3 +158,8 @@ The project's language is set only through authenticated editor configuration an
 - tests/ui/sidebar.spec.ts
 - src/providers/codex-relocation.ts
 - scripts/codex-resume-smoke.ts
+- src/help/content.ts
+- src/webview/help.ts
+- skills/contextory-plan/SKILL.md
+- skills/contextory-implement/SKILL.md
+- src/agents/instructions.ts

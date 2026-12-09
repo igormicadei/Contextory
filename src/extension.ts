@@ -1,4 +1,4 @@
-import { ui, tx, setLanguage } from "./i18n";
+import { ui, tx, setLanguage, normalizeLanguage } from "./i18n";
 import * as vscode from "vscode";
 import { conversationRecovery } from "./providers/conversations";
 import type { Conversation } from "./core/conversations";
@@ -19,6 +19,7 @@ import {
   withCodex,
 } from "./providers/codex-relocation";
 import { localReleaseFiles, openableReleaseFile } from "./releases/files";
+import { productHelp } from "./help/content";
 import { isClient, nativeClientIds, clients } from "./providers/clients";
 import { SetupReload, type ReloadMode } from "./providers/reload";
 import {
@@ -75,6 +76,7 @@ export async function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(output);
   let view: vscode.WebviewView | undefined;
   const toolTabs = new Map<EditorTool, ToolTab>();
+  let helpContent: ReturnType<typeof productHelp> | undefined;
   let workspaceState: WorkspaceState | undefined;
   let relationshipPanel: vscode.WebviewPanel | undefined;
   let lastRelationships: RelationshipGraph | undefined;
@@ -983,7 +985,7 @@ export async function activate(context: vscode.ExtensionContext) {
     return graph;
   };
   const syncTool = (tool: EditorTool, tab: ToolTab) => {
-    if (!tab.ready || !tab.panel.visible) return;
+    if (tool === "help" || !tab.ready || !tab.panel.visible) return;
     if (workspaceState) {
       void tab.panel.webview.postMessage({
         ...workspaceState,
@@ -1152,6 +1154,39 @@ export async function activate(context: vscode.ExtensionContext) {
   const receive = async (raw: unknown, sender?: vscode.Webview) => {
     if (!raw || typeof raw !== "object") return;
     const message = raw as Record<string, unknown>;
+    if (sender && sender === toolTabs.get("help")?.panel.webview) {
+      if (message.type !== "helpGuide" || typeof message.id !== "string")
+        return;
+      try {
+        const help = await (helpContent ??= productHelp(
+          context.extensionUri.fsPath,
+          normalizeLanguage(vscode.env.language),
+        ));
+        const guide = help.guide(message.id, (path) =>
+          sender
+            .asWebviewUri(
+              vscode.Uri.joinPath(context.extensionUri, ".documentation", path),
+            )
+            .toString(),
+        );
+        if (!guide) throw new Error(`Unknown Help guide: ${message.id}`);
+        await sender.postMessage({
+          type: "helpContent",
+          requestId: message.requestId,
+          guide,
+          ...(message.includeDirectory ? { directory: help.directory } : {}),
+        });
+      } catch (error) {
+        helpContent = undefined;
+        output.appendLine(String(error));
+        await sender.postMessage({
+          type: "helpError",
+          requestId: message.requestId,
+          text: tx("Could not load the bundled Contextory guides."),
+        });
+      }
+      return;
+    }
     if (
       message.type !== "selectProject" &&
       message.projectId &&

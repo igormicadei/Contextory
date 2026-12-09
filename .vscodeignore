@@ -5,12 +5,10 @@ resources/**
 tests/**
 docs-site/**
 .documentation/site/**
-.documentation/assets/**
 .documentation/legacy/**
 .documentation/REVIEW.md
 .documentation/README.md
 .documentation/legacy-assets.json
-.documentation/project.json
 .documentation/redirects.json
 .documentation/aliases.json
 .documentation/markdown-targets.json

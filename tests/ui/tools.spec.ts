@@ -142,3 +142,51 @@ test("Releases opens a local package and offers its containing folder on right-c
   );
   await expect(tab.getByRole("menu")).toHaveCount(0);
 });
+
+test("Help reads guides and the agent reference independently of the active project", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/sidebar.html");
+  const help = await openTool(page, "Help");
+  await expect(
+    help.getByRole("heading", { name: "Contextory Help" }),
+  ).toBeVisible();
+  await expect(
+    help.getByRole("heading", { name: "Overview", exact: true }),
+  ).toBeVisible();
+  await help
+    .getByRole("button", { name: "Open the installation guide" })
+    .click();
+  await expect(
+    help.getByText("Install Contextory from its VSIX package."),
+  ).toBeVisible();
+  await help
+    .getByRole("button", { name: "Skills, agents and commands" })
+    .click();
+  for (const item of [
+    "contextory-plan",
+    "contextory-implement",
+    "Codex",
+    "contextory_workspace_get",
+    "contextory.checkConnections",
+    "projects [group-id]",
+  ])
+    await expect(help.getByText(item, { exact: true })).toBeVisible();
+  await help.evaluate(() =>
+    window.postMessage({ type: "projectChanging" }, location.origin),
+  );
+  await expect(
+    help.getByRole("heading", { name: "Portable skills" }),
+  ).toBeVisible();
+  expect(
+    await help
+      .locator("main")
+      .evaluate((main) => main.scrollWidth <= main.clientWidth),
+  ).toBe(true);
+  expect(await openTool(page, "Help")).toBe(help);
+  await help.getByRole("button", { name: "Guides", exact: true }).click();
+  await expect(
+    help.getByRole("combobox", { name: "Contextory guides" }),
+  ).toHaveValue("install");
+});

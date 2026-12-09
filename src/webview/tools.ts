@@ -6,6 +6,7 @@ export const toolLabels = {
   history: "History",
   map: "Code map",
   architecture: "Architecture",
+  help: "Help",
 } as const;
 
 export type EditorTool = keyof typeof toolLabels;

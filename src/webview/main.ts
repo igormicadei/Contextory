@@ -15,6 +15,8 @@ import type {
 import { escape, button, badge, sourceButton } from "./html";
 import { isEditorTool, toolLabels } from "./tools";
 import { releasesView } from "./releases";
+import { helpView } from "./help";
+import type { HelpDirectory, HelpGuide } from "../help/content";
 import type { LocalReleaseFile } from "../releases/files";
 import { relationshipView } from "./relationships";
 import {
@@ -99,6 +101,13 @@ function indexDashboard(value: Dashboard) {
 let graph: FlowGraph | undefined;
 const surface = document.body.dataset.surface ?? "sidebar";
 const editorTool = isEditorTool(surface) ? surface : undefined;
+let helpDirectory: HelpDirectory | undefined;
+let helpGuide: HelpGuide | undefined;
+let helpSelection = "overview";
+let helpSection = "";
+let helpReference = false;
+let helpRequest = 0;
+let helpError = "";
 const flowOnly = surface === "flow" || editorTool === "map";
 const relationshipsOnly = surface === "relationships";
 let architecture: Architecture | undefined;
@@ -660,6 +669,16 @@ function map() {
   return flowView(graph, nodeId, drafts);
 }
 function render() {
+  if (editorTool === "help") {
+    app.innerHTML = helpView(
+      helpDirectory,
+      helpGuide,
+      helpSelection,
+      helpReference,
+      helpError,
+    );
+    return;
+  }
   saveMapViewports();
   const viewKey = `${screen}:${screen === "history" ? historyScope : screen === "requests" ? (drafts.query ?? "") : ""}`;
   const scrollAreas =
@@ -741,6 +760,19 @@ const send = (message: Record<string, unknown>) =>
     ...message,
     ...(currentProjectId ? { projectId: currentProjectId } : {}),
   });
+function loadHelp(id = helpSelection, section = "") {
+  helpSelection = id;
+  helpSection = section;
+  helpGuide = undefined;
+  helpError = "";
+  host.postMessage({
+    type: "helpGuide",
+    id,
+    requestId: ++helpRequest,
+    includeDirectory: !helpDirectory,
+  });
+  render();
+}
 function chooseProject(projectId: string, recordId?: string) {
   send({ type: "selectProject", targetProjectId: projectId, recordId });
   expectedProjectId = projectId;
@@ -950,6 +982,19 @@ function selectRecord(id: string) {
 function action(element: Element) {
   const data = (element as HTMLElement).dataset;
   switch (data.action) {
+    case "helpMode":
+      helpReference = data.id === "reference";
+      render();
+      app
+        .querySelector<HTMLElement>(`[data-action=helpMode][aria-pressed=true]`)
+        ?.focus();
+      break;
+    case "helpGuide":
+      if (data.id) loadHelp(data.id, data.section);
+      break;
+    case "helpReload":
+      loadHelp();
+      break;
     case "refresh":
       if (screen === "releases") loadReleaseFiles();
       else send({ type: "refresh" });
@@ -1470,6 +1515,11 @@ app.addEventListener("input", (event) => {
   }
 });
 app.addEventListener("change", (event) => {
+  const target = event.target as HTMLInputElement;
+  if (target.name === "helpGuide") {
+    loadHelp(target.value);
+    return;
+  }
   const input = event.target as HTMLInputElement;
   if (input.name === "detailSection") {
     detailTab = input.value;
@@ -1586,6 +1636,22 @@ function loadUsage() {
 }
 window.addEventListener("message", (event) => {
   const message = event.data;
+  if (editorTool === "help") {
+    if (message.requestId !== helpRequest) return;
+    if (message.type === "helpContent") {
+      helpDirectory = message.directory ?? helpDirectory;
+      helpGuide = message.guide;
+      render();
+      const heading = helpSection
+        ? document.getElementById(`help-${helpSection}`)?.querySelector("h3")
+        : app.querySelector(".help-guide > h2");
+      (heading as HTMLElement | null)?.focus();
+    } else if (message.type === "helpError") {
+      helpError = message.text;
+      render();
+    }
+    return;
+  }
   if (message.type === "serviceConnection") {
     serviceConnection = { ...serviceConnection, ...message };
     render();
@@ -1980,4 +2046,5 @@ panelShape.addEventListener("change", () => {
   if (screen === "requests" && selected) revealSelection();
 });
 render();
-send({ type: "ready", surface });
+if (editorTool === "help") loadHelp();
+else send({ type: "ready", surface });
