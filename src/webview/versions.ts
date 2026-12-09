@@ -120,7 +120,7 @@ export function versionsView({
   menuPath,
   windowsTerminal,
 }: VersionsViewState) {
-  const heading = `<div class="section-heading"><h1>${escape(tx("Versions & Releases"))}</h1>${button("versionsRefresh", tx("Refresh"), "", "small")}</div>`;
+  const heading = `<div class="section-heading"><h1>${escape(tx("Versions & Releases"))}</h1><div class="detail-actions">${button("agentRelease", tx("Prepare release with agent"))}${button("versionsRefresh", tx("Refresh"), "", "small")}</div></div>`;
   if (!page)
     return ui`<section class="versions-view">${heading}<p role="status">Loading versions...</p></section>`;
   const selected = page.releases.items.find(

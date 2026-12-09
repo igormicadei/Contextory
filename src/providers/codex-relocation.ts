@@ -1,9 +1,7 @@
-import { spawn } from "node:child_process";
 import { lstat } from "node:fs/promises";
 import { isAbsolute, relative, sep } from "node:path";
-import { createInterface } from "node:readline";
-import { setTimeout as delay } from "node:timers/promises";
 import { sameProjectPath } from "../storage/project-location";
+import { codexWire, initializeCodex } from "./interaction/codex";
 
 type Call = <T>(method: string, params: object) => Promise<T>;
 
@@ -13,59 +11,12 @@ export async function withCodex<T>(
   run: (call: Call) => Promise<T>,
   env = process.env,
 ) {
-  const child = spawn(executable, ["app-server"], {
-    cwd,
-    env,
-    windowsHide: true,
-    stdio: ["pipe", "pipe", "ignore"],
-  });
-  let sequence = 0;
-  const waiting = new Map<
-    number,
-    (reply?: { result?: unknown; error?: unknown }) => void
-  >();
-  const output = createInterface({ input: child.stdout });
-  output.on("line", (line) => {
-    try {
-      const reply = JSON.parse(line);
-      if (typeof reply.id === "number") waiting.get(reply.id)?.(reply);
-    } catch {
-      // A non-protocol line does not answer a request.
-    }
-  });
-  const disconnected = () => {
-    for (const finish of waiting.values()) finish();
-  };
-  child.once("error", disconnected);
-  child.once("exit", disconnected);
-  child.stdin.on("error", disconnected);
-  const call: Call = <R>(method: string, params: object) =>
-    new Promise<R>((resolve, reject) => {
-      const id = ++sequence;
-      const timer = setTimeout(() => finish(), 12_000);
-      function finish(reply?: { result?: unknown; error?: unknown }) {
-        clearTimeout(timer);
-        waiting.delete(id);
-        if (!reply || reply.error)
-          reject(new Error(`Codex could not complete ${method}.`));
-        else resolve(reply.result as R);
-      }
-      waiting.set(id, finish);
-      child.stdin.write(`${JSON.stringify({ id, method, params })}\n`);
-    });
+  const rpc = codexWire({ executable, cwd, env });
   try {
-    await call("initialize", {
-      clientInfo: { name: "contextory", version: "1" },
-      capabilities: { experimentalApi: true },
-    });
-    child.stdin.write('{"method":"initialized"}\n');
-    return await run(call);
+    await initializeCodex(rpc);
+    return await run(rpc.call);
   } finally {
-    const exited = new Promise<void>((resolve) => child.once("close", resolve));
-    child.stdin.end();
-    await Promise.race([exited, delay(1_000, undefined, { ref: false })]);
-    if (child.exitCode === null && child.signalCode === null) child.kill();
-    output.close();
+    await rpc.wire.close();
   }
 }
 
