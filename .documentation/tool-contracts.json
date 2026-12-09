@@ -212,6 +212,21 @@
       "name": "contextory_disk_usage_get",
       "schema": "z.object({\n      paths: z.array(z.string().min(1).max(240)).min(1).max(12).optional(),\n    })",
       "line": 679
+    },
+    {
+      "name": "contextory_request_queue_get",
+      "schema": "z.object({})",
+      "line": 686
+    },
+    {
+      "name": "contextory_request_queue_take",
+      "schema": "z.object({ id })",
+      "line": 690
+    },
+    {
+      "name": "contextory_lattix_get",
+      "schema": "z.object({})",
+      "line": 694
     }
   ]
 }

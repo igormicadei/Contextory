@@ -1,11 +1,13 @@
 import type { ApprovalGate } from "./approval";
 import type { ReviewMessage } from "../core/conversations";
+import type { IntakeNotice } from "../contracts/intake";
 
 export interface ReviewBrief {
   specs?: unknown[];
   approvalGate?: ApprovalGate;
   uiLanguage?: string;
   reviewMessages?: ReviewMessage[];
+  queuedRequest?: IntakeNotice;
   approvalPrompt?: {
     question: string;
     header: string;

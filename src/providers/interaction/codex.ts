@@ -29,6 +29,7 @@ export function codexConnection(
   launch: Launch,
   events: AgentEvents,
   mcp?: McpServer,
+  readOnlyDraft = false,
 ): AgentConnection {
   const rpc = codexWire(launch);
   let threadId = "";
@@ -108,6 +109,20 @@ export function codexConnection(
       const { thread } = await rpc.call<{ thread: Packet }>("thread/start", {
         cwd: launch.cwd,
         ephemeral: true,
+        ...(readOnlyDraft && {
+          sandbox: "read-only",
+          approvalPolicy: "never",
+          config: {
+            mcp_servers: {},
+            web_search: "disabled",
+            "features.hooks": false,
+            "features.shell_tool": false,
+            "features.apps": false,
+            "features.plugins": false,
+          },
+          developerInstructions:
+            "Return the requested draft JSON using only the supplied text. Do not call tools or modify any files.",
+        }),
         ...(mcp && {
           config: {
             [`mcp_servers.${mcp.name}`]: {

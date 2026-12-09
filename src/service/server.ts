@@ -10,6 +10,8 @@ import {
 } from "node:fs/promises";
 import { join, isAbsolute } from "node:path";
 import { Application } from "./application";
+import { intakeAction, finishIntake, startIntake } from "../contracts/intake";
+import { lattixLaunch } from "./lattix";
 import { normalizeLanguage } from "../i18n";
 import { Ledger } from "../storage/ledger";
 import { writeAtomic } from "../storage/atomic";
@@ -127,6 +129,7 @@ export async function startService(options: ServiceOptions) {
     const detachWorkspace = (id: string) => {
       clients.delete(id);
       app.workspace.detach(id);
+      app.lattix.configure(id, undefined);
       // Directory watchers can keep a folder from being renamed on Windows.
       // Keep the service available during its normal reconnect grace period.
       if (options.editorProject && !clients.size) stopWatching?.();
@@ -328,6 +331,29 @@ export async function startService(options: ServiceOptions) {
           return app.workspace.configure(params);
         case "dashboard":
           return app.dashboard();
+        case "intake.start":
+          return app.intake.start(startIntake.parse(params));
+        case "intake.retry":
+          return app.intake.retry(intakeAction.parse(params));
+        case "intake.finish":
+          return app.intake.finish(finishIntake.parse(params));
+        case "intake.discard":
+          return app.intake.discard(intakeAction.parse(params));
+        case "intake.offer":
+          return app.managedIntakeOffer(String(params.runId)) ?? null;
+        case "lattix.configure": {
+          const clientId = String(params.clientId);
+          if (!clients.has(clientId))
+            throw new ContextoryError(
+              "FORBIDDEN",
+              "Attach the editor before configuring Lattix.",
+            );
+          app.lattix.configure(
+            clientId,
+            params.launch ? lattixLaunch.parse(params.launch) : undefined,
+          );
+          return { configured: Boolean(params.launch) };
+        }
         case "project.previousRoots":
           return ledger.db
             .prepare(

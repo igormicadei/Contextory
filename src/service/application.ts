@@ -21,6 +21,8 @@ import {
 import { Ledger, digest } from "../storage/ledger";
 import { diskUsage } from "../storage/disk-usage.mjs";
 import { Workflow } from "../core/workflow";
+import { RequestIntake } from "../core/intake";
+import { LattixLink } from "./lattix";
 import { renderReport } from "../core/report";
 import { historyPage } from "../core/history";
 import { recordUsage, usageSummary } from "../core/usage";
@@ -114,6 +116,8 @@ export class Application {
   readonly releases: ReleaseManager;
   readonly requestGit: RequestGitWorkflow;
   readonly workflow: Workflow;
+  readonly intake: RequestIntake;
+  readonly lattix: LattixLink;
   readonly knowledge: Knowledge;
   readonly catalog: Catalog;
   readonly analysis: AnalysisManager;
@@ -137,6 +141,8 @@ export class Application {
     this.releases = new ReleaseManager(ledger);
     this.requestGit = new RequestGitWorkflow(ledger);
     this.workflow = new Workflow(ledger);
+    this.intake = new RequestIntake(ledger);
+    this.lattix = new LattixLink(ledger.root);
     this.documentation = new DocumentationManager(
       this.workflow,
       join(dirname(workerPath), "documentation"),
@@ -167,6 +173,11 @@ export class Application {
     const request = this.workflow.request(input, actor, workspaceRequest);
     if (input.action !== "create") return request;
     return this.requestGit.ensureRequestBranch(request.id, actor);
+  }
+  managedIntakeOffer(runId: string) {
+    return this.catalog.pending().length
+      ? undefined
+      : this.intake.managedOffer(runId);
   }
   private approvalPending() {
     return this.catalog.pending().map((proposal) => {
@@ -569,6 +580,7 @@ export class Application {
       attemptStartedAt[String(row.entity_id)] = String(row.time);
     return {
       uiLanguage: this.uiLanguage,
+      intake: this.intake.entries(),
       approvalPolicy: this.catalog.approvalPolicy(),
       catalog: this.catalog.summary(),
       attemptStartedAt,
@@ -589,7 +601,7 @@ export class Application {
       sequence: this.ledger.sequence(),
       entities: this.ledger
         .all()
-        .filter((e) => e.kind !== "release")
+        .filter((e) => e.kind !== "release" && e.kind !== "intake")
         .map((e) => ({ ...e, projectId: this.ledger.projectId })),
       events: historyPage(this.ledger, 3).events,
       recipes: this.checks.recipes,
@@ -866,7 +878,10 @@ export class Application {
         );
       case "contextory_disk_usage_get":
         return {
-          ...(await diskUsage(this.ledger.root, (a as Input<typeof key>).paths)),
+          ...(await diskUsage(
+            this.ledger.root,
+            (a as Input<typeof key>).paths,
+          )),
           projectId: this.ledger.projectId,
         };
       case "contextory_version_get":
@@ -945,6 +960,30 @@ export class Application {
           a as Input<"contextory_request_change">,
           actor,
         );
+      case "contextory_request_queue_get":
+        return {
+          entries: this.intake
+            .entries()
+            .map(({ id, title, state, createdAt }) => ({
+              id,
+              title,
+              state,
+              createdAt,
+            })),
+        };
+      case "contextory_request_queue_take":
+        if (this.catalog.pending().length)
+          throw new ContextoryError(
+            "INTAKE_BUSY",
+            "Finish pending project reviews before taking another request.",
+          );
+        return this.intake.take(
+          (a as Input<typeof key>).id,
+          (input, submitter) =>
+            this.createRequestRecord({ action: "create", ...input }, submitter),
+        );
+      case "contextory_lattix_get":
+        return this.lattix.get();
       case "contextory_spec_change": {
         const p = a as Input<typeof key>;
         let snapshot: Awaited<ReturnType<typeof sourceSnapshot>> | undefined;
@@ -1301,24 +1340,36 @@ export class Application {
     const gate = approvalGate(pending, event.event, event.tool, scope);
     const approvalPrompt = this.makeNativeApprovalPrompt(event, scope, pending);
     const nativePermit = this.makeNativePermit(event, scope, gate);
-    const response = () => ({
-      ...(["SessionStart", "UserPromptSubmit", "PostCompact"].includes(
-        event.event,
-      )
-        ? this.brief()
-        : { observed: true }),
-      uiLanguage: this.uiLanguage,
-      reviewMessages: reviewMessages(
+    const response = () => {
+      const messages = reviewMessages(
         this.ledger,
         provider,
         event.nativeSession,
         scope?.agentScope,
-      ),
-      approvalGate: gate,
-      approvalPrompt,
-      nativePermit,
-      nativeApprovalInstruction,
-    });
+      );
+      const queuedRequest =
+        event.event === "Stop" &&
+        !pending.length &&
+        !messages.length &&
+        !event.reviewAck?.length &&
+        (!event.agentId || event.agentId === "main")
+          ? this.intake.nativeOffer(provider, event.nativeSession)
+          : undefined;
+      return {
+        ...(["SessionStart", "UserPromptSubmit", "PostCompact"].includes(
+          event.event,
+        )
+          ? this.brief()
+          : { observed: true }),
+        uiLanguage: this.uiLanguage,
+        reviewMessages: messages,
+        queuedRequest,
+        approvalGate: gate,
+        approvalPrompt,
+        nativePermit,
+        nativeApprovalInstruction,
+      };
+    };
     acknowledgeReviews(
       this.ledger,
       provider,

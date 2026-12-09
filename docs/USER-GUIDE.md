@@ -62,6 +62,24 @@ Contextory looks for the Codex or Claude Code CLI in the installed extension or 
 
 In Versions & Releases, Prepare release with agent fills an editable review prompt for the selected project. Send the prompt to ask for the proposed version, release notes and checks. Apply and publish are separate actions in the release plan.
 
+<a id="queue-a-request"></a>
+
+## Queue a request while an agent works
+
+Open Tools > Agents > Request queue in the selected trusted workspace, enter the new request and choose Queue request. Contextory saves the original text to the project ledger. A separate VS Code language-model call prepares a title, description and checks. When VS Code offers no model, Contextory uses an ephemeral read-only Codex conversation if available. The current chat receives its next prompt only when eligible for handoff. The queue accepts up to 30 pending entries per project.
+
+Expand an entry to review the original text and draft. If drafting fails or is interrupted, use Retry draft or Remove from queue. Ready entries are picked in submission order. The original text governs the work and the draft suggests how to document it.
+
+A managed conversation can pick up a request queued during that run once it is idle and blocking work and reviews have ended. A trusted Codex or Claude Code Stop hook can offer the next ready request to the session that finished its tracked request. For other clients or if the session has already stopped, ask the agent to inspect contextory_request_queue_get and use contextory_request_queue_take when ready. The UserPromptSubmit hook handles normal chat setup, and queue submissions go through the dedicated form.
+
+<a id="optional-lattix-connection"></a>
+
+## Connect to Lattix when available
+
+With Lattix available in the same trusted VS Code extension host, Contextory uses its published MCP configuration. Link the exact project folder in Lattix. Ask the agent to use contextory_lattix_get for catalog metadata and dependency versions observed for that folder. Review version observations against project sources before making changes.
+
+Set contextory.lattixEnabled to false to disable the connection for a project. The tool reports availability and partial results when relevant. Contextory requests and code tools continue to work independently.
+
 <a id="configure-checks"></a>
 
 ## Configure checks
@@ -176,3 +194,10 @@ Ask your agent to use contextory-plan for a substantial request. It traces the c
 - skills/contextory-plan/SKILL.md
 - skills/contextory-implement/SKILL.md
 - src/agents/instructions.ts
+- src/core/intake.ts
+- src/editor/intake.ts
+- src/webview/intake.ts
+- tests/integration/intake.test.ts
+- tests/ui/agent-runs.spec.ts
+- src/service/lattix.ts
+- tests/integration/lattix.test.ts

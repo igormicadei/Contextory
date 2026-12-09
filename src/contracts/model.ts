@@ -2,6 +2,7 @@ export const version = "0.17.0";
 export type Provider = import("../providers/clients").ClientId;
 export type Kind =
   | "request"
+  | "intake"
   | "milestone"
   | "spec"
   | "session"
@@ -124,6 +125,7 @@ export interface Connection {
   hookCurrent?: boolean;
 }
 export interface Dashboard {
+  intake?: Entity[];
   uiLanguage?: import("../i18n").UiLanguage;
   approvalPolicy?: ApprovalPolicy;
   catalog?: {
