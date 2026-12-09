@@ -214,4 +214,61 @@ test("retention only proposes older package bytes present on a published stable 
     plan.keep,
     latest.assets.map((item) => item.name),
   );
+
+  const verified = {
+    tag: latest.tag_name,
+    digests: new Map(latest.assets.map(({ name, digest }) => [name, digest])),
+  };
+  const addedRelease = release(
+    "3.0.0",
+    asset("3.0.0", "vsix", "next"),
+    asset("3.0.0", "sha256", "next checksum"),
+  );
+  await assert.rejects(
+    planRetention(root, addedRelease, [latest], new Set(), verified),
+    /changed after verification/,
+  );
+  await assert.rejects(
+    planRetention(
+      root,
+      {
+        ...latest,
+        assets: [asset("2.0.0", "vsix", "replacement"), latest.assets[1]],
+      },
+      [],
+      new Set(),
+      verified,
+    ),
+    /changed after verification/,
+  );
+});
+
+test("release retention retires an exact published preview and preserves a different build", async (t) => {
+  const { root } = await fixture(t);
+  const module = pathToFileURL(resolve("scripts/retain-release.mjs")).href;
+  const { retireVerifiedPreview } = await import(module);
+  const names = [
+    "contextory-workspace-2.0.0.vsix",
+    "contextory-workspace-2.0.0.sha256",
+  ];
+  const hash = (bytes: string) =>
+    createHash("sha256").update(bytes).digest("hex");
+  const checksum = `${hash("released")}  ${names[0]}\n`;
+  const published = new Map([
+    [names[0], "sha256:" + hash("released")],
+    [names[1], "sha256:" + hash(checksum)],
+  ]);
+  await writeFile(join(root, names[0]), "unpublished");
+  await writeFile(join(root, names[1]), checksum);
+  assert.deepEqual(await retireVerifiedPreview(root, names, published), []);
+  await access(join(root, names[0]));
+  await access(join(root, names[1]));
+
+  await writeFile(join(root, names[0]), "released");
+  assert.deepEqual(await retireVerifiedPreview(root, names, published), names);
+  for (const name of names) {
+    await assert.rejects(access(join(root, name)), { code: "ENOENT" });
+  }
+  assert.deepEqual(await retireVerifiedPreview(root, names, published), []);
+  await access(join(root, "main.ts"));
 });
