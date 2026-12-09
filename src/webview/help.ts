@@ -22,7 +22,11 @@ function blockView(block: HelpBlock, directory: HelpDirectory) {
         : "";
     case "link": {
       const [page, section] = (block.href ?? "").split("#", 2);
-      if (directory.guides.some((guide) => guide.id === page))
+      if (
+        directory.guideGroups.some(({ guides }) =>
+          guides.some((guide) => guide.id === page),
+        )
+      )
         return `<p>${button("helpGuide", text, `data-id="${escape(page)}" data-section="${escape(section)}"`, "text-button")}</p>`;
       if (block.href?.startsWith("https://"))
         return `<p><a href="${escape(block.href)}">${text}</a></p>`;
@@ -100,6 +104,29 @@ export function helpReferenceResults(directory: HelpDirectory, query: string) {
   );
 }
 
+function guideNavigation(
+  directory: HelpDirectory,
+  selection: string,
+  expandedGroup: string | undefined,
+) {
+  const expanded =
+    expandedGroup ??
+    directory.guideGroups.find(({ guides }) =>
+      guides.some(({ id }) => id === selection),
+    )?.id;
+  return ui`<nav class="tool-rail help-guides" aria-label="Contextory guides"><h2>Guides</h2>${directory.guideGroups
+    .map(({ id, title, guides }) => {
+      const panel = `help-group-${escape(id)}`;
+      const open = expanded === id;
+      const topic = `<span class="help-group-chevron" aria-hidden="true">&#8250;</span><span>${escape(title)}</span>`;
+      return `<div class="help-guide-group">
+      ${button("helpGroup", topic, `data-id="${escape(id)}" aria-expanded="${open}" aria-controls="${panel}"`, "tool-list-item help-group-toggle")}
+      <div class="help-group-links" id="${panel}"${open ? "" : " hidden"}>${guides.map(({ id, title }) => button("helpGuide", escape(title), `data-id="${escape(id)}" aria-current="${id === selection ? "page" : "false"}"`, "tool-list-item")).join("")}</div>
+    </div>`;
+    })
+    .join("")}</nav>`;
+}
+
 export function helpView(
   directory: HelpDirectory | undefined,
   guide: HelpGuide | undefined,
@@ -107,6 +134,7 @@ export function helpView(
   reference: boolean,
   error: string,
   query: string,
+  expandedGroup: string | undefined,
 ) {
   return ui`<main class="help-view" data-screen="help"><header class="section-heading"><h1>Contextory Help</h1></header>
     ${
@@ -134,7 +162,7 @@ export function helpView(
         <div class="help-reference-main" id="help-reference-results">${helpReferenceResults(directory, query)}</div>
       </div>`
           : ui`<div class="help-reading">
-        <nav class="tool-rail help-guides" aria-label="Contextory guides"><h2>Guides</h2>${directory.guides.map((page) => button("helpGuide", escape(page.title), `data-id="${escape(page.id)}" aria-current="${page.id === selection ? "page" : "false"}"`, "tool-list-item")).join("")}</nav>
+        ${guideNavigation(directory, selection, expandedGroup)}
         ${guide ? ui`<article class="help-guide"><h2 tabindex="-1">${escape(guide.title)}</h2>${guide.sections.length > 2 ? ui`<nav class="help-outline" aria-label="On this page">${guide.sections.map(({ id, title }) => `<a href="#help-${escape(id)}">${escape(title)}</a>`).join("")}</nav>` : ""}${guide.sections.map((section) => ui`<section id="help-${escape(section.id)}"><h3 tabindex="-1">${escape(section.title)}</h3>${section.blocks.map((block) => blockView(block, directory)).join("")}</section>`).join("")}</article>` : ui`<p role="status">Loading guide…</p>`}
       </div>`
       }`
