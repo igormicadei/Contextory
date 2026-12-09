@@ -25,6 +25,8 @@ npm run check
 
 Use Node.js 24+, npm and Python 3.10+ for analysis tests. npm run check runs portable-skill drift checks, TypeScript, production build, backend tests and UI tests. Optional real-model tests need the separately prepared embedding runtime. Host qualification remains separate.
 
+Open the repository in VS Code. From the repository root, run npm run prepare:debug to build the source and prepare the isolated VS Code runtime. Start the Contextory Companion configuration from Run and Debug to launch the extension from source. To attach the debugger, set noDebug to false in that launch configuration, set a breakpoint and press F5. Build the distributable with npm run package:vsix and open it using Extensions > Install from VSIX.
+
 <a id="source-layout"></a>
 
 ## Find the owning subsystem
@@ -120,3 +122,5 @@ Add the matching Portuguese message to src/i18n/pt-BR.json and preserve numbered
 - scripts/check-localization.mjs
 - scripts/localization-catalog.mjs
 - tests/host/smoke.cjs
+- .vscode/launch.json
+- scripts/prepare-debug.mjs

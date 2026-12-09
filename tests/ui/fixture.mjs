@@ -449,6 +449,74 @@ window.acquireVsCodeApi = () => ({
   setState() {},
   postMessage(message) {
     window.contextoryMessages.push(message);
+    if (message.type === "helpGuide") {
+      const overview = message.id === "overview";
+      send({
+        type: "helpContent",
+        requestId: message.requestId,
+        ...(message.includeDirectory
+          ? {
+              directory: {
+                guides: [
+                  { id: "overview", title: "Overview" },
+                  { id: "install", title: "Installation" },
+                ],
+                skills: [
+                  { name: "contextory-plan", description: "Plan a change." },
+                  {
+                    name: "contextory-implement",
+                    description: "Implement and verify the plan.",
+                  },
+                ],
+                agents: [
+                  { name: "Codex", skillPath: ".agents/skills", hooks: true },
+                ],
+                tools: [
+                  {
+                    name: "contextory_workspace_get",
+                    description: "List projects.",
+                  },
+                ],
+                editor: [
+                  {
+                    name: "contextory.checkConnections",
+                    description: "Check Native Connections",
+                  },
+                ],
+                cli: [
+                  {
+                    name: "projects [group-id]",
+                    description: "List projects.",
+                  },
+                ],
+              },
+            }
+          : {}),
+        guide: {
+          id: message.id,
+          title: overview ? "Overview" : "Installation",
+          sections: [
+            {
+              id: "start",
+              title: "Getting started",
+              blocks: [
+                overview
+                  ? {
+                      type: "link",
+                      text: "Open the installation guide",
+                      href: "install",
+                    }
+                  : {
+                      type: "paragraph",
+                      text: "Install Contextory from its VSIX package.",
+                    },
+              ],
+            },
+          ],
+        },
+      });
+      return;
+    }
     if (message.type === "releaseFiles") {
       send({
         type: "releaseFiles",
