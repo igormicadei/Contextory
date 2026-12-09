@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "f050a3d4b8b1c523d027f01bf00d1cfde81d6166f76927ea07b1cf1577deccf9"
+    "reviewedSourceFingerprint": "1a7c468f8af9f889e56db595780b22955385c07b6c44a39f8cbfec472270a159"
   },
   "features": [
     {
@@ -2025,8 +2025,8 @@
             {
               "type": "paragraph",
               "text": {
-                "en": "Open Tools > Help to read the bundled Contextory guides without a project connection. Choose Skills, agents and commands to look up registered portable skills, client support, MCP tool names, VS Code commands and the standalone CLI reference.",
-                "pt-BR": "Abra Tools > Help para ler os guias incluídos no Contextory sem conectar um projeto. Escolha Skills, agentes e comandos para consultar as skills portáteis registradas, os clientes compatíveis, os nomes das ferramentas MCP, os comandos do VS Code e a referência da CLI."
+                "en": "Open Tools > Help and select a topic from the guide list. The guides are available without a project connection. Choose Skills, agents and commands to search portable skills, supported clients, MCP tools, VS Code commands and the standalone CLI by name or description.",
+                "pt-BR": "Abra Ferramentas > Ajuda e selecione um assunto na lista de guias. Os guias estão disponíveis sem conexão com um projeto. Escolha Skills, agentes e comandos para pesquisar skills portáteis, clientes compatíveis, ferramentas MCP, comandos do VS Code e da CLI por nome ou descrição."
               }
             },
             {
@@ -2971,7 +2971,13 @@
           "path": "src/releases/config.ts"
         },
         {
+          "path": "src/releases/notes.ts"
+        },
+        {
           "path": "src/webview/versions.ts"
+        },
+        {
+          "path": "src/webview/releases.ts"
         },
         {
           "path": "tests/integration/releases.test.ts"
@@ -2991,8 +2997,15 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Versions pertence ao repositório inteiro, independentemente de pedidos, especificações e leases. Enquanto o serviço está ativo, ele observa o Git e registra os commits exatos de releases e alterações não lançadas. Consulte contextory_version_get ou Versions e pagine commits e registros semânticos separadamente. Observar uma tag local não comprova publicação remota.",
-                "en": "Versions belongs to the whole repository, independently of requests, specs and leases. While the service runs, it observes Git and records exact commit membership for releases and unreleased changes. Read contextory_version_get or the Versions view and page commits and semantic records separately. Local tag observation does not prove remote publication."
+                "pt-BR": "Abra Ferramentas > Versões e publicações para explorar as versões do repositório inteiro. Ao selecionar uma versão, a aba mostra os commits do Git e os arquivos locais correspondentes de artifacts ou dist. As notas vêm de docs/releases/<tag>.md ou da seção da versão no changelog configurado, lidas no commit registrado da tag. Quando não há notas, consulte a lista de commits da versão.",
+                "en": "Open Tools > Versions & Releases to browse versions for the whole repository. Select a version to see its Git commits and matching local files from artifacts or dist. Notes come from docs/releases/<tag>.md or the matching section of the configured changelog, read from the recorded tag commit. When notes are unavailable, use the version’s commit list."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "pt-BR": "Clique em um arquivo local para abri-lo. Use o menu de contexto para escolher um editor, abrir ao lado, mostrar no Explorador de Arquivos, abrir a pasta no Windows Terminal ou copiar o arquivo ou caminho. O histórico também está disponível em contextory_version_get. A observação de uma tag local não comprova a publicação remota.",
+                "en": "Click a local file to open it. Use its context menu to pick an editor, open it to the side, reveal it in File Explorer, open the folder in Windows Terminal, or copy the file or its path. Version history is also available through contextory_version_get. Local tag observation does not prove remote publication."
               }
             },
             {

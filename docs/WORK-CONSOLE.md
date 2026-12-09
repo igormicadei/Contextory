@@ -2,7 +2,11 @@
 
 The work console has **Work**, **Requests** and **Approvals** destinations. Work starts with the current specification and a compact request queue. Open a request to see one plan at a time. Its brief and export/history actions expand on demand. Choose a specification and use **Specification details** for its plan, issues, decisions, evidence, outcome, usage or history.
 
-Use **Tools** to open **Documentation**, **Knowledge**, **Versions**, **History**, **Code map** or **Architecture** in its own VS Code editor tab. Choosing a tool again reveals its existing tab. Open several tools together, move them between editor groups, or close them like other tabs. Each page follows the workspace's selected project and adapts when its editor group narrows.
+Use **Tools** to open **Documentation**, **Knowledge**, **Versions & Releases**, **History**, **Code map**, **Architecture**, or **Help** in its own VS Code editor tab. Choosing a tool again reveals its existing tab. Open several tools together, move them between editor groups, or close them like other tabs. Project tools follow the selected workspace project and adapt when their editor group narrows.
+
+In **Versions & Releases**, select a version to see its tagged notes, Git commits, and matching files from `artifacts/` and `dist/`. Contextory reads `docs/releases/<tag>.md` or the matching section of the configured changelog from the recorded tag commit. If neither is present, the commit list still shows the changes. Click a local file to open it. Right-click or use its action button to open it beside the tab, pick an editor, reveal it in File Explorer, open the containing directory in Windows Terminal, or copy the file or its path. Release plans and unreleased commits are available in the same tab.
+
+In **Help**, pick a guide from the navigation list or search **Skills, agents and commands** by name or description. The bundled guides and reference are available independently of the project connection.
 
 The same view stacks in a narrow sidebar and splits work and details in a wide, shallow panel. Moving the view keeps the project, specification, drafts, expanded details and scroll positions. Native editor themes and keyboard controls remain active.
 

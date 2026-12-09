@@ -4,7 +4,7 @@ import { conversationRecovery } from "./providers/conversations";
 import type { Conversation } from "./core/conversations";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { lstat, mkdir, realpath } from "node:fs/promises";
-import { basename, isAbsolute, join, relative } from "node:path";
+import { basename, dirname, isAbsolute, join, relative } from "node:path";
 import { spawn } from "node:child_process";
 import { ServiceClient } from "./service/client";
 import { resolveEditorProjectStorage } from "./storage/project-location";
@@ -1280,11 +1280,11 @@ export async function activate(context: vscode.ExtensionContext) {
           else showTool(message.tool);
           break;
         case "releaseFiles":
-        case "openReleaseFile":
-        case "revealReleaseFile": {
-          if (sender !== toolTabs.get("releases")?.panel.webview) break;
+        case "releaseFileAction": {
+          if (sender !== toolTabs.get("versions")?.panel.webview) break;
           const client = await service();
           const dashboard = await client.call<Dashboard>("dashboard");
+          if (dashboard.projectId !== message.projectId) break;
           const versions =
             dashboard.versioning?.releases.map(({ version }) => version) ?? [];
           if (message.type === "releaseFiles") {
@@ -1293,6 +1293,7 @@ export async function activate(context: vscode.ExtensionContext) {
               requestId: message.requestId,
               projectId: dashboard.projectId,
               files: await localReleaseFiles(client.root, versions),
+              windowsTerminal: process.platform === "win32",
             });
             break;
           }
@@ -1303,16 +1304,48 @@ export async function activate(context: vscode.ExtensionContext) {
             throw new Error(
               tx("This release file is no longer available in the project."),
             );
-          if (message.type === "revealReleaseFile")
-            await vscode.commands.executeCommand(
-              "revealFileInOS",
-              vscode.Uri.file(path),
-            );
-          else
-            await vscode.commands.executeCommand(
-              "vscode.open",
-              vscode.Uri.file(path),
-            );
+          const uri = vscode.Uri.file(path);
+          switch (message.action) {
+            case "open":
+              await vscode.commands.executeCommand("vscode.open", uri);
+              break;
+            case "side":
+              await vscode.commands.executeCommand(
+                "vscode.open",
+                uri,
+                vscode.ViewColumn.Beside,
+              );
+              break;
+            case "with":
+              await vscode.commands.executeCommand("explorer.openWith", uri);
+              break;
+            case "reveal":
+              await vscode.commands.executeCommand("revealFileInOS", uri);
+              break;
+            case "terminal":
+              if (process.platform === "win32")
+                await new Promise<void>((resolve, reject) => {
+                  const terminal = spawn("wt.exe", ["-d", dirname(path)], {
+                    cwd: dirname(path),
+                    detached: true,
+                    stdio: "ignore",
+                  });
+                  terminal.once("error", reject);
+                  terminal.once("spawn", resolve);
+                  terminal.unref();
+                });
+              break;
+            case "copy":
+              await vscode.commands.executeCommand("revealInExplorer", uri);
+              await vscode.commands.executeCommand("filesExplorer.copy");
+              break;
+            case "path":
+              await vscode.commands.executeCommand("copyFilePath", uri);
+              break;
+            case "relative":
+              await vscode.commands.executeCommand("copyRelativeFilePath", uri);
+              break;
+          }
           break;
         }
         case "refresh":

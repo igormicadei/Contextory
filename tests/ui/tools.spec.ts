@@ -4,7 +4,7 @@ import { openTool } from "./navigation";
 const tools = [
   ["Documentation", "Project documentation", ".documentation-reading"],
   ["Knowledge", "Project knowledge", ".knowledge-layout"],
-  ["Versions", "Project versions", ".version-layout"],
+  ["Versions & Releases", "Versions & Releases", ".version-layout"],
   ["History", "History", ".history-view"],
   ["Code map", "Source flow", ".exploration-workspace"],
   ["Architecture", "Architecture", ".exploration-workspace"],
@@ -108,39 +108,88 @@ test("a tool revealed after a project switch reloads its data and drops foreign 
   await expect(tab.locator(".history-feed .activity li")).toHaveCount(40);
 });
 
-test("Releases opens a local package and offers its containing folder on right-click", async ({
+test("version details show matching release notes and files with Explorer-style actions", async ({
   page,
 }) => {
   await page.goto("/sidebar.html");
-  const tab = await openTool(page, "Releases");
+  const tab = await openTool(page, "Versions & Releases");
   const packageFile = "contextory-workspace-0.14.0.vsix";
   const artifact = tab.getByRole("button", { name: packageFile, exact: true });
+  await expect(tab.getByRole("heading", { name: "v0.14.0" })).toBeVisible();
   await expect(
-    tab.getByRole("heading", { name: "Releases", exact: true }),
+    tab.getByRole("heading", { name: "What’s changed" }),
   ).toBeVisible();
   await expect(
-    tab.getByRole("heading", { name: "0.14.0", exact: true }),
+    tab.getByRole("link", { name: "Read the full guide" }),
+  ).toHaveAttribute("href", "https://example.com/guide");
+  await expect(tab.locator(".release-markdown script")).toHaveCount(0);
+  await expect(tab.locator(".release-markdown")).not.toContainText(
+    "Generated release notes",
+  );
+  await expect(tab.locator(".release-markdown")).not.toContainText(
+    '<a id="changes">',
+  );
+  await expect(tab.getByText("Local reference", { exact: true })).toBeVisible();
+  await expect(
+    tab.getByText("feat: reliable workspace navigation"),
   ).toBeVisible();
   await artifact.click();
   await artifact.click({ button: "right" });
-  await expect(
-    tab.getByRole("menuitem", { name: "Open containing folder" }),
-  ).toBeFocused();
-  await tab.getByRole("menuitem", { name: "Open containing folder" }).click();
+  const actions = [
+    "Open to the Side",
+    "Open With…",
+    "Reveal in File Explorer",
+    "Open in Windows Terminal",
+    "Copy",
+    "Copy Path",
+    "Copy Relative Path",
+  ];
+  await expect(tab.getByRole("menuitem")).toHaveText(actions);
+  await expect(tab.getByRole("menuitem").first()).toBeFocused();
+  await tab.keyboard.press("End");
+  await expect(tab.getByRole("menuitem").last()).toBeFocused();
+  await tab.keyboard.press("Escape");
+  const menu = tab.getByRole("button", {
+    name: `File actions for ${packageFile}`,
+  });
+  await expect(menu).toBeFocused();
+  for (const label of actions) {
+    await menu.press("ArrowDown");
+    await tab.getByRole("menuitem", { name: label, exact: true }).click();
+  }
   expect(
     await tab.evaluate(() =>
-      (window as any).contextoryMessages.filter((message: any) =>
-        ["openReleaseFile", "revealReleaseFile"].includes(message.type),
+      (window as any).contextoryMessages.filter(
+        (message: any) => message.type === "releaseFileAction",
       ),
     ),
   ).toEqual(
-    ["openReleaseFile", "revealReleaseFile"].map((type) => ({
-      type,
+    [
+      "open",
+      "side",
+      "with",
+      "reveal",
+      "terminal",
+      "copy",
+      "path",
+      "relative",
+    ].map((action) => ({
+      type: "releaseFileAction",
+      action,
       path: `artifacts/${packageFile}`,
       projectId: "demo",
     })),
   );
   await expect(tab.getByRole("menu")).toHaveCount(0);
+  await tab.getByRole("button", { name: /v0\.13\.0/ }).click();
+  await expect(tab.getByText("fix: preserve request history")).toBeVisible();
+  await expect(tab.getByRole("heading", { name: "Release notes" })).toHaveCount(
+    0,
+  );
+  await expect(
+    tab.getByText("No local files for this version in artifacts or dist."),
+  ).toBeVisible();
+  await expect(artifact).toHaveCount(0);
 });
 
 test("Help reads guides and the agent reference independently of the active project", async ({
@@ -155,6 +204,10 @@ test("Help reads guides and the agent reference independently of the active proj
   await expect(
     help.getByRole("heading", { name: "Overview", exact: true }),
   ).toBeVisible();
+  const guides = help.getByRole("navigation", { name: "Contextory guides" });
+  await expect(
+    guides.getByRole("button", { name: "Overview" }),
+  ).toHaveAttribute("aria-current", "page");
   await help
     .getByRole("button", { name: "Open the installation guide" })
     .click();
@@ -173,6 +226,19 @@ test("Help reads guides and the agent reference independently of the active proj
     "projects [group-id]",
   ])
     await expect(help.getByText(item, { exact: true })).toBeVisible();
+  const search = help.getByRole("searchbox", { name: "Search the reference" });
+  await search.fill("contextory-implement");
+  await expect(
+    help.getByText("contextory-implement", { exact: true }),
+  ).toBeVisible();
+  await expect(help.getByText("contextory-plan", { exact: true })).toHaveCount(
+    0,
+  );
+  await search.fill("does not match");
+  await expect(help.getByRole("status")).toHaveText(
+    "No matching skills, agents or commands.",
+  );
+  await search.clear();
   await help.evaluate(() =>
     window.postMessage({ type: "projectChanging" }, location.origin),
   );
@@ -187,6 +253,6 @@ test("Help reads guides and the agent reference independently of the active proj
   expect(await openTool(page, "Help")).toBe(help);
   await help.getByRole("button", { name: "Guides", exact: true }).click();
   await expect(
-    help.getByRole("combobox", { name: "Contextory guides" }),
-  ).toHaveValue("install");
+    guides.getByRole("button", { name: "Installation" }),
+  ).toHaveAttribute("aria-current", "page");
 });
