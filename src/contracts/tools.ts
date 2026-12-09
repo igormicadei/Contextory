@@ -676,6 +676,13 @@ export const tools = {
       requestId: id,
     }),
   },
+  contextory_disk_usage_get: {
+    description:
+      "Report available bytes and free-space status for the current project volume, plus bounded logical file sizes for common build, validation and package directories. Optional paths are workspace-relative. Linked directories and nested Git checkouts are skipped. Partial measurements are marked. Read-only, with no automatic cleanup.",
+    schema: z.object({
+      paths: z.array(z.string().min(1).max(240)).min(1).max(12).optional(),
+    }),
+  },
 } as const;
 export type ToolName = keyof typeof tools;
 export type Input<N extends ToolName> = z.infer<(typeof tools)[N]["schema"]>;
@@ -721,6 +728,7 @@ export function toolDefinitions() {
         "contextory_docs_get",
         "contextory_workspace_get",
         "contextory_context_get",
+        "contextory_disk_usage_get",
         "contextory_version_get",
         "contextory_project_export",
         "contextory_catalog_get",

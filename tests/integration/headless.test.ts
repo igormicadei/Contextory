@@ -20,6 +20,48 @@ import {
 const exec = promisify(execFile),
   cli = resolve("dist/contextory.mjs");
 
+test("headless disk inspection agrees with the standalone CLI", async (t) => {
+  const f = await fixture(t);
+  const client = new Client({ name: "disk-usage", version: "1" });
+  f.cleanups.push(() => client.close());
+  await client.connect(
+    new StdioClientTransport({
+      command: process.execPath,
+      args: [cli, "mcp", "--root", f.root, "--storage", f.storage],
+      stderr: "pipe",
+    }),
+  );
+  const tool = (await client.listTools()).tools.find(
+    (tool) => tool.name === "contextory_disk_usage_get",
+  );
+  assert.equal(tool?.annotations?.readOnlyHint, true);
+  const result = await client.callTool({
+    name: "contextory_disk_usage_get",
+    arguments: { paths: ["main.ts"] },
+  });
+  assert.ok(!result.isError, JSON.stringify(result));
+  const disk = JSON.parse((result.content as { text: string }[])[0].text);
+  assert.deepEqual(disk.locations, [
+    {
+      path: "main.ts",
+      bytes: 39,
+      files: 1,
+      skipped: 0,
+      missing: false,
+      partial: false,
+    },
+  ]);
+  const run = await exec(
+    process.execPath,
+    [cli, "disk-usage", "main.ts", "--root", f.root],
+    {
+      windowsHide: true,
+      timeout: 15_000,
+    },
+  );
+  assert.deepEqual(JSON.parse(run.stdout).locations, disk.locations);
+});
+
 test("standalone headless MCP advertises and executes hook-only recovery without an editor", async (t) => {
   const f = await fixture(t);
   const client = new Client({ name: "hook-recovery", version: "1" });

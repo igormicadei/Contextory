@@ -19,6 +19,7 @@ import {
   isCompletedState,
 } from "../contracts/model";
 import { Ledger, digest } from "../storage/ledger";
+import { diskUsage } from "../storage/disk-usage.mjs";
 import { Workflow } from "../core/workflow";
 import { renderReport } from "../core/report";
 import { historyPage } from "../core/history";
@@ -863,6 +864,11 @@ export class Application {
           scope.workspaceId as string | undefined,
           actor,
         );
+      case "contextory_disk_usage_get":
+        return {
+          ...(await diskUsage(this.ledger.root, (a as Input<typeof key>).paths)),
+          projectId: this.ledger.projectId,
+        };
       case "contextory_version_get":
         return this.releases.get(a as Input<typeof key>);
       case "contextory_release_prepare":

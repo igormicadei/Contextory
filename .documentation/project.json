@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "28244bcf8f3a0ddf6d9783b31697ab5ca2c57f5148f55b29cbad1d12a1f0925a"
+    "reviewedSourceFingerprint": "c7ac0afb3861fd9f89f71a37d4ad7faa4bfe9e544cda63edd6a25478c447c94b"
   },
   "features": [
     {
@@ -4955,6 +4955,27 @@
         },
         {
           "path": "scripts/prepare-debug.mjs"
+        },
+        {
+          "path": "src/storage/disk-usage.mts"
+        },
+        {
+          "path": "scripts/storage.mjs"
+        },
+        {
+          "path": "scripts/build-paths.mjs"
+        },
+        {
+          "path": "scripts/retain-release.mjs"
+        },
+        {
+          "path": "scripts/host-smoke.ps1"
+        },
+        {
+          "path": "skills/contextory-storage/SKILL.md"
+        },
+        {
+          "path": ".gitignore"
         }
       ],
       "sections": [
@@ -5153,8 +5174,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "O empacotamento atualiza VSIX e checksum da versão, mas não publica, altera a versão ou instala em um editor ativo. Mudanças no transporte/registro MCP precisam de verificações de integração headless/serviço/registro. Execute smoke tests em hosts reais quando houver alterações de host e registre com precisão limites dos chats nativos autenticados.",
-                "en": "Packaging refreshes the versioned VSIX and checksum but does not publish, change a version or install into a live editor. Changes to MCP transport/registration need headless/service/registration integration checks. Run real editor-host smoke checks for host changes and record authenticated native chat limitations accurately."
+                "en": "Packaging stages its runtime separately and leaves one versioned qualification VSIX and checksum under .contextory-local/package/. Use Extensions > Install from VSIX to test that package. Development uses the runtime under dist/. Close the development host and headless tools before running npm run build:clean. Host smoke runs keep a JSON report and remove their temporary profiles on exit.",
+                "pt-BR": "O empacotamento prepara o runtime em uma área temporária e deixa um VSIX versionado de qualificação e seu checksum em .contextory-local/package/. Use Extensions > Install from VSIX para testar esse pacote. O desenvolvimento usa o runtime em dist/. Feche o host de desenvolvimento e as ferramentas headless antes de executar npm run build:clean. Os testes de host guardam um relatório JSON e removem os perfis temporários ao terminar."
               }
             },
             {
@@ -5163,6 +5184,38 @@
               "text": {
                 "pt-BR": "Consultar evidências de qualificação",
                 "en": "Review qualification evidence"
+              }
+            }
+          ]
+        },
+        {
+          "id": "generated-storage",
+          "title": {
+            "en": "Measure and clean generated storage",
+            "pt-BR": "Meça e limpe o armazenamento gerado"
+          },
+          "blocks": [
+            {
+              "type": "code",
+              "language": "powershell",
+              "caption": {
+                "en": "Audit locally and across projects",
+                "pt-BR": "Auditar o projeto local e um conjunto de projetos"
+              },
+              "code": "npm run storage:audit\nnpm run storage:audit -- --record\nnpm run storage:audit -- --projects C:/Projetos --full\nnpm run release:retain\nnpm run release:retain -- --apply"
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Record the local baseline weekly. Free-space status warns below 80 GiB and becomes critical below 50 GiB. The baseline compares completed samples and flags growth of at least 10 GiB. Share the collection report with the agent performing the cleanup. Its ranked paths are sampled logical sizes. Check active jobs, linked worktrees and pinned evidence before authorized cleanup, then run the same audit again.",
+                "pt-BR": "Registre a linha de base local semanalmente. O espaço livre gera um aviso abaixo de 80 GiB e passa ao estado crítico abaixo de 50 GiB. Compare amostras completas e investigue crescimento de pelo menos 10 GiB. Compartilhe o relatório de projetos com o agente responsável pela limpeza. A lista usa amostras de tamanhos lógicos. Confira tarefas ativas, worktrees e evidências fixadas antes da limpeza autorizada e repita a auditoria ao terminar."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Keep generated binaries, copied runtimes and validation payloads in Git-ignored locations. For an authorized release, upload the exact qualified VSIX and checksum to the matching GitHub Release. Preview local retention first. Applying it verifies the latest GitHub pair in artifacts/ and removes only older untracked files whose SHA-256 matches an uploaded asset.",
+                "pt-BR": "Mantenha binários gerados, cópias de runtimes e dados de validação em locais ignorados pelo Git. Em uma release autorizada, envie o VSIX qualificado e seu checksum à GitHub Release correspondente. Confira a prévia da retenção local. Ao aplicar a retenção, o comando verifica o par mais recente no GitHub em artifacts/ e remove apenas arquivos antigos não rastreados cujo SHA-256 coincide com o asset publicado."
               }
             }
           ]
@@ -5673,8 +5726,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "O Contextory 0.17.0 define 41 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.",
-                "en": "Contextory 0.17.0 defines 41 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
+                "pt-BR": "O Contextory 0.17.0 define 42 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.",
+                "en": "Contextory 0.17.0 defines 42 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
               }
             },
             {
@@ -6748,6 +6801,31 @@
                 "pt-BR": "Schema de entrada ? src/contracts/tools.ts:116"
               },
               "code": "z.object({\n      operationId,\n      ...lease,\n      pageId: id,\n      sectionId: id,\n      corpusFingerprint: z.string().length(64),\n      recordIds: z.array(id).max(30),\n      reason: text,\n    })"
+            }
+          ]
+        },
+        {
+          "id": "contextory-disk-usage-get",
+          "title": {
+            "en": "Disk usage get",
+            "pt-BR": "Consultar uso do disco"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Read free space and bounded logical file sizes in the selected project. Optional paths are relative to the workspace. The tool reports partial scans, skips linked directories and nested Git checkouts, and returns review instructions when storage needs attention.",
+                "pt-BR": "Consulte o espaço livre e os tamanhos lógicos dos arquivos em uma varredura limitada no projeto selecionado. Os caminhos opcionais são relativos ao workspace. A ferramenta sinaliza varreduras parciais, ignora diretórios vinculados e repositórios Git aninhados e orienta a revisão quando o armazenamento precisa de atenção."
+              }
+            },
+            {
+              "type": "code",
+              "language": "typescript",
+              "caption": {
+                "en": "Input schema · src/contracts/tools.ts:679",
+                "pt-BR": "Schema de entrada · src/contracts/tools.ts:679"
+              },
+              "code": "z.object({\n      paths: z.array(z.string().min(1).max(240)).min(1).max(12).optional(),\n    })"
             }
           ]
         }

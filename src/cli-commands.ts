@@ -1,5 +1,13 @@
 export const cliCommands = [
   ["help", "Show this command reference"],
+  [
+    "disk-usage [paths...]",
+    "Inspect free space and generated workspace output",
+  ],
+  [
+    "disk-audit <directory> [full]",
+    "Rank generated output across a directory of projects",
+  ],
   ["index", "Refresh source knowledge"],
   ["context <task or symbol>", "Retrieve budgeted task context"],
   ["impact <source or record>", "Inspect related source and work records"],

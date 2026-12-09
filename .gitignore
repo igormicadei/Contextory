@@ -1,11 +1,18 @@
 node_modules/
+/build/
 dist/
+/.validation/
+/.artifacts/
+/coverage/
 docs-site/.vitepress/.temp/
 .documentation/site/
 .documentation/integrations/
 __pycache__/
 *.pyc
-artifacts/*.vsix
+# Upload distributables to GitHub Releases. Keep historical tracked evidence.
+*.[Ee][Xx][Ee]
+*.[Vv][Ss][Ii][Xx]
+/artifacts/contextory-workspace-*.sha256
 artifacts/probe*.json
 artifacts/host-smoke.json
 test-results/

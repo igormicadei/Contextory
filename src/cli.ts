@@ -19,6 +19,7 @@ import {
 import { ContextoryError, version } from "./contracts/model";
 import { agentInstructions } from "./agents/instructions";
 import { cliCommands } from "./cli-commands";
+import { auditProjects, diskUsage } from "./storage/disk-usage.mjs";
 
 const help = `Contextory ${version} (Node.js 24+)
 Usage: node dist/contextory.mjs <command> [arguments] [options]
@@ -241,6 +242,23 @@ async function main() {
   let result: unknown;
   try {
     switch (command) {
+      case "disk-usage": {
+        const paths = args.length ? args : undefined;
+        result = ["descriptor", "project", "workspace"].some((key) =>
+          options.has(key),
+        )
+          ? await call("contextory_disk_usage_get", { paths })
+          : await diskUsage(
+              resolve(options.get("root") ?? process.cwd()),
+              paths,
+            );
+        break;
+      }
+      case "disk-audit":
+        if (args.length > 2 || (args[1] && args[1] !== "full"))
+          throw new Error("Usage: disk-audit <directory> [full]");
+        result = await auditProjects(resolve(required(0)), args[1] === "full");
+        break;
       case "versions":
         result = await call("contextory_version_get", {
           releaseId: args[0],
