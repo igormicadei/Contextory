@@ -6,7 +6,6 @@ const defaultPaths = [
   ".validation",
   "test-results",
   ".artifacts",
-  ".contextory-local/host-smoke",
   "build",
   "dist",
   "target",
@@ -16,10 +15,27 @@ const defaultPaths = [
   "playwright-report",
   "node_modules",
   ".venv",
-  ".contextory-local/vscode-cache",
-  ".contextory-local/package-stage",
-  ".contextory-local/package",
+  ".contextory-local",
 ];
+
+const gitMetadata = (name: string) => name.toLowerCase() === ".git";
+
+function storagePath(path: string) {
+  return (
+    path.length <= 240 &&
+    path
+      .split("/")
+      .every(
+        (part) =>
+          part &&
+          part !== "." &&
+          part !== ".." &&
+          !gitMetadata(part) &&
+          !/[\\:\x00-\x1f]/.test(part) &&
+          !/[ .]$/.test(part),
+      )
+  );
+}
 
 export async function diskSpace(path: string) {
   const fs = await statfs(path);
@@ -61,32 +77,36 @@ async function hasGit(directory: string) {
 
 export async function diskUsage(
   workspace: string,
-  paths: readonly string[] = defaultPaths,
+  paths?: readonly string[],
   full = false,
 ) {
-  if (paths !== defaultPaths && (paths.length < 1 || paths.length > 12))
+  if (paths && (paths.length < 1 || paths.length > 12))
     throw new Error("Supply at most 12 workspace-relative storage paths.");
-  const normalized = paths.map((path) => path.replaceAll("\\", "/"));
-  for (const path of normalized)
-    if (
-      path.length > 240 ||
-      path
-        .split("/")
-        .some(
-          (part) =>
-            !part ||
-            part === "." ||
-            part === ".." ||
-            part.toLowerCase() === ".git" ||
-            /[:\x00-\x1f]/.test(part) ||
-            /[ .]$/.test(part),
-        )
-    )
-      throw new Error(`Expected a workspace-relative storage path: ${path}`);
   const root = await realpath(workspace);
+  const selected = paths
+    ? paths.map((path) => path.replaceAll("\\", "/"))
+    : [
+        ...defaultPaths,
+        ...(await readdir(root, { withFileTypes: true }))
+          .filter(
+            (entry) =>
+              entry.name.startsWith(".") &&
+              storagePath(entry.name) &&
+              (entry.isDirectory() || entry.isSymbolicLink()),
+          )
+          .map(({ name }) => name)
+          .sort(),
+      ];
+  for (const path of selected)
+    if (!storagePath(path))
+      throw new Error(`Expected a workspace-relative storage path: ${path}`);
+  const targets = [...new Set(selected)];
   const deadline = full ? Infinity : performance.now() + 15_000;
   const locations = [];
-  for (const path of new Set(normalized)) {
+  for (const [index, path] of targets.entries()) {
+    const now = performance.now();
+    // Leave some scan time for every remaining location, even after a large cache.
+    const scanUntil = now + (deadline - now) / (targets.length - index);
     const result = {
       path,
       bytes: 0,
@@ -98,7 +118,7 @@ export async function diskUsage(
     locations.push(result);
     let remaining = full ? Infinity : 60_000;
     async function scan(current: string): Promise<void> {
-      if (--remaining < 0 || performance.now() >= deadline) {
+      if (--remaining < 0 || performance.now() >= scanUntil) {
         result.partial = true;
         return;
       }
@@ -123,7 +143,7 @@ export async function diskUsage(
           } catch {
             result.partial = true;
           }
-          if (remaining < 0 || performance.now() >= deadline) {
+          if (remaining < 0 || performance.now() >= scanUntil) {
             result.partial = true;
             break;
           }
@@ -167,7 +187,10 @@ export async function diskUsage(
           path,
         )
           ? "Find the owning build or cache command, check active consumers and preserve any unique installer before using its cleanup command."
-          : "Review whether these are complete runs or published artifacts. Keep pinned evidence and unique files, then retire verified redundant copies.",
+          : path.startsWith(".") &&
+              !/^\.(artifacts?|validation)(\/|$)/.test(path)
+            ? "Inspect this directory's purpose and which files are tracked or in use. Preserve project documentation, configuration, ledgers and pinned evidence. Review owned generated output for cleanup."
+            : "Review whether these are complete runs or published artifacts. Keep pinned evidence and unique files, then retire verified redundant copies.",
     }));
   return {
     root,
@@ -190,7 +213,7 @@ export async function auditProjects(collection: string, full = false) {
       (entry) =>
         entry.isDirectory() &&
         !entry.isSymbolicLink() &&
-        !entry.name.startsWith("."),
+        !gitMetadata(entry.name),
     )
     .sort((a, b) => a.name.localeCompare(b.name));
   const projects: Array<
@@ -232,7 +255,7 @@ export async function auditProjects(collection: string, full = false) {
     volume: await diskSpace(root),
     mode: full ? "full" : "bounded",
     measurement:
-      "sampled logical bytes from common generated locations in immediate project directories",
+      "sampled logical bytes from common generated locations and dot-prefixed folders in immediate project directories",
     agentAction:
       "Start with the largest measured projects and paths. Have the agent review active work, Git worktrees, unique data and published digests before authorized cleanup, then repeat the scan to report space reclaimed.",
   };

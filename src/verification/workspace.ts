@@ -79,6 +79,7 @@ export async function workspaceFiles(
       if (
         entry.isSymbolicLink() ||
         blocked.test(name) ||
+        /^\.artifacts\/runs(?:\/|$)/.test(name) ||
         /(^|\/)(?:dist|build|coverage|artifacts|test-results|playwright-report|\.next)(\/|$)/.test(
           name,
         )
