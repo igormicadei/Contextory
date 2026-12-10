@@ -43,10 +43,16 @@ test("sidebar follows live theme changes without losing the active request or dr
       "background-color",
       rgb(theme.background),
     );
-    await expect(page.locator("#record-REQ-demo")).toHaveCSS(
-      "background-color",
-      "rgba(0, 0, 0, 0)",
-    );
+    const cardSurface = await page
+      .locator("#record-REQ-demo")
+      .evaluate((element) => ({
+        background: getComputedStyle(element).backgroundColor,
+        token: getComputedStyle(document.body)
+          .getPropertyValue("--lx-card")
+          .trim(),
+      }));
+    expect(cardSurface.token).toContain("4%");
+    expect(cardSurface.background).toMatch(/\/\s*0\.04\s*\)$/);
     await expect(title).toHaveCSS("background-color", rgb(theme.input));
     await expect(title).toHaveCSS("color", rgb(theme.inputText));
     await expect(
@@ -57,7 +63,7 @@ test("sidebar follows live theme changes without losing the active request or dr
     ).toHaveCSS("color", rgb(theme.buttonText));
     await expect(page.locator(".brand-mark svg")).toHaveCSS(
       "stroke",
-      rgb(theme.buttonText),
+      rgb(theme.link),
     );
     await title.focus();
     await expect(title).toHaveCSS("outline-color", rgb(theme.focus));

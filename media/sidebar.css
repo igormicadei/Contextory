@@ -3300,6 +3300,1017 @@ body[data-layout="horizontal"] .workspace-console .work-row > .badge {
 .editor-tool .explorer-main > .section-heading {
   align-items: start;
 }
+
+/* Lattix UI tokens and components for the Contextory workspace console. */
+body {
+  --lx-font: var(--vscode-font-family, Segoe UI, system-ui, sans-serif);
+  --lx-mono: var(
+    --vscode-editor-font-family,
+    Cascadia Code,
+    Consolas,
+    monospace
+  );
+  --lx-bg: var(--vscode-sideBar-background, var(--background));
+  --lx-fg: var(--vscode-sideBar-foreground, var(--foreground));
+  --lx-muted: var(--vscode-descriptionForeground, var(--muted));
+  --lx-line: var(--vscode-widget-border, var(--line));
+  --lx-hover: var(
+    --vscode-list-hoverBackground,
+    color-mix(in srgb, var(--lx-fg) 8%, transparent)
+  );
+  --lx-input-bg: var(
+    --vscode-input-background,
+    color-mix(in srgb, var(--lx-fg) 8%, transparent)
+  );
+  --lx-input-fg: var(--vscode-input-foreground, var(--lx-fg));
+  --lx-accent: var(--vscode-textLink-foreground, var(--accent));
+  --lx-primary: var(--vscode-button-background, Highlight);
+  --lx-on-primary: var(--vscode-button-foreground, ButtonText);
+  --lx-badge: var(--vscode-badge-background, var(--lx-line));
+  --lx-on-badge: var(--vscode-badge-foreground, var(--lx-fg));
+  --lx-ok: var(--vscode-testing-iconPassed, var(--green));
+  --lx-warn: var(--vscode-editorWarning-foreground, var(--warning));
+  --lx-err: var(--vscode-errorForeground, var(--red));
+  --lx-surf: color-mix(in srgb, var(--lx-fg) 8%, transparent);
+  --lx-card: color-mix(in srgb, var(--lx-fg) 4%, transparent);
+  --lx-r1: 6px;
+  --lx-r2: 8px;
+  --lx-r3: 10px;
+  --lx-r4: 14px;
+}
+body:not([data-surface="sidebar"]) {
+  --lx-bg: var(--vscode-editor-background, var(--background));
+  --lx-fg: var(--vscode-editor-foreground, var(--foreground));
+}
+body[data-layout="horizontal"] {
+  --background: var(
+    --vscode-panel-background,
+    var(--vscode-editor-background, Canvas)
+  );
+  --foreground: var(
+    --vscode-panel-foreground,
+    var(--vscode-editor-foreground, var(--vscode-foreground, CanvasText))
+  );
+  --lx-bg: var(
+    --vscode-panel-background,
+    var(--vscode-editor-background, Canvas)
+  );
+  --lx-fg: var(
+    --vscode-panel-foreground,
+    var(--vscode-editor-foreground, var(--vscode-foreground, CanvasText))
+  );
+}
+#app.workspace-console {
+  --console-radius: var(--lx-r4);
+  min-width: 0;
+  color: var(--lx-fg);
+  background: var(--lx-bg);
+  font: 13px/1.45 var(--lx-font);
+}
+.workspace-console,
+.workspace-console * {
+  box-sizing: border-box;
+}
+.workspace-console button,
+.workspace-console input,
+.workspace-console select,
+.workspace-console textarea {
+  font-family: var(--lx-font);
+}
+.workspace-console button {
+  color: var(--lx-fg);
+}
+.workspace-console button:focus-visible,
+.workspace-console summary:focus-visible,
+.workspace-console select:focus-visible,
+.workspace-console input:focus-visible,
+.workspace-console textarea:focus-visible {
+  outline: 2px solid var(--vscode-focusBorder, Highlight);
+  outline-offset: 2px;
+}
+.workspace-console .app-header {
+  align-items: center;
+  padding: 12px 14px 8px;
+}
+.workspace-console .brand {
+  gap: 10px;
+}
+.workspace-console .brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  color: var(--lx-accent);
+  background: color-mix(in srgb, var(--lx-accent) 28%, transparent);
+}
+.workspace-console .brand-mark svg {
+  width: 19px;
+  height: 19px;
+}
+.workspace-console .brand strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+.workspace-console .workspace-name {
+  color: var(--lx-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+.workspace-console .icon-button {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--lx-r2);
+  color: var(--lx-fg);
+  background: transparent;
+}
+.workspace-console .icon-button:hover {
+  background: var(--lx-hover);
+}
+.workspace-console .project-selector {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--lx-line);
+}
+.workspace-console .project-selector label {
+  color: var(--lx-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.workspace-console .project-selector select,
+.workspace-console select,
+.workspace-console input,
+.workspace-console textarea {
+  min-width: 0;
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-r3);
+  color: var(--lx-input-fg);
+  background: var(--lx-input-bg);
+  font-size: 13px;
+}
+.workspace-console .project-selector select,
+.workspace-console select,
+.workspace-console input {
+  min-height: 32px;
+  padding: 5px 10px;
+}
+.workspace-console textarea {
+  padding: 8px 10px;
+}
+.workspace-console .project-badge {
+  display: inline-flex;
+  max-width: min(100%, 18rem);
+  align-items: center;
+  border: 0;
+  border-radius: var(--lx-r1);
+  padding: 2px 8px;
+  color: var(--lx-muted);
+  background: var(--lx-surf);
+  font: 11px/1.5 var(--lx-mono);
+}
+.workspace-console .main-nav {
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--lx-line);
+  overflow: visible;
+}
+.workspace-console .main-nav > button,
+.workspace-console .workspace-tools > summary {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--lx-muted);
+  background: transparent;
+  font-size: 13px;
+  line-height: 1;
+}
+.workspace-console .main-nav > button:hover,
+.workspace-console .workspace-tools > summary:hover {
+  color: var(--lx-fg);
+  background: var(--lx-hover);
+}
+.workspace-console .main-nav > button[aria-current="page"] {
+  border-bottom-color: var(--lx-accent);
+  color: var(--lx-fg);
+  background: transparent;
+  box-shadow: none;
+  font-weight: 600;
+}
+.workspace-console .workspace-tools > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.workspace-console .approval-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 9px;
+  color: var(--lx-on-badge);
+  background: var(--lx-badge);
+  font-size: 11px;
+  line-height: 18px;
+}
+.workspace-console .tools-menu {
+  width: min(260px, calc(100vw - 24px));
+  padding: 5px;
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-r3);
+  color: var(--lx-fg);
+  background: var(--lx-bg);
+  box-shadow: 0 4px 14px var(--vscode-widget-shadow, transparent);
+}
+.workspace-console .tools-menu button {
+  min-height: 32px;
+  padding: 6px 10px;
+  border-radius: var(--lx-r1);
+  color: var(--lx-fg);
+  font-size: 13px;
+}
+.workspace-console .tools-menu button:hover {
+  background: var(--lx-hover);
+}
+.workspace-console main {
+  min-width: 0;
+  padding: 16px 14px;
+  color: var(--lx-fg);
+  background: var(--lx-bg);
+}
+.workspace-console h1 {
+  margin-block: 2px 0;
+  color: var(--lx-fg);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+.workspace-console h2 {
+  color: var(--lx-fg);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+.workspace-console h3 {
+  color: var(--lx-fg);
+  font-weight: 600;
+}
+.workspace-console p,
+.workspace-console .muted {
+  color: var(--lx-muted);
+}
+.workspace-console .eyebrow {
+  color: var(--lx-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.workspace-console .section-heading {
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.workspace-console .primary {
+  min-height: 28px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--lx-r2);
+  color: var(--lx-on-primary);
+  background: var(--lx-primary);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.workspace-console .primary:hover {
+  background: var(--vscode-button-hoverBackground, var(--lx-primary));
+}
+.workspace-console .small {
+  min-height: 24px;
+  padding: 2px 10px;
+  border-radius: var(--lx-r2);
+  border-color: var(--lx-line);
+  color: var(--lx-fg);
+  background: var(--lx-surf);
+  font-size: 12px;
+}
+.workspace-console .small:hover {
+  background: var(--lx-hover);
+}
+.workspace-console .text-button {
+  border-radius: var(--lx-r1);
+  color: var(--lx-accent);
+  font-size: 12px;
+}
+.workspace-console .text-button:hover {
+  background: var(--lx-hover);
+}
+.workspace-console .badge {
+  display: inline-flex;
+  min-height: 20px;
+  align-items: center;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--lx-r1);
+  color: var(--lx-muted);
+  background: var(--lx-surf);
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 400;
+}
+.workspace-console .badge.completed,
+.workspace-console .badge.passed,
+.workspace-console .badge.resolved {
+  color: var(--lx-ok);
+  background: color-mix(in srgb, var(--lx-ok) 18%, transparent);
+}
+.workspace-console .badge.open,
+.workspace-console .badge.active,
+.workspace-console .badge.implementing,
+.workspace-console .badge.submitted,
+.workspace-console .badge.ready,
+.workspace-console .badge.bounded {
+  color: var(--lx-accent);
+  background: color-mix(in srgb, var(--lx-accent) 18%, transparent);
+}
+.workspace-console .badge.pending,
+.workspace-console .badge.completed_with_waivers,
+.workspace-console .badge.blocked,
+.workspace-console .badge.stale,
+.workspace-console .badge.interrupted,
+.workspace-console .badge.partial {
+  color: var(--lx-warn);
+  background: color-mix(in srgb, var(--lx-warn) 18%, transparent);
+}
+.workspace-console .badge.failed,
+.workspace-console .badge.error {
+  color: var(--lx-err);
+  background: color-mix(in srgb, var(--lx-err) 18%, transparent);
+}
+.workspace-console .attention-strip {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px 0;
+}
+.workspace-console .attention-strip:empty {
+  display: none;
+}
+.workspace-console .review-alert,
+.workspace-console .connection-alert,
+.workspace-console .configuration-alert,
+.workspace-console .reload-alert {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--lx-accent) 28%, transparent);
+  border-radius: 12px;
+  color: var(--lx-fg);
+  background: color-mix(in srgb, var(--lx-accent) 11%, transparent);
+  font-size: 12px;
+}
+.workspace-console .review-alert > span:nth-child(2),
+.workspace-console .reload-alert > span {
+  flex: 1;
+  min-width: 100px;
+}
+.workspace-console .review-alert > span:last-child {
+  margin-left: 0;
+}
+.workspace-console .review-count {
+  color: var(--lx-fg);
+  font-weight: 600;
+}
+.workspace-console .connection-alert,
+.workspace-console .configuration-alert {
+  border-color: color-mix(in srgb, var(--lx-warn) 28%, transparent);
+  background: color-mix(in srgb, var(--lx-warn) 11%, transparent);
+}
+.workspace-console .configuration-alert {
+  color: var(--lx-warn);
+}
+.workspace-console .configuration-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.workspace-console .notice {
+  margin: 10px 14px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-r3);
+  background: var(--lx-card);
+  font-size: 12px;
+}
+.workspace-console .workbench {
+  gap: 12px;
+}
+.workspace-console .focus-work {
+  padding: 16px;
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-r4);
+  background: var(--lx-card);
+}
+.workspace-console .focus-work > h1 {
+  margin: 2px 0 0;
+}
+.workspace-console .focus-request {
+  margin: 10px 0 4px;
+  color: var(--lx-muted);
+  font-size: 12px;
+}
+.workspace-console .work-status {
+  margin: 12px 0;
+}
+.workspace-console .phase-line {
+  gap: 8px;
+  color: var(--lx-fg);
+  font-size: 13px;
+}
+.workspace-console .evidence-count {
+  margin: 12px 0 8px;
+  color: var(--lx-muted);
+  font-size: 12px;
+}
+.workspace-console .evidence-count strong {
+  color: var(--lx-fg);
+  font-size: 14px;
+}
+.workspace-console .running-checks,
+.workspace-console .work-blocker {
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--lx-r2);
+  color: var(--lx-fg);
+  background: color-mix(in srgb, var(--lx-accent) 11%, transparent);
+  font-size: 12px;
+}
+.workspace-console .work-blocker {
+  background: color-mix(in srgb, var(--lx-warn) 14%, transparent);
+}
+.workspace-console .overview-work > .section-heading {
+  align-items: center;
+  margin-bottom: 10px;
+}
+.workspace-console .overview-work h2 {
+  margin: 2px 0 0;
+}
+.workspace-console .work-list {
+  display: grid;
+  gap: 8px;
+}
+.workspace-console .work-row,
+body[data-layout="horizontal"] .workspace-console .work-row {
+  min-width: 0;
+  min-height: 58px;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-r3);
+  color: var(--lx-fg);
+  background: var(--lx-card);
+}
+.workspace-console .work-row:hover,
+body[data-layout="horizontal"] .workspace-console .work-row:hover {
+  border-color: color-mix(in srgb, var(--lx-accent) 35%, var(--lx-line));
+  background: var(--lx-hover);
+}
+.workspace-console .work-row strong {
+  color: var(--lx-fg);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.workspace-console .work-row small {
+  margin-top: 3px;
+  color: var(--lx-muted);
+  font-size: 12px;
+}
+.workspace-console .work-row > .badge {
+  flex: none;
+  max-width: 112px;
+}
+.workspace-console .requests-toolbar {
+  margin-bottom: 14px;
+}
+.workspace-console .requests-toolbar .section-heading {
+  align-items: center;
+  margin-bottom: 12px;
+}
+.workspace-console
+  .requests-view:has(.new-request:not(.hidden))
+  .requests-toolbar
+  .primary {
+  border: 1px solid var(--lx-line);
+  color: var(--lx-fg);
+  background: var(--lx-surf);
+}
+.workspace-console
+  .requests-view:has(.new-request:not(.hidden))
+  .requests-toolbar
+  .primary:hover {
+  background: var(--lx-hover);
+}
+.workspace-console .search-box {
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-r3);
+  color: var(--lx-muted);
+  background: var(--lx-input-bg);
+}
+.workspace-console .search-box input {
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline-offset: -1px;
+  color: var(--lx-input-fg);
+  background: transparent;
+  font-size: 13px;
+}
+.workspace-console .search-box button {
+  flex: none;
+  border-radius: var(--lx-r2);
+  font-size: 12px;
+}
+.workspace-console .request-picker {
+  display: block;
+  margin: 0 0 14px;
+  color: var(--lx-muted);
+  font-size: 12px;
+}
+.workspace-console .request-picker select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.workspace-console .request-card {
+  margin: 12px 0;
+  padding: 14px;
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-r4);
+  background: var(--lx-card);
+}
+.workspace-console .request-card.selected-request,
+body[data-layout="horizontal"]
+  .workspace-console
+  .request-card.selected-request {
+  border-color: color-mix(in srgb, var(--lx-accent) 45%, var(--lx-line));
+  background: color-mix(in srgb, var(--lx-accent) 6%, var(--lx-card));
+}
+.workspace-console .request-title h2 {
+  margin: 4px 0 8px;
+  font-size: 16px;
+}
+.workspace-console .request-brief,
+.workspace-console .milestone,
+.workspace-console .workspace-request,
+.workspace-console .approval-policy {
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-r3);
+  background: var(--lx-card);
+}
+.workspace-console .request-brief {
+  margin: 12px 0;
+  padding: 10px 12px;
+}
+.workspace-console .request-brief > summary,
+.workspace-console .milestone > summary,
+.workspace-console .baseline-review > summary {
+  color: var(--lx-fg);
+  cursor: pointer;
+}
+.workspace-console .milestone {
+  margin: 8px 0;
+  border-radius: var(--lx-r3);
+}
+.workspace-console .milestone > summary {
+  min-width: 0;
+  padding: 11px 12px;
+}
+.workspace-console .spec-row {
+  min-width: 0;
+  padding: 10px 8px;
+  border-radius: var(--lx-r2);
+  color: var(--lx-fg);
+}
+.workspace-console .spec-row.selected {
+  background: color-mix(in srgb, var(--lx-accent) 12%, transparent);
+}
+.workspace-console .spec-row strong {
+  color: var(--lx-fg);
+  font-size: 13px;
+  font-weight: 500;
+}
+.workspace-console .spec-row small {
+  color: var(--lx-muted);
+}
+.workspace-console .spec-detail {
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-r3);
+  background: var(--lx-card);
+}
+.workspace-console .record {
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-r3);
+  background: var(--lx-card);
+}
+.workspace-console .approvals-view > .record {
+  padding: 16px;
+  background: var(--lx-card);
+}
+.workspace-console .approval-policy {
+  margin-block: 14px 18px;
+  padding: 14px;
+}
+.workspace-console .approval-policy h2 {
+  margin: 0;
+  font-size: 14px;
+}
+.workspace-console .approval-policy p {
+  margin: 8px 0 0;
+  color: var(--lx-muted);
+  font-size: 12px;
+}
+.workspace-console .baseline-review {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--lx-line);
+}
+.workspace-console .baseline-review > summary {
+  padding: 8px 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.workspace-console .automation-toggle {
+  gap: 8px;
+  padding: 3px 4px;
+  color: var(--lx-fg);
+  font-size: 12px;
+}
+.workspace-console .toggle-track {
+  width: 32px;
+  height: 18px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--lx-badge);
+}
+.workspace-console .toggle-track::after {
+  width: 14px;
+  height: 14px;
+  margin: 2px;
+  background: var(--lx-on-badge);
+}
+.workspace-console .automation-toggle[aria-checked="true"] .toggle-track {
+  background: var(--lx-primary);
+}
+.workspace-console
+  .automation-toggle[aria-checked="true"]
+  .toggle-track::after {
+  transform: translateX(14px);
+  background: var(--lx-on-primary);
+}
+.workspace-console .approval-summary {
+  margin: 14px 0;
+  color: var(--lx-muted);
+  font-size: 12px;
+}
+.workspace-console .empty {
+  padding: 18px 12px;
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-r4);
+  background: var(--lx-card);
+}
+.workspace-console footer {
+  gap: 10px;
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--lx-line);
+  color: var(--lx-muted);
+  background: var(--lx-bg);
+  font-size: 12px;
+}
+.workspace-console .connections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+}
+.workspace-console .connection,
+body[data-layout="horizontal"] .workspace-console .connection {
+  flex: 1 1 auto;
+  min-height: 26px;
+  min-width: 74px;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 3px 9px;
+  border: 1px solid var(--lx-line);
+  border-radius: 13px;
+  color: var(--lx-fg);
+  background: transparent;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.workspace-console .connection:hover {
+  background: var(--lx-hover);
+}
+.workspace-console .connection strong {
+  font-weight: 500;
+}
+.workspace-console .workspace-status {
+  width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--lx-muted);
+  font-size: 12px;
+}
+.workspace-console .status-dot {
+  background: var(--lx-muted);
+}
+.workspace-console .status-dot.online {
+  background: var(--lx-ok);
+}
+.workspace-console .service-state {
+  margin-right: auto;
+  color: var(--lx-muted);
+}
+.workspace-console .hook-rebuild,
+.workspace-console .automation-toggle {
+  font-size: 12px;
+}
+.workspace-console .workspace-request {
+  margin: 12px 0;
+  padding: 12px;
+}
+.workspace-console .request-projects {
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-r3);
+  padding: 10px 12px;
+  background: var(--lx-card);
+}
+.workspace-console .request-projects label {
+  margin: 6px 0;
+  color: var(--lx-fg);
+}
+.workspace-console .request-projects input {
+  min-height: auto;
+  accent-color: var(--lx-accent);
+}
+@media (max-width: 400px) {
+  .workspace-console .main-nav {
+    gap: 2px;
+    padding-inline: 8px;
+  }
+  .workspace-console .main-nav > button,
+  .workspace-console .workspace-tools > summary {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+  .workspace-console .project-selector {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .workspace-console .project-selector label {
+    grid-column: 1 / -1;
+  }
+  .workspace-console .project-selector select {
+    grid-column: 1;
+  }
+  .workspace-console .project-selector .muted {
+    grid-column: 2;
+  }
+  .workspace-console .connections {
+    gap: 5px;
+  }
+}
+@media (min-width: 760px) and (min-aspect-ratio: 3/2) {
+  body[data-layout="horizontal"] .workspace-console .main-nav {
+    padding: 4px 12px;
+  }
+  body[data-layout="horizontal"] .workspace-console main {
+    padding: 14px 16px;
+  }
+  body[data-layout="horizontal"] .workspace-console footer {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 14px;
+  }
+  body[data-layout="horizontal"] .workspace-console .connections {
+    width: auto;
+    min-width: min(38vw, 300px);
+  }
+  body[data-layout="horizontal"] .workspace-console .workspace-status {
+    flex: 1;
+    order: -1;
+  }
+  body[data-layout="horizontal"] .workspace-console .focus-work,
+  body[data-layout="horizontal"] .workspace-console .overview-work {
+    border-radius: var(--lx-r4);
+  }
+  body[data-layout="horizontal"] .workspace-console .work-list {
+    display: grid;
+    gap: 8px;
+  }
+  body[data-layout="horizontal"] .workspace-console .request-inspector {
+    border-color: var(--lx-line);
+  }
+  body[data-layout="horizontal"]
+    .workspace-console
+    .selected-request
+    > .section-heading {
+    background: var(--lx-bg);
+  }
+}
+@media (forced-colors: active) {
+  .workspace-console .focus-work,
+  .workspace-console .work-row,
+  .workspace-console .request-card,
+  .workspace-console .milestone,
+  .workspace-console .record,
+  .workspace-console .approval-policy,
+  .editor-tool .record,
+  .editor-tool .knowledge-filters,
+  .editor-tool .catalog-search,
+  .editor-tool .catalog-inventory,
+  .editor-tool .approval-policy,
+  .editor-tool .release-assets,
+  .editor-tool .history-feed,
+  .editor-tool .map-canvas,
+  .editor-tool .help-cards > div {
+    border-color: CanvasText;
+  }
+  .workspace-console .badge,
+  .workspace-console .project-badge,
+  .workspace-console .connection,
+  .editor-tool .badge {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* Reuse the token palette in the existing editor-tool workbenches. */
+#app.editor-tool {
+  color: var(--lx-fg);
+  background: var(--lx-bg);
+  font: 13px/1.5 var(--lx-font);
+}
+.editor-tool > .app-header,
+.editor-tool > main {
+  color: var(--lx-fg);
+  background: var(--lx-bg);
+}
+.editor-tool > .app-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--lx-line);
+}
+.editor-tool h1 {
+  color: var(--lx-fg);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+.editor-tool h2 {
+  color: var(--lx-fg);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.editor-tool .muted {
+  color: var(--lx-muted);
+}
+.editor-tool button:not(.text-button):not(.source-link):not(.icon-button) {
+  border-radius: var(--lx-r2);
+  font-family: var(--lx-font);
+}
+.editor-tool .primary {
+  border: 0;
+  border-radius: var(--lx-r2);
+  color: var(--lx-on-primary);
+  background: var(--lx-primary);
+}
+.editor-tool .primary:hover {
+  background: var(--vscode-button-hoverBackground, var(--lx-primary));
+}
+.editor-tool .text-button,
+.editor-tool .source-link {
+  border: 0;
+  border-radius: var(--lx-r1);
+  color: var(--lx-accent);
+  background: transparent;
+}
+.editor-tool .text-button:hover,
+.editor-tool .source-link:hover {
+  background: var(--lx-hover);
+}
+.editor-tool input,
+.editor-tool textarea,
+.editor-tool select {
+  border-color: var(--lx-line);
+  border-radius: var(--lx-r3);
+  color: var(--lx-input-fg);
+  background: var(--lx-input-bg);
+  font-family: var(--lx-font);
+}
+.editor-tool .record,
+.editor-tool .knowledge-filters,
+.editor-tool .catalog-search,
+.editor-tool .catalog-inventory,
+.editor-tool .approval-policy,
+.editor-tool .release-assets,
+.editor-tool .history-feed,
+.editor-tool .map-canvas,
+.editor-tool .help-cards > div {
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-r4);
+  background: var(--lx-card);
+}
+.editor-tool .record {
+  padding: 14px;
+}
+.editor-tool .badge {
+  min-height: 20px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--lx-r1);
+  color: var(--lx-muted);
+  background: var(--lx-surf);
+  font-size: 11px;
+}
+.editor-tool .badge.completed,
+.editor-tool .badge.passed,
+.editor-tool .badge.resolved,
+.editor-tool .badge.published,
+.editor-tool .badge.tagged {
+  color: var(--lx-ok);
+  background: color-mix(in srgb, var(--lx-ok) 18%, transparent);
+}
+.editor-tool .badge.open,
+.editor-tool .badge.active,
+.editor-tool .badge.implementing,
+.editor-tool .badge.submitted,
+.editor-tool .badge.ready,
+.editor-tool .badge.bounded,
+.editor-tool .badge.current,
+.editor-tool .badge.approved {
+  color: var(--lx-accent);
+  background: color-mix(in srgb, var(--lx-accent) 18%, transparent);
+}
+.editor-tool .badge.pending,
+.editor-tool .badge.completed_with_waivers,
+.editor-tool .badge.blocked,
+.editor-tool .badge.stale,
+.editor-tool .badge.interrupted,
+.editor-tool .badge.partial,
+.editor-tool .badge.review,
+.editor-tool .badge.changes_requested,
+.editor-tool .badge.unknown {
+  color: var(--lx-warn);
+  background: color-mix(in srgb, var(--lx-warn) 18%, transparent);
+}
+.editor-tool .badge.failed,
+.editor-tool .badge.error {
+  color: var(--lx-err);
+  background: color-mix(in srgb, var(--lx-err) 18%, transparent);
+}
+.editor-tool .detail-tabs {
+  border-bottom-color: var(--lx-line);
+}
+.editor-tool .detail-tabs button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--lx-muted);
+  background: transparent;
+}
+.editor-tool .detail-tabs button[aria-selected="true"] {
+  border-bottom-color: var(--lx-accent);
+  color: var(--lx-fg);
+}
+.editor-tool button:focus-visible,
+.editor-tool a:focus-visible,
+.editor-tool summary:focus-visible,
+.editor-tool input:focus-visible,
+.editor-tool select:focus-visible,
+.editor-tool textarea:focus-visible {
+  outline: 2px solid var(--vscode-focusBorder, Highlight);
+  outline-offset: 2px;
+}
 @media (min-width: 680px) {
   #documentation-form {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3414,5 +4425,26 @@ body[data-layout="horizontal"] .workspace-console .work-row > .badge {
   }
   .knowledge-definitions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Keep shallow horizontal panels usable when the host height is limited. */
+@media (max-height: 320px) and (min-width: 760px) {
+  body[data-layout="horizontal"] .workspace-console main {
+    padding-block: 8px;
+  }
+  .workspace-console .work-row,
+  body[data-layout="horizontal"] .workspace-console .work-row {
+    min-height: 50px;
+    padding-block: 4px;
+  }
+}
+
+@media (max-height: 420px) and (min-width: 760px) {
+  .editor-tool > main {
+    padding-block: 8px;
+  }
+  .editor-tool .map-canvas {
+    height: calc(100vh - 120px);
   }
 }
