@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { application, claimed, agent, operationId } from "../helpers";
 import { ReleaseGit } from "../../src/releases/git";
 import { ReleaseManager } from "../../src/releases/manager";
+import { documentationSourceFingerprint } from "../../src/releases/docs-fingerprint";
 import { Ledger } from "../../src/storage/ledger";
 import { watchReleases } from "../../src/releases/watch";
 import type { Entity } from "../../src/contracts/model";
@@ -51,6 +52,108 @@ async function repository(t: TestContext) {
     })) as Entity;
   return { ...f, git, first, commit, prepare, change };
 }
+
+async function addReviewedDocumentationAudit(
+  f: Awaited<ReturnType<typeof repository>>,
+  stale = false,
+) {
+  await mkdir(join(f.root, ".documentation"), { recursive: true });
+  await mkdir(join(f.root, "src"), { recursive: true });
+  await writeFile(
+    join(f.root, "src", "version.ts"),
+    'export const version = "1.0.0";\n',
+  );
+  const manifest = {
+    schemaVersion: 1,
+    version: "1.0.0",
+    sourceRoots: ["src"],
+    exclude: [],
+    audit: { featuresReviewed: true, reviewedSourceFingerprint: "" },
+    features: [
+      { id: "release-version", sources: [{ path: "src/version.ts" }] },
+    ],
+    pages: [],
+  };
+  manifest.audit.reviewedSourceFingerprint = stale
+    ? "0".repeat(64)
+    : await documentationSourceFingerprint(f.root, manifest);
+  await writeFile(
+    join(f.root, ".documentation", "project.json"),
+    JSON.stringify(manifest, null, 2) + "\n",
+  );
+  await writeFile(
+    join(f.root, "contextory.release.json"),
+    JSON.stringify({
+      versionFiles: [
+        {
+          path: ".documentation/project.json",
+          format: "json",
+          keys: [["version"]],
+        },
+        { path: "package.json", format: "json", keys: [["version"]] },
+        {
+          path: "package-lock.json",
+          format: "json",
+          keys: [["version"], ["packages", "", "version"]],
+        },
+        {
+          path: "src/version.ts",
+          format: "text",
+          prefix: 'export const version = "',
+          suffix: '";',
+        },
+      ],
+    }),
+  );
+  await f.git.run(["add", "."]);
+  await f.git.run(["commit", "-m", "docs: add reviewed release fixture"]);
+}
+
+test("release plans retain the reviewed docs fingerprint for planned version files", async (t) => {
+  const f = await repository(t);
+  await addReviewedDocumentationAudit(f);
+  const before = await readFile(
+      join(f.root, ".documentation", "project.json"),
+      "utf8",
+    ),
+    plan = await f.prepare(),
+    plannedProject = (
+      plan.data.files as { path: string; after: string }[]
+    ).find((file) => file.path === ".documentation/project.json");
+  assert.ok(plannedProject, "the versioned documentation manifest is planned");
+  assert.notEqual(plannedProject.after, before);
+  const plannedData = JSON.parse(plannedProject.after);
+  assert.equal(plannedData.version, "1.0.1");
+  assert.notEqual(
+    plannedData.audit.reviewedSourceFingerprint,
+    JSON.parse(before).audit.reviewedSourceFingerprint,
+  );
+  assert.equal(
+    await readFile(join(f.root, ".documentation", "project.json"), "utf8"),
+    before,
+    "preparation does not write planned files",
+  );
+
+  const tagged = await f.change(plan, "apply");
+  assert.equal(tagged.state, "tagged");
+  const applied = JSON.parse(
+      await readFile(join(f.root, ".documentation", "project.json"), "utf8"),
+    ),
+    currentFingerprint = await documentationSourceFingerprint(f.root, applied);
+  assert.equal(applied.audit.reviewedSourceFingerprint, currentFingerprint);
+});
+
+test("release plans refuse a stale documentation audit without writing files", async (t) => {
+  const f = await repository(t);
+  await addReviewedDocumentationAudit(f, true);
+  const head = await f.git.head();
+  const manifestPath = join(f.root, ".documentation", "project.json");
+  const before = await readFile(manifestPath, "utf8");
+  await assert.rejects(f.prepare(), { code: "DOCUMENTATION_AUDIT_STALE" });
+  assert.equal(await f.git.head(), head);
+  assert.equal(await f.git.dirty(), "");
+  assert.equal(await readFile(manifestPath, "utf8"), before);
+});
 
 test("global releases capture exact commits, cross-request definitions, preserve versions and publish only immutable tags", async (t) => {
   const f = await repository(t);

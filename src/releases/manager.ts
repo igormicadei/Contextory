@@ -6,6 +6,7 @@ import { Ledger, digest } from "../storage/ledger";
 import { ReleaseGit, type GitCommit, redactGit } from "./git";
 import { releaseNotes } from "./notes";
 import { withRepositoryGitLock } from "../git/lock";
+import { prepareDocumentationAudit } from "./docs-fingerprint";
 import {
   releaseConfig,
   releasePath,
@@ -553,6 +554,7 @@ export class ReleaseManager {
             ? before.replace(/^(#[^\r\n]*\r?\n)/, `$1\n${section}\n`)
             : `# Changelog\n\n${section}\n${before ?? ""}`,
         });
+        await prepareDocumentationAudit(this.ledger.root, files);
         const remoteIdentity = await this.remoteIdentity(config.remote);
         return this.ledger.transaction(
           p.operationId,
