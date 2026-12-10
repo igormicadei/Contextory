@@ -22,6 +22,7 @@ import { Ledger, digest } from "../storage/ledger";
 import { diskUsage } from "../storage/disk-usage.mjs";
 import { Workflow } from "../core/workflow";
 import { RequestIntake } from "../core/intake";
+import { queueDirective, startIntake } from "../contracts/intake";
 import { LattixLink } from "./lattix";
 import { renderReport } from "../core/report";
 import { historyPage } from "../core/history";
@@ -174,10 +175,34 @@ export class Application {
     if (input.action !== "create") return request;
     return this.requestGit.ensureRequestBranch(request.id, actor);
   }
-  managedIntakeOffer(runId: string) {
+  idleIntakeOffer(id?: string) {
     return this.catalog.pending().length
       ? undefined
-      : this.intake.managedOffer(runId);
+      : this.intake.idleOffer(id);
+  }
+  submitIntake(raw: unknown, actor: Actor) {
+    const input = startIntake.parse(raw);
+    if (queueDirective(input.prompt)?.kind === "priority")
+      throw new ContextoryError(
+        "INTAKE_PRIORITY",
+        "Handle a priority message in the current conversation.",
+      );
+    if (input.projectIds) {
+      const info = this.workspace.info(input.workspaceId);
+      if (
+        new Set(input.projectIds).size !== input.projectIds.length ||
+        !input.projectIds.includes(this.ledger.projectId) ||
+        input.projectIds.some(
+          (id) => !info.projects.some((project) => project.id === id),
+        )
+      )
+        throw new ContextoryError(
+          "INVALID_PROJECT_SCOPE",
+          "Choose distinct active projects including this project.",
+        );
+      input.workspaceId = info.id;
+    }
+    return this.intake.start(input, actor);
   }
   private approvalPending() {
     return this.catalog.pending().map((proposal) => {
@@ -979,9 +1004,35 @@ export class Application {
           );
         return this.intake.take(
           (a as Input<typeof key>).id,
-          (input, submitter) =>
-            this.createRequestRecord({ action: "create", ...input }, submitter),
+          async (input, submitter, entry) => {
+            const projectIds = entry.data.projectIds as string[] | undefined;
+            if (!projectIds)
+              return this.createRequestRecord(
+                { action: "create", ...input },
+                submitter,
+              );
+            const group = await this.workspace.create(
+              { ...input, projectIds },
+              String(entry.data.workspaceId),
+              submitter,
+            );
+            const branch = this.workspace.localBranch(group.id);
+            if (!branch)
+              throw new ContextoryError(
+                "INTAKE_SCOPE",
+                "The queued request could not create its project branch.",
+              );
+            return this.ledger.get(branch.request.id);
+          },
         );
+      case "contextory_request_queue_add": {
+        const p = a as Input<typeof key>;
+        this.workflow.assertLease(p.specId, p.leaseId, actor);
+        return this.submitIntake(
+          { operationId: p.operationId, prompt: p.prompt },
+          actor,
+        );
+      }
       case "contextory_lattix_get":
         return this.lattix.get();
       case "contextory_spec_change": {
@@ -1304,6 +1355,20 @@ export class Application {
         "WRONG_WORKSPACE",
         "Hook cwd belongs to a different workspace.",
       );
+    const command = (raw as { intakeCommand?: unknown }).intakeCommand;
+    const intakeAccepted =
+      event.event === "UserPromptSubmit" &&
+      (provider === "codex" || provider === "claude") &&
+      event.nativeSession !== "unknown" &&
+      queueDirective(command)?.kind === "add-queue"
+        ? this.submitIntake(
+            {
+              operationId: `native-intake:${provider}:${event.id}`,
+              prompt: queueDirective(command)!.body,
+            },
+            { id: `hook:${provider}`, human: true, provider },
+          ).id
+        : undefined;
     this.captureNativeProposal(provider, event);
     if (
       provider === "claude" &&
@@ -1347,13 +1412,13 @@ export class Application {
         event.nativeSession,
         scope?.agentScope,
       );
-      const queuedRequest =
+      const queueHandoff =
         event.event === "Stop" &&
         !pending.length &&
         !messages.length &&
         !event.reviewAck?.length &&
         (!event.agentId || event.agentId === "main")
-          ? this.intake.nativeOffer(provider, event.nativeSession)
+          ? this.intake.nativeHandoff(provider, event.nativeSession)
           : undefined;
       return {
         ...(["SessionStart", "UserPromptSubmit", "PostCompact"].includes(
@@ -1363,7 +1428,8 @@ export class Application {
           : { observed: true }),
         uiLanguage: this.uiLanguage,
         reviewMessages: messages,
-        queuedRequest,
+        intakeAccepted,
+        ...queueHandoff,
         approvalGate: gate,
         approvalPrompt,
         nativePermit,
@@ -1377,7 +1443,8 @@ export class Application {
       event.reviewAck,
       scope?.agentScope,
     );
-    if (event.tool?.includes("contextory_")) return response();
+    if (intakeAccepted || event.tool?.includes("contextory_"))
+      return response();
     const now = new Date().toISOString();
     this.ledger.db.exec("BEGIN IMMEDIATE");
     let changed = false;

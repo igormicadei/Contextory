@@ -98,6 +98,8 @@ Keep reusable tests and small deterministic fixtures with the test sources. For 
 
 Include dot-prefixed folders in native searches with rg --hidden. For cleanup, inspect ignored output paths such as .artifact/ explicitly. The audit discovers dot-prefixed folders and projects, skips Git metadata and links, and reports .contextory-local/ as one location. Pass a narrower workspace-relative path to inspect that location in detail. Keep authored documentation, private workspace state and files that still serve a project or test.
 
+Reuse tool-managed download caches across projects. For new projects, use uv for Python or pnpm for Node where supported. Keep each checkout’s installed dependencies and build outputs scoped to its lockfile. Reuse Playwright browser downloads, Cargo registry downloads and compatible model files in their shared caches. Verify an existing project’s locked environment before retiring a previous installation.
+
 Include related changes to docs/, authored .documentation/ sources, shared Contextory settings and portable skills in each worktree commit. Add these paths to the spec along with implementation and reusable test files before the final checks. Inspect new paths and keep raw output and machine-local state ignored.
 
 Record the local baseline weekly. Free-space status warns below 80 GiB and becomes critical below 50 GiB. The baseline compares completed samples and flags growth of at least 10 GiB. Share the collection report with the agent performing the cleanup. Its ranked paths are sampled logical sizes. Check active jobs, linked worktrees and pinned evidence before authorized cleanup, then run the same audit again.

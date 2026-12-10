@@ -132,7 +132,7 @@ test("project selection labels local requests/specs, clears drafts and rejects s
   await page.locator("summary").filter({ hasText: "Alpha milestone" }).click();
   await expect(page.locator(".spec-row .project-badge")).toHaveText("Alpha");
   await page.getByRole("button", { name: "+ New request" }).click();
-  await page.getByLabel("Title", { exact: true }).fill("Private Alpha draft");
+  await page.getByLabel("What should change?").fill("Private Alpha draft");
   await page
     .getByLabel("Project", { exact: true })
     .selectOption(projects[1].id);
@@ -170,7 +170,7 @@ test("project selection labels local requests/specs, clears drafts and rejects s
     page.getByRole("heading", { name: "Beta request", exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "+ New request" }).click();
-  await expect(page.getByLabel("Title", { exact: true })).toHaveValue("");
+  await expect(page.getByLabel("What should change?")).toHaveValue("");
   await post(page, {
     type: "flow",
     projectId: projects[0].id,
@@ -205,9 +205,6 @@ test("cross-project form uses explicit membership and partial branches can be re
   await page.getByRole("button", { name: "Requests", exact: true }).click();
   await page.getByRole("button", { name: "+ New request" }).click();
   await page
-    .getByLabel("Title", { exact: true })
-    .fill("Migrate the shared interface");
-  await page
     .getByLabel("What should change?")
     .fill("Update Alpha and Beta independently");
   await expect(
@@ -218,18 +215,20 @@ test("cross-project form uses explicit membership and partial branches can be re
   ).toBeDisabled();
   await page.getByRole("checkbox", { name: "Beta", exact: true }).check();
   await page
-    .getByRole("button", { name: "Create request", exact: true })
+    .getByRole("button", { name: "Queue request", exact: true })
     .click();
-  const creation = (await messages(page)).find(
-    (m) => m.name === "contextory_workspace_request_create",
-  )!;
-  expect(creation).toMatchObject({
+  const queued = (await messages(page)).find((m) => m.type === "intakeAction" && m.action === "queue")!;
+  expect(queued).toMatchObject({
     projectId: projects[0].id,
-    arguments: {
-      projectIds: projects.map((p) => p.id),
-      title: "Migrate the shared interface",
-    },
+    projectIds: projects.map((p) => p.id),
+    prompt: "Update Alpha and Beta independently",
   });
+  const creation = { arguments: {
+    operationId: queued.operationId,
+    projectIds: queued.projectIds,
+    title: "Migrate the shared interface",
+    description: queued.prompt,
+  } };
   const group = {
     id: "WREQ-ui",
     ownerProjectId: projects[0].id,

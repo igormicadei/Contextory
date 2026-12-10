@@ -2,7 +2,7 @@
 name: contextory-workflow
 description: Track authorized software implementation in the connected Contextory companion. Use for requests, milestones, specs, issues, design decisions, evidence and continuing tracked work; ordinary questions need no new request.
 metadata:
-  version: "14"
+  version: "15"
 ---
 
 <!-- contextory-managed-workflow -->
@@ -14,6 +14,10 @@ When trusted Claude Code hooks expose the verified caller and exact tool-use res
 Native questioning is only available when the provider hook, caller identity, and structured answer can be correlated. A cancelled question, missing answer, stale proposal, unavailable hook, ambiguous identity, or terminated session never approves or clears a proposal. Codex, Bob, Generic MCP, unsupported clients and unavailable native-question capability use the Contextory **Approvals** UI fallback with the conservative implementation gate. For Claude subagents, keep a proposal's gate and feedback with its owner agent; verified siblings may continue unrelated work. Missing or ambiguous identity keeps the conservative gate. The optional project-scoped agent auto-approval setting is off by default and human-UI-controlled; it retains full proposal history and records a separate agent/policy decision, never a human approval.
 
 Requires the workflow tools advertised by a connected Contextory MCP server. Conversation, editing, model selection and permissions remain in the native client; the workflow is shared across agents. Ordinary questions need no new tracked work.
+
+Keep a leading `$priority` message in the current chat, including a request about separate work. Follow the usual authorization and review rules. Keep corrections, follow-ups, status questions and ambiguous messages in the current assignment. During active work, use advertised `contextory_request_queue_add` only for a clearly independent new request. Pass the user's original request text, your current `specId` and `leaseId`, and a fresh `operationId`. Acknowledge the saved entry and continue the active job. If the tool is missing or saving fails, report that and keep the current assignment. Trusted Codex and Claude Code submit hooks also accept explicit `$add-queue <request>`, and **Requests → + New request** runs the same separate drafting workflow.
+
+In an idle native chat or after finishing the current request and its reviews, use `contextory_request_queue_get` and take the first ready item with `contextory_request_queue_take`. If a Stop handoff or a copied pickup prompt specifies an intake ID, use that exact ID. The saved user text determines scope. The independent model's draft provides a proposed title, description and acceptance checks.
 
 After a Contextory Approvals decision reaches a connected Codex or Claude Stop hook, the hook returns the exact-session review and a continue decision so the agent can proceed without another user prompt. This is message delivery, not proof that the agent resumed or completed work. If the host cannot resume, keep the response queued for its next trusted hook. Read `agentHint` in `contextory_catalog_change` results: `approvalMode` distinguishes `agent-auto` and `delegated-policy`, `humanApproved` is false, and its localized instruction limits continuation to the approved scope.
 

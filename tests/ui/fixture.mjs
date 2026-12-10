@@ -203,11 +203,11 @@ const preview = (window.contextoryPreview = window.opener
   ?.contextoryPreview ?? {
   sidebar: window,
   openTool(message) {
-    const { tool, path, recordId, agentPrompt } = message;
+    const { tool, path, recordId } = message;
     const current = previewTabs.get(tool);
     const navigation =
-      path !== undefined || recordId !== undefined || agentPrompt !== undefined
-        ? { type: "navigate", screen: tool, path, recordId, agentPrompt }
+      path !== undefined || recordId !== undefined
+        ? { type: "navigate", screen: tool, path, recordId }
         : undefined;
     if (current && !current.window.closed) {
       if (navigation && current.ready)
@@ -933,12 +933,33 @@ window.acquireVsCodeApi = () => ({
       if (message.type === "trace" || message.type === "expand")
         send({ type: "flow", graph });
       if (message.type === "openTool") preview.openTool(message);
-      if (message.type === "agentRelease")
-        preview.openTool({
-          tool: "agents",
-          agentPrompt:
-            "Review unreleased changes in Checkout and draft release notes.",
+      if (message.type === "intakeAction" && message.action === "queue") {
+        send({
+          type: "agentIntakeAccepted",
+          projectId: message.projectId,
+          operationId: message.operationId,
         });
+        if (message.projectId === dashboard.projectId) {
+          const ready = entity(
+            "INT-ready",
+            "intake",
+            "Drafted request",
+            {
+              original: message.prompt,
+              draft: {
+                description: "Add a keyword filter to requests.",
+                criteria: ["Matching requests remain visible."],
+              },
+            },
+            undefined,
+            "ready",
+          );
+          send({
+            type: "restore",
+            dashboard: { ...dashboard, intake: [ready] },
+          });
+        }
+      }
       if (message.type === "openApprovals")
         preview.sidebar.postMessage(
           { type: "navigate", screen: "approvals" },

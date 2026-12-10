@@ -14,9 +14,8 @@ import type {
 } from "../contracts/model";
 import { escape, button, badge, sourceButton } from "./html";
 import { isEditorTool, toolLabels } from "./tools";
-import { agentRunsView } from "./agent-runs";
+import { maxRequestPrompt } from "../contracts/intake";
 import { requestQueueView } from "./intake";
-import type { AgentRun } from "../providers/interaction/types";
 import { helpReferenceResults, helpView } from "./help";
 import type { HelpDirectory, HelpGuide } from "../help/content";
 import type { LocalReleaseFile } from "../releases/files";
@@ -65,9 +64,6 @@ let workspace: WorkspaceInfo | undefined;
 let currentProjectId = "";
 let projectPending = false;
 let expectedProjectId = "";
-let agentRun: AgentRun | undefined;
-let agentError = "";
-let agentSubmitting = false;
 const requestProjects = new Set<string>();
 const workspaceRequests = new Map<string, WorkspaceRequestStatus>();
 let automation: AgentAutomation | undefined;
@@ -207,13 +203,10 @@ let hits: {
   revision: string;
 }[] = [];
 const drafts: Record<string, string> = {};
-let intakeSubmitting = false;
+let intakeSubmission = "";
 let intakeError = "";
 function resetProject() {
-  agentRun = undefined;
-  agentError = "";
-  agentSubmitting = false;
-  intakeSubmitting = false;
+  intakeSubmission = "";
   intakeError = "";
   releaseFiles = undefined;
   releaseMenuPath = "";
@@ -540,7 +533,7 @@ function requestTree() {
   const visibleSpec = matching.some((r) => r.id === requestOf(selected)?.id)
     ? entitiesById.get(selected)
     : undefined;
-  return ui`<div class="requests-view"><div class="requests-toolbar"><div class="section-heading"><h1>Requests</h1>${button("newRequest", tx("+ New request"), "", "primary")}</div><form id="search-form"><label class="sr-only" for="query">Filter requests and their history</label><div class="search-box"><input type="search" id="query" name="query" placeholder="Search requests, changes, decisions..." value="${escape(drafts.query)}"><button type="submit" class="small">Search history</button></div></form><p class="muted search-hint">${matching.length} of ${requests.length} requests &middot; Includes milestones, specs, issues and decisions.</p></div><div class="requests-layout"><div class="request-list" data-scroll="requests" role="region" aria-label="Request list" tabindex="0"><form id="request-form" class="new-request ${drafts.showRequest === "true" ? "" : "hidden"}"><label>Title<input id="requestTitle" name="requestTitle" maxlength="300" required value="${escape(drafts.requestTitle)}"></label><label>What should change?<textarea id="requestDescription" name="requestDescription" maxlength="12000" required>${escape(drafts.requestDescription)}</textarea></label>${workspace && workspace.projects.length > 1 ? ui`<fieldset class="request-projects"><legend>Projects affected</legend>${workspace.projects.map((p) => ui`<label><input type="checkbox" name="requestProject" value="${escape(p.id)}" ${p.id === currentProjectId || requestProjects.has(p.id) ? "checked" : ""} ${p.id === currentProjectId ? "disabled" : ""}>${escape(projectName(p))}</label>`).join("")}<small class="muted">Each project keeps its own specifications and evidence.</small></fieldset>` : ""}<button type="submit" class="primary">Create request</button></form>${
+  return ui`<div class="requests-view"><div class="requests-toolbar"><div class="section-heading"><h1>Requests</h1>${button("newRequest", tx("+ New request"), "", "primary")}</div><form id="search-form"><label class="sr-only" for="query">Filter requests and their history</label><div class="search-box"><input type="search" id="query" name="query" placeholder="Search requests, changes, decisions..." value="${escape(drafts.query)}"><button type="submit" class="small">Search history</button></div></form><p class="muted search-hint">${matching.length} of ${requests.length} requests &middot; Includes milestones, specs, issues and decisions.</p></div><div class="requests-layout"><div class="request-list" data-scroll="requests" role="region" aria-label="Request list" tabindex="0"><form id="request-form" class="new-request ${drafts.showRequest === "true" ? "" : "hidden"}"><label>What should change?<textarea id="requestDescription" name="requestDescription" maxlength="${maxRequestPrompt}" required ${intakeSubmission ? "disabled" : ""}>${escape(drafts.requestDescription)}</textarea></label>${workspace && workspace.projects.length > 1 ? ui`<fieldset class="request-projects"><legend>Projects affected</legend>${workspace.projects.map((p) => ui`<label><input type="checkbox" name="requestProject" value="${escape(p.id)}" ${p.id === currentProjectId || requestProjects.has(p.id) ? "checked" : ""} ${p.id === currentProjectId ? "disabled" : ""}>${escape(projectName(p))}</label>`).join("")}<small class="muted">Each project keeps its own specifications and evidence.</small></fieldset>` : ""}<button type="submit" class="primary" ${intakeSubmission ? "disabled" : ""}>Queue request</button></form>${requestQueueView(dashboard?.intake ?? [], intakeError)}${
     !requests.length
       ? empty(
           tx("A clear plan starts here"),
@@ -706,16 +699,6 @@ function workspaceContent() {
       button("refresh", tx("Retry now"), "", "primary"),
     );
   switch (screen) {
-    case "agents":
-      return (
-        agentRunsView(agentRun, drafts, agentError, agentSubmitting) +
-        requestQueueView(
-          dashboard?.intake ?? [],
-          drafts.intakePrompt ?? "",
-          intakeSubmitting,
-          intakeError,
-        )
-      );
     case "documentation":
       return documentationView(
         documentationPage,
@@ -1257,32 +1240,14 @@ function action(element: Element) {
     case "agentRelease":
       send({ type: "agentRelease" });
       break;
-    case "agentStop":
-    case "agentReset":
-      if (data.action === "agentReset") {
-        agentError = "";
-        if (agentRun?.status === "failed" && !drafts.agentPrompt)
-          drafts.agentPrompt = agentRun.messages.at(-2)?.text ?? "";
-      }
-      send({
-        type: "agentAction",
-        action: data.action === "agentStop" ? "stop" : "reset",
-        runId: agentRun?.id,
-      });
+    case "releaseDownload":
+      send({ type: "releaseDownload", id: data.id });
       break;
-    case "agentPermission":
-      send({
-        type: "agentAction",
-        action: "permission",
-        runId: agentRun?.id,
-        permissionId: data.id,
-        allowed: data.allow === "true",
-      });
-      break;
+    case "copyIntake":
     case "retryIntake":
     case "discardIntake":
       intakeError = "";
-      send({ type: "agentAction", action: data.action, id: data.id });
+      send({ type: "intakeAction", action: data.action, id: data.id });
       break;
     case "versionsNext":
       versionsOffset += 20;
@@ -1598,7 +1563,7 @@ function action(element: Element) {
     case "newRequest":
       drafts.showRequest = drafts.showRequest === "true" ? "false" : "true";
       render();
-      document.getElementById("requestTitle")?.focus();
+      document.getElementById("requestDescription")?.focus();
       break;
     case "connect":
     case "disconnect":
@@ -1784,64 +1749,25 @@ app.addEventListener("change", (event) => {
 app.addEventListener("submit", (event) => {
   event.preventDefault();
   const form = event.target as HTMLFormElement;
-  if (
-    form.id === "agent-form" &&
-    !agentSubmitting &&
-    (!agentRun || agentRun.status === "ready")
-  ) {
-    const prompt = drafts.agentPrompt?.trim();
-    if (!prompt) return;
-    agentSubmitting = true;
-    agentError = "";
-    send({
-      type: "agentAction",
-      action: "send",
-      runId: agentRun?.id,
-      provider: agentRun?.provider ?? drafts.agentProvider ?? "codex",
-      prompt,
-    });
-    render();
-    return;
-  }
-  if (form.id === "intake-form") {
-    const prompt = drafts.intakePrompt?.trim();
-    if (!prompt || intakeSubmitting) return;
-    intakeSubmitting = true;
-    intakeError = "";
-    send({
-      type: "agentAction",
-      action: "queue",
-      prompt,
-      operationId: crypto.randomUUID(),
-    });
-    render();
-    return;
-  }
   if (form.id === "code-context-form" && drafts.codeQuery?.trim()) {
     rememberArchitecture();
     requestCode(drafts.codeQuery);
   }
   if (form.id === "request-form") {
+    const prompt = drafts.requestDescription?.trim();
+    if (!prompt || intakeSubmission) return;
     const projectIds = [...new Set([currentProjectId, ...requestProjects])];
-    const coordinated = projectIds.length > 1;
+    intakeSubmission = crypto.randomUUID();
+    intakeError = "";
     send({
-      type: "tool",
-      name: coordinated
-        ? "contextory_workspace_request_create"
-        : "contextory_request_change",
-      requestId: coordinated ? "workspace-create:new" : "request-create:new",
-      arguments: {
-        operationId: crypto.randomUUID(),
-        ...(!coordinated ? { action: "create" } : {}),
-        title: drafts.requestTitle,
-        description: drafts.requestDescription,
-        ...(coordinated ? { projectIds } : {}),
-      },
+      type: "intakeAction",
+      action: "queue",
+      prompt,
+      operationId: intakeSubmission,
+      projectIds: projectIds.length > 1 ? projectIds : undefined,
     });
-    drafts.showRequest = "false";
-    drafts.requestTitle = "";
-    drafts.requestDescription = "";
-    requestProjects.clear();
+    render();
+    return;
   }
   if (form.id === "catalog-form") {
     catalogOffset = 0;
@@ -1929,34 +1855,20 @@ window.addEventListener("message", (event) => {
   if (projectPending && message.type !== "restore" && message.type !== "notice")
     return;
   if (message.automation) automation = message.automation;
-  if (editorTool === "agents" && message.type === "agentState") {
-    if (
-      agentSubmitting &&
-      message.agent?.messages.at(-2)?.role === "user" &&
-      message.agent.messages.at(-2)?.id !== agentRun?.messages.at(-2)?.id
-    ) {
-      drafts.agentPrompt = "";
-      agentSubmitting = false;
-    }
-    agentRun = message.agent;
-    render();
-    return;
-  }
-  if (editorTool === "agents" && message.type === "agentError") {
-    agentError = message.text;
-    agentSubmitting = false;
-    render();
-    return;
-  }
-  if (editorTool === "agents" && message.type === "agentIntakeError") {
+  if (message.type === "agentIntakeError") {
     intakeError = message.text;
-    intakeSubmitting = false;
+    if (intakeSubmission === message.operationId) intakeSubmission = "";
     render();
     return;
   }
-  if (editorTool === "agents" && message.type === "agentIntakeAccepted") {
-    drafts.intakePrompt = "";
-    intakeSubmitting = false;
+  if (
+    message.type === "agentIntakeAccepted" &&
+    intakeSubmission === message.operationId
+  ) {
+    intakeSubmission = "";
+    drafts.showRequest = "false";
+    drafts.requestDescription = "";
+    requestProjects.clear();
     render();
     return;
   }
@@ -2066,8 +1978,6 @@ window.addEventListener("message", (event) => {
     if (screen === "approvals") loadCatalog();
   }
   if (message.type === "navigate" && message.screen === editorTool) {
-    if (editorTool === "agents" && typeof message.agentPrompt === "string")
-      drafts.agentPrompt = message.agentPrompt;
     if (editorTool === "documentation") {
       drafts.docsPath = message.path ?? "";
       drafts.docsRecord = message.recordId ?? "";

@@ -2,7 +2,7 @@
 name: contextory-storage
 description: Measure project disk use and prevent build, validation and release artifacts from accumulating. Use before large builds, when investigating disk growth, or when finishing tests, packaging or authorized GitHub releases.
 metadata:
-  version: "3"
+  version: "4"
 ---
 
 <!-- contextory-managed-storage -->
@@ -20,6 +20,13 @@ Use the project's documented paths for existing tooling. Apply these defaults wh
 | Build and release outputs | Use the project's ignored build output. Publish qualified versioned distributables and checksums as release assets. Keep the latest verified stable pair in the project's documented local location. |
 
 Give simultaneous runs distinct directories. Reuse lockfile-pinned tooling and immutable fixtures. Record the output scope and evidence before a large or repeated job. Once its processes finish, keep the required evidence and clean its owned disposable output. Review inactive unpinned scratch older than 14 days under the project's retention policy.
+
+## Reuse downloads across projects
+
+- Use one package manager and its committed lockfile per project. Keep each checkout's installed environment isolated and recreate it from that lockfile when needed. Use tool-managed links from its standard shared cache. Avoid copying `.venv`, `node_modules`, browser installations or toolchains into a test run or release checkout.
+- For a new Python project, prefer `uv` with a local `.venv` and shared `uv` cache when supported. For a new Node project, prefer `pnpm` with its shared content-addressable store when supported. Established projects keep using their documented package manager and its cache until an authorized migration passes the project checks. Keep shared stores on the checkout's volume when relying on hard links.
+- Reuse Playwright's per-user browser cache and Cargo's registry and Git caches. Keep compiled Cargo `target/` output project-scoped. Reuse model downloads at a configured, versioned cache location if the projects share compatible assets and access. Check Python, platform, ABI and accelerator compatibility before reusing heavyweight dependencies.
+- Before migrating an existing project, record its working install, build and test commands. Recreate the locked environment, verify development and distribution commands, and then retire the old environment once no process uses it. To inspect cache usage outside the checkout, run the disk tool against an explicitly authorized root. Coordinate cache pruning with other projects and use the package manager's own commands.
 
 ## Audit and clean
 

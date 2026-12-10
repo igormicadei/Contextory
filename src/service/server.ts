@@ -10,7 +10,7 @@ import {
 } from "node:fs/promises";
 import { join, isAbsolute } from "node:path";
 import { Application } from "./application";
-import { intakeAction, finishIntake, startIntake } from "../contracts/intake";
+import { intakeAction, finishIntake } from "../contracts/intake";
 import { lattixLaunch } from "./lattix";
 import { normalizeLanguage } from "../i18n";
 import { Ledger } from "../storage/ledger";
@@ -269,16 +269,27 @@ export async function startService(options: ServiceOptions) {
           JSON.stringify(result),
           "utf8",
         );
-        const graph = result as FlowGraph;
+        const summary = result as FlowGraph & {
+          projectId?: string;
+          project?: { id: string; root: string };
+          root?: string;
+          uiLanguage?: string;
+          contentLanguageInstruction?: string;
+        };
         return {
           artifactId,
           detail:
             "Result exceeds the native context budget. Read this artifact with contextory_entity_get using offset/limit, or page graph nodes with contextory_flow_expand.",
-          graphId: graph.id,
-          codebase: graph.codebase,
-          snapshotId: graph.snapshotId,
-          nodes: graph.nodes?.length,
-          edges: graph.edges?.length,
+          projectId: summary.projectId ?? summary.project?.id,
+          project: summary.project,
+          root: summary.root ?? summary.project?.root,
+          uiLanguage: summary.uiLanguage,
+          contentLanguageInstruction: summary.contentLanguageInstruction,
+          graphId: summary.id,
+          codebase: summary.codebase,
+          snapshotId: summary.snapshotId,
+          nodes: summary.nodes?.length,
+          edges: summary.edges?.length,
         };
       }
       if (method === "workspace.branch.create")
@@ -332,15 +343,30 @@ export async function startService(options: ServiceOptions) {
         case "dashboard":
           return app.dashboard();
         case "intake.start":
-          return app.intake.start(startIntake.parse(params));
+          return app.submitIntake(params, actor);
         case "intake.retry":
           return app.intake.retry(intakeAction.parse(params));
+        case "intake.begin":
         case "intake.finish":
-          return app.intake.finish(finishIntake.parse(params));
+        case "intake.offer": {
+          const id = String(params.clientId);
+          if (!clients.has(id))
+            throw new ContextoryError(
+              "FORBIDDEN",
+              "Attach the editor before processing the request queue.",
+            );
+          if (method === "intake.begin")
+            return app.intake.beginDraft(id) ?? null;
+          if (method === "intake.finish")
+            return app.intake.finish(finishIntake.parse(params), id);
+          return (
+            app.idleIntakeOffer(
+              typeof params.id === "string" ? params.id : undefined,
+            ) ?? null
+          );
+        }
         case "intake.discard":
           return app.intake.discard(intakeAction.parse(params));
-        case "intake.offer":
-          return app.managedIntakeOffer(String(params.runId)) ?? null;
         case "lattix.configure": {
           const clientId = String(params.clientId);
           if (!clients.has(clientId))
