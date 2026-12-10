@@ -8,15 +8,15 @@
   "branch": "gh-pages",
   "path": "/",
   "url": "https://igormicadei.github.io/Contextory/",
-  "commit": "86c1dd333cda731e3c83bfcbc7ba0237c5d4b3d1",
-  "previousCommit": "27ee6642d3bdfd760822b961ed05d4e9d59aaecf",
+  "commit": "6cc13e6e5157f511132baaac07e5993a6fa6e7c3",
+  "previousCommit": "3a6bb1db367642a9b183024fb995b61a678d4bad",
   "historyRoot": "4087fdd5b6fd9dc44d3ffc8963dd37627e01b8ff",
-  "sourceCommit": "269c6f4ba1bc1e5ce529ac11fea8a269d912a2e1",
-  "artifactDigest": "522abf959942ec27609aac4b50ac4a0579f8aeb1063d9f392b974cbf3b2c7dbc",
-  "inputFingerprint": "6b41103858d7ec748cdfbe9019489f1f3a06ee558e2958b1d566a4d825ec11fd",
-  "method": "normal fast-forward publication preserving the existing orphan history",
+  "sourceCommit": "a8cd17e349c600256b4ad473ddfec5d92fd53c21",
+  "artifactDigest": "1b2b5ca6d633c2b8a396e435f3c5810ad4727f685f3385dda6b71837dbdd691c",
+  "inputFingerprint": "9c7d6413b69e0d1f4318f98ddf932e6aeefe35067450da293881734f935dbb97",
+  "method": "fast-forward publication preserving the existing orphan gh-pages history",
   "buildStatus": "built",
-  "verification": "GitHub Pages built commit 86c1dd333cda731e3c83bfcbc7ba0237c5d4b3d1. Live SHA-256 values for documentation.json, manifest.json, index.html and docs/releases/v0.12.0.html match the verified local build. The release-publication runner verified the v0.12.0 assets, 119-page manifest and live release documentation. The original gh-pages orphan root remains intact.",
+  "verification": "GitHub Pages deployment run 48603844831 succeeded at 6cc13e6e5157f511132baaac07e5993a6fa6e7c3. npm run release:finish verified the v0.19.1 tag, VSIX and checksum, live 140-page manifest, release page, bilingual guides and exports.",
   "liveSmokeChecks": [
     {
       "path": "/",
@@ -47,7 +47,7 @@
       "status": 200
     },
     {
-      "path": "/docs/releases/v0.12.0.html",
+      "path": "/docs/releases/v0.19.1.html",
       "status": 200
     },
     {
