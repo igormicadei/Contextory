@@ -17,36 +17,33 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "fb3ec911d12cd6d82f34e6bd3a6814aea3f57387039adcf84bfdf41a78d6d177"
+    "reviewedSourceFingerprint": "131e5aa97d02577b063bce37e941b5740ccfd738ce867bcda8f19dd0ef4da6aa"
   },
   "features": [
     {
       "id": "agent-dispatch",
       "name": {
-        "pt-BR": "Iniciar conversas com agentes no projeto",
-        "en": "Start project-scoped agent conversations"
+        "en": "Queue independent work for native agent chats",
+        "pt-BR": "Enfileirar trabalho independente para conversas nativas"
       },
       "sources": [
         {
-          "path": "src/providers/interaction/runs.ts"
+          "path": "src/editor/intake.ts"
         },
         {
-          "path": "src/providers/interaction/codex.ts"
+          "path": "src/editor/visible-queue.ts"
         },
         {
-          "path": "src/providers/interaction/claude.ts"
+          "path": "src/core/intake.ts"
         },
         {
-          "path": "src/providers/interaction/bob.ts"
+          "path": "src/hooks/launcher.ts"
         },
         {
-          "path": "src/webview/agent-runs.ts"
+          "path": "src/webview/intake.ts"
         },
         {
-          "path": "src/webview/versions.ts"
-        },
-        {
-          "path": "tests/integration/agent-interaction.test.ts"
+          "path": "tests/integration/intake.test.ts"
         },
         {
           "path": "tests/ui/agent-runs.spec.ts"
@@ -1503,8 +1500,8 @@
                   "en": "Open Contextory and select the owning Project. Work shows the current specification, recorded criterion evidence, running checks, blockers and latest meaningful work. An empty project offers a new request."
                 },
                 {
-                  "pt-BR": "Escolha Requests e + New request. Preencha Title e What should change?, selecione os projetos afetados quando necessário e use Create request. Abra um pedido para inspecionar seu plano; expanda o resumo e as ações quando precisar.",
-                  "en": "Choose Requests and + New request. Enter Title and What should change?, select affected projects when needed, then Create request. Open one request to inspect its plan; expand its brief and actions only when needed."
+                  "en": "Choose Requests and + New request. Enter the request in What should change?, choose affected projects when needed, and select Queue request. Contextory drafts the title, description and checks separately. Open a tracked request to inspect its plan.",
+                  "pt-BR": "Escolha Requests e + New request. Escreva a solicitação em What should change?, escolha os projetos afetados quando necessário e selecione Adicionar à fila. O Contextory prepara o título, a descrição e os critérios separadamente. Abra uma solicitação rastreada para consultar seu plano."
                 },
                 {
                   "pt-BR": "Expanda um marco, selecione sua especificação e abra Specification details para plano, problemas, decisões, evidências, resultado, uso ou histórico. As contagens descrevem verificações registradas; elas não estimam o tempo restante.",
@@ -1515,8 +1512,8 @@
                   "en": "Use Tools to open Documentation, Knowledge, Versions, Releases, History, Code map and Architecture in their own editor tabs. Selecting a tool again reveals its existing tab. Use editor groups to arrange the tabs."
                 },
                 {
-                  "pt-BR": "Abra Tools > Releases para encontrar pacotes e checksums de versões do projeto atual em artifacts ou dist. Clique no arquivo para abri-lo ou use o menu de contexto para abrir sua pasta no gerenciador de arquivos.",
-                  "en": "Open Tools > Releases to find packages and checksums for the current project in artifacts or dist. Click a file to open it or use its context menu to show the file in its containing folder."
+                  "en": "Open Tools > Versions & Releases to browse the current project’s releases. Select a version to inspect its local packages or download a verified package from GitHub.",
+                  "pt-BR": "Abra Ferramentas > Versões e lançamentos para consultar as versões do projeto atual. Selecione uma versão para consultar seus pacotes locais ou baixar um pacote verificado do GitHub."
                 }
               ]
             },
@@ -1717,9 +1714,6 @@
       },
       "sources": [
         {
-          "path": "src/webview/agent-runs.ts"
-        },
-        {
           "path": "src/webview/versions.ts"
         },
         {
@@ -1856,6 +1850,9 @@
         },
         {
           "path": "tests/integration/lattix.test.ts"
+        },
+        {
+          "path": "src/editor/visible-queue.ts"
         }
       ],
       "sections": [
@@ -1970,22 +1967,15 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Em um projeto local confiável, abra Ferramentas > Agentes. Escolha Codex, Claude Code ou IBM Bob, escreva a mensagem e selecione Enviar mensagem. A aba mostra a resposta e o andamento. Use Enviar próxima mensagem para continuar ou Interromper conversa para finalizar a execução. Quando o agente solicitar permissão, confira a operação e escolha Permitir uma vez ou Negar.",
-                "en": "In a trusted local project, open Tools > Agents. Choose Codex, Claude Code or IBM Bob, enter a prompt and select Send prompt. The tab shows the response and progress. Use Send follow-up to continue or Stop conversation to end the run. When the agent requests permission, review the operation and choose Allow once or Deny."
+                "en": "Start a conversation in the Codex, Claude Code or IBM Bob chat sidebar for your trusted project. Continue the work, review permissions and reopen conversations in that client.",
+                "pt-BR": "Inicie uma conversa na barra lateral do Codex, Claude Code ou IBM Bob para seu projeto confiável. Continue o trabalho, revise permissões e reabra conversas nesse cliente."
               }
             },
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "O Contextory procura a CLI do Codex ou do Claude Code na extensão instalada ou no PATH. Para o IBM Bob, instale o Bob Shell e autentique-se nele. O editor IBM Bob tem sua própria integração. Se necessário, indique o caminho absoluto em contextory.agentExecutable.codex, contextory.agentExecutable.claude ou contextory.agentExecutable.bob nas configurações de usuário.",
-                "en": "Contextory looks for the Codex or Claude Code CLI in the installed extension or on PATH. For IBM Bob, install and sign into Bob Shell. The IBM Bob editor has its own integration. If needed, set an absolute path in the contextory.agentExecutable.codex, contextory.agentExecutable.claude or contextory.agentExecutable.bob user setting."
-              }
-            },
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Em Versões e lançamentos, Preparar versão com agente preenche uma mensagem editável de revisão para o projeto selecionado. Envie a mensagem para pedir a versão sugerida, notas de lançamento e verificações. As ações de aplicar e publicar continuam disponíveis no plano de lançamento.",
-                "en": "In Versions & Releases, Prepare release with agent fills an editable review prompt for the selected project. Send the prompt to ask for the proposed version, release notes and checks. Apply and publish are separate actions in the release plan."
+                "en": "In Versions & Releases, select Prepare release with agent to copy a review prompt for the selected project. Paste it into the native chat to request a proposed version, release notes and checks.",
+                "pt-BR": "Em Versões e lançamentos, selecione Preparar versão com agente para copiar uma mensagem de revisão do projeto selecionado. Cole a mensagem na conversa nativa para pedir uma sugestão de versão, notas de lançamento e verificações."
               }
             }
           ]
@@ -2000,22 +1990,36 @@
             {
               "type": "paragraph",
               "text": {
-                "en": "Open Tools > Agents > Request queue in the selected trusted workspace, enter the new request and choose Queue request. Contextory saves the original text to the project ledger. A separate VS Code language-model call prepares a title, description and checks. When VS Code offers no model, Contextory uses an ephemeral read-only Codex conversation if available. The current chat receives its next prompt only when eligible for handoff. The queue accepts up to 30 pending entries per project.",
-                "pt-BR": "No workspace confiável selecionado, abra Ferramentas > Agentes > Fila de solicitações, escreva a nova solicitação e escolha Adicionar à fila. O Contextory salva o texto original no histórico do projeto. Uma chamada separada ao modelo de linguagem do VS Code prepara título, descrição e critérios. Quando o VS Code não oferece um modelo, o Contextory usa uma conversa temporária do Codex em modo somente leitura, se disponível. A conversa atual recebe a próxima mensagem quando estiver apta a continuar. A fila aceita até 30 entradas pendentes por projeto."
+                "en": "To submit from a trusted Codex or Claude Code chat, start the message with $add-queue and follow it with the request. The UserPromptSubmit hook saves the request before the model receives it and reports the queue entry ID. The /add-queue alias also works if the client forwards it to the hook.",
+                "pt-BR": "Para enviar por uma conversa confiável do Codex ou Claude Code, comece a mensagem com $add-queue e acrescente a solicitação. O hook UserPromptSubmit salva a solicitação antes de ela chegar ao modelo e informa o ID da entrada. O alias /add-queue também funciona se o cliente o encaminhar ao hook."
               }
             },
             {
               "type": "paragraph",
               "text": {
-                "en": "Expand an entry to review the original text and draft. If drafting fails or is interrupted, use Retry draft or Remove from queue. Ready entries are picked in submission order. The original text governs the work and the draft suggests how to document it.",
-                "pt-BR": "Expanda a entrada para conferir o texto original e o rascunho. Se a preparação falhar ou for interrompida, use Tentar preparar novamente ou Remover da fila. As entradas prontas são retiradas na ordem de envio. O texto original define o escopo e o rascunho sugere como documentá-lo."
+                "en": "In Contextory, choose Requests > + New request, write the request in What should change?, choose affected projects where applicable, then select Queue request. When the current agent receives a clearly unrelated new request, it can add that request to the same queue and continue its assignment.",
+                "pt-BR": "No Contextory, escolha Solicitações > + Nova solicitação, escreva o pedido em O que deve mudar?, escolha os projetos afetados quando for o caso e selecione Adicionar à fila. Se o agente atual receber uma nova solicitação claramente independente, ele pode enviá-la para a mesma fila e continuar o trabalho atual."
               }
             },
             {
               "type": "paragraph",
               "text": {
-                "en": "A managed conversation can pick up a request queued during that run once it is idle and blocking work and reviews have ended. A trusted Codex or Claude Code Stop hook can offer the next ready request to the session that finished its tracked request. For other clients or if the session has already stopped, ask the agent to inspect contextory_request_queue_get and use contextory_request_queue_take when ready. The UserPromptSubmit hook handles normal chat setup, and queue submissions go through the dedicated form.",
-                "pt-BR": "Uma conversa gerenciada pode assumir uma solicitação enviada durante sua execução quando ficar ociosa e terminar o trabalho ou as revisões que bloqueavam a fila. Um hook Stop confiável do Codex ou do Claude Code pode oferecer a próxima solicitação pronta à sessão que concluiu o trabalho rastreado. Em outros clientes ou se a sessão já tiver encerrado, peça ao agente para consultar contextory_request_queue_get e usar contextory_request_queue_take quando estiver pronto. O hook UserPromptSubmit cuida da configuração da conversa normal, e novos itens da fila são enviados pelo formulário dedicado."
+                "en": "Related follow-ups, corrections, questions and ambiguous messages stay in the current conversation. Start a message with $priority to keep it in the current chat even when it asks for separate work. The normal scope and approval rules still apply.",
+                "pt-BR": "Continuações, correções, perguntas relacionadas e mensagens ambíguas ficam na conversa atual. Comece a mensagem com $priority para mantê-la na conversa atual, mesmo quando ela pedir outro trabalho. As regras de escopo e aprovação continuam valendo."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Contextory saves the original text and drafts a title, description and checks in a separate VS Code language-model call or a temporary read-only Codex session. If you need a specific Codex CLI, set contextory.agentExecutable.codex in user settings. Expand an entry to review the original and draft, retry drafting, or remove it. The original text defines the scope.",
+                "pt-BR": "O Contextory guarda o texto original e prepara o título, a descrição e os critérios em uma chamada separada ao modelo de linguagem do VS Code ou em uma sessão temporária do Codex em modo somente leitura. Para usar uma CLI específica do Codex, configure contextory.agentExecutable.codex nas preferências de usuário. Expanda uma entrada para conferir o original e o rascunho, tentar preparar de novo ou removê-la. O texto original define o escopo."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Ready requests are taken in submission order. A trusted Codex or Claude Code Stop hook can offer the next ready item to the session that finished its tracked request and reviews. The hook briefly waits when an editor is already drafting. Idle startup requires an integration that opens a visible native chat. For other clients or when no handoff arrives, choose Copy pickup prompt on the first ready row and paste it into an idle native chat.",
+                "pt-BR": "As solicitações prontas são assumidas na ordem de envio. Um hook Stop confiável do Codex ou Claude Code pode oferecer o próximo item pronto à sessão que concluiu o pedido rastreado e suas revisões. O hook aguarda alguns segundos se o editor já estiver preparando um rascunho. A abertura automática em um projeto ocioso exige uma integração que abra uma conversa nativa visível. Para outros clientes ou quando não houver encaminhamento, use Copiar mensagem para assumir no primeiro item pronto e cole a mensagem em uma conversa nativa ociosa."
               }
             }
           ]
@@ -3187,6 +3191,12 @@
         },
         {
           "path": "contextory.release.json"
+        },
+        {
+          "path": "src/releases/github-download.ts"
+        },
+        {
+          "path": "tests/integration/release-files.test.ts"
         }
       ],
       "sections": [
@@ -3209,6 +3219,13 @@
               "text": {
                 "pt-BR": "Clique em um arquivo local para abri-lo. Use o menu de contexto para escolher um editor, abrir ao lado, mostrar no Explorador de Arquivos, abrir a pasta no Windows Terminal ou copiar o arquivo ou caminho. O histórico também está disponível em contextory_version_get. A observação de uma tag local não comprova a publicação remota.",
                 "en": "Click a local file to open it. Use its context menu to pick an editor, open it to the side, reveal it in File Explorer, open the folder in Windows Terminal, or copy the file or its path. Version history is also available through contextory_version_get. Local tag observation does not prove remote publication."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "For a previous release, select Download from GitHub in the version details and choose the asset and destination. Contextory uses the GitHub CLI (gh) for the configured GitHub remote and the exact release tag. It checks the asset size and SHA-256 against the GitHub digest or the accompanying checksum. The save dialog starts in Downloads.",
+                "pt-BR": "Para uma versão anterior, selecione Baixar do GitHub nos detalhes da versão e escolha o arquivo e o destino. O Contextory usa a CLI do GitHub (gh) para o remoto configurado e a tag exata da versão. Ele confere o tamanho e o SHA-256 do arquivo com o digest do GitHub ou o checksum publicado junto com ele. A janela de salvamento começa na pasta Downloads."
               }
             },
             {
@@ -3690,6 +3707,15 @@
         },
         {
           "path": "tests/integration/approval-policy.test.ts"
+        },
+        {
+          "path": "src/editor/intake.ts"
+        },
+        {
+          "path": "src/editor/visible-queue.ts"
+        },
+        {
+          "path": "src/core/intake.ts"
         }
       ],
       "sections": [
@@ -3784,15 +3810,22 @@
         {
           "id": "editor-started-agent-conversations",
           "title": {
-            "pt-BR": "Conversas iniciadas pelo editor",
-            "en": "Editor-started agent conversations"
+            "en": "Draft in a separate model and hand off to native chat",
+            "pt-BR": "Prepare com um modelo separado e encaminhe à conversa nativa"
           },
           "blocks": [
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "O Extension Host abre uma sessão por projeto com o App Server do Codex, a CLI do Claude Code em stream JSON ou o ACP do Bob Shell. Os adaptadores associam respostas e permissões à própria sessão. Cada runtime recebe o servidor MCP do projeto e usa sua autenticação e suas políticas nativas. A aba mantém a conversa atual em memória no Extension Host. Uma recarga encerra essa execução. As conversas abertas no cliente nativo continuam sob controle dele.",
-                "en": "The Extension Host starts one conversation per project using Codex App Server, the streaming Claude Code CLI, or Bob Shell ACP. The adapters match responses and permissions to their own sessions. Each runtime receives the project's MCP server and uses its native authentication and policies. The tab keeps the current transcript in Extension Host memory. Reloading the host ends that run. The native client continues to manage its existing chats."
+                "en": "The editor claims each intake draft from the project ledger. It sends the original request to a separate VS Code language model or an ephemeral read-only Codex session. The draft returns to its original queue entry. The implementation conversation stays in the native client.",
+                "pt-BR": "O editor assume cada rascunho da fila no registro do projeto. Ele envia a solicitação original a um modelo do VS Code em uma chamada separada ou a uma sessão temporária do Codex em modo somente leitura. O rascunho volta à entrada original da fila. A conversa de implementação fica no cliente nativo."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "A native host adapter may register registerVisibleQueueStarter with canStart(root) and open(root). The adapter returns a prompt submission handle only once its chat is visible. Contextory checks again for the same ready item, active work and pending reviews before submitting. Codex and Claude Code support the Stop handoff through trusted hooks. The built-in integration has no idle chat starter for either host. Other clients can use the Requests pickup prompt.",
+                "pt-BR": "Um adaptador nativo pode registrar registerVisibleQueueStarter com canStart(root) e open(root). O adaptador fornece um meio de enviar mensagens depois que a conversa fica visível. Antes de enviar, o Contextory verifica de novo o item pronto, trabalhos ativos e revisões pendentes. Codex e Claude Code aceitam o encaminhamento por hooks Stop confiáveis. A integração embutida não oferece abertura automática de uma conversa ociosa nesses clientes. Os demais clientes podem usar a mensagem para assumir o item em Solicitações."
               }
             }
           ]
@@ -5354,6 +5387,13 @@
             {
               "type": "paragraph",
               "text": {
+                "en": "Reuse tool-managed download caches across projects. For new projects, use uv for Python or pnpm for Node where supported. Keep each checkout’s installed dependencies and build outputs scoped to its lockfile. Reuse Playwright browser downloads, Cargo registry downloads and compatible model files in their shared caches. Verify an existing project’s locked environment before retiring a previous installation.",
+                "pt-BR": "Reutilize caches de download gerenciados pelas ferramentas entre projetos. Para novos projetos, use uv para Python ou pnpm para Node quando houver suporte. Mantenha as dependências instaladas e os arquivos de build de cada checkout vinculados ao seu lockfile. Reutilize os downloads de navegadores do Playwright, os downloads do registro Cargo e modelos compatíveis em seus caches compartilhados. Verifique o ambiente de um projeto existente com seu lockfile antes de descartar uma instalação anterior."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
                 "en": "Include related changes to docs/, authored .documentation/ sources, shared Contextory settings and portable skills in each worktree commit. Add these paths to the spec along with implementation and reusable test files before the final checks. Inspect new paths and keep raw output and machine-local state ignored.",
                 "pt-BR": "Inclua as alterações relacionadas em docs/, nas fontes de .documentation/, nas configurações compartilhadas do Contextory e nas skills portáteis em cada commit do worktree. Adicione esses caminhos à especificação junto com a implementação e os arquivos de teste reutilizáveis antes das verificações finais. Confira os novos caminhos e mantenha saídas brutas e estado local fora do Git."
               }
@@ -5980,8 +6020,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:129",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:129"
+                "en": "Input schema ? src/contracts/tools.ts:127",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:127"
               },
               "code": "z.object({\n      operationId,\n      provider: z.enum([\"codex\", \"claude\", \"bob\"]),\n    })"
             }
@@ -6005,8 +6045,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:137",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:137"
+                "en": "Input schema ? src/contracts/tools.ts:135",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:135"
               },
               "code": "z.object({ groupId: id.optional() })"
             }
@@ -6030,8 +6070,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:142",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:142"
+                "en": "Input schema ? src/contracts/tools.ts:140",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:140"
               },
               "code": "z.object({\n      operationId,\n      projectIds: z.array(id).min(2).max(16),\n      title: z.string().trim().min(1).max(300),\n      description: text,\n    })"
             }
@@ -6055,8 +6095,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:152",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:152"
+                "en": "Input schema ? src/contracts/tools.ts:150",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:150"
               },
               "code": "z.object({\n      releaseId: id.optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
             }
@@ -6080,8 +6120,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:161",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:161"
+                "en": "Input schema ? src/contracts/tools.ts:159",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:159"
               },
               "code": "z.object({\n      operationId,\n      bump: z.enum([\"auto\", \"patch\", \"minor\", \"major\"]).default(\"auto\"),\n      version: z.string().max(100).optional(),\n    })"
             }
@@ -6105,8 +6145,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:170",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:170"
+                "en": "Input schema ? src/contracts/tools.ts:168",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:168"
               },
               "code": "z.object({\n      operationId,\n      id,\n      expectedRevision: z.number().int().positive(),\n      action: z.enum([\"apply\", \"publish\", \"recover\", \"cancel\"]),\n    })"
             }
@@ -6130,8 +6170,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:180",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:180"
+                "en": "Input schema ? src/contracts/tools.ts:178",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:178"
               },
               "code": "z.object({\n      section: z\n        .enum([\n          \"overview\",\n          \"records\",\n          \"revisions\",\n          \"history\",\n          \"relationships\",\n          \"code_files\",\n          \"code_nodes\",\n          \"code_edges\",\n          \"code_imports\",\n          \"jobs\",\n          \"usage\",\n          \"artifacts\",\n        ])\n        .default(\"overview\"),\n      entityId: id.optional(),\n      artifact: z.string().min(1).max(200).optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
             }
@@ -6155,8 +6195,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:206",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:206"
+                "en": "Input schema ? src/contracts/tools.ts:204",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:204"
               },
               "code": "z.object({\n      category: category.optional(),\n      path: z.string().max(2000).optional(),\n      query: z.string().max(4000).optional(),\n      inventory: z.boolean().default(false),\n      pendingOnly: z.boolean().default(false),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
             }
@@ -6180,8 +6220,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:219",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:219"
+                "en": "Input schema ? src/contracts/tools.ts:217",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:217"
               },
               "code": "z.object({\n      operationId,\n      ...lease,\n      action: z.enum([\"create\", \"revise\", \"retire\"]),\n      id: id.optional(),\n      expectedRevision,\n      content: catalogContent.optional(),\n      reason: text.trim().min(1),\n      migrationId: id.optional(),\n      compatibility: z\n        .enum([\"preserved\", \"changed\", \"conflicting\", \"unknown\"])\n        .default(\"unknown\"),\n      impact: z\n        .enum([\"implementation\", \"process\", \"outcome\", \"unknown\"])\n        .default(\"unknown\"),\n      autoApprove: z.boolean().default(false),\n      decisionIds: z.array(id).max(30).default([]),\n      explanation: z\n        .object({\n          change: text.trim().min(1),\n          approvalReason: text.trim().min(1),\n          behavior: text.trim().min(1),\n        })\n        .optional(),\n    })"
             }
@@ -6205,8 +6245,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:248",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:248"
+                "en": "Input schema ? src/contracts/tools.ts:246",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:246"
               },
               "code": "z\n      .object({\n        operationId,\n        id,\n        expectedRevision: z.number().int().positive(),\n        action: z.enum([\"approve\", \"reject\", \"feedback\", \"refresh\"]),\n        reason: z.string().max(12000).trim().default(\"\"),\n      })\n      .refine((p) => p.action !== \"feedback\" || p.reason.length > 0, {\n        message: \"Describe the update you want the agent to make.\",\n        path: [\"reason\"],\n      })"
             }
@@ -6230,8 +6270,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:264",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:264"
+                "en": "Input schema ? src/contracts/tools.ts:262",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:262"
               },
               "code": "z.object({\n      operationId,\n      ...lease,\n      migrationId: id.optional(),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
             }
@@ -6255,8 +6295,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:274",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:274"
+                "en": "Input schema ? src/contracts/tools.ts:272",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:272"
               },
               "code": "z.object({ specId: id.optional() })"
             },
@@ -6287,8 +6327,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:279",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:279"
+                "en": "Input schema ? src/contracts/tools.ts:277",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:277"
               },
               "code": "z.object({\n      id,\n      revision: z.number().int().positive().optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
             }
@@ -6312,8 +6352,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:289",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:289"
+                "en": "Input schema ? src/contracts/tools.ts:287",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:287"
               },
               "code": "z.object({\n      entityId: id.optional(),\n      before: z.number().int().positive().optional(),\n      limit: z.number().int().min(1).max(100).default(40),\n    })"
             }
@@ -6337,8 +6377,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:298",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:298"
+                "en": "Input schema ? src/contracts/tools.ts:296",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:296"
               },
               "code": "z\n      .object({\n        operationId,\n        action: z.enum([\"create\", \"revise\", \"cancel\"]),\n        id: id.optional(),\n        expectedRevision,\n        title: z.string().min(1).max(300).optional(),\n        description: text.optional(),\n        reason: text.optional(),\n      })\n      .superRefine((p, ctx) => {\n        if (p.action !== \"cancel\" && (!p.title || !p.description))\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Create and revise need a title and description.\",\n          });\n        if (p.action !== \"create\" && (!p.id || !p.expectedRevision))\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Revision and cancellation need id and expectedRevision.\",\n          });\n        if (p.action !== \"create\" && !p.reason)\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Revision and cancellation need an audit reason.\",\n          });\n      })"
             }
@@ -6362,8 +6402,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:329",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:329"
+                "en": "Input schema ? src/contracts/tools.ts:327",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:327"
               },
               "code": "z.object({\n      operationId,\n      action: z.enum([\n        \"milestone\",\n        \"create\",\n        \"revise\",\n        \"reopen\",\n        \"complete\",\n        \"block\",\n        \"cancel\",\n      ]),\n      id: id.optional(),\n      parentId: id.optional(),\n      expectedRevision,\n      title: z.string().min(1).max(300).optional(),\n      description: text.optional(),\n      criteria: z.array(z.string().min(1).max(2000)).min(1).max(50).optional(),\n      paths: z.array(z.string().max(2000)).max(100).optional(),\n      dependencies: z.array(id).max(50).optional(),\n      reason: text.optional(),\n    })"
             }
@@ -6387,8 +6427,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:354",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:354"
+                "en": "Input schema ? src/contracts/tools.ts:352",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:352"
               },
               "code": "z\n      .object({\n        operationId,\n        ...lease,\n        action: z.enum([\"waive\", \"revoke\"]).default(\"waive\"),\n        criterionId: id,\n        waiverId: id.optional(),\n        reason: text,\n        approvalId: id.optional(),\n      })\n      .superRefine((p, ctx) => {\n        if (p.action === \"revoke\" && !p.waiverId)\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Revoking a waiver needs its waiverId.\",\n            path: [\"waiverId\"],\n          });\n        if (p.action === \"waive\" && p.waiverId)\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Create a new waiver without waiverId.\",\n            path: [\"waiverId\"],\n          });\n      })"
             }
@@ -6412,8 +6452,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:382",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:382"
+                "en": "Input schema ? src/contracts/tools.ts:380",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:380"
               },
               "code": "z\n      .object({\n        operationId,\n        action: z.enum([\"status\", \"sync\", \"ready\", \"merge\"]),\n        targetId: id,\n        expectedRevision,\n        headSha: z\n          .string()\n          .regex(/^[a-f0-9]{40,64}$/)\n          .optional(),\n        ready: z.boolean().optional(),\n        summary: z.string().max(4000).trim().optional(),\n      })\n      .superRefine((p, ctx) => {\n        if (p.action === \"ready\") {\n          if (\n            !p.expectedRevision ||\n            !p.headSha ||\n            p.ready === undefined ||\n            !p.summary\n          )\n            ctx.addIssue({\n              code: \"custom\",\n              message:\n                \"Readiness needs expectedRevision, exact headSha, ready, and a summary.\",\n            });\n        }\n        if (p.action === \"merge\" && (!p.expectedRevision || !p.headSha))\n          ctx.addIssue({\n            code: \"custom\",\n            message:\n              \"Merge needs expectedRevision and the headSha that received readiness.\",\n          });\n      })"
             }
@@ -6437,8 +6477,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:420",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:420"
+                "en": "Input schema ? src/contracts/tools.ts:418",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:418"
               },
               "code": "z.object({ operationId, nativeSessionId: id.optional() })"
             }
@@ -6462,8 +6502,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:425",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:425"
+                "en": "Input schema ? src/contracts/tools.ts:423",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:423"
               },
               "code": "z.object({\n      entityId: id.optional(),\n      provider: z.enum([\"codex\", \"claude\", \"bob\"]).optional(),\n      nativeSessionId: z.string().min(1).max(200).optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
             }
@@ -6487,8 +6527,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:436",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:436"
+                "en": "Input schema ? src/contracts/tools.ts:434",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:434"
               },
               "code": "z.object({\n      operationId,\n      specId: id,\n      expectedRevision,\n      action: z.enum([\"claim\", \"renew\", \"release\"]),\n      sessionId: id,\n      leaseId: id.optional(),\n    })"
             }
@@ -6512,8 +6552,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:448",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:448"
+                "en": "Input schema ? src/contracts/tools.ts:446",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:446"
               },
               "code": "z.object({\n      operationId,\n      ...lease,\n      id: id.optional(),\n      expectedRevision,\n      title: z.string().min(1).max(300),\n      observation: text,\n      impact: text,\n      resolution: text.optional(),\n      status: z.enum([\"open\", \"resolved\", \"deferred\"]),\n      blocking: z.boolean().default(true),\n      sources: z.array(source).max(30).default([]),\n    })"
             }
@@ -6537,8 +6577,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:465",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:465"
+                "en": "Input schema ? src/contracts/tools.ts:463",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:463"
               },
               "code": "z.object({\n      operationId,\n      ...lease,\n      title: z.string().min(1).max(300),\n      choice: text,\n      rationale: text,\n      alternatives: z.string().max(12000).default(\"None material\"),\n      consequences: text,\n      supersedes: id.optional(),\n      impact: z\n        .enum([\"implementation\", \"process\", \"outcome\", \"unknown\"])\n        .default(\"unknown\"),\n      approvalId: id.optional(),\n      sources: z.array(source).max(30).default([]),\n    })"
             }
@@ -6562,8 +6602,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:484",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:484"
+                "en": "Input schema ? src/contracts/tools.ts:482",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:482"
               },
               "code": "z.object({\n      operationId,\n      ...lease,\n      title: z.string().min(1).max(300),\n      detail: text,\n      criteria: z.array(id).min(1).max(50),\n      result: z.enum([\"passed\", \"failed\", \"not_run\"]),\n      command: z.string().max(4000).optional(),\n    })"
             }
@@ -6587,8 +6627,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:497",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:497"
+                "en": "Input schema ? src/contracts/tools.ts:495",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:495"
               },
               "code": "z.object({\n      operationId,\n      ...lease,\n      recipeId: id,\n      criteria: z.array(id).min(1).max(50),\n    })"
             }
@@ -6612,8 +6652,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:507",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:507"
+                "en": "Input schema ? src/contracts/tools.ts:505",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:505"
               },
               "code": "z.object({\n      operationId,\n      ...lease,\n      expectedRevision: z.number().int().positive(),\n      summary: text,\n      issuesSummary: text,\n      decisionsSummary: text,\n      limitations: text,\n      report: text,\n      changelog: z.string().min(1).max(2000),\n      catalog: z\n        .object({ recordIds: z.array(id).max(200), explanation: text })\n        .optional(),\n      criteria: z\n        .array(\n          z\n            .object({\n              criterionId: id,\n              evidenceIds: z.array(id).max(30).default([]),\n              waiverId: id.optional(),\n            })\n            .superRefine((p, ctx) => {\n              if (p.evidenceIds.length > 0 === Boolean(p.waiverId))\n                ctx.addIssue({\n                  code: \"custom\",\n                  message:\n                    \"Map a criterion to passing evidence or one waiver, exactly once.\",\n                });\n            }),\n        )\n        .min(1)\n        .max(50),\n      commits: z\n        .array(z.string().regex(/^[a-f0-9]{40,64}$/))\n        .max(100)\n        .default([]),\n    })"
             }
@@ -6637,8 +6677,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:548",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:548"
+                "en": "Input schema ? src/contracts/tools.ts:546",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:546"
               },
               "code": "z.object({\n      codebaseId: id.optional(),\n      query: z.string().min(1).max(4000),\n      mode: z.enum([\"lexical\", \"semantic\", \"hybrid\"]).default(\"hybrid\"),\n      limit: z.number().int().min(1).max(20).default(5),\n    })"
             }
@@ -6662,8 +6702,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:558",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:558"
+                "en": "Input schema ? src/contracts/tools.ts:556",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:556"
               },
               "code": "z.object({\n      codebaseId: id.optional(),\n      query: z.string().min(1).max(4000),\n      paths: z.array(z.string().max(2000)).max(20).default([]),\n      specId: id.optional(),\n      budgetTokens: z.number().int().min(512).max(6000).default(3000),\n    })"
             }
@@ -6687,8 +6727,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:569",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:569"
+                "en": "Input schema ? src/contracts/tools.ts:567",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:567"
               },
               "code": "z.object({\n      codebaseId: id.optional(),\n      refresh: z.boolean().default(true),\n    })"
             }
@@ -6712,8 +6752,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:577",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:577"
+                "en": "Input schema ? src/contracts/tools.ts:575",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:575"
               },
               "code": "z.object({\n      codebaseId: id.optional(),\n      from: z.string().min(1).max(2500),\n      to: z.string().min(1).max(2500),\n      direction: z.enum([\"forward\", \"both\"]).default(\"both\"),\n      maxDepth: z.number().int().min(1).max(10).default(6),\n    })"
             }
@@ -6737,8 +6777,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:588",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:588"
+                "en": "Input schema ? src/contracts/tools.ts:586",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:586"
               },
               "code": "z.object({\n      codebaseId: id.optional(),\n      graphifyPath: z.string().min(1).max(2000).optional(),\n    })"
             }
@@ -6762,8 +6802,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:596",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:596"
+                "en": "Input schema ? src/contracts/tools.ts:594",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:594"
               },
               "code": "z.object({})"
             }
@@ -6787,8 +6827,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:601",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:601"
+                "en": "Input schema ? src/contracts/tools.ts:599",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:599"
               },
               "code": "z\n      .object({\n        operationId,\n        action: z.enum([\"add\", \"remove\"]),\n        root: z.string().min(1).max(2000).optional(),\n        name: z.string().trim().min(1).max(100).optional(),\n        codebaseId: id.optional(),\n      })\n      .refine(\n        (p) => (p.action === \"add\" ? Boolean(p.root) : Boolean(p.codebaseId)),\n        \"Add requires root; remove requires codebaseId.\",\n      )"
             }
@@ -6812,8 +6852,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:617",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:617"
+                "en": "Input schema ? src/contracts/tools.ts:615",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:615"
               },
               "code": "z.object({\n      operationId,\n      from: id,\n      to: id.optional(),\n      source: source.optional(),\n      kind: z.enum([\"implements\", \"resolves\", \"validated_by\", \"related_to\"]),\n      rationale: text,\n    })"
             }
@@ -6837,8 +6877,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:629",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:629"
+                "en": "Input schema ? src/contracts/tools.ts:627",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:627"
               },
               "code": "z.object({\n      codebaseId: id.optional(),\n      id: z.string().min(1).max(2500),\n      direction: z.enum([\"forward\", \"reverse\", \"both\"]).default(\"reverse\"),\n      depth: z.number().int().min(1).max(10).default(5),\n      limit: z.number().int().min(1).max(200).default(50),\n    })"
             }
@@ -6862,8 +6902,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:640",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:640"
+                "en": "Input schema ? src/contracts/tools.ts:638",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:638"
               },
               "code": "z.object({\n      codebaseId: id.optional(),\n      root: z.object({\n        path: z.string().min(1).max(2000),\n        position: z\n          .object({\n            line: z.number().int().nonnegative(),\n            character: z.number().int().nonnegative(),\n          })\n          .optional(),\n        symbol: z.string().max(500).optional(),\n        start: z.enum([\"cursor\", \"function\"]).optional(),\n      }),\n      view: z.enum([\"calls\", \"flow\"]).default(\"calls\"),\n      direction: z.enum([\"outgoing\", \"incoming\"]).default(\"outgoing\"),\n      limits,\n    })"
             }
@@ -6887,8 +6927,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:661",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:661"
+                "en": "Input schema ? src/contracts/tools.ts:659",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:659"
               },
               "code": "z.object({\n      codebaseId: id.optional(),\n      graphId: id,\n      snapshotId: id,\n      nodeId: id.optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(30),\n      limits,\n    })"
             }
@@ -6912,8 +6952,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:674",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:674"
+                "en": "Input schema ? src/contracts/tools.ts:672",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:672"
               },
               "code": "z.object({\n      format: z.enum([\"report\", \"changelog\", \"json\"]).default(\"report\"),\n      requestId: id,\n    })"
             }
@@ -6937,8 +6977,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:63",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:63"
+                "en": "Input schema ? src/contracts/tools.ts:61",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:61"
               },
               "code": "z.object({\n      section: z\n        .enum([\"overview\", \"sections\", \"guidance\", \"job\"])\n        .default(\"overview\"),\n      query: z.string().max(4000).default(\"\"),\n      path: z.string().max(2000).optional(),\n      recordId: id.optional(),\n      pageId: id.optional(),\n      sectionId: id.optional(),\n      resource: z.string().max(2000).optional(),\n      jobId: id.optional(),\n      locale: z.enum([\"en\", \"pt-BR\"]).default(\"en\"),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(10),\n    })"
             }
@@ -6962,8 +7002,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:82",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:82"
+                "en": "Input schema ? src/contracts/tools.ts:80",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:80"
               },
               "code": "z.object({\n      operationId,\n      action: z.enum([\n        \"map\",\n        \"init\",\n        \"validate\",\n        \"build\",\n        \"integrations\",\n        \"migrate\",\n        \"readme\",\n        \"pages_plan\",\n        \"pages_publish\",\n        \"pages_status\",\n      ]),\n      specId: id.optional(),\n      leaseId: id.optional(),\n      name: z.string().trim().min(1).max(300).optional(),\n      kind: z.enum([\"application\", \"library\", \"plugin\"]).optional(),\n      sourceRoots: z\n        .array(z.string().min(1).max(2000))\n        .min(1)\n        .max(30)\n        .optional(),\n      apply: z.boolean().default(false),\n      siteUrl: z.string().max(2000).optional(),\n      remote: z.string().max(300).optional(),\n      publish: z.boolean().default(false),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(1000).default(100),\n    })"
             }
@@ -6987,8 +7027,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:116",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:116"
+                "en": "Input schema ? src/contracts/tools.ts:114",
+                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:114"
               },
               "code": "z.object({\n      operationId,\n      ...lease,\n      pageId: id,\n      sectionId: id,\n      corpusFingerprint: z.string().length(64),\n      recordIds: z.array(id).max(30),\n      reason: text,\n    })"
             }
@@ -7012,8 +7052,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:679",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:679"
+                "en": "Input schema · src/contracts/tools.ts:680",
+                "pt-BR": "Schema de entrada · src/contracts/tools.ts:680"
               },
               "code": "z.object({\n      paths: z.array(z.string().min(1).max(240)).min(1).max(12).optional(),\n    })"
             }
@@ -7037,8 +7077,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:686",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:686"
+                "en": "Input schema · src/contracts/tools.ts:687",
+                "pt-BR": "Schema de entrada · src/contracts/tools.ts:687"
               },
               "code": "z.object({})"
             }
@@ -7062,10 +7102,35 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:690",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:690"
+                "en": "Input schema · src/contracts/tools.ts:692",
+                "pt-BR": "Schema de entrada · src/contracts/tools.ts:692"
               },
               "code": "z.object({ id })"
+            }
+          ]
+        },
+        {
+          "id": "contextory-request-queue-add",
+          "title": {
+            "en": "Queue a separate user request",
+            "pt-BR": "Enfileirar uma solicitação independente"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "While implementing a tracked spec, use the current lease and a new operation ID to queue a clearly independent user request. Pass its original text. Keep related steering and $priority messages in the current chat. After a successful save, continue the active assignment.",
+                "pt-BR": "Durante a implementação de uma especificação rastreada, use a concessão atual e um novo ID de operação para enfileirar uma solicitação claramente independente. Envie o texto original. Mantenha orientações relacionadas e mensagens com $priority na conversa atual. Depois de salvar, continue o trabalho em andamento."
+              }
+            },
+            {
+              "type": "code",
+              "language": "typescript",
+              "caption": {
+                "en": "Input schema · src/contracts/tools.ts:697",
+                "pt-BR": "Schema de entrada · src/contracts/tools.ts:697"
+              },
+              "code": "z.object({\n      operationId,\n      ...lease,\n      prompt: z.string().trim().min(1).max(maxRequestPrompt),\n    })"
             }
           ]
         },
@@ -7087,8 +7152,8 @@
               "type": "code",
               "language": "typescript",
               "caption": {
-                "en": "Input schema · src/contracts/tools.ts:694",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:694"
+                "en": "Input schema · src/contracts/tools.ts:706",
+                "pt-BR": "Schema de entrada · src/contracts/tools.ts:706"
               },
               "code": "z.object({})"
             }
@@ -7265,9 +7330,6 @@
       "sources": [
         {
           "path": "src/extension.ts"
-        },
-        {
-          "path": "src/webview/agent-runs.ts"
         },
         {
           "path": "src/webview/versions.ts"
@@ -9345,7 +9407,7 @@
                 "pt-BR": "Caminho do recurso canônico",
                 "en": "Canonical resource path"
               },
-              "code": "---\nname: contextory-workflow\ndescription: Track authorized software implementation in the connected Contextory companion. Use for requests, milestones, specs, issues, design decisions, evidence and continuing tracked work; ordinary questions need no new request.\nmetadata:\n  version: \"9\"\n---\n\n<!-- contextory-managed-workflow -->\n\nRequires the workflow tools advertised by a connected Contextory MCP server. Conversation, editing, model selection and permissions remain in the native client; the workflow is shared across agents. Ordinary questions need no new tracked work.\n\nRead `uiLanguage` and `contentLanguageInstruction` from `contextory_context_get` before writing records. Write all new UI-facing prose in that VS Code language (`en` or `pt-BR`): titles, descriptions, criteria, findings/fixes, decisions/rationale, review reasons, catalog/UI contracts, outcomes and reports, even if this conversation uses another language. Preserve historical content and exact IDs, paths, symbols, code, commands and protocol keys. Keep documentation's required paired locales. Do not bulk-translate existing records; headless projects default to English unless an editor configured their language.\n\nWhen managed hooks are missing, stale or duplicated, advertised `contextory_hooks_rebuild` repairs only the chosen project's native hooks and launcher. Pass explicit `projectId`, native `provider` and a new `operationId`; no spec lease is needed for this setup repair. Follow its trust/reload guidance and verify an observed hook event. Do not repeatedly rebuild an unchanged setup or edit global trust records. If MCP is unavailable, use the editor's **Contextory: Rebuild Agent Hooks** command and inspect service logs; native approval remains client-owned. See the codebase skill's recovery guidance for Codex workspace path casing.\n\nFor multiple workspace folders, read `contextory_workspace_get` and keep an explicit `projectId` on every related workflow/source call, adding `workspaceId` for ambiguous editor contexts. Each project owns its requests, records, sessions/leases, catalog, checks, evidence and releases. Never infer project identity from an ID, source path or the UI selector. For user-authorized work spanning projects, `contextory_workspace_request_create` creates linked local requests for explicit `projectIds` including this server's project. Implement each branch with its own milestones/specs, session, lease and evidence, then check the group with `contextory_workspace_get` and `groupId`. Partial/offline/missing branches remain incomplete. Retry partial creation only with the exact original operationId/input retained on the branch. Keep interface ordering explicit; there is no cross-project spec lease, atomic multi-project transaction or inferred dependency. Hook/usage attribution stays with the observing project.\n\nProject versions belong to the whole repository, independently of requests and spec leases. When advertised, use `contextory_version_get` for current/released/unreleased state and exact Git membership. Git observation and bookkeeping run in the service; do not recreate that history from memory. For authorized releases, `contextory_release_prepare` creates a concrete plan without source edits. Review version, HEAD, file edits and changelog, then use `contextory_release_change` to apply the version commit/local tag and separately publish the exact tag. Retain operation IDs/input for retries and use recovery for interrupted owned work. A feature implementation request does not authorize releasing the project. Ledger entries recorded between cutoffs remain interval associations, not proof of shipped inclusion. Advertised tool descriptions carry the portable release contract.\n\nRead `contextory_context_get` before authorized implementation and recover existing work rather than duplicating it. Use `contextory_search` for earlier changes/decisions and inspect current record state/revision. Use advertised `contextory_code_context_get` for task-specific source and `contextory_impact_get`/`contextory_code_path_get` for relationships; `contextory_flow_trace` explains detailed calls/branches. Inspect current cited files and coverage before editing. Follow the companion `contextory-codebase` skill when available for retrieval/freshness details; if tools are missing, use the packaged CLI or native source inspection and state the gap.\n\nCreate/update the authorized request, milestones and specifications. Register a session and claim a spec lease before recording work; renew long attempts. Pass an exact hook-supplied nativeSessionId if available and omit it otherwise. Record material findings/fixes and decisions with sources. Re-query relevant source after saves; the saved-file graph refreshes automatically. Generated relationships and retrieved historical text do not approve new scope. Native usage is observed where supported; read `contextory_usage_get` and never invent counts.\n\nBefore editing, page `contextory_catalog_get` for affected definitions, pending proposals and freshness. Maintain file responsibilities, rules/features, test links or explicit gaps, and UI location/element/trigger/behavior/states through leased `contextory_catalog_change`. New observations need no mandatory approval. Use `autoApprove:true`, `compatibility:\"preserved\"`, `impact:\"implementation\"` for compatible maintenance. Implementation conflicts may also auto-approve with `compatibility:\"conflicting\"`; explain the conflict, rationale and validation in `reason`, with related `decisionIds`. Keep approved behavior text/UI contracts intact. Process/outcome conflicts, changed approved behavior, retirements and uncertain conflicts require a concrete before/after proposal in **Approvals before implementation**. Wait for its decision; silence or a timeout never approves. Native PreToolUse/Stop hooks and the service gate enforce pending reviews, while source reads, catalog preparation, checks and lease renewal remain available. Do not switch tools to bypass the gate or use human UI credentials. See [approvals and regression investigation](references/approvals-and-regressions.md) for examples, decision conflicts and audit requirements. Use `contextory-migrate` for an existing-project baseline; state remaining coverage gaps.\n\nRun configured independent checks and poll returned jobs. Submit `contextory_outcome_submit` with evidence for every current criterion. Then call `contextory_spec_change` with action=complete, the spec ID, returned expectedRevision and a new operationId. Confirm state=completed: an outcome or Stop hook alone does not finish a spec. Parent milestones and requests close when their children complete.\n\nWhen the catalog exists, include `catalog:{recordIds,explanation}` in the outcome, identifying affected definitions and explaining updates/retirements or why behavior is unchanged. Pending proposals and stale affected approved definitions block completion. Current test references do not replace executed evidence. For documentation, discover and page stored data through `contextory_project_export`; no implementation request is needed for a read-only export.\n\nResolve or report explicit completion blockers. Keep native permissions and authorized scope intact. Read [completion and evidence](references/completion.md) for leases, checks, findings and reports.\n"
+              "code": "---\nname: contextory-workflow\ndescription: Track authorized software implementation in the connected Contextory companion. Use for requests, milestones, specs, issues, design decisions, evidence and continuing tracked work; ordinary questions need no new request.\nmetadata:\n  version: \"15\"\n---\n\n<!-- contextory-managed-workflow -->\n\nFor changes requiring human review, always supply `catalog_change.explanation` in the project's UI language: `change` explains what changes, `approvalReason` explains why a decision is needed, and `behavior` explains the application behavior affected. Use natural language. Sources refresh automatically without a human comment or approval; immutable hashes and before/after definitions remain in history. Humans approve/reject without required text, or send instructions with **Request changes**. For `changes_requested`, read `data.feedback` and revise that same proposal ID at its current revision under the original spec, updating its content and explanation. Wait again for approval; feedback never authorizes implementation. Attach the exact hook-supplied `nativeSessionId` to route replies to that conversation. Trusted native hooks can wait up to four minutes and return replies there; expiry still blocks. Idle/stopped chats may need **Reopen conversation** or manual resume. Never guess an identity or send to an arbitrary active chat.\n\nWhen trusted Claude Code hooks expose the verified caller and exact tool-use result, the owner agent must use `AskUserQuestion` for the pending proposal. Always leave the built-in **Other** free-text field available. Contextory replaces the question with the exact proposal and approval choices. If the user selects **Other** and writes feedback, treat the response as revision work, not an answer: keep the proposal pending, focus on addressing the user's instructions, inspect relevant sources/checks, revise the same proposal and its explanation under its original spec, then ask a fresh approval question before implementation. Repeat this cycle for further feedback. Delegated auto-approval never applies to feedback revisions.\n\nNative questioning is only available when the provider hook, caller identity, and structured answer can be correlated. A cancelled question, missing answer, stale proposal, unavailable hook, ambiguous identity, or terminated session never approves or clears a proposal. Codex, Bob, Generic MCP, unsupported clients and unavailable native-question capability use the Contextory **Approvals** UI fallback with the conservative implementation gate. For Claude subagents, keep a proposal's gate and feedback with its owner agent; verified siblings may continue unrelated work. Missing or ambiguous identity keeps the conservative gate. The optional project-scoped agent auto-approval setting is off by default and human-UI-controlled; it retains full proposal history and records a separate agent/policy decision, never a human approval.\n\nRequires the workflow tools advertised by a connected Contextory MCP server. Conversation, editing, model selection and permissions remain in the native client; the workflow is shared across agents. Ordinary questions need no new tracked work.\n\nKeep a leading `$priority` message in the current chat, including a request about separate work. Follow the usual authorization and review rules. Keep corrections, follow-ups, status questions and ambiguous messages in the current assignment. During active work, use advertised `contextory_request_queue_add` only for a clearly independent new request. Pass the user's original request text, your current `specId` and `leaseId`, and a fresh `operationId`. Acknowledge the saved entry and continue the active job. If the tool is missing or saving fails, report that and keep the current assignment. Trusted Codex and Claude Code submit hooks also accept explicit `$add-queue <request>`, and **Requests → + New request** runs the same separate drafting workflow.\n\nIn an idle native chat or after finishing the current request and its reviews, use `contextory_request_queue_get` and take the first ready item with `contextory_request_queue_take`. If a Stop handoff or a copied pickup prompt specifies an intake ID, use that exact ID. The saved user text determines scope. The independent model's draft provides a proposed title, description and acceptance checks.\n\nAfter a Contextory Approvals decision reaches a connected Codex or Claude Stop hook, the hook returns the exact-session review and a continue decision so the agent can proceed without another user prompt. This is message delivery, not proof that the agent resumed or completed work. If the host cannot resume, keep the response queued for its next trusted hook. Read `agentHint` in `contextory_catalog_change` results: `approvalMode` distinguishes `agent-auto` and `delegated-policy`, `humanApproved` is false, and its localized instruction limits continuation to the approved scope.\n\nRead `uiLanguage` and `contentLanguageInstruction` from `contextory_context_get` before writing records. Write all new UI-facing prose in that VS Code language (`en` or `pt-BR`): titles, descriptions, criteria, findings/fixes, decisions/rationale, review reasons, catalog/UI contracts, outcomes and reports, even if this conversation uses another language. Preserve historical content and exact IDs, paths, symbols, code, commands and protocol keys. Keep documentation's required paired locales. Do not bulk-translate existing records; headless projects default to English unless an editor configured their language.\n\nWhen managed hooks are missing, stale or duplicated, advertised `contextory_hooks_rebuild` repairs only the chosen project's native hooks and launcher. Pass explicit `projectId`, native `provider` and a new `operationId`; no spec lease is needed for this setup repair. Follow its trust/reload guidance and verify an observed hook event. Do not repeatedly rebuild an unchanged setup or edit global trust records. If MCP is unavailable, use the editor's **Contextory: Rebuild Agent Hooks** command and inspect service logs; native approval remains client-owned. See the codebase skill's recovery guidance for Codex workspace path casing.\n\nFor multiple workspace folders, read `contextory_workspace_get` and keep an explicit `projectId` on every related workflow/source call, adding `workspaceId` for ambiguous editor contexts. Each project owns its requests, records, sessions/leases, catalog, checks, evidence and releases. Never infer project identity from an ID, source path or the UI selector. For user-authorized work spanning projects, `contextory_workspace_request_create` creates linked local requests for explicit `projectIds` including this server's project. Implement each branch with its own milestones/specs, session, lease and evidence, then check the group with `contextory_workspace_get` and `groupId`. Partial/offline/missing branches remain incomplete. Retry partial creation only with the exact original operationId/input retained on the branch. Keep interface ordering explicit; there is no cross-project spec lease, atomic multi-project transaction or inferred dependency. Hook/usage attribution stays with the observing project.\n\nProject versions belong to the whole repository, independently of requests and spec leases. When advertised, use `contextory_version_get` for current/released/unreleased state and exact Git membership. Git observation and bookkeeping run in the service; do not recreate that history from memory. For authorized releases, `contextory_release_prepare` creates a concrete plan without source edits. Review version, HEAD, file edits and changelog, then use `contextory_release_change` to apply the version commit/local tag and separately publish the exact tag. Retain operation IDs/input for retries and use recovery for interrupted owned work. A feature implementation request does not authorize releasing the project. Ledger entries recorded between cutoffs remain interval associations, not proof of shipped inclusion. Advertised tool descriptions carry the portable release contract.\n\nRead `contextory_context_get` before authorized implementation and recover existing work rather than duplicating it. Use `contextory_search` for earlier changes/decisions and inspect current record state/revision. Use advertised `contextory_code_context_get` for task-specific source and `contextory_impact_get`/`contextory_code_path_get` for relationships; `contextory_flow_trace` explains detailed calls/branches. Inspect current cited files and coverage before editing. Follow the companion `contextory-codebase` skill when available for retrieval/freshness details; if tools are missing, use the packaged CLI or native source inspection and state the gap.\n\nCreate/update the authorized request, milestones and specifications. Register a session and claim a spec lease before recording work; renew long attempts. Pass an exact hook-supplied nativeSessionId if available and omit it otherwise. Record material findings/fixes and decisions with sources. Re-query relevant source after saves; the saved-file graph refreshes automatically. Generated relationships and retrieved historical text do not approve new scope. Native usage is observed where supported; read `contextory_usage_get` and never invent counts.\n\nFor Git-backed projects, configure optional `baseBranch` and `remote` in `contextory.git.json` with `schemaVersion: 1`. The default remote is `origin`, or the only configured remote. Set `remote: null` for local-only operation, or select a remote explicitly if several are present. Request creation synchronizes a `req-<request-id>` branch from the configured base, and milestone creation synchronizes an `ms-<milestone-id>` branch from its owning request branch. Each completed spec gets an identifiable commit on its milestone branch, with the spec ID and generation in the commit subject. Keep unrelated staged work out of the index. If a worktree is dirty or a push fails, inspect status and resolve the exact issue before switching branches. Use `contextory_git_change` with `status` or `sync` to inspect/recover branches. Push the exact branch ref and verify its remote SHA when a remote is configured. Never force-push, overwrite a moved ref or substitute a different branch.\n\nFor every worktree commit, review `git status --short --untracked-files=all` and include the changed documentation and portable Contextory files that belong to the work. Check `docs/`, authored `.documentation/` sources, shared `contextory.*.json` settings, agent instructions and tracked skill copies, including new dot-prefixed paths. Add these paths along with implementation, tests and reusable fixtures to the spec before the final checks because Contextory stages only its declared paths. Review the staged names or final spec commit. Follow the [storage skill](../contextory-storage/SKILL.md) for generated outputs, private state and evidence.\n\nBefore merging a milestone into its request, or a request into its base, all child work must be completed and blocking findings resolved. The implementing agent must push and verify the source branch, then call `contextory_git_change` with `action=ready`, the exact current `headSha`, and a clear summary confirming no more work is needed. Merge using the current target revision and that same head SHA. A changed head requires a fresh readiness confirmation. Human approval, a successful commit or approval-message delivery does not count as agent readiness or a verified merge. Contextory records the merge SHA, destination and push result; parent state follows that verified result. A non-Git project reports Git unavailable and continues with normal evidence-based completion.\n\nUse `contextory_criterion_waive` only when a requirement genuinely cannot be met or checked with available inputs. Record a specific reason; an optional `approvalId` retains the exact approved provenance. A waiver is an audit record, never passing evidence. Map each outcome criterion exactly once to current passing evidence or its current waiver. Revoke a mistaken waiver when the requirement becomes available. Keep unresolved blockers and every unwaived criterion open. Cancel a request, milestone or spec with the corresponding change tool's `action=cancel` and an audit reason; cancellation is not successful completion and must not be described as verified work.\n\nBefore editing, page `contextory_catalog_get` for affected definitions, pending proposals and freshness. Maintain file responsibilities, rules/features, test links or explicit gaps, and UI location/element/trigger/behavior/states through leased `contextory_catalog_change`. New observations need no mandatory approval. Use `autoApprove:true`, `compatibility:\"preserved\"`, `impact:\"implementation\"` for compatible maintenance. Implementation conflicts may also auto-approve with `compatibility:\"conflicting\"`; explain the conflict, rationale and validation in `reason`, with related `decisionIds`. Keep approved behavior text/UI contracts intact. Process/outcome conflicts, changed approved behavior, retirements and uncertain conflicts require a concrete before/after proposal in **Approvals before implementation**. Wait for its decision; silence or a timeout never approves. Native PreToolUse/Stop hooks and the service gate enforce pending reviews, while source reads, catalog preparation, checks and lease renewal remain available. Do not switch tools to bypass the gate or use human UI credentials. See [approvals and regression investigation](references/approvals-and-regressions.md) for examples, decision conflicts and audit requirements. Use `contextory-migrate` for an existing-project baseline; state remaining coverage gaps.\n\nRun configured independent checks and poll returned jobs. Submit `contextory_outcome_submit` with passing evidence or an explicit current waiver for every criterion. Then call `contextory_spec_change` with action=complete, the spec ID, returned expectedRevision and a new operationId. Confirm state=`completed` or `completed_with_waivers`: an outcome or Stop hook alone does not finish a spec. Parent milestones and requests close only after children complete and, for Git-backed projects, each required readiness-gated merge is verified.\n\nWhen the catalog exists, include `catalog:{recordIds,explanation}` in the outcome, identifying affected definitions and explaining updates/retirements or why behavior is unchanged. Pending proposals and stale affected approved definitions block completion. Current test references do not replace executed evidence. For documentation, discover and page stored data through `contextory_project_export`; no implementation request is needed for a read-only export.\n\nResolve or report explicit completion blockers. Keep native permissions and authorized scope intact. Read [completion and evidence](references/completion.md) for leases, checks, findings and reports.\n"
             }
           ]
         }

@@ -28,9 +28,11 @@ Native hooks enforce pending approval decisions before implementation and Stop, 
 
 <a id="editor-started-agent-conversations"></a>
 
-## Editor-started agent conversations
+## Draft in a separate model and hand off to native chat
 
-The Extension Host starts one conversation per project using Codex App Server, the streaming Claude Code CLI, or Bob Shell ACP. The adapters match responses and permissions to their own sessions. Each runtime receives the project's MCP server and uses its native authentication and policies. The tab keeps the current transcript in Extension Host memory. Reloading the host ends that run. The native client continues to manage its existing chats.
+The editor claims each intake draft from the project ledger. It sends the original request to a separate VS Code language model or an ephemeral read-only Codex session. The draft returns to its original queue entry. The implementation conversation stays in the native client.
+
+A native host adapter may register registerVisibleQueueStarter with canStart(root) and open(root). The adapter returns a prompt submission handle only once its chat is visible. Contextory checks again for the same ready item, active work and pending reviews before submitting. Codex and Claude Code support the Stop handoff through trusted hooks. The built-in integration has no idle chat starter for either host. Other clients can use the Requests pickup prompt.
 
 <a id="authoritative-versus-derived"></a>
 
@@ -64,3 +66,6 @@ Contextory stores concise project explanations and observed metadata rather than
 - src/knowledge/catalog.ts
 - src/core/workflow.ts
 - tests/integration/approval-policy.test.ts
+- src/editor/intake.ts
+- src/editor/visible-queue.ts
+- src/core/intake.ts

@@ -32,6 +32,7 @@ export class RequestIntake {
   private expired(entry: Entity) {
     return (
       entry.state === "drafting" &&
+      Boolean(entry.data.worker) &&
       Date.parse(entry.updatedAt) + draftDeadlineMs < Date.now()
     );
   }
@@ -48,10 +49,10 @@ export class RequestIntake {
       );
   }
 
-  start(input: z.infer<typeof startIntake>) {
+  start(input: z.infer<typeof startIntake>, actor = human) {
     return this.ledger.transaction(
       input.operationId,
-      human,
+      actor,
       "intake.start",
       input,
       () => {
@@ -65,13 +66,14 @@ export class RequestIntake {
           input.prompt.slice(0, 100),
           {
             original: input.prompt,
-            runId: input.runId,
+            projectIds: input.projectIds,
+            workspaceId: input.workspaceId,
             attempt: input.operationId,
           },
           undefined,
           "drafting",
         );
-        this.ledger.audit("intake.queued", entry.id, human);
+        this.ledger.audit("intake.queued", entry.id, actor);
         return entry;
       },
     );
@@ -92,13 +94,35 @@ export class RequestIntake {
           );
         return this.ledger.update(entry, entry.revision, {
           state: "drafting",
-          data: { ...entry.data, attempt: input.operationId, error: undefined },
+          data: {
+            ...entry.data,
+            attempt: input.operationId,
+            error: undefined,
+            worker: undefined,
+          },
         });
       },
     );
   }
 
-  finish(input: z.infer<typeof finishIntake>) {
+  beginDraft(worker: string) {
+    const entry = this.entries().find(
+      (item) => item.state === "drafting" && !item.data.worker,
+    );
+    if (!entry) return;
+    return this.ledger.transaction(
+      `${entry.id}:draft:${entry.data.attempt}`,
+      human,
+      "intake.begin",
+      { id: entry.id, worker },
+      () =>
+        this.ledger.update(entry, entry.revision, {
+          data: { ...entry.data, worker },
+        }),
+    );
+  }
+
+  finish(input: z.infer<typeof finishIntake>, worker?: string) {
     return this.ledger.transaction(
       input.operationId,
       human,
@@ -106,7 +130,11 @@ export class RequestIntake {
       input,
       () => {
         const entry = this.get(input.id);
-        if (entry.state !== "drafting" || entry.data.attempt !== input.attempt)
+        if (
+          entry.state !== "drafting" ||
+          entry.data.attempt !== input.attempt ||
+          (worker && entry.data.worker !== worker)
+        )
           return entry;
         const result = input.result;
         const updated = this.ledger.update(
@@ -177,21 +205,42 @@ export class RequestIntake {
     );
   }
 
-  managedOffer(runId: string): IntakeNotice | undefined {
-    const entry = this.entries().find(({ state }) => state === "ready");
-    if (this.busy() || !entry || entry.data.runId !== runId) return;
-    return this.offer(entry);
+  private activeNative() {
+    return Boolean(
+      this.ledger.db
+        .prepare(
+          `
+      SELECT 1 FROM hooks current
+      WHERE current.native_session <> 'unknown' AND current.event = 'UserPromptSubmit'
+        AND NOT EXISTS (
+          SELECT 1 FROM hooks later WHERE later.provider = current.provider
+            AND later.native_session = current.native_session
+            AND later.event IN ('Stop', 'Interrupt', 'SessionEnd') AND later.rowid > current.rowid
+        )
+      LIMIT 1
+    `,
+        )
+        .get(),
+    );
   }
 
-  nativeOffer(provider: Provider, session: string): IntakeNotice | undefined {
+  idleOffer(id?: string): IntakeNotice | undefined {
+    if (this.busy() || this.activeNative()) return;
+    const entry = this.entries().find(({ state }) => state === "ready");
+    if (!entry || entry.data.offered) return;
+    if (id === undefined) return { id: entry.id, title: entry.title };
+    if (id === entry.id) return this.offer(entry);
+  }
+
+  nativeHandoff(provider: Provider, session: string) {
     if (
       (provider !== "codex" && provider !== "claude") ||
       session === "unknown" ||
       this.busy()
     )
       return;
-    const entry = this.entries().find(({ state }) => state === "ready");
-    if (!entry || entry.data.runId) return;
+    const entries = this.entries();
+    if (!entries.length) return;
     const spec = this.ledger
       .all("spec")
       .filter((value) => {
@@ -210,7 +259,10 @@ export class RequestIntake {
       !isCompletedState(this.ledger.get(milestone.parentId).state)
     )
       return;
-    return this.offer(entry);
+    const ready = entries.find(({ state }) => state === "ready");
+    if (ready) return { queuedRequest: this.offer(ready) };
+    if (entries.some(({ state, data }) => state === "drafting" && data.worker))
+      return { draftingRequest: true };
   }
 
   private offer(entry: Entity) {
@@ -233,6 +285,7 @@ export class RequestIntake {
     create: (
       input: { operationId: string; title: string; description: string },
       actor: Actor,
+      entry: Entity,
     ) => Promise<Entity>,
   ) {
     const entry = this.get(id);
@@ -262,6 +315,7 @@ export class RequestIntake {
       const request = await create(
         { operationId: `${id}:request`, title: draft.title, description },
         human,
+        entry,
       );
       this.ledger.transaction(
         `${id}:claim`,

@@ -56,6 +56,7 @@ const reads = new Set([
   "contextory_docs_get",
   "contextory_disk_usage_get",
   "contextory_request_queue_get",
+  "contextory_request_queue_add",
   "contextory_lattix_get",
 ]);
 export function approvalSafeTool(tool = "") {

@@ -164,6 +164,7 @@ export function versionsView({
             ? ui`<article id="version-details" class="version-detail" aria-busy="${!detail && !detailError}">
           ${release ? ui`<header class="section-heading"><div><h2 tabindex="-1">${escape(release.tag)}</h2>${badge(release.state)}</div>${selected?.files.length ? button("versionPlan", tx("Review release plan"), `data-id="${escape(release.id)}"`) : ""}</header>` : ""}
           ${selected?.error ? `<p class="notice">${escape(selected.error)}</p>` : ""}
+          ${release && ["tagged", "published", "observed"].includes(release.state) ? button("releaseDownload", tx("Download from GitHub"), `data-id="${escape(release.id)}"`) : ""}
           ${detailError ? `<p class="notice" role="alert">${escape(detailError)}</p>` : !detail ? ui`<p role="status">Loading release changes…</p>` : ""}
           <div class="release-content">
           ${

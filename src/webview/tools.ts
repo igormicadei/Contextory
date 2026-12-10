@@ -2,7 +2,6 @@ export const toolLabels = {
   documentation: "Documentation",
   catalog: "Knowledge",
   versions: "Versions & Releases",
-  agents: "Agents",
   history: "History",
   map: "Code map",
   architecture: "Architecture",

@@ -1,7 +1,13 @@
+import { setTimeout as pause } from "node:timers/promises";
 import { rpc } from "../service/rpc";
 import { normalizeHook } from "./observation";
 import type { Provider } from "../contracts/model";
 import { clients } from "../providers/clients";
+import {
+  maxRequestPrompt,
+  queueDirective,
+  queuePickup,
+} from "../contracts/intake";
 import { completionNote, retrievalReminder } from "../agents/instructions";
 import { contentLanguageInstruction, normalizeLanguage } from "../i18n";
 import { reviewInstruction } from "../core/conversations";
@@ -35,6 +41,31 @@ async function run() {
     const observation = normalizeHook(raw, provider);
     event = observation.event;
     tool = observation.tool;
+    const directive =
+      event === "UserPromptSubmit" ? queueDirective(raw.prompt) : undefined;
+    if (
+      directive?.kind === "add-queue" &&
+      (provider === "codex" || provider === "claude")
+    ) {
+      let reason =
+        "Contextory could not save the request. Reconnect the project and retry or use Requests.";
+      if (!directive.body || directive.body.length > maxRequestPrompt)
+        reason = `Provide 1 to ${maxRequestPrompt} characters after $add-queue.`;
+      else {
+        const result = await rpc<ReviewBrief>(
+          process.argv[2],
+          "hook",
+          { ...observation, intakeCommand: raw.prompt },
+          3000,
+        ).catch(() => undefined);
+        if (result?.intakeAccepted)
+          reason = `Queued in Contextory (${result.intakeAccepted}).`;
+      }
+      process.stdout.write(
+        JSON.stringify({ decision: "block", reason }) + "\n",
+      );
+      return;
+    }
     const observe = () =>
       rpc<ReviewBrief>(process.argv[2], "hook", observation, 3000);
     let brief = await observe();
@@ -112,6 +143,18 @@ async function run() {
       if (!brief.approvalGate.nativeOwner)
         brief = await waitForReview(brief, observe, undefined, attempts);
     }
+    for (
+      let remaining = 10;
+      brief.draftingRequest && remaining > 0;
+      remaining--
+    ) {
+      await pause(1000);
+      brief = await observe();
+      if (!brief.approvalGate)
+        throw new Error(
+          "Approval gate unavailable while waiting for request drafting.",
+        );
+    }
     const messages = brief.reviewMessages ?? [];
     const replies = reviewInstruction(messages, brief.uiLanguage);
     let reviewDelivered = false;
@@ -148,7 +191,7 @@ async function run() {
       const { id } = brief.queuedRequest;
       const output = approvalResumeOutput(
         provider,
-        `The user submitted another request through Contextory while you were working. The completed work can stay closed. Use contextory_request_queue_take with id=${JSON.stringify(id)} to load the next request, then follow the normal project workflow. If the request is unavailable, stop without creating a replacement. ${contentLanguageInstruction(normalizeLanguage(brief.uiLanguage))}`,
+        `The current work is finished. ${queuePickup(id)} ${contentLanguageInstruction(normalizeLanguage(brief.uiLanguage))}`,
       );
       if (output) process.stdout.write(output);
     } else if (
@@ -161,7 +204,11 @@ async function run() {
         ].includes(event)) &&
       (messages.length > 0 || !observation.tool?.includes("contextory_"))
     ) {
-      const context = `${replies}\nContextory companion: ${contentLanguageInstruction(normalizeLanguage(brief.uiLanguage))} ${retrievalReminder} ${completionNote}\nCurrent tracked specs: ${JSON.stringify(
+      const routing =
+        directive?.kind === "priority"
+          ? "The user's priority prefix directs this message to the current conversation. Handle the message here under the normal permission and review rules."
+          : "Treat related messages as steering. Only queue clearly separate user requests through contextory_request_queue_add with the current spec lease.";
+      const context = `${replies}\nContextory companion: ${contentLanguageInstruction(normalizeLanguage(brief.uiLanguage))} ${retrievalReminder} ${completionNote} ${event === "UserPromptSubmit" ? routing : ""}\nCurrent tracked specs: ${JSON.stringify(
         (brief.specs ?? []).map((s: unknown) => {
           const spec = s as { id: string; title: string; state: string };
           return { id: spec.id, title: spec.title, state: spec.state };

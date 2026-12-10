@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { test } from "node:test";
 import { join, resolve } from "node:path";
+import { setTimeout as pause } from "node:timers/promises";
 import { operationId, application, fixture } from "../helpers";
 import type { RequestDraft } from "../../src/contracts/intake";
 import type { Entity } from "../../src/contracts/model";
 import { startService } from "../../src/service/server";
 import { rpc } from "../../src/service/rpc";
+import { VisibleQueue } from "../../src/editor/visible-queue";
 
 const draft: RequestDraft = {
   title: "Add a request filter",
@@ -113,12 +115,7 @@ test("request intake offers native handoff only after the exact tracked request 
     prompt: "Queue another request.",
     operationId: operationId(),
   });
-  app.intake.finish({
-    id: entry.id,
-    attempt: String(entry.data.attempt),
-    operationId: operationId(),
-    result: { ok: true, draft },
-  });
+  assert.equal(app.intake.beginDraft("editor-test")?.id, entry.id);
   const request = ledger.create(
     "request",
     "Previous request",
@@ -140,14 +137,14 @@ test("request intake offers native handoff only after the exact tracked request 
     milestone.id,
     "completed",
   );
-  const hook = (nativeSession: string) =>
+  const hook = (nativeSession: string, prompt?: string, provider = "codex") =>
     new Promise<string>((resolveResult, reject) => {
       const child = spawn(
         process.execPath,
         [
           resolve("dist/contextory-hook.mjs"),
-          join(f.storage, "codex-hook.json"),
-          "codex",
+          join(f.storage, `${provider}-hook.json`),
+          provider,
         ],
         { windowsHide: true },
       );
@@ -166,12 +163,44 @@ test("request intake offers native handoff only after the exact tracked request 
       });
       child.stdin.end(
         JSON.stringify({
-          hook_event_name: "Stop",
+          hook_event_name: prompt === undefined ? "Stop" : "UserPromptSubmit",
+          prompt,
           cwd: f.root,
           session_id: nativeSession,
         }),
       );
     });
+  const priority = JSON.parse(
+    await hook("exact-session", "$priority Handle a separate problem now."),
+  );
+  assert.equal(priority.decision, undefined);
+  assert.match(
+    priority.hookSpecificOutput.additionalContext,
+    /current conversation/,
+  );
+  const queued = JSON.parse(
+    await hook("exact-session", "$add-queue Add another filter."),
+  );
+  assert.equal(queued.decision, "block");
+  assert.match(queued.reason, /Queued in Contextory/);
+  const claude = JSON.parse(
+    await hook("claude-session", "/add-queue Document the chart.", "claude"),
+  );
+  assert.equal(claude.decision, "block");
+  assert.match(claude.reason, /Queued in Contextory/);
+  const claudePriority = JSON.parse(
+    await hook("claude-session", "$priority Review the chart.", "claude"),
+  );
+  assert.equal(claudePriority.decision, undefined);
+  assert.match(
+    claudePriority.hookSpecificOutput.additionalContext,
+    /current conversation/,
+  );
+  await hook("exact-session", "Continue with the current filter.");
+  assert.deepEqual(
+    app.intake.entries().map((item) => item.data.original),
+    ["Queue another request.", "Add another filter.", "Document the chart."],
+  );
   assert.doesNotMatch(
     await hook("exact-session"),
     /contextory_request_queue_take/,
@@ -181,7 +210,19 @@ test("request intake offers native handoff only after the exact tracked request 
     await hook("another-session"),
     /contextory_request_queue_take/,
   );
+  const drafted = pause(650).then(() =>
+    app.intake.finish(
+      {
+        id: entry.id,
+        attempt: String(entry.data.attempt),
+        operationId: operationId(),
+        result: { ok: true, draft },
+      },
+      "editor-test",
+    ),
+  );
   const offer = JSON.parse(await hook("exact-session"));
+  await drafted;
   assert.equal(offer.decision, "block");
   assert.match(offer.reason, /contextory_request_queue_take/);
   assert.ok(offer.reason.includes(entry.id));
@@ -191,27 +232,93 @@ test("request intake offers native handoff only after the exact tracked request 
   );
 });
 
-test("request intake hands off to the managed run that was active at submission", async (t) => {
-  const { app } = await application(t);
-  const runId = operationId();
-  const entry = app.intake.start({
-    prompt: "Prepare a separate job.",
+test("visible queue startup requires an idle project and a confirmed visible chat", async (t) => {
+  const { app, root } = await application(t);
+  const queue = new VisibleQueue();
+  const item = app.intake.start({
+    prompt: "An independent job.",
     operationId: operationId(),
-    runId,
   });
-  assert.equal(app.managedIntakeOffer(runId), undefined);
+  assert.equal(app.idleIntakeOffer(), undefined);
   app.intake.finish({
-    id: entry.id,
-    attempt: String(entry.data.attempt),
+    id: item.id,
+    attempt: String(item.data.attempt),
     operationId: operationId(),
     result: { ok: true, draft },
   });
-  assert.equal(app.managedIntakeOffer(operationId()), undefined);
-  assert.deepEqual(app.managedIntakeOffer(runId), {
-    id: entry.id,
-    title: draft.title,
+  const offer = async (id?: string) => app.idleIntakeOffer(id) ?? null;
+  let prompt = "";
+  let visible = false;
+  await queue.start(root, offer);
+  const declined = queue.register({
+    canStart: () => true,
+    open: async () => undefined,
   });
-  assert.equal(app.managedIntakeOffer(runId), undefined);
+  await queue.start(root, offer);
+  assert.equal((await offer())?.id, item.id);
+  declined.dispose();
+  const registration = queue.register({
+    canStart: (directory) => directory === root,
+    open: async () => {
+      visible = true;
+      return {
+        submit: async (value) => {
+          assert.equal(visible, true);
+          prompt = value;
+        },
+      };
+    },
+  });
+  const event = (event: string) =>
+    app.hook("codex", {
+      id: operationId(),
+      event,
+      nativeSession: "idle-test",
+      cwd: root,
+    });
+  await event("UserPromptSubmit");
+  await queue.start(root, offer);
+  assert.equal(visible, false);
+  await event("Stop");
+  await queue.start(root, offer);
+  assert.ok(prompt.includes(item.id));
+  assert.equal(app.idleIntakeOffer(), undefined);
+  registration.dispose();
+});
+
+test("an agent queues unrelated work with its own lease and preserves priority", async (t) => {
+  const { app, ledger, call } = await application(t);
+  const leaseId = operationId();
+  const spec = ledger.create(
+    "spec",
+    "Current work",
+    {
+      lease: { actor: "codex", id: leaseId, expiresAt: Date.now() + 30_000 },
+    },
+    undefined,
+    "implementing",
+  );
+  const args = {
+    specId: spec.id,
+    leaseId,
+    prompt: "Please also add translation.",
+    operationId: operationId(),
+  };
+  await assert.rejects(
+    call("contextory_request_queue_add", { ...args, leaseId: "wrong" }),
+    { code: "STALE_LEASE" },
+  );
+  await assert.rejects(
+    call("contextory_request_queue_add", {
+      ...args,
+      prompt: "$priority Work on translation now.",
+    }),
+    { code: "INTAKE_PRIORITY" },
+  );
+  const entry = (await call("contextory_request_queue_add", args)) as Entity;
+  assert.equal(entry.data.original, args.prompt);
+  assert.equal(ledger.get(spec.id).state, "implementing");
+  assert.equal(app.intake.entries().length, 1);
 });
 
 test("request intake is editor-owned and survives restart for an MCP agent", async (t) => {
@@ -232,7 +339,15 @@ test("request intake is editor-owned and survives restart for an MCP agent", asy
     { code: "FORBIDDEN" },
   );
   const entry = await rpc<Entity>(editor, "intake.start", submit);
+  const clientId = operationId();
+  await rpc(editor, "client.attach", { id: clientId });
+  assert.equal(
+    (await rpc<Entity>(editor, "intake.begin", { clientId })).id,
+    entry.id,
+  );
+  assert.equal(await rpc(editor, "intake.begin", { clientId }), null);
   await rpc(editor, "intake.finish", {
+    clientId,
     id: entry.id,
     operationId: operationId(),
     attempt: submit.operationId,
