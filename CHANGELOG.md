@@ -1,5 +1,190 @@
 # Changelog
 
+## 0.19.0 (2026-12-10)
+
+### Commits
+
+- 45d0d5a9c41285c824207e8614103bc620660a8d: SPEC-73b976c9: Document project file defaults and discover dot-prefixed folders in audits \[generation 2\]
+- d8b9ee92dcd3b487faf7e12f12eebfa820fe76a9: Merge MS-520d9370 into REQ-b5590d2a
+- d8d3ee15ce4ebf29bddd8a3a9bdef8396bae5341: Merge REQ-b5590d2a into main
+- 618e200c1edd8a341f3c05f363ecf60c28919563: SPEC-b2bd63e7: Route native queue intake and serve previous release assets safely \[generation 9\]
+- 2abaf8e09d26625583a0fe3e7299f0d2c74e3113: Merge MS-e6305761 into REQ-13435690
+- 5f64b5ed9a9b0e4c2e28b9b0bcec9f738ebd2825: Merge REQ-13435690 into main
+- f5b64e1530097db5500330da40d910ccceb0d3f1: SPEC-c4599cab: Maintain Lattix docs from repository evidence \[generation 5\]
+- 1fcc8c5413af6b022caa6c9ae48f7ce8817f604f: Merge MS-997e36e3 into REQ-734f4427
+- c5c8255fa7ef189f800ba26200da535f6f308453: Merge REQ-734f4427 into main
+- 8c670b07261b2c82729a5b749cdd840e2b125122: SPEC-2cdeee1f: Read oversized context brief pages \[generation 1\]
+- 71afcb9d364b5c4322f91ea6d51e9900a628bf40: Merge MS-7e420fdd into REQ-efd846b0
+- b18b1d7d463289bb9454c44b1e8d5f3a2fcd38b6: Merge REQ-efd846b0 into main
+
+### Project decisions, features and rules recorded in this interval
+
+These ledger entries are associated by recording interval, not verified commit inclusion. Refer to their immutable revisions for provenance.
+
+- DEC-a97b4327@1 (decision, active): Give each artifact run an owned output directory
+- ISS-171eb0c4@1 (finding, resolved): Oversized native context handle lost project identity
+- ISS-e322af82@1 (finding, resolved): Native context test did not read oversized result artifacts
+- KCH-0b161fa6@2 (knowledge_change, auto_approved): revise: Generated output stays out of Git
+- KCH-35e5b896@2 (knowledge_change, auto_approved): revise: Human review and Git-governed request completion
+- KCH-acc313aa@2 (knowledge_change, auto_approved): revise: Project disk measurement
+- KCH-e7ba2dba@2 (knowledge_change, auto_approved): revise: src/verification/workspace.ts
+- KCH-ec2d2366@2 (knowledge_change, auto_approved): revise: Workspace independent qualification recipes
+- KCH-f46f39b8@2 (knowledge_change, auto_approved): revise: Portable tool schemas and project scope
+- KCH-ff56c7cc@2 (knowledge_change, auto_approved): revise: Repeatable storage review
+- KN-02832820@8 (knowledge, observed): Audited automatic approval of implementation maintenance and conflicts
+- KN-02954b4b@1 (knowledge, observed): Native chat priority and independent request routing
+- KN-03b14e11@7 (knowledge, observed): Patch 0.5.1 release notes
+- KN-053f4a2f@10 (knowledge, observed): Version 0.10.0 local package and source qualification
+- KN-05a8d1c2@2 (knowledge, observed): Build the bundled Help directory
+- KN-060204e8@23 (knowledge, policy_approved): Human review and Git-governed request completion
+- KN-07312e93@18 (knowledge, policy_approved): Focused workspace console in sidebar and horizontal panel
+- KN-0b720aa8@13 (knowledge, observed): Native connection user guidance
+- KN-0c4efc56@3 (knowledge, observed): Published package retention
+- KN-0fbe28be@2 (knowledge, observed): Default run output and portable worktree commits
+- KN-10f33ab1@1 (knowledge, observed): Ready request handoff to visible native conversations
+- KN-14c2f9cd@14 (knowledge, observed): Project-scoped managed hook recovery
+- KN-157f7351@5 (knowledge, observed): Request and milestone Git lifecycle
+- KN-17b55d4f@7 (knowledge, observed): Project agent approval policy switch
+- KN-18a8306b@11 (knowledge, observed): Native approval decision policy
+- KN-1a2608c8@3 (knowledge, observed): Canonical Contextory workflow skill
+- KN-20f55f67@7 (knowledge, observed): Locked package metadata
+- KN-256312d9@5 (knowledge, observed): Large source files remain covered by independent verification
+- KN-26b91bb9@2 (knowledge, observed): Agent executable discovery
+- KN-28afc132@6 (knowledge, observed): 0.5.1 IBM Bob package qualification
+- KN-2a8cccd9@17 (knowledge, policy_approved): Extension package metadata
+- KN-2cde575f@10 (knowledge, observed): Contextory follows English or Brazilian Portuguese editor language
+- KN-2d08b05c@5 (knowledge, observed): Service-owned hook repair and retained results
+- KN-2d6ce110@15 (knowledge, policy_approved): Sidebar connection rendering and actions
+- KN-2f368442@4 (knowledge, observed): Responsive Contextory editor tool layouts
+- KN-2f3a7207@7 (knowledge, policy_approved): Open and manage local release files
+- KN-342ebc2c@5 (knowledge, observed): Audited criterion waivers and truthful completion
+- KN-347e0de1@7 (knowledge, policy_approved): Browse bundled Contextory Help and available agent capabilities
+- KN-391f8bdf@2 (knowledge, observed): Owned agent stdio transport
+- KN-3a2034ea@2 (knowledge, observed): Local release completion verifies publication and cleans generated output
+- KN-3c7491b5@3 (knowledge, policy_approved): Project disk measurement
+- KN-3d9c6b50@14 (knowledge, observed): Persistent pending knowledge review attention and deduplicated editor alerts
+- KN-3f2dc92e@4 (knowledge, observed): Native stdio MCP proxy and service handshake
+- KN-411757ef@15 (knowledge, observed): Shared native and headless project workflow guidance
+- KN-44d4ab8a@9 (knowledge, observed): Native connection qualification documentation
+- KN-47c24c79@1 (knowledge, observed): Verified GitHub release download from Versions
+- KN-4b871155@17 (knowledge, observed): Audited conversation continuity and bilingual agent review guidance
+- KN-4c82c869@4 (knowledge, observed): Correlated native approval decisions and durable audit
+- KN-4e288e67@10 (knowledge, observed): Native lifecycle hook launcher
+- KN-54e12752@2 (knowledge, observed): Bind agent prompts and permission decisions to a project and conversation
+- KN-55b13738@9 (knowledge, observed): Independent documentation and Carbon runtime linked to project changes
+- KN-58e45c09@4 (knowledge, observed): Native MCP startup readiness
+- KN-5e22c767@4 (knowledge, policy_approved): Generated output stays out of Git
+- KN-6202b69f@25 (knowledge, policy_approved): Portable tool schemas and project scope
+- KN-63e3ce90@4 (knowledge, observed): Version 0.7.0 extracted VS Code qualification
+- KN-6492faee@2 (knowledge, observed): Durable project request intake
+- KN-66e941b0@16 (knowledge, observed): Rebuild hooks from the selected project
+- KN-67330941@11 (knowledge, observed): Current release overview and installation
+- KN-69070260@1 (knowledge, observed): Shared package caches with isolated project environments
+- KN-6ba0d336@5 (knowledge, policy_approved): Repeatable storage review
+- KN-6d548c6a@9 (knowledge, observed): Version 0.11.0 package, release notes and publication qualification
+- KN-7063a5e9@5 (knowledge, observed): Reconcile managed hooks when a workspace changes location
+- KN-707ace6c@3 (knowledge, observed): Recover a saved Codex chat after a verified project move
+- KN-71fd416e@12 (knowledge, observed): Within-spec recorded progress and provenance
+- KN-77e7df33@9 (knowledge, observed): Project explanations in Documentation with contextual entry points
+- KN-787dd5ed@10 (knowledge, observed): Native hook reload is distinct from service health and managed-file repair
+- KN-79441e4a@15 (knowledge, policy_approved): Multi-folder editor services and project-scoped navigation
+- KN-79bd55f9@15 (knowledge, observed): Native-agent footer retries gray connections
+- KN-7b091862@10 (knowledge, observed): Automatic review snapshots without comments or implicit approval
+- KN-7d9e9bf7@7 (knowledge, observed): Managed project changelog
+- KN-7e00cd43@7 (knowledge, policy_approved): Editor tool registry
+- KN-8028a73d@6 (knowledge, observed): Repair or review invalid check settings
+- KN-803cc5e9@10 (knowledge, observed): Review notification navigation is confined to the workspace console
+- KN-84afac00@11 (knowledge, observed): Required review counts and visible agent auto-approval provenance
+- KN-85f84837@15 (knowledge, observed): Project selector, ownership badges and cross-project branch navigation
+- KN-886c7347@1 (knowledge, observed): Contextory documentation build and Markdown export
+- KN-8a572b8d@9 (knowledge, observed): Human source refresh without implicit knowledge approval
+- KN-91fdf5da@3 (knowledge, observed): Verified documentation resource packaging
+- KN-937bb419@4 (knowledge, observed): Bounded native approval waiting
+- KN-9a6d5517@7 (knowledge, observed): Later failed checks revoke earlier passing progress for their recipe
+- KN-9cb331fd@9 (knowledge, observed): Source-linked history for regression investigation
+- KN-a0ed7942@3 (knowledge, observed): Version 0.7.0 hook recovery release notes
+- KN-a2fee8b0@4 (knowledge, observed): Isolated editor startup scenario launcher
+- KN-a37f3ea2@14 (knowledge, observed): Recoverable cross-project requests with independently verified local branches
+- KN-a4b4c4b4@15 (knowledge, policy_approved): Brazilian Portuguese runtime message catalog
+- KN-a5867748@2 (knowledge, observed): Agent conversation state and lifecycle
+- KN-aa55407e@3 (knowledge, observed): Plan and implement tracked work with separate portable skills
+- KN-ab44fdf4@6 (knowledge, policy_approved): Navigate Help guides and search the command reference
+- KN-ad405216@3 (knowledge, observed): Default extension contribution messages
+- KN-ad8c24fe@4 (knowledge, observed): Portable project documentation workflow
+- KN-aecdbe22@6 (knowledge, observed): Canonical bilingual documentation corpus
+- KN-af30d4ff@2 (knowledge, observed): Vendored documentation resources preserve exact upstream Git bytes
+- KN-b084b3bc@4 (knowledge, observed): Version 0.7.0 extracted IBM Bob qualification
+- KN-b16ee319@5 (knowledge, policy_approved): src/verification/workspace.ts
+- KN-b65188ed@14 (knowledge, observed): Version 0.6.0 documentation and upgrade guidance
+- KN-b9c6303e@2 (knowledge, observed): Version 0.8.0 package checksum
+- KN-ba31325c@9 (knowledge, observed): Timeout-aware service diagnostics and usable panel work actions
+- KN-bae604bf@4 (knowledge, observed): Automatic recovery when the native client starts before Contextory
+- KN-bb8b1335@7 (knowledge, observed): Exact-session approval continuation and auto-approval hints
+- KN-bb9f9beb@15 (knowledge, observed): Project-owned application and tool dispatch
+- KN-bd31c018@12 (knowledge, observed): New agent-authored UI content uses the project editor language
+- KN-beae20ae@6 (knowledge, observed): New specifications retrieve relevant explanations before record linking
+- KN-bf321cfd@12 (knowledge, observed): Plain-language approval and requested changes
+- KN-c131d930@4 (knowledge, observed): Project documentation presentation
+- KN-c26043ab@5 (knowledge, observed): Background startup qualification entry point
+- KN-c3298ff0@10 (knowledge, observed): Primary Approvals queue separate from Knowledge browsing
+- KN-ca887227@1 (knowledge, observed): Independent request intake in Requests
+- KN-cbcd54c3@11 (knowledge, observed): Catalog pending-only query before pagination
+- KN-cceeb3b9@4 (knowledge, observed): Repository-wide Git mutation lock
+- KN-cd597472@7 (knowledge, observed): Sidebar connection action regression coverage
+- KN-cdbd1f84@6 (knowledge, policy_approved): Recorded specification progress projection
+- KN-d0bb2583@16 (knowledge, policy_approved): Authenticated service transport and scoped dispatch
+- KN-d0bf74d2@8 (knowledge, observed): Localized controls around unchanged historical project entries
+- KN-d2cc8346@9 (knowledge, observed): Recoverable knowledge review with pending items first
+- KN-d2fadaeb@3 (knowledge, observed): Native hook and usage event contracts
+- KN-d42a6f6a@12 (knowledge, observed): Version 0.9.0 release assembly and qualification
+- KN-d530694f@2 (knowledge, observed): Maintain Lattix documentation from repository sources
+- KN-d680aa6c@2 (knowledge, observed): Scoped pickup of independently submitted requests
+- KN-d7d960e6@2 (knowledge, observed): Editor project location and storage ownership
+- KN-daf148c0@15 (knowledge, observed): Native connection setup feedback
+- KN-dba05cbb@13 (knowledge, observed): Runtime version and shared model contracts
+- KN-dc553876@3 (knowledge, observed): Request queue in the Agents editor
+- KN-dd938bd3@17 (knowledge, observed): Hook repair preserves client trust and verifies observations separately
+- KN-dfeb1d86@2 (knowledge, observed): Optional read-only Lattix project context
+- KN-e096f0b4@2 (knowledge, observed): Disposable multi-root editor host qualification
+- KN-e0cb1ae9@6 (knowledge, observed): Owner-scoped approval gate and feedback revision loop
+- KN-e58031b2@20 (knowledge, policy_approved): Automatic editor service recovery and independent recipe validation
+- KN-e63e7f8e@4 (knowledge, observed): Version 0.7.0 package qualification
+- KN-e7479217@4 (knowledge, observed): Preserve an editor project when its folder moves
+- KN-e7fc261e@10 (knowledge, observed): Explicit project scope preserves independent ownership and native roles
+- KN-e9a1c43e@9 (knowledge, observed): Delayed dashboard restores cannot change a settled project selection
+- KN-eb763793@3 (knowledge, observed): Portuguese extension contribution messages
+- KN-ebf11eac@4 (knowledge, observed): View version changes and open local release files
+- KN-ed5920b1@11 (knowledge, policy_approved): Workspace independent qualification recipes
+- KN-eeee8127@5 (knowledge, observed): Native chat approval question and free-text review
+- KN-f02b97a0@3 (knowledge, observed): Patch 0.5.1 package checksum
+- KN-f5ad8faa@3 (knowledge, observed): Patch 0.5.1 package inspection
+- KN-f6d011ed@6 (knowledge, observed): 0.5.1 VS Code package qualification
+- KN-f8ecedcd@11 (knowledge, policy_approved): Workspace tools in reusable editor tabs
+- KN-f976a9dd@4 (knowledge, observed): Bounded atomic file replacement
+- KN-fab5cebc@5 (knowledge, observed): Project knowledge review presentation
+- KN-fbae0c2b@2 (knowledge, observed): Project release version adapters
+- KN-fca87b4c@4 (knowledge, observed): Check recipe auto-fix preserves configured command intent
+- KN-fd09867e@11 (knowledge, observed): Visibility-independent background startup and readiness recovery
+- KN-fd94848d@3 (knowledge, observed): Workspace selector and cross-project request UI qualification
+- KN-ff771f7c@10 (knowledge, observed): Collapsible optional baseline review
+- OUT-1c8c7303@1 (outcome, submitted): Added a source-backed, availability-independent Lattix documentation rule to Contextory's canonical documentation skill, shared runtime instructions and bilingual project documentation guide. Synchron
+- OUT-48e09bd5@1 (outcome, submitted): Corrected the native MCP discovery integration test to read oversized workspace-context artifacts while preserving all complete guidance assertions.
+- OUT-7aafd4a3@1 (outcome, submitted): Standardized test and artifact locations, dot-folder storage scans, and documentation staging for worktree commits.
+- OUT-92a82636@1 (outcome, submitted): Added repository-owned, availability-independent Lattix documentation guidance across the canonical skill, shared agent instructions and the bilingual Contextory project guide. Synchronized managed sk
+- OUT-b4d07f5c@1 (outcome, submitted): Corrected the native MCP discovery integration test to read oversized workspace-context artifacts while preserving complete guidance assertions.
+- OUT-e2598a66@1 (outcome, submitted): Moved independent request drafting to Requests and native chat, added queue and priority commands, verified historical GitHub downloads, and documented shared caches and release cleanup.
+- REQ-13435690@5 (request, completed): Route queued work from Requests and native chat and download prior releases on demand
+- REQ-3e5b2d38@1 (request, active): Maintain repository Lattix documentation independently of installed integration
+- REQ-4d881511@1 (request, active): Handle paged MCP context responses in integration tests
+- REQ-734f4427@5 (request, completed): Maintain repository Lattix documentation independently of installed integration
+- REQ-b5590d2a@5 (request, completed): Standardize agent output, hidden-folder discovery, and worktree commits
+- REQ-efd846b0@5 (request, completed): Handle paged MCP context responses in integration tests
+- SPEC-2cdeee1f@6 (spec, completed): Read oversized context brief pages in the native MCP test
+- SPEC-73b976c9@5 (spec, completed): Document project file defaults and discover dot-prefixed folders in audits
+- SPEC-b2bd63e7@16 (spec, completed): Route native queue intake and serve previous release assets safely
+- SPEC-c4599cab@10 (spec, completed): Maintain Lattix docs from repository evidence
+
+
 ## 0.18.0 (2026-12-09)
 
 ### Commits
