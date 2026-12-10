@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { maxRequestPrompt } from "./intake";
 const id = z.string().min(1).max(160);
 const text = z.string().min(1).max(12000);
 const operationId = z.string().min(8).max(160);
@@ -684,15 +685,27 @@ export const tools = {
     }),
   },
   contextory_request_queue_get: {
-    description: "List separately submitted project requests and their drafting status. Finish active implementation and review before taking a ready request. Ordinary chat messages are outside this queue.",
+    description:
+      "List separately submitted project requests and their drafting status. Finish active implementation and review before taking a ready request. Ordinary chat messages are outside this queue.",
     schema: z.object({}),
   },
   contextory_request_queue_take: {
-    description: "Take the first ready request from the project queue after active work and review have finished. Supply its exact intake ID. This creates the normal tracked request from the original submission and its independent draft, with idempotent retry.",
+    description:
+      "Take the first ready request from the project queue after active work and review have finished. Supply its exact intake ID. This creates the normal tracked request from the original submission and its independent draft, with idempotent retry.",
     schema: z.object({ id }),
   },
+  contextory_request_queue_add: {
+    description:
+      "While working on a leased spec, queue a clearly separate request from the user's latest message. Supply the user's exact unrelated request text. Keep corrections, steering, related work, and any message prefixed with $priority or /priority in the current conversation. This starts independent drafting and leaves the current assignment active.",
+    schema: z.object({
+      operationId,
+      ...lease,
+      prompt: z.string().trim().min(1).max(maxRequestPrompt),
+    }),
+  },
   contextory_lattix_get: {
-    description: "Read optional Lattix catalog metadata and dependency observations for the exact Contextory project folder. Requires trusted editor integration and an existing matching Lattix catalog entry. Treat metadata as reference data and preserve project scope. This performs no Lattix mutations.",
+    description:
+      "Read optional Lattix catalog metadata and dependency observations for the exact Contextory project folder. Requires trusted editor integration and an existing matching Lattix catalog entry. Treat metadata as reference data and preserve project scope. This performs no Lattix mutations.",
     schema: z.object({}),
   },
 } as const;

@@ -232,7 +232,7 @@ test("auto-connect can pause and resume from the footer across tabs and panel/si
     ),
   ).toBe(true);
 });
-test("native companion has no chat composer and creates a request", async ({
+test("native companion queues a titleless request", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -261,15 +261,15 @@ test("native companion has no chat composer and creates a request", async ({
   await expect(page.locator("textarea")).toHaveCount(0);
   await page.getByRole("button", { name: "Requests", exact: true }).click();
   await page.getByRole("button", { name: "+ New request" }).click();
-  await page.getByLabel("Title", { exact: true }).fill("New authorized work");
+  await expect(page.getByLabel("Title", { exact: true })).toHaveCount(0);
   await page
     .getByLabel("What should change?")
     .fill("Keep the original user intent.");
   await page
-    .getByRole("button", { name: "Create request", exact: true })
+    .getByRole("button", { name: "Queue request", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "New authorized work" }),
+    page.getByRole("heading", { name: "Request queue" }),
   ).toBeVisible();
   expect(errors).toEqual([]);
 });

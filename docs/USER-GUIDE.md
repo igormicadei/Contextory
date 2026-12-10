@@ -56,21 +56,23 @@ Contextory sidebar captured from the application; records are examples.
 
 ## Start an agent conversation
 
-In a trusted local project, open Tools > Agents. Choose Codex, Claude Code or IBM Bob, enter a prompt and select Send prompt. The tab shows the response and progress. Use Send follow-up to continue or Stop conversation to end the run. When the agent requests permission, review the operation and choose Allow once or Deny.
+Start a conversation in the Codex, Claude Code or IBM Bob chat sidebar for your trusted project. Continue the work, review permissions and reopen conversations in that client.
 
-Contextory looks for the Codex or Claude Code CLI in the installed extension or on PATH. For IBM Bob, install and sign into Bob Shell. The IBM Bob editor has its own integration. If needed, set an absolute path in the contextory.agentExecutable.codex, contextory.agentExecutable.claude or contextory.agentExecutable.bob user setting.
-
-In Versions & Releases, Prepare release with agent fills an editable review prompt for the selected project. Send the prompt to ask for the proposed version, release notes and checks. Apply and publish are separate actions in the release plan.
+In Versions & Releases, select Prepare release with agent to copy a review prompt for the selected project. Paste it into the native chat to request a proposed version, release notes and checks.
 
 <a id="queue-a-request"></a>
 
 ## Queue a request while an agent works
 
-Open Tools > Agents > Request queue in the selected trusted workspace, enter the new request and choose Queue request. Contextory saves the original text to the project ledger. A separate VS Code language-model call prepares a title, description and checks. When VS Code offers no model, Contextory uses an ephemeral read-only Codex conversation if available. The current chat receives its next prompt only when eligible for handoff. The queue accepts up to 30 pending entries per project.
+To submit from a trusted Codex or Claude Code chat, start the message with $add-queue and follow it with the request. The UserPromptSubmit hook saves the request before the model receives it and reports the queue entry ID. The /add-queue alias also works if the client forwards it to the hook.
 
-Expand an entry to review the original text and draft. If drafting fails or is interrupted, use Retry draft or Remove from queue. Ready entries are picked in submission order. The original text governs the work and the draft suggests how to document it.
+In Contextory, choose Requests > + New request, write the request in What should change?, choose affected projects where applicable, then select Queue request. When the current agent receives a clearly unrelated new request, it can add that request to the same queue and continue its assignment.
 
-A managed conversation can pick up a request queued during that run once it is idle and blocking work and reviews have ended. A trusted Codex or Claude Code Stop hook can offer the next ready request to the session that finished its tracked request. For other clients or if the session has already stopped, ask the agent to inspect contextory_request_queue_get and use contextory_request_queue_take when ready. The UserPromptSubmit hook handles normal chat setup, and queue submissions go through the dedicated form.
+Related follow-ups, corrections, questions and ambiguous messages stay in the current conversation. Start a message with $priority to keep it in the current chat even when it asks for separate work. The normal scope and approval rules still apply.
+
+Contextory saves the original text and drafts a title, description and checks in a separate VS Code language-model call or a temporary read-only Codex session. If you need a specific Codex CLI, set contextory.agentExecutable.codex in user settings. Expand an entry to review the original and draft, retry drafting, or remove it. The original text defines the scope.
+
+Ready requests are taken in submission order. A trusted Codex or Claude Code Stop hook can offer the next ready item to the session that finished its tracked request and reviews. The hook briefly waits when an editor is already drafting. Idle startup requires an integration that opens a visible native chat. For other clients or when no handoff arrives, choose Copy pickup prompt on the first ready row and paste it into an idle native chat.
 
 <a id="optional-lattix-connection"></a>
 
@@ -154,7 +156,6 @@ Ask your agent to use contextory-plan for a substantial request. It traces the c
 
 ## Sources
 
-- src/webview/agent-runs.ts
 - src/webview/versions.ts
 - src/providers/interaction/runtime.ts
 - src/webview/main.ts
@@ -201,3 +202,4 @@ Ask your agent to use contextory-plan for a substantial request. It traces the c
 - tests/ui/agent-runs.spec.ts
 - src/service/lattix.ts
 - tests/integration/lattix.test.ts
+- src/editor/visible-queue.ts

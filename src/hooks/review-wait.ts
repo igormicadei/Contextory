@@ -8,6 +8,8 @@ export interface ReviewBrief {
   uiLanguage?: string;
   reviewMessages?: ReviewMessage[];
   queuedRequest?: IntakeNotice;
+  draftingRequest?: boolean;
+  intakeAccepted?: string;
   approvalPrompt?: {
     question: string;
     header: string;

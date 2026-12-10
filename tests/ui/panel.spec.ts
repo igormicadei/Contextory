@@ -188,11 +188,8 @@ test("moving between panel and sidebar retains the spec, detail tab, expanded mi
   await page.screenshot({ path: test.info().outputPath("panel-requests.png") });
   await page.getByRole("button", { name: "+ New request" }).click();
   await page
-    .getByLabel("Title", { exact: true })
-    .fill("Preserve my request draft");
-  await page
     .getByLabel("What should change?")
-    .fill("Keep the selected spec when changing dock position.");
+    .fill("Preserve my request draft");
   await page.setViewportSize({ width: 360, height: 900 });
   await expect(page.locator("body")).toHaveAttribute("data-layout", "vertical");
   await expect(page.locator("#record-REQ-demo .spec-detail")).toHaveCount(1);
@@ -203,7 +200,7 @@ test("moving between panel and sidebar retains the spec, detail tab, expanded mi
     "open",
     "",
   );
-  await expect(page.getByLabel("Title", { exact: true })).toHaveValue(
+  await expect(page.getByLabel("What should change?")).toHaveValue(
     "Preserve my request draft",
   );
   await page.setViewportSize({ width: 1280, height: 420 });
@@ -215,7 +212,7 @@ test("moving between panel and sidebar retains the spec, detail tab, expanded mi
     page.locator(".request-inspector #detail-SPEC-demo"),
   ).toHaveCount(1);
   await expect(page.getByLabel("What should change?")).toHaveValue(
-    "Keep the selected spec when changing dock position.",
+    "Preserve my request draft",
   );
   await expect(
     page.getByLabel("Specification details", { exact: true }),

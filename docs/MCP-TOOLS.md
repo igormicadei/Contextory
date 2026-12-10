@@ -93,7 +93,7 @@ Read a record before editing. Existing records require current expectedRevision.
 
 Repair one provider’s managed hooks; requires a reachable service and preserves native trust.
 
-Input schema ? src/contracts/tools.ts:129
+Input schema ? src/contracts/tools.ts:127
 
 ```typescript
 z.object({
@@ -108,7 +108,7 @@ z.object({
 
 Discover project/workspace identities and optional coordinated-request status.
 
-Input schema ? src/contracts/tools.ts:137
+Input schema ? src/contracts/tools.ts:135
 
 ```typescript
 z.object({ groupId: id.optional() })
@@ -120,7 +120,7 @@ z.object({ groupId: id.optional() })
 
 Create linked local requests for selected projects with recoverable partial creation.
 
-Input schema ? src/contracts/tools.ts:142
+Input schema ? src/contracts/tools.ts:140
 
 ```typescript
 z.object({
@@ -137,7 +137,7 @@ z.object({
 
 Read repository-wide version state, commits and semantic records with independent pagination.
 
-Input schema ? src/contracts/tools.ts:152
+Input schema ? src/contracts/tools.ts:150
 
 ```typescript
 z.object({
@@ -153,7 +153,7 @@ z.object({
 
 Prepare a concrete release plan without source edits; no spec lease is needed.
 
-Input schema ? src/contracts/tools.ts:161
+Input schema ? src/contracts/tools.ts:159
 
 ```typescript
 z.object({
@@ -169,7 +169,7 @@ z.object({
 
 Apply, publish, recover or cancel an authorized release plan using its current revision.
 
-Input schema ? src/contracts/tools.ts:170
+Input schema ? src/contracts/tools.ts:168
 
 ```typescript
 z.object({
@@ -186,7 +186,7 @@ z.object({
 
 Page stored datasets for documentation, retaining sequence, snapshots and provenance.
 
-Input schema ? src/contracts/tools.ts:180
+Input schema ? src/contracts/tools.ts:178
 
 ```typescript
 z.object({
@@ -219,7 +219,7 @@ z.object({
 
 Read catalog definitions, pending proposals, source freshness and optional file inventory.
 
-Input schema ? src/contracts/tools.ts:206
+Input schema ? src/contracts/tools.ts:204
 
 ```typescript
 z.object({
@@ -239,7 +239,7 @@ z.object({
 
 Compatible maintenance needs no new human decision. Agents may auto-approve implementation conflicts too, with an explicit conflict assessment, rationale, source/test links and validation. Conflicts involving process rules or results, changed approved behavior, retirements and uncertain conflicts require human review before implementation. New observations have optional baseline review and do not trigger mandatory approval alerts.
 
-Input schema ? src/contracts/tools.ts:219
+Input schema ? src/contracts/tools.ts:217
 
 ```typescript
 z.object({
@@ -275,7 +275,7 @@ z.object({
 
 Human UI only. Approve/reject an exact revision without a required comment, or send feedback with update instructions. Source snapshots refresh automatically without approval. The legacy refresh action remains compatible. Requested changes keep implementation blocked until the agent revises the proposal and receives another decision.
 
-Input schema ? src/contracts/tools.ts:248
+Input schema ? src/contracts/tools.ts:246
 
 ```typescript
 z
@@ -298,7 +298,7 @@ z
 
 Bootstrap file descriptions in resumable batches; scanned candidates still need semantic review.
 
-Input schema ? src/contracts/tools.ts:264
+Input schema ? src/contracts/tools.ts:262
 
 ```typescript
 z.object({
@@ -315,7 +315,7 @@ z.object({
 
 Read workspace contracts, active work, check recipes and guidance before implementation.
 
-Input schema ? src/contracts/tools.ts:274
+Input schema ? src/contracts/tools.ts:272
 
 ```typescript
 z.object({ specId: id.optional() })
@@ -329,7 +329,7 @@ The response includes uiLanguage (en or pt-BR) and contentLanguageInstruction fr
 
 Read a current or immutable record revision, child page, job or artifact page.
 
-Input schema ? src/contracts/tools.ts:279
+Input schema ? src/contracts/tools.ts:277
 
 ```typescript
 z.object({
@@ -346,7 +346,7 @@ z.object({
 
 Page audit history; pass nextBefore as before to continue.
 
-Input schema ? src/contracts/tools.ts:289
+Input schema ? src/contracts/tools.ts:287
 
 ```typescript
 z.object({
@@ -362,7 +362,7 @@ z.object({
 
 Create or revise an authorized implementation request while preserving original intent.
 
-Input schema ? src/contracts/tools.ts:298
+Input schema ? src/contracts/tools.ts:296
 
 ```typescript
 z
@@ -400,7 +400,7 @@ z
 
 Create milestones/specs, revise/reopen/block/cancel work or explicitly request verified completion.
 
-Input schema ? src/contracts/tools.ts:329
+Input schema ? src/contracts/tools.ts:327
 
 ```typescript
 z.object({
@@ -432,7 +432,7 @@ z.object({
 
 Create or revoke an auditable waiver under the active spec lease. A waiver is not passing evidence and is only for a requirement that cannot be met or checked with available inputs.
 
-Input schema ? src/contracts/tools.ts:354
+Input schema ? src/contracts/tools.ts:352
 
 ```typescript
 z
@@ -467,7 +467,7 @@ z
 
 Read or synchronize request/milestone branches, record exact-head agent readiness, or merge a verified branch. Remote pushes are exact fast-forwards; merges require completed children, a clean worktree and current readiness.
 
-Input schema ? src/contracts/tools.ts:382
+Input schema ? src/contracts/tools.ts:380
 
 ```typescript
 z
@@ -512,7 +512,7 @@ z
 
 Register an agent session; use the exact hook-supplied nativeSessionId or omit it.
 
-Input schema ? src/contracts/tools.ts:420
+Input schema ? src/contracts/tools.ts:418
 
 ```typescript
 z.object({ operationId, nativeSessionId: id.optional() })
@@ -524,7 +524,7 @@ z.object({ operationId, nativeSessionId: id.optional() })
 
 Read observed models/token metadata; unavailable counts stay unavailable.
 
-Input schema ? src/contracts/tools.ts:425
+Input schema ? src/contracts/tools.ts:423
 
 ```typescript
 z.object({
@@ -542,7 +542,7 @@ z.object({
 
 Claim, renew or release one specification’s implementation lease with an attached session.
 
-Input schema ? src/contracts/tools.ts:436
+Input schema ? src/contracts/tools.ts:434
 
 ```typescript
 z.object({
@@ -561,7 +561,7 @@ z.object({
 
 Record an issue, impact and resolution; unresolved blocking findings prevent completion.
 
-Input schema ? src/contracts/tools.ts:448
+Input schema ? src/contracts/tools.ts:446
 
 ```typescript
 z.object({
@@ -585,7 +585,7 @@ z.object({
 
 Record impact and concise decision rationale. Implementation-to-implementation supersession auto-reviews; process/outcome or unclassified conflicts require the exact human-approved proposal approvalId with matching decisionIds and replacement description before implementation. Prior decisions retain their original content and supersedes links across specs.
 
-Input schema ? src/contracts/tools.ts:465
+Input schema ? src/contracts/tools.ts:463
 
 ```typescript
 z.object({
@@ -611,7 +611,7 @@ z.object({
 
 Record reported external/manual evidence; it remains separate from independent checks.
 
-Input schema ? src/contracts/tools.ts:484
+Input schema ? src/contracts/tools.ts:482
 
 ```typescript
 z.object({
@@ -631,7 +631,7 @@ z.object({
 
 Run a configured recipe independently and return a job to poll.
 
-Input schema ? src/contracts/tools.ts:497
+Input schema ? src/contracts/tools.ts:495
 
 ```typescript
 z.object({
@@ -648,7 +648,7 @@ z.object({
 
 Submit every criterion exactly once with current passing evidence or one active waiver. A waiver is not passing evidence; completing a request with waivers remains explicitly marked.
 
-Input schema ? src/contracts/tools.ts:507
+Input schema ? src/contracts/tools.ts:505
 
 ```typescript
 z.object({
@@ -696,7 +696,7 @@ z.object({
 
 Search source and project memory using lexical, semantic or hybrid retrieval.
 
-Input schema ? src/contracts/tools.ts:548
+Input schema ? src/contracts/tools.ts:546
 
 ```typescript
 z.object({
@@ -713,7 +713,7 @@ z.object({
 
 Retrieve ranked current source/task context with paths and a bounded estimated-token budget.
 
-Input schema ? src/contracts/tools.ts:558
+Input schema ? src/contracts/tools.ts:556
 
 ```typescript
 z.object({
@@ -731,7 +731,7 @@ z.object({
 
 Read subsystems, dependencies, entry points and coverage; refresh defaults to true.
 
-Input schema ? src/contracts/tools.ts:569
+Input schema ? src/contracts/tools.ts:567
 
 ```typescript
 z.object({
@@ -746,7 +746,7 @@ z.object({
 
 Explain a bounded indexed path between two source/record roots.
 
-Input schema ? src/contracts/tools.ts:577
+Input schema ? src/contracts/tools.ts:575
 
 ```typescript
 z.object({
@@ -764,7 +764,7 @@ z.object({
 
 Refresh source projection or validate/import optional Graphify data.
 
-Input schema ? src/contracts/tools.ts:588
+Input schema ? src/contracts/tools.ts:586
 
 ```typescript
 z.object({
@@ -779,7 +779,7 @@ z.object({
 
 List the current project and its isolated read-only reference registrations.
 
-Input schema ? src/contracts/tools.ts:596
+Input schema ? src/contracts/tools.ts:594
 
 ```typescript
 z.object({})
@@ -791,7 +791,7 @@ z.object({})
 
 Register or detach an authorized local reference; source files remain untouched.
 
-Input schema ? src/contracts/tools.ts:601
+Input schema ? src/contracts/tools.ts:599
 
 ```typescript
 z
@@ -814,7 +814,7 @@ z
 
 Link project records or source locations with a typed relationship and rationale.
 
-Input schema ? src/contracts/tools.ts:617
+Input schema ? src/contracts/tools.ts:615
 
 ```typescript
 z.object({
@@ -833,7 +833,7 @@ z.object({
 
 Traverse source/record relationships with explicit direction, depth and size bounds.
 
-Input schema ? src/contracts/tools.ts:629
+Input schema ? src/contracts/tools.ts:627
 
 ```typescript
 z.object({
@@ -851,7 +851,7 @@ z.object({
 
 Trace bounded calls/control flow from a symbol or source position.
 
-Input schema ? src/contracts/tools.ts:640
+Input schema ? src/contracts/tools.ts:638
 
 ```typescript
 z.object({
@@ -879,7 +879,7 @@ z.object({
 
 Page a stored graph or expand a frontier while validating its source snapshot.
 
-Input schema ? src/contracts/tools.ts:661
+Input schema ? src/contracts/tools.ts:659
 
 ```typescript
 z.object({
@@ -899,7 +899,7 @@ z.object({
 
 Export one request’s report, completed-work changelog or JSON through an artifact handle.
 
-Input schema ? src/contracts/tools.ts:674
+Input schema ? src/contracts/tools.ts:672
 
 ```typescript
 z.object({
@@ -914,7 +914,7 @@ z.object({
 
 Read paired explanations by query/path/record, source freshness, bundled guidance or a runtime job. Pagination remains explicit.
 
-Input schema ? src/contracts/tools.ts:63
+Input schema ? src/contracts/tools.ts:61
 
 ```typescript
 z.object({
@@ -940,7 +940,7 @@ z.object({
 
 Queue any upstream documentation operation on demand; mutating operations need a lease and Pages publication needs explicit authorization plus publish=true. Poll the durable job and inspect its result.
 
-Input schema ? src/contracts/tools.ts:82
+Input schema ? src/contracts/tools.ts:80
 
 ```typescript
 z.object({
@@ -981,7 +981,7 @@ z.object({
 
 Record a source-hash-bound observed association to local records after review, preserving revisions and history; this does not approve requirements.
 
-Input schema ? src/contracts/tools.ts:116
+Input schema ? src/contracts/tools.ts:114
 
 ```typescript
 z.object({
@@ -1001,7 +1001,7 @@ z.object({
 
 Read free space and bounded logical file sizes for common generated paths and dot-prefixed project folders. Optional workspace-relative paths narrow the scan. The tool marks partial scans and skips Git metadata, linked directories and nested checkouts. Confirm the directory's purpose before using measurements to plan cleanup.
 
-Input schema · src/contracts/tools.ts:679
+Input schema · src/contracts/tools.ts:680
 
 ```typescript
 z.object({
@@ -1015,7 +1015,7 @@ z.object({
 
 List up to 30 queued requests for the selected project with their drafting states and IDs. Ready entries can be taken during handoff.
 
-Input schema · src/contracts/tools.ts:686
+Input schema · src/contracts/tools.ts:687
 
 ```typescript
 z.object({})
@@ -1027,10 +1027,26 @@ z.object({})
 
 Use the ID of the first ready entry after work and reviews finish. This creates a tracked request from the original user text and independent draft. Retrying an already taken entry returns the same request.
 
-Input schema · src/contracts/tools.ts:690
+Input schema · src/contracts/tools.ts:692
 
 ```typescript
 z.object({ id })
+```
+
+<a id="contextory-request-queue-add"></a>
+
+## Queue a separate user request
+
+While implementing a tracked spec, use the current lease and a new operation ID to queue a clearly independent user request. Pass its original text. Keep related steering and $priority messages in the current chat. After a successful save, continue the active assignment.
+
+Input schema · src/contracts/tools.ts:697
+
+```typescript
+z.object({
+      operationId,
+      ...lease,
+      prompt: z.string().trim().min(1).max(maxRequestPrompt),
+    })
 ```
 
 <a id="contextory-lattix-get"></a>
@@ -1039,7 +1055,7 @@ z.object({ id })
 
 Read matching project metadata and up to 40 dependency observations for the exact Contextory folder via the trusted editor. Status describes a connected, unmatched, unsupported or unavailable integration. Partial results identify limited coverage.
 
-Input schema · src/contracts/tools.ts:694
+Input schema · src/contracts/tools.ts:706
 
 ```typescript
 z.object({})

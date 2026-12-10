@@ -14,6 +14,8 @@ Open Tools > Versions & Releases to browse versions for the whole repository. Se
 
 Click a local file to open it. Use its context menu to pick an editor, open it to the side, reveal it in File Explorer, open the folder in Windows Terminal, or copy the file or its path. Version history is also available through contextory_version_get. Local tag observation does not prove remote publication.
 
+For a previous release, select Download from GitHub in the version details and choose the asset and destination. Contextory uses the GitHub CLI (gh) for the configured GitHub remote and the exact release tag. It checks the asset size and SHA-256 against the GitHub digest or the accompanying checksum. The save dialog starts in Downloads.
+
 ![Project versions and release details in the editor Panel.](../.documentation/assets/panel-versions.png)
 
 Versions captured from the application.
@@ -57,3 +59,5 @@ Semantic records associated between release cutoffs remain interval associations
 - src/webview/releases.ts
 - tests/integration/releases.test.ts
 - contextory.release.json
+- src/releases/github-download.ts
+- tests/integration/release-files.test.ts

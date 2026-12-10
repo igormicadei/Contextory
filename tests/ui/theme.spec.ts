@@ -20,7 +20,7 @@ test("sidebar follows live theme changes without losing the active request or dr
   await page.goto("/sidebar.html");
   await page.locator('.work-row[data-id="REQ-demo"]').click();
   await page.getByRole("button", { name: "+ New request" }).click();
-  const title = page.getByLabel("Title", { exact: true });
+  const title = page.getByLabel("What should change?");
   await title.fill("Keep this draft across theme changes");
   const card = await page.locator("#record-REQ-demo").elementHandle();
   for (const name of [
@@ -50,10 +50,10 @@ test("sidebar follows live theme changes without losing the active request or dr
     await expect(title).toHaveCSS("background-color", rgb(theme.input));
     await expect(title).toHaveCSS("color", rgb(theme.inputText));
     await expect(
-      page.getByRole("button", { name: "Create request", exact: true }),
+      page.getByRole("button", { name: "Queue request", exact: true }),
     ).toHaveCSS("background-color", rgb(theme.button));
     await expect(
-      page.getByRole("button", { name: "Create request", exact: true }),
+      page.getByRole("button", { name: "Queue request", exact: true }),
     ).toHaveCSS("color", rgb(theme.buttonText));
     await expect(page.locator(".brand-mark svg")).toHaveCSS(
       "stroke",

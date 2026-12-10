@@ -1,163 +1,78 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { openTool } from "./navigation";
 
-test("starts a scoped agent conversation and answers an exact permission request", async ({
+const messages = (page: Page) =>
+  page.evaluate(
+    () =>
+      (window as unknown as { contextoryMessages: Record<string, unknown>[] })
+        .contextoryMessages,
+  );
+
+test("Requests queues original text for a separate draft and offers native pickup", async ({
   page,
 }) => {
   await page.goto("/sidebar.html");
-  const tab = await openTool(page, "Agents");
-  await tab.getByLabel("Agent", { exact: true }).selectOption("bob");
-  await tab.getByLabel("Prompt", { exact: true }).fill("Read the repository.");
-  await tab.getByRole("button", { name: "Send prompt" }).click();
-  const messages = () =>
-    tab.evaluate(
-      () =>
-        (window as unknown as { contextoryMessages: Record<string, unknown>[] })
-          .contextoryMessages,
-    );
-  expect(await messages()).toEqual(
-    expect.arrayContaining([
-      expect.objectContaining({
-        type: "agentAction",
-        action: "send",
-        projectId: "demo",
-        provider: "bob",
-        prompt: "Read the repository.",
-      }),
-    ]),
+  await page.getByRole("button", { name: "Requests", exact: true }).click();
+  await page.getByRole("button", { name: "+ New request" }).click();
+  await expect(page.getByLabel("Title", { exact: true })).toHaveCount(0);
+  const original = "Add another keyword filter after the current task.";
+  const prompt = page.getByLabel("What should change?");
+  await prompt.fill(original);
+  await page.getByRole("button", { name: "Queue request" }).click();
+  expect(await messages(page)).toContainEqual(
+    expect.objectContaining({
+      type: "intakeAction",
+      action: "queue",
+      prompt: original,
+      projectId: "demo",
+      operationId: expect.any(String),
+    }),
   );
-  await tab.evaluate(() => {
-    const agent = {
-      id: "run-bob",
-      provider: "bob",
-      status: "running",
-      messages: [
-        { id: "u", role: "user", text: "Read the repository." },
-        { id: "a", role: "agent", text: "<script>from agent</script>" },
-      ],
-      permissions: [{ id: "p", title: "Read file", detail: "src/payments.ts" }],
-    };
-    window.postMessage({ type: "agentState", projectId: "demo", agent }, "*");
-    window.postMessage(
-      {
-        type: "agentState",
-        projectId: "foreign",
-        agent: {
-          ...agent,
-          messages: [
-            { id: "other", role: "agent", text: "Other project's reply" },
-          ],
-        },
-      },
-      "*",
-    );
-  });
-  await expect(tab.getByText("<script>from agent</script>")).toBeVisible();
-  await expect(tab.getByText("Other project's reply")).toHaveCount(0);
-  await tab.getByRole("button", { name: "Deny", exact: true }).click();
-  expect(await messages()).toEqual(
-    expect.arrayContaining([
-      expect.objectContaining({
-        type: "agentAction",
-        action: "permission",
-        runId: "run-bob",
-        permissionId: "p",
-        allowed: false,
-        projectId: "demo",
-      }),
-    ]),
+  await expect(prompt).toBeHidden();
+
+  await expect(
+    page.getByText("Drafted request · Ready", { exact: true }),
+  ).toBeVisible();
+  await page.getByText("Drafted request · Ready", { exact: true }).click();
+  await expect(
+    page.getByText("Matching requests remain visible."),
+  ).toBeVisible();
+  await expect(page.getByText(original)).toBeVisible();
+  await page.getByRole("button", { name: "Copy pickup prompt" }).click();
+  expect(await messages(page)).toContainEqual(
+    expect.objectContaining({
+      type: "intakeAction",
+      action: "copyIntake",
+      id: "INT-ready",
+      projectId: "demo",
+    }),
   );
-  await tab.getByRole("button", { name: "Stop conversation" }).click();
-  expect(await messages()).toEqual(
-    expect.arrayContaining([
-      expect.objectContaining({ action: "stop", runId: "run-bob" }),
-    ]),
-  );
-  await tab.setViewportSize({ width: 320, height: 720 });
-  expect(
-    await tab.locator("main").evaluate((e) => e.scrollWidth <= e.clientWidth),
-  ).toBe(true);
 });
 
-test("release preparation opens an editable draft without starting a provider", async ({
+test("Versions sends release review and exact download actions without opening a managed chat", async ({
   page,
 }) => {
   await page.goto("/sidebar.html");
   const versions = await openTool(page, "Versions & Releases");
-  const popup = versions.context().waitForEvent("page");
+  await expect(
+    page
+      .locator(".workspace-tools")
+      .getByRole("button", { name: "Agents", exact: true }),
+  ).toHaveCount(0);
   await versions
     .getByRole("button", { name: "Prepare release with agent" })
     .click();
-  const agents = await popup;
-  await expect(agents.getByLabel("Prompt", { exact: true })).toHaveValue(
-    /unreleased changes in Checkout/,
-  );
-  expect(
-    await agents.evaluate(() =>
-      (
-        window as unknown as { contextoryMessages: { type: string }[] }
-      ).contextoryMessages.some((message) => message.type === "agentAction"),
-    ),
-  ).toBe(false);
-  await expect(
-    agents.getByRole("button", { name: "Send prompt" }),
-  ).toBeEnabled();
-});
-
-test("queues a separate request while the current conversation is busy", async ({
-  page,
-}) => {
-  await page.goto("/sidebar.html");
-  const tab = await openTool(page, "Agents");
-  await tab.evaluate(() =>
-    window.postMessage(
-      {
-        type: "agentState",
+  await versions.getByRole("button", { name: /v0\.14\.0/ }).click();
+  await versions.getByRole("button", { name: "Download from GitHub" }).click();
+  expect(await messages(versions)).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ type: "agentRelease", projectId: "demo" }),
+      expect.objectContaining({
+        type: "releaseDownload",
         projectId: "demo",
-        agent: {
-          id: "running",
-          provider: "codex",
-          status: "running",
-          permissions: [],
-          messages: [
-            { id: "work", role: "agent", text: "Working on the first job." },
-          ],
-        },
-      },
-      location.origin,
-    ),
+        id: "REL-previous",
+      }),
+    ]),
   );
-  const composer = tab.getByLabel("Prompt", { exact: true });
-  const queue = tab.getByLabel("Request for later");
-  const transcript = tab.getByRole("region", { name: "Agent conversation" });
-  await expect(composer).toBeDisabled();
-  await queue.fill("Add a keyword filter after this job.");
-  await tab.getByRole("button", { name: "Queue request" }).click();
-  await expect(queue).toBeDisabled();
-  const actions = await tab.evaluate(() =>
-    (
-      window as unknown as { contextoryMessages: { type: string }[] }
-    ).contextoryMessages.filter((message) => message.type === "agentAction"),
-  );
-  expect(actions).toEqual([
-    expect.objectContaining({
-      action: "queue",
-      projectId: "demo",
-      prompt: "Add a keyword filter after this job.",
-    }),
-  ]);
-  await tab.evaluate(() =>
-    window.postMessage(
-      {
-        type: "agentIntakeAccepted",
-        projectId: "demo",
-      },
-      location.origin,
-    ),
-  );
-  await expect(queue).toBeEnabled();
-  await expect(queue).toHaveValue("");
-  await expect(composer).toBeDisabled();
-  await expect(transcript).toContainText("Working on the first job.");
-  await expect(transcript).not.toContainText("Add a keyword filter");
+  expect(page.context().pages()).toHaveLength(2);
 });

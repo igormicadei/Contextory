@@ -138,7 +138,6 @@ exports.run = async function () {
       "contextory.connectNativeBob",
       "contextory.connectGenericMcp",
       "contextory.openArchitecture",
-      "contextory.openAgents",
     ])
       assert.ok(commands.includes(command), command);
     const health = await api.health();
@@ -162,14 +161,8 @@ exports.run = async function () {
         `Native tabs: ${vscode.window.tabGroups.all.flatMap((group) => group.tabs.map((tab) => tab.label)).join(", ")}`,
       );
     };
-    const agentsLabel = portuguese ? "Agentes" : "Agents";
-    await vscode.commands.executeCommand("contextory.openAgents");
-    await vscode.commands.executeCommand("contextory.openAgents");
-    await expectToolTab(agentsLabel);
-    await vscode.window.tabGroups.close(toolTabs(agentsLabel)[0]);
-    result.checks.push(
-      "the Agents command opens and reuses a dedicated editor tab",
-    );
+    assert.equal(commands.includes("contextory.openAgents"), false);
+    assert.equal(typeof api.registerVisibleQueueStarter, "function");
     await vscode.commands.executeCommand("contextory.openArchitecture");
     await vscode.commands.executeCommand("contextory.openArchitecture");
     await expectToolTab(portuguese ? "Arquitetura" : "Architecture");
