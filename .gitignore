@@ -2,6 +2,7 @@ node_modules/
 /build/
 dist/
 /.validation/
+/.artifact/
 /.artifacts/
 /coverage/
 docs-site/.vitepress/.temp/

@@ -678,7 +678,7 @@ export const tools = {
   },
   contextory_disk_usage_get: {
     description:
-      "Report available bytes and free-space status for the current project volume, plus bounded logical file sizes for common build, validation and package directories. Optional paths are workspace-relative. Linked directories and nested Git checkouts are skipped. Partial measurements are marked. Read-only, with no automatic cleanup.",
+      "Report free space and bounded logical file sizes for common generated paths and dot-prefixed project directories. Optional workspace-relative paths narrow the scan. Git metadata, linked directories and nested Git checkouts are skipped. Partial measurements are marked. Use the directory's purpose and ownership to decide what is safe to clean.",
     schema: z.object({
       paths: z.array(z.string().min(1).max(240)).min(1).max(12).optional(),
     }),

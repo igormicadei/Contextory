@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { open, readFile, writeFile } from "node:fs/promises";
+import { mkdir, open, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { sourceSnapshot } from "../../src/verification/workspace";
@@ -13,6 +13,23 @@ import {
   operationId,
   waitJob,
 } from "../helpers";
+
+test("non-Git snapshots include authored dot folders and exclude disposable run output", async (t) => {
+  const { root } = await fixture(t);
+  await mkdir(join(root, ".documentation"));
+  await mkdir(join(root, ".artifacts/runs/check-1/results"), {
+    recursive: true,
+  });
+  const doc = join(root, ".documentation/project.json");
+  const result = join(root, ".artifacts/runs/check-1/results/report.json");
+  await writeFile(doc, '{"version":"1.0.0"}');
+  const before = await sourceSnapshot(root);
+  assert.equal(before.files, 2);
+  await writeFile(result, '{"status":"passed"}');
+  assert.equal((await sourceSnapshot(root)).hash, before.hash);
+  await writeFile(doc, '{"version":"1.0.1"}');
+  assert.notEqual((await sourceSnapshot(root)).hash, before.hash);
+});
 
 test("streamed snapshots preserve the existing path/content/HEAD digest", async (t) => {
   const f = await fixture(t);

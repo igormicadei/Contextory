@@ -2,7 +2,7 @@
 name: contextory-codebase
 description: Understand a connected workspace, locate definitions and related code, assess source impact, and recover relevant project decisions through Contextory. Use for codebase questions and before changes spanning related components.
 metadata:
-  version: "9"
+  version: "10"
 ---
 
 <!-- contextory-managed-codebase -->
@@ -18,6 +18,8 @@ After resuming a chat, use its current advertised tools and a read-only probe be
 For missing, stale or duplicate Contextory hooks, use advertised `contextory_hooks_rebuild` with the intended `projectId`, explicit native `provider` (`codex`, `claude`, `bob`) and a new `operationId`. It repairs managed hooks and the launcher without changing MCP configuration, other hooks or native trust. Inspect changed files and observations; an unchanged result is not proof of execution. Reuse the exact operation ID/input only to recover an interrupted call. If hooks remain unobserved after one repair, inspect native trust and service logs instead of repeatedly rebuilding. Codex approvals can differ for `C:` versus `c:`: review `/hooks` in the affected session using its actual workspace path. If MCP is unreachable, use **Contextory: Rebuild Agent Hooks** in the editor, then resolve any service startup error and reload the native session as needed. A rebuild cannot approve hooks or repair an unreachable service through MCP.
 
 Start a code question or related edit with `contextory_code_context_get`: put the actual task in `query`, scope with known `paths` and optionally `specId`, and choose a bounded `budgetTokens`. Read the cited current files before deciding or editing. Read-only exploration does not require a tracked request.
+
+Include dot-prefixed folders in native file and text searches. Use `rg --files --hidden -g '!.git'` or `rg --hidden -g '!.git'` so authored `.documentation/`, portable `.contextory/` files and other project configuration are discoverable. Follow the [storage skill](../contextory-storage/SKILL.md) to inventory ignored outputs such as `.artifact/` within a specific cleanup scope.
 
 Use `contextory_code_architecture_get` for orientation, `contextory_impact_get` for affected callers/dependencies/tests/records, `contextory_code_path_get` to explain a connection, and `contextory_flow_trace` for detailed branches/calls. Use `contextory_search` for earlier decisions, findings and changes, then inspect record state, revision and provenance. Resolve ambiguous symbols with `source:path#qualifiedName` where supported.
 

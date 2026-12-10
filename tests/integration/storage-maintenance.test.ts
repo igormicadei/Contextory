@@ -25,7 +25,10 @@ test("Git ignores generated storage roots and keeps application binaries out of 
     "dist/extension.js",
     "packages/addon/dist/runtime.js",
     ".validation/run/runtime.dll",
-    ".artifacts/run/copied-profile.zip",
+    ".artifact/old-report.zip",
+    ".artifacts/runs/probe/results/trace.zip",
+    ".artifacts/runs/probe/fixtures/runtime.json",
+    ".artifacts/runs/probe/scratch/copied-profile.zip",
     "test-results/run/trace.zip",
     ".contextory-local/host-smoke/run/user/settings.json",
     "artifacts/contextory-workspace-9.9.9.sha256",
@@ -35,12 +38,25 @@ test("Git ignores generated storage roots and keeps application binaries out of 
   ];
   const ignored = await git("check-ignore", "--no-index", "--", ...paths);
   assert.deepEqual(ignored.stdout.trim().split(/\r?\n/), paths);
+  await assert.rejects(
+    git(
+      "check-ignore",
+      "--no-index",
+      "--",
+      ".documentation/project.json",
+      ".contextory/skills/contextory-storage/SKILL.md",
+      "docs/DEVELOPMENT.md",
+      "tests/fixtures/reusable.json",
+    ),
+    { code: 1, stdout: "" },
+  );
   const tracked = await git(
     "ls-files",
     "--",
     "build",
     "dist",
     ".validation",
+    ".artifact",
     ".artifacts",
     ".contextory-local",
     "test-results",
@@ -48,6 +64,43 @@ test("Git ignores generated storage roots and keeps application binaries out of 
     "*.[Vv][Ss][Ii][Xx]",
   );
   assert.equal(tracked.stdout, "");
+});
+
+test("disk audit discovers dot-prefixed folders and measures each default scope once", async (t) => {
+  const { root, directory } = await fixture(t);
+  for (const [folder, bytes] of [
+    [".artifact", 2048],
+    [".artifacts/runs/current/results", 512],
+    [".documentation", 22],
+    [".contextory-local/host-smoke", 861],
+    [".contextory-local/vscode-cache", 93],
+    [".git", 4096],
+  ] as const) {
+    await mkdir(join(root, folder), { recursive: true });
+    await writeFile(join(root, folder, "sample"), Buffer.alloc(bytes));
+  }
+  await symlink(
+    directory,
+    join(root, ".linked"),
+    process.platform === "win32" ? "junction" : "dir",
+  );
+  const { locations } = await diskUsage(root);
+  const measured = new Map(locations.map((item) => [item.path, item]));
+  assert.equal(measured.get(".artifact")?.bytes, 2048);
+  assert.equal(measured.get(".artifacts")?.bytes, 512);
+  assert.equal(measured.get(".documentation")?.bytes, 22);
+  assert.equal(measured.get(".contextory-local")?.bytes, 954);
+  assert.equal(measured.get(".linked")?.skipped, 1);
+  assert.equal(measured.has(".git"), false);
+  assert.equal(
+    locations.some(({ path }) => path.startsWith(".contextory-local/")),
+    false,
+  );
+  const narrowed = await diskUsage(root, [".artifact"]);
+  assert.deepEqual(
+    narrowed.locations.map(({ path, bytes }) => [path, bytes]),
+    [[".artifact", 2048]],
+  );
 });
 
 test("disk audit counts known files and skips junctions and Git worktrees", async (t) => {
@@ -137,6 +190,8 @@ test("collection audit ranks measured project output without scanning linked pro
   for (const [project, bytes] of [
     ["small", 1],
     ["large", 1024],
+    [".hidden-project", 128],
+    [".git", 4096],
   ] as const) {
     await mkdir(join(root, project, "test-results"), { recursive: true });
     await writeFile(
@@ -155,6 +210,7 @@ test("collection audit ranks measured project output without scanning linked pro
     audit.projects.map(({ root, sampledBytes }) => [root, sampledBytes]),
     [
       [join(root, "large"), 1024],
+      [join(root, ".hidden-project"), 128],
       [join(root, "small"), 1],
     ],
   );
