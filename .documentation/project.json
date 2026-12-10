@@ -5974,1288 +5974,1288 @@
       ]
     },
     {
-      "id": "api",
-      "title": {
-        "pt-BR": "Referência da API MCP",
-        "en": "MCP API reference"
+     "id": "api",
+     "title": {
+      "pt-BR": "Referência da API MCP",
+      "en": "MCP API reference"
+     },
+     "sources": [
+      {
+       "path": "src/contracts/tools.ts"
       },
-      "sources": [
+      {
+       "path": "src/service/application.ts"
+      },
+      {
+       "path": "src/service/server.ts"
+      },
+      {
+       "path": "src/i18n/index.ts"
+      },
+      {
+       "path": "src/i18n/pt-BR.json"
+      },
+      {
+       "path": "package.nls.json"
+      },
+      {
+       "path": "package.nls.pt-br.json"
+      },
+      {
+       "path": "src/extension.ts"
+      },
+      {
+       "path": "src/webview/document.ts"
+      },
+      {
+       "path": "src/hooks/launcher.ts"
+      },
+      {
+       "path": "tests/core/i18n.test.ts"
+      },
+      {
+       "path": "tests/integration/i18n.test.ts"
+      },
+      {
+       "path": "tests/ui/i18n.spec.ts"
+      },
+      {
+       "path": "src/core/intake.ts"
+      },
+      {
+       "path": "src/editor/intake.ts"
+      },
+      {
+       "path": "src/webview/intake.ts"
+      },
+      {
+       "path": "tests/integration/intake.test.ts"
+      },
+      {
+       "path": "tests/ui/agent-runs.spec.ts"
+      },
+      {
+       "path": "src/service/lattix.ts"
+      },
+      {
+       "path": "tests/integration/lattix.test.ts"
+      }
+     ],
+     "sections": [
+      {
+       "id": "contract",
+       "title": {
+        "pt-BR": "Leia o contrato anunciado",
+        "en": "Read the advertised contract"
+       },
+       "blocks": [
         {
-          "path": "src/contracts/tools.ts"
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "O Contextory 0.19.1 define 46 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.",
+          "en": "Contextory 0.19.1 defines 46 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
+         }
         },
         {
-          "path": "src/service/application.ts"
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Toda ferramenta também aceita projectId e workspaceId opcionais. O escopo omitido/current permanece no projeto do servidor. Ferramentas de código também aceitam codebaseId opcional onde o schema/contrato anunciado permitir. Linhas/caracteres nas referências das ferramentas do produto começam em zero; linhas das citações da documentação começam em um.",
+          "en": "Every tool additionally accepts optional projectId and workspaceId. Omitted/current project scope stays on that server’s project. Source tools additionally accept optional codebaseId where their schema/advertised contract permits it. Lines/characters in product tool source references are zero-based; documentation citation lines are one-based."
+         }
         },
         {
-          "path": "src/service/server.ts"
-        },
-        {
-          "path": "src/i18n/index.ts"
-        },
-        {
-          "path": "src/i18n/pt-BR.json"
-        },
-        {
-          "path": "package.nls.json"
-        },
-        {
-          "path": "package.nls.pt-br.json"
-        },
-        {
-          "path": "src/extension.ts"
-        },
-        {
-          "path": "src/webview/document.ts"
-        },
-        {
-          "path": "src/hooks/launcher.ts"
-        },
-        {
-          "path": "tests/core/i18n.test.ts"
-        },
-        {
-          "path": "tests/integration/i18n.test.ts"
-        },
-        {
-          "path": "tests/ui/i18n.spec.ts"
-        },
-        {
-          "path": "src/core/intake.ts"
-        },
-        {
-          "path": "src/editor/intake.ts"
-        },
-        {
-          "path": "src/webview/intake.ts"
-        },
-        {
-          "path": "tests/integration/intake.test.ts"
-        },
-        {
-          "path": "tests/ui/agent-runs.spec.ts"
-        },
-        {
-          "path": "src/service/lattix.ts"
-        },
-        {
-          "path": "tests/integration/lattix.test.ts"
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "pt-BR": "Aliases compartilhados do schema",
+          "en": "Shared schema aliases"
+         },
+         "code": "const id = z.string().min(1).max(160);\nconst text = z.string().min(1).max(12000);\nconst operationId = z.string().min(8).max(160);\nconst expectedRevision = z.number().int().positive().optional();\nconst source = z.object({\n  path: z.string().min(1).max(2000),\n  line: z.number().int().nonnegative().optional(),\n  character: z.number().int().nonnegative().optional(),\n  symbol: z.string().max(500).optional(),\n});\nconst lease = { specId: id, leaseId: id };\nconst category = z.enum([\"file\", \"rule\", \"feature\", \"ui\"]);\nexport const catalogContent = z\n  .object({\n    category,\n    title: z.string().trim().min(1).max(300),\n    description: text,\n    sources: z.array(source).min(1).max(30),\n    tests: z.array(source).max(30).default([]),\n    testGap: z.string().trim().min(1).max(2000).optional(),\n    ui: z\n      .object({\n        location: text,\n        element: text,\n        trigger: text,\n        behavior: text,\n        states: text,\n      })\n      .optional(),\n  })\n  .superRefine((p, ctx) => {\n    if (p.category === \"file\" && p.sources.length !== 1)\n      ctx.addIssue({\n        code: \"custom\",\n        message: \"A file entry describes exactly one source file.\",\n      });\n    if (p.category === \"ui\" && !p.ui)\n      ctx.addIssue({\n        code: \"custom\",\n        message:\n          \"UI contracts need location, element, trigger, behavior and states.\",\n      });\n    if (p.category !== \"file\" && !p.tests.length && !p.testGap)\n      ctx.addIssue({\n        code: \"custom\",\n        message: \"Behavior needs test links or an explicit testGap.\",\n      });\n  });\nconst limits = z\n  .object({\n    callDepth: z.number().int().min(0).max(12).optional(),\n    nodes: z.number().int().min(5).max(500).optional(),\n    edges: z.number().int().min(5).max(1000).optional(),\n    targetsPerCall: z.number().int().min(1).max(30).optional(),\n    timeoutMs: z.number().int().min(100).max(10000).optional(),\n  })\n  .optional();"
         }
-      ],
-      "sections": [
+       ]
+      },
+      {
+       "id": "mutation-rules",
+       "title": {
+        "pt-BR": "Revisões, novas tentativas e conclusão",
+        "en": "Revisions, retries and completion"
+       },
+       "blocks": [
         {
-          "id": "contract",
-          "title": {
-            "pt-BR": "Leia o contrato anunciado",
-            "en": "Read the advertised contract"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "O Contextory 0.19.1 define 46 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.",
-                "en": "Contextory 0.19.1 defines 46 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
-              }
-            },
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Toda ferramenta também aceita projectId e workspaceId opcionais. O escopo omitido/current permanece no projeto do servidor. Ferramentas de código também aceitam codebaseId opcional onde o schema/contrato anunciado permitir. Linhas/caracteres nas referências das ferramentas do produto começam em zero; linhas das citações da documentação começam em um.",
-                "en": "Every tool additionally accepts optional projectId and workspaceId. Omitted/current project scope stays on that server’s project. Source tools additionally accept optional codebaseId where their schema/advertised contract permits it. Lines/characters in product tool source references are zero-based; documentation citation lines are one-based."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "pt-BR": "Aliases compartilhados do schema",
-                "en": "Shared schema aliases"
-              },
-              "code": "const id = z.string().min(1).max(160);\nconst text = z.string().min(1).max(12000);\nconst operationId = z.string().min(8).max(160);\nconst expectedRevision = z.number().int().positive().optional();\nconst source = z.object({\n  path: z.string().min(1).max(2000),\n  line: z.number().int().nonnegative().optional(),\n  character: z.number().int().nonnegative().optional(),\n  symbol: z.string().max(500).optional(),\n});\nconst lease = { specId: id, leaseId: id };\nconst category = z.enum([\"file\", \"rule\", \"feature\", \"ui\"]);\nexport const catalogContent = z\n  .object({\n    category,\n    title: z.string().trim().min(1).max(300),\n    description: text,\n    sources: z.array(source).min(1).max(30),\n    tests: z.array(source).max(30).default([]),\n    testGap: z.string().trim().min(1).max(2000).optional(),\n    ui: z\n      .object({\n        location: text,\n        element: text,\n        trigger: text,\n        behavior: text,\n        states: text,\n      })\n      .optional(),\n  })\n  .superRefine((p, ctx) => {\n    if (p.category === \"file\" && p.sources.length !== 1)\n      ctx.addIssue({\n        code: \"custom\",\n        message: \"A file entry describes exactly one source file.\",\n      });\n    if (p.category === \"ui\" && !p.ui)\n      ctx.addIssue({\n        code: \"custom\",\n        message:\n          \"UI contracts need location, element, trigger, behavior and states.\",\n      });\n    if (p.category !== \"file\" && !p.tests.length && !p.testGap)\n      ctx.addIssue({\n        code: \"custom\",\n        message: \"Behavior needs test links or an explicit testGap.\",\n      });\n  });\nconst limits = z\n  .object({\n    callDepth: z.number().int().min(0).max(12).optional(),\n    nodes: z.number().int().min(5).max(500).optional(),\n    edges: z.number().int().min(5).max(1000).optional(),\n    targetsPerCall: z.number().int().min(1).max(30).optional(),\n    timeoutMs: z.number().int().min(100).max(10000).optional(),\n  })\n  .optional();"
-            }
-          ]
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Leia o registro antes de editar. Registros existentes exigem expectedRevision atual. Use operationId novo (8–160 caracteres) para nova mutação; repita operações incertas apenas com entrada/ID originais exatos. Escritas de implementação exigem lease ativo da sessão associada, salvo operações documentadas de configuração/release. As permissões nativas continuam válidas.",
+          "en": "Read a record before editing. Existing records require current expectedRevision. Use a fresh operationId (8–160 characters) for a new mutation; retry uncertain work only with its exact original input/ID. Implementation writes require the attached session’s active spec lease except documented setup/release operations. Native permissions still apply."
+         }
         },
         {
-          "id": "mutation-rules",
-          "title": {
-            "pt-BR": "Revisões, novas tentativas e conclusão",
-            "en": "Revisions, retries and completion"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Leia o registro antes de editar. Registros existentes exigem expectedRevision atual. Use operationId novo (8–160 caracteres) para nova mutação; repita operações incertas apenas com entrada/ID originais exatos. Escritas de implementação exigem lease ativo da sessão associada, salvo operações documentadas de configuração/release. As permissões nativas continuam válidas.",
-                "en": "Read a record before editing. Existing records require current expectedRevision. Use a fresh operationId (8–160 characters) for a new mutation; retry uncertain work only with its exact original input/ID. Implementation writes require the attached session’s active spec lease except documented setup/release operations. Native permissions still apply."
-              }
-            },
-            {
-              "type": "link",
-              "href": "outcomes",
-              "text": {
-                "pt-BR": "Sequência de evidências e conclusão",
-                "en": "Evidence and completion sequence"
-              }
-            }
-          ]
-        },
-        {
-          "id": "contextory-hooks-rebuild",
-          "title": {
-            "pt-BR": "Reconstruir hooks",
-            "en": "Hooks rebuild"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Repara hooks gerenciados de um agente; exige serviço disponível e preserva confiança nativa.",
-                "en": "Repair one provider’s managed hooks; requires a reachable service and preserves native trust."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:127",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:127"
-              },
-              "code": "z.object({\n      operationId,\n      provider: z.enum([\"codex\", \"claude\", \"bob\"]),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-workspace-get",
-          "title": {
-            "pt-BR": "Consultar workspace",
-            "en": "Workspace get"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Descobre identidades de projetos/workspaces e estado opcional de pedidos coordenados.",
-                "en": "Discover project/workspace identities and optional coordinated-request status."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:135",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:135"
-              },
-              "code": "z.object({ groupId: id.optional() })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-workspace-request-create",
-          "title": {
-            "pt-BR": "Criar pedido entre projetos",
-            "en": "Workspace request create"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Cria pedidos locais vinculados nos projetos escolhidos com recuperação de criação parcial.",
-                "en": "Create linked local requests for selected projects with recoverable partial creation."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:140",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:140"
-              },
-              "code": "z.object({\n      operationId,\n      projectIds: z.array(id).min(2).max(16),\n      title: z.string().trim().min(1).max(300),\n      description: text,\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-version-get",
-          "title": {
-            "pt-BR": "Consultar versões",
-            "en": "Version get"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Lê estado global de versões, commits e registros semânticos com paginação independente.",
-                "en": "Read repository-wide version state, commits and semantic records with independent pagination."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:150",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:150"
-              },
-              "code": "z.object({\n      releaseId: id.optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-release-prepare",
-          "title": {
-            "pt-BR": "Preparar release",
-            "en": "Release prepare"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Prepara um plano de release sem editar fontes; dispensa lease de especificação.",
-                "en": "Prepare a concrete release plan without source edits; no spec lease is needed."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:159",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:159"
-              },
-              "code": "z.object({\n      operationId,\n      bump: z.enum([\"auto\", \"patch\", \"minor\", \"major\"]).default(\"auto\"),\n      version: z.string().max(100).optional(),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-release-change",
-          "title": {
-            "pt-BR": "Alterar release",
-            "en": "Release change"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Aplica, publica, recupera ou cancela um plano autorizado usando a revisão atual.",
-                "en": "Apply, publish, recover or cancel an authorized release plan using its current revision."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:168",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:168"
-              },
-              "code": "z.object({\n      operationId,\n      id,\n      expectedRevision: z.number().int().positive(),\n      action: z.enum([\"apply\", \"publish\", \"recover\", \"cancel\"]),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-project-export",
-          "title": {
-            "pt-BR": "Exportar projeto",
-            "en": "Project export"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Pagina dados armazenados para documentação preservando sequência, snapshots e proveniência.",
-                "en": "Page stored datasets for documentation, retaining sequence, snapshots and provenance."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:178",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:178"
-              },
-              "code": "z.object({\n      section: z\n        .enum([\n          \"overview\",\n          \"records\",\n          \"revisions\",\n          \"history\",\n          \"relationships\",\n          \"code_files\",\n          \"code_nodes\",\n          \"code_edges\",\n          \"code_imports\",\n          \"jobs\",\n          \"usage\",\n          \"artifacts\",\n        ])\n        .default(\"overview\"),\n      entityId: id.optional(),\n      artifact: z.string().min(1).max(200).optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-catalog-get",
-          "title": {
-            "pt-BR": "Consultar catálogo",
-            "en": "Catalog get"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Lê definições, propostas pendentes, atualização das fontes e inventário opcional.",
-                "en": "Read catalog definitions, pending proposals, source freshness and optional file inventory."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:204",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:204"
-              },
-              "code": "z.object({\n      category: category.optional(),\n      path: z.string().max(2000).optional(),\n      query: z.string().max(4000).optional(),\n      inventory: z.boolean().default(false),\n      pendingOnly: z.boolean().default(false),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-catalog-change",
-          "title": {
-            "pt-BR": "Alterar catálogo",
-            "en": "Catalog change"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "en": "Compatible maintenance needs no new human decision. Agents may auto-approve implementation conflicts too, with an explicit conflict assessment, rationale, source/test links and validation. Conflicts involving process rules or results, changed approved behavior, retirements and uncertain conflicts require human review before implementation. New observations have optional baseline review and do not trigger mandatory approval alerts.",
-                "pt-BR": "Manutenção compatível dispensa nova decisão humana. Agentes também podem aprovar automaticamente conflitos de implementação, registrando avaliação do conflito, motivo, fontes/testes e validação. Conflitos com regras de processo ou resultados, mudanças em comportamento aprovado, aposentadorias e conflitos incertos exigem revisão humana antes da implementação. Observações novas têm revisão inicial opcional e não geram alertas de aprovação obrigatória."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:217",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:217"
-              },
-              "code": "z.object({\n      operationId,\n      ...lease,\n      action: z.enum([\"create\", \"revise\", \"retire\"]),\n      id: id.optional(),\n      expectedRevision,\n      content: catalogContent.optional(),\n      reason: text.trim().min(1),\n      migrationId: id.optional(),\n      compatibility: z\n        .enum([\"preserved\", \"changed\", \"conflicting\", \"unknown\"])\n        .default(\"unknown\"),\n      impact: z\n        .enum([\"implementation\", \"process\", \"outcome\", \"unknown\"])\n        .default(\"unknown\"),\n      autoApprove: z.boolean().default(false),\n      decisionIds: z.array(id).max(30).default([]),\n      explanation: z\n        .object({\n          change: text.trim().min(1),\n          approvalReason: text.trim().min(1),\n          behavior: text.trim().min(1),\n        })\n        .optional(),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-catalog-review",
-          "title": {
-            "pt-BR": "Revisar catálogo",
-            "en": "Catalog review"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "en": "Human UI only. Approve/reject an exact revision without a required comment, or send feedback with update instructions. Source snapshots refresh automatically without approval. The legacy refresh action remains compatible. Requested changes keep implementation blocked until the agent revises the proposal and receives another decision.",
-                "pt-BR": "Exclusivo da interface humana. Aprove/rejeite uma revisão exata sem comentário obrigatório, ou envie feedback com instruções de ajuste. Snapshots das fontes são atualizados automaticamente, sem aprovação. A ação antiga de refresh permanece compatível. Ajustes solicitados mantêm a implementação bloqueada até o agente revisar a proposta e receber outra decisão."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:246",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:246"
-              },
-              "code": "z\n      .object({\n        operationId,\n        id,\n        expectedRevision: z.number().int().positive(),\n        action: z.enum([\"approve\", \"reject\", \"feedback\", \"refresh\"]),\n        reason: z.string().max(12000).trim().default(\"\"),\n      })\n      .refine((p) => p.action !== \"feedback\" || p.reason.length > 0, {\n        message: \"Describe the update you want the agent to make.\",\n        path: [\"reason\"],\n      })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-catalog-migrate",
-          "title": {
-            "pt-BR": "Migrar catálogo",
-            "en": "Catalog migrate"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Inicia descrições em lotes retomáveis; candidatos varridos ainda precisam de revisão semântica.",
-                "en": "Bootstrap file descriptions in resumable batches; scanned candidates still need semantic review."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:262",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:262"
-              },
-              "code": "z.object({\n      operationId,\n      ...lease,\n      migrationId: id.optional(),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-context-get",
-          "title": {
-            "pt-BR": "Consultar contexto",
-            "en": "Context get"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Lê contratos, trabalho ativo, receitas e orientações antes da implementação.",
-                "en": "Read workspace contracts, active work, check recipes and guidance before implementation."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:272",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:272"
-              },
-              "code": "z.object({ specId: id.optional() })"
-            },
-            {
-              "type": "paragraph",
-              "text": {
-                "en": "The response includes uiLanguage (en or pt-BR) and contentLanguageInstruction from the editor-configured project. Use it for all newly authored UI-facing prose; preserve stored history and exact protocol/source identifiers. Standalone projects default to English unless an editor configured their ledger.",
-                "pt-BR": "A resposta inclui uiLanguage (en ou pt-BR) e contentLanguageInstruction do projeto configurado pelo editor. Use esse idioma em cada novo texto da interface; preserve o histórico e os identificadores exatos de protocolo/código. Projetos independentes usam inglês por padrão, salvo configuração do editor em seu registro."
-              }
-            }
-          ]
-        },
-        {
-          "id": "contextory-entity-get",
-          "title": {
-            "pt-BR": "Consultar entidade",
-            "en": "Entity get"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Lê revisão atual ou imutável, página de filhos, job ou página de artefato.",
-                "en": "Read a current or immutable record revision, child page, job or artifact page."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:277",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:277"
-              },
-              "code": "z.object({\n      id,\n      revision: z.number().int().positive().optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-history-get",
-          "title": {
-            "pt-BR": "Consultar histórico",
-            "en": "History get"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Pagina auditoria; usa nextBefore como before para continuar.",
-                "en": "Page audit history; pass nextBefore as before to continue."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:287",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:287"
-              },
-              "code": "z.object({\n      entityId: id.optional(),\n      before: z.number().int().positive().optional(),\n      limit: z.number().int().min(1).max(100).default(40),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-request-change",
-          "title": {
-            "pt-BR": "Alterar pedido",
-            "en": "Request change"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Cria ou revisa um pedido autorizado preservando a intenção original.",
-                "en": "Create or revise an authorized implementation request while preserving original intent."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:296",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:296"
-              },
-              "code": "z\n      .object({\n        operationId,\n        action: z.enum([\"create\", \"revise\", \"cancel\"]),\n        id: id.optional(),\n        expectedRevision,\n        title: z.string().min(1).max(300).optional(),\n        description: text.optional(),\n        reason: text.optional(),\n      })\n      .superRefine((p, ctx) => {\n        if (p.action !== \"cancel\" && (!p.title || !p.description))\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Create and revise need a title and description.\",\n          });\n        if (p.action !== \"create\" && (!p.id || !p.expectedRevision))\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Revision and cancellation need id and expectedRevision.\",\n          });\n        if (p.action !== \"create\" && !p.reason)\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Revision and cancellation need an audit reason.\",\n          });\n      })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-spec-change",
-          "title": {
-            "pt-BR": "Alterar especificação",
-            "en": "Spec change"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Cria marcos/especificações, revisa/reabre/bloqueia/cancela ou solicita conclusão verificada.",
-                "en": "Create milestones/specs, revise/reopen/block/cancel work or explicitly request verified completion."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:327",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:327"
-              },
-              "code": "z.object({\n      operationId,\n      action: z.enum([\n        \"milestone\",\n        \"create\",\n        \"revise\",\n        \"reopen\",\n        \"complete\",\n        \"block\",\n        \"cancel\",\n      ]),\n      id: id.optional(),\n      parentId: id.optional(),\n      expectedRevision,\n      title: z.string().min(1).max(300).optional(),\n      description: text.optional(),\n      criteria: z.array(z.string().min(1).max(2000)).min(1).max(50).optional(),\n      paths: z.array(z.string().max(2000)).max(100).optional(),\n      dependencies: z.array(id).max(50).optional(),\n      reason: text.optional(),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-criterion-waive",
-          "title": {
-            "en": "Waive a criterion",
-            "pt-BR": "Dispensar um crit?rio"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "en": "Create or revoke an auditable waiver under the active spec lease. A waiver is not passing evidence and is only for a requirement that cannot be met or checked with available inputs.",
-                "pt-BR": "Cria ou revoga uma dispensa audit?vel sob o lease ativo da especifica??o. Uma dispensa n?o ? evid?ncia aprovada e s? serve para um requisito que n?o pode ser atendido ou verificado com os dados dispon?veis."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:352",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:352"
-              },
-              "code": "z\n      .object({\n        operationId,\n        ...lease,\n        action: z.enum([\"waive\", \"revoke\"]).default(\"waive\"),\n        criterionId: id,\n        waiverId: id.optional(),\n        reason: text,\n        approvalId: id.optional(),\n      })\n      .superRefine((p, ctx) => {\n        if (p.action === \"revoke\" && !p.waiverId)\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Revoking a waiver needs its waiverId.\",\n            path: [\"waiverId\"],\n          });\n        if (p.action === \"waive\" && p.waiverId)\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Create a new waiver without waiverId.\",\n            path: [\"waiverId\"],\n          });\n      })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-git-change",
-          "title": {
-            "en": "Synchronize tracked-work branches",
-            "pt-BR": "Sincronizar branches de trabalho rastreado"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "en": "Read or synchronize request/milestone branches, record exact-head agent readiness, or merge a verified branch. Remote pushes are exact fast-forwards; merges require completed children, a clean worktree and current readiness.",
-                "pt-BR": "L? ou sincroniza branches de pedidos/marcos, registra a prontid?o do agente para o HEAD exato ou integra um branch verificado. Pushes remotos usam fast-forward exato; merges exigem filhos conclu?dos, worktree limpo e prontid?o atual."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:380",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:380"
-              },
-              "code": "z\n      .object({\n        operationId,\n        action: z.enum([\"status\", \"sync\", \"ready\", \"merge\"]),\n        targetId: id,\n        expectedRevision,\n        headSha: z\n          .string()\n          .regex(/^[a-f0-9]{40,64}$/)\n          .optional(),\n        ready: z.boolean().optional(),\n        summary: z.string().max(4000).trim().optional(),\n      })\n      .superRefine((p, ctx) => {\n        if (p.action === \"ready\") {\n          if (\n            !p.expectedRevision ||\n            !p.headSha ||\n            p.ready === undefined ||\n            !p.summary\n          )\n            ctx.addIssue({\n              code: \"custom\",\n              message:\n                \"Readiness needs expectedRevision, exact headSha, ready, and a summary.\",\n            });\n        }\n        if (p.action === \"merge\" && (!p.expectedRevision || !p.headSha))\n          ctx.addIssue({\n            code: \"custom\",\n            message:\n              \"Merge needs expectedRevision and the headSha that received readiness.\",\n          });\n      })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-session-attach",
-          "title": {
-            "pt-BR": "Associar sessão",
-            "en": "Session attach"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Registra sessão do agente; usa o nativeSessionId exato do hook ou o omite.",
-                "en": "Register an agent session; use the exact hook-supplied nativeSessionId or omit it."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:418",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:418"
-              },
-              "code": "z.object({ operationId, nativeSessionId: id.optional() })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-usage-get",
-          "title": {
-            "pt-BR": "Consultar uso",
-            "en": "Usage get"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Lê modelos/tokens observados; contagens ausentes continuam indisponíveis.",
-                "en": "Read observed models/token metadata; unavailable counts stay unavailable."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:423",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:423"
-              },
-              "code": "z.object({\n      entityId: id.optional(),\n      provider: z.enum([\"codex\", \"claude\", \"bob\"]).optional(),\n      nativeSessionId: z.string().min(1).max(200).optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-spec-lease",
-          "title": {
-            "pt-BR": "Gerenciar lease",
-            "en": "Spec lease"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Obtém, renova ou libera o lease de implementação com uma sessão associada.",
-                "en": "Claim, renew or release one specification’s implementation lease with an attached session."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:434",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:434"
-              },
-              "code": "z.object({\n      operationId,\n      specId: id,\n      expectedRevision,\n      action: z.enum([\"claim\", \"renew\", \"release\"]),\n      sessionId: id,\n      leaseId: id.optional(),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-finding-record",
-          "title": {
-            "pt-BR": "Registrar problema",
-            "en": "Finding record"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Registra problema, impacto e resolução; bloqueios não resolvidos impedem a conclusão.",
-                "en": "Record an issue, impact and resolution; unresolved blocking findings prevent completion."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:446",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:446"
-              },
-              "code": "z.object({\n      operationId,\n      ...lease,\n      id: id.optional(),\n      expectedRevision,\n      title: z.string().min(1).max(300),\n      observation: text,\n      impact: text,\n      resolution: text.optional(),\n      status: z.enum([\"open\", \"resolved\", \"deferred\"]),\n      blocking: z.boolean().default(true),\n      sources: z.array(source).max(30).default([]),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-decision-record",
-          "title": {
-            "pt-BR": "Registrar decisão",
-            "en": "Decision record"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "en": "Record impact and concise decision rationale. Implementation-to-implementation supersession auto-reviews; process/outcome or unclassified conflicts require the exact human-approved proposal approvalId with matching decisionIds and replacement description before implementation. Prior decisions retain their original content and supersedes links across specs.",
-                "pt-BR": "Registre impacto e motivo conciso da decisão. Substituições entre decisões de implementação têm revisão automática; conflitos de processo/resultado ou sem classificação exigem approvalId da proposta humana exata, com decisionIds e descrição substituta correspondentes, antes da implementação. Decisões anteriores preservam o conteúdo e os vínculos supersedes entre especificações."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:463",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:463"
-              },
-              "code": "z.object({\n      operationId,\n      ...lease,\n      title: z.string().min(1).max(300),\n      choice: text,\n      rationale: text,\n      alternatives: z.string().max(12000).default(\"None material\"),\n      consequences: text,\n      supersedes: id.optional(),\n      impact: z\n        .enum([\"implementation\", \"process\", \"outcome\", \"unknown\"])\n        .default(\"unknown\"),\n      approvalId: id.optional(),\n      sources: z.array(source).max(30).default([]),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-evidence-record",
-          "title": {
-            "pt-BR": "Registrar evidência",
-            "en": "Evidence record"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Registra evidência externa/manual relatada, separada de verificações independentes.",
-                "en": "Record reported external/manual evidence; it remains separate from independent checks."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:482",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:482"
-              },
-              "code": "z.object({\n      operationId,\n      ...lease,\n      title: z.string().min(1).max(300),\n      detail: text,\n      criteria: z.array(id).min(1).max(50),\n      result: z.enum([\"passed\", \"failed\", \"not_run\"]),\n      command: z.string().max(4000).optional(),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-check-run",
-          "title": {
-            "pt-BR": "Executar verificação",
-            "en": "Check run"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Executa receita configurada de forma independente e retorna um job para acompanhamento.",
-                "en": "Run a configured recipe independently and return a job to poll."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:495",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:495"
-              },
-              "code": "z.object({\n      operationId,\n      ...lease,\n      recipeId: id,\n      criteria: z.array(id).min(1).max(50),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-outcome-submit",
-          "title": {
-            "pt-BR": "Enviar resultado",
-            "en": "Outcome submit"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Associe cada crit?rio uma ?nica vez ? evid?ncia aprovada atual ou a uma dispensa ativa. Dispensa n?o ? evid?ncia aprovada; pedidos conclu?dos com dispensas permanecem identificados.",
-                "en": "Submit every criterion exactly once with current passing evidence or one active waiver. A waiver is not passing evidence; completing a request with waivers remains explicitly marked."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:505",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:505"
-              },
-              "code": "z.object({\n      operationId,\n      ...lease,\n      expectedRevision: z.number().int().positive(),\n      summary: text,\n      issuesSummary: text,\n      decisionsSummary: text,\n      limitations: text,\n      report: text,\n      changelog: z.string().min(1).max(2000),\n      catalog: z\n        .object({ recordIds: z.array(id).max(200), explanation: text })\n        .optional(),\n      criteria: z\n        .array(\n          z\n            .object({\n              criterionId: id,\n              evidenceIds: z.array(id).max(30).default([]),\n              waiverId: id.optional(),\n            })\n            .superRefine((p, ctx) => {\n              if (p.evidenceIds.length > 0 === Boolean(p.waiverId))\n                ctx.addIssue({\n                  code: \"custom\",\n                  message:\n                    \"Map a criterion to passing evidence or one waiver, exactly once.\",\n                });\n            }),\n        )\n        .min(1)\n        .max(50),\n      commits: z\n        .array(z.string().regex(/^[a-f0-9]{40,64}$/))\n        .max(100)\n        .default([]),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-search",
-          "title": {
-            "pt-BR": "Buscar",
-            "en": "Search"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Busca código e memória do projeto por recuperação lexical, semântica ou híbrida.",
-                "en": "Search source and project memory using lexical, semantic or hybrid retrieval."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:546",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:546"
-              },
-              "code": "z.object({\n      codebaseId: id.optional(),\n      query: z.string().min(1).max(4000),\n      mode: z.enum([\"lexical\", \"semantic\", \"hybrid\"]).default(\"hybrid\"),\n      limit: z.number().int().min(1).max(20).default(5),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-code-context-get",
-          "title": {
-            "pt-BR": "Consultar contexto de código",
-            "en": "Code context get"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Recupera contexto atual de código/tarefa ordenado com caminhos e orçamento limitado.",
-                "en": "Retrieve ranked current source/task context with paths and a bounded estimated-token budget."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:556",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:556"
-              },
-              "code": "z.object({\n      codebaseId: id.optional(),\n      query: z.string().min(1).max(4000),\n      paths: z.array(z.string().max(2000)).max(20).default([]),\n      specId: id.optional(),\n      budgetTokens: z.number().int().min(512).max(6000).default(3000),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-code-architecture-get",
-          "title": {
-            "pt-BR": "Consultar arquitetura",
-            "en": "Code architecture get"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Lê subsistemas, dependências, entradas e cobertura; refresh usa true por padrão.",
-                "en": "Read subsystems, dependencies, entry points and coverage; refresh defaults to true."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:567",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:567"
-              },
-              "code": "z.object({\n      codebaseId: id.optional(),\n      refresh: z.boolean().default(true),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-code-path-get",
-          "title": {
-            "pt-BR": "Consultar caminho",
-            "en": "Code path get"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Explica um caminho indexado limitado entre duas raízes de código/registros.",
-                "en": "Explain a bounded indexed path between two source/record roots."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:575",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:575"
-              },
-              "code": "z.object({\n      codebaseId: id.optional(),\n      from: z.string().min(1).max(2500),\n      to: z.string().min(1).max(2500),\n      direction: z.enum([\"forward\", \"both\"]).default(\"both\"),\n      maxDepth: z.number().int().min(1).max(10).default(6),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-code-index-refresh",
-          "title": {
-            "pt-BR": "Atualizar índice",
-            "en": "Code index refresh"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Atualiza a projeção de código ou valida/importa dados opcionais Graphify.",
-                "en": "Refresh source projection or validate/import optional Graphify data."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:586",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:586"
-              },
-              "code": "z.object({\n      codebaseId: id.optional(),\n      graphifyPath: z.string().min(1).max(2000).optional(),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-codebase-list",
-          "title": {
-            "pt-BR": "Listar repositórios",
-            "en": "Codebase list"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Lista o projeto atual e suas referências isoladas somente leitura.",
-                "en": "List the current project and its isolated read-only reference registrations."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:594",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:594"
-              },
-              "code": "z.object({})"
-            }
-          ]
-        },
-        {
-          "id": "contextory-codebase-change",
-          "title": {
-            "pt-BR": "Alterar referência",
-            "en": "Codebase change"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Registra ou desconecta uma referência local autorizada; preserva as fontes.",
-                "en": "Register or detach an authorized local reference; source files remain untouched."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:599",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:599"
-              },
-              "code": "z\n      .object({\n        operationId,\n        action: z.enum([\"add\", \"remove\"]),\n        root: z.string().min(1).max(2000).optional(),\n        name: z.string().trim().min(1).max(100).optional(),\n        codebaseId: id.optional(),\n      })\n      .refine(\n        (p) => (p.action === \"add\" ? Boolean(p.root) : Boolean(p.codebaseId)),\n        \"Add requires root; remove requires codebaseId.\",\n      )"
-            }
-          ]
-        },
-        {
-          "id": "contextory-relationship-change",
-          "title": {
-            "pt-BR": "Alterar relação",
-            "en": "Relationship change"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Vincula registros ou locais de código com relação tipada e justificativa.",
-                "en": "Link project records or source locations with a typed relationship and rationale."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:615",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:615"
-              },
-              "code": "z.object({\n      operationId,\n      from: id,\n      to: id.optional(),\n      source: source.optional(),\n      kind: z.enum([\"implements\", \"resolves\", \"validated_by\", \"related_to\"]),\n      rationale: text,\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-impact-get",
-          "title": {
-            "pt-BR": "Consultar impacto",
-            "en": "Impact get"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Percorre relações de código/registros com direção, profundidade e tamanho limitados.",
-                "en": "Traverse source/record relationships with explicit direction, depth and size bounds."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:627",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:627"
-              },
-              "code": "z.object({\n      codebaseId: id.optional(),\n      id: z.string().min(1).max(2500),\n      direction: z.enum([\"forward\", \"reverse\", \"both\"]).default(\"reverse\"),\n      depth: z.number().int().min(1).max(10).default(5),\n      limit: z.number().int().min(1).max(200).default(50),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-flow-trace",
-          "title": {
-            "pt-BR": "Traçar fluxo",
-            "en": "Flow trace"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Traça chamadas/fluxo limitados a partir de símbolo ou posição.",
-                "en": "Trace bounded calls/control flow from a symbol or source position."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:638",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:638"
-              },
-              "code": "z.object({\n      codebaseId: id.optional(),\n      root: z.object({\n        path: z.string().min(1).max(2000),\n        position: z\n          .object({\n            line: z.number().int().nonnegative(),\n            character: z.number().int().nonnegative(),\n          })\n          .optional(),\n        symbol: z.string().max(500).optional(),\n        start: z.enum([\"cursor\", \"function\"]).optional(),\n      }),\n      view: z.enum([\"calls\", \"flow\"]).default(\"calls\"),\n      direction: z.enum([\"outgoing\", \"incoming\"]).default(\"outgoing\"),\n      limits,\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-flow-expand",
-          "title": {
-            "pt-BR": "Expandir fluxo",
-            "en": "Flow expand"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Pagina grafo armazenado ou expande fronteira validando o snapshot de código.",
-                "en": "Page a stored graph or expand a frontier while validating its source snapshot."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:659",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:659"
-              },
-              "code": "z.object({\n      codebaseId: id.optional(),\n      graphId: id,\n      snapshotId: id,\n      nodeId: id.optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(30),\n      limits,\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-report-export",
-          "title": {
-            "pt-BR": "Exportar relatório",
-            "en": "Report export"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "pt-BR": "Exporta relatório, changelog de trabalho concluído ou JSON de um pedido por artefato.",
-                "en": "Export one request’s report, completed-work changelog or JSON through an artifact handle."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:672",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:672"
-              },
-              "code": "z.object({\n      format: z.enum([\"report\", \"changelog\", \"json\"]).default(\"report\"),\n      requestId: id,\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-docs-get",
-          "title": {
-            "en": "Read project documentation",
-            "pt-BR": "Consultar documentação de projeto"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "en": "Read paired explanations by query/path/record, source freshness, bundled guidance or a runtime job. Pagination remains explicit.",
-                "pt-BR": "Consulte explicações bilíngues por texto/caminho/registro, atualização das fontes, guias incluídos ou job de runtime. A paginação permanece explícita."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:61",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:61"
-              },
-              "code": "z.object({\n      section: z\n        .enum([\"overview\", \"sections\", \"guidance\", \"job\"])\n        .default(\"overview\"),\n      query: z.string().max(4000).default(\"\"),\n      path: z.string().max(2000).optional(),\n      recordId: id.optional(),\n      pageId: id.optional(),\n      sectionId: id.optional(),\n      resource: z.string().max(2000).optional(),\n      jobId: id.optional(),\n      locale: z.enum([\"en\", \"pt-BR\"]).default(\"en\"),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(10),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-docs-run",
-          "title": {
-            "en": "Run bundled documentation operations",
-            "pt-BR": "Executar operações de documentação incluídas"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "en": "Queue any upstream documentation operation on demand; mutating operations need a lease and Pages publication needs explicit authorization plus publish=true. Poll the durable job and inspect its result.",
-                "pt-BR": "Enfileire operações de documentação sob demanda; mutações exigem lease e publicar no Pages exige autorização explícita e publish=true. Consulte o job durável e inspecione seu resultado."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:80",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:80"
-              },
-              "code": "z.object({\n      operationId,\n      action: z.enum([\n        \"map\",\n        \"init\",\n        \"validate\",\n        \"build\",\n        \"integrations\",\n        \"migrate\",\n        \"readme\",\n        \"pages_plan\",\n        \"pages_publish\",\n        \"pages_status\",\n      ]),\n      specId: id.optional(),\n      leaseId: id.optional(),\n      name: z.string().trim().min(1).max(300).optional(),\n      kind: z.enum([\"application\", \"library\", \"plugin\"]).optional(),\n      sourceRoots: z\n        .array(z.string().min(1).max(2000))\n        .min(1)\n        .max(30)\n        .optional(),\n      apply: z.boolean().default(false),\n      siteUrl: z.string().max(2000).optional(),\n      remote: z.string().max(300).optional(),\n      publish: z.boolean().default(false),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(1000).default(100),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-docs-link",
-          "title": {
-            "en": "Associate a reviewed explanation",
-            "pt-BR": "Associar uma explicação revisada"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "en": "Record a source-hash-bound observed association to local records after review, preserving revisions and history; this does not approve requirements.",
-                "pt-BR": "Registre após revisão uma associação observada a registros locais vinculada a hashes de origem, preservando revisões/histórico; isso não aprova requisitos."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema ? src/contracts/tools.ts:114",
-                "pt-BR": "Schema de entrada ? src/contracts/tools.ts:114"
-              },
-              "code": "z.object({\n      operationId,\n      ...lease,\n      pageId: id,\n      sectionId: id,\n      corpusFingerprint: z.string().length(64),\n      recordIds: z.array(id).max(30),\n      reason: text,\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-disk-usage-get",
-          "title": {
-            "en": "Disk usage get",
-            "pt-BR": "Consultar uso do disco"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "en": "Read free space and bounded logical file sizes for common generated paths and dot-prefixed project folders. Optional workspace-relative paths narrow the scan. The tool marks partial scans and skips Git metadata, linked directories and nested checkouts. Confirm the directory's purpose before using measurements to plan cleanup.",
-                "pt-BR": "Consulte o espaço livre e os tamanhos lógicos dos arquivos em caminhos comuns de saída e pastas do projeto com prefixo de ponto. Caminhos opcionais relativos ao workspace delimitam a varredura. A ferramenta sinaliza medições parciais e ignora metadados do Git, diretórios vinculados e repositórios aninhados. Confirme a finalidade da pasta antes de usar as medições para planejar a limpeza."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema · src/contracts/tools.ts:680",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:680"
-              },
-              "code": "z.object({\n      paths: z.array(z.string().min(1).max(240)).min(1).max(12).optional(),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-request-queue-get",
-          "title": {
-            "en": "Request queue status",
-            "pt-BR": "Consultar fila de solicitações"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "en": "List up to 30 queued requests for the selected project with their drafting states and IDs. Ready entries can be taken during handoff.",
-                "pt-BR": "Liste até 30 solicitações do projeto selecionado, com seus estados de preparação e IDs. As entradas prontas podem ser assumidas na transição entre trabalhos."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema · src/contracts/tools.ts:687",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:687"
-              },
-              "code": "z.object({})"
-            }
-          ]
-        },
-        {
-          "id": "contextory-request-queue-take",
-          "title": {
-            "en": "Take the next ready request",
-            "pt-BR": "Assumir a próxima solicitação pronta"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "en": "Use the ID of the first ready entry after work and reviews finish. This creates a tracked request from the original user text and independent draft. Retrying an already taken entry returns the same request.",
-                "pt-BR": "Use o ID da primeira entrada pronta após concluir o trabalho e as revisões. A ferramenta cria uma solicitação rastreada a partir do texto original e do rascunho independente. Repetir uma retirada já concluída devolve a mesma solicitação."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema · src/contracts/tools.ts:692",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:692"
-              },
-              "code": "z.object({ id })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-request-queue-add",
-          "title": {
-            "en": "Queue a separate user request",
-            "pt-BR": "Enfileirar uma solicitação independente"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "en": "While implementing a tracked spec, use the current lease and a new operation ID to queue a clearly independent user request. Pass its original text. Keep related steering and $priority messages in the current chat. After a successful save, continue the active assignment.",
-                "pt-BR": "Durante a implementação de uma especificação rastreada, use a concessão atual e um novo ID de operação para enfileirar uma solicitação claramente independente. Envie o texto original. Mantenha orientações relacionadas e mensagens com $priority na conversa atual. Depois de salvar, continue o trabalho em andamento."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema · src/contracts/tools.ts:697",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:697"
-              },
-              "code": "z.object({\n      operationId,\n      ...lease,\n      prompt: z.string().trim().min(1).max(maxRequestPrompt),\n    })"
-            }
-          ]
-        },
-        {
-          "id": "contextory-lattix-get",
-          "title": {
-            "en": "Read optional Lattix context",
-            "pt-BR": "Consultar contexto opcional do Lattix"
-          },
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": {
-                "en": "Read matching project metadata and up to 40 dependency observations for the exact Contextory folder via the trusted editor. Status describes a connected, unmatched, unsupported or unavailable integration. Partial results identify limited coverage.",
-                "pt-BR": "Consulte os metadados do projeto correspondente e até 40 observações de dependências da pasta exata do Contextory por meio do editor confiável. O status indica se a integração está conectada, sem correspondência, sem suporte ou indisponível. Resultados parciais identificam cobertura limitada."
-              }
-            },
-            {
-              "type": "code",
-              "language": "typescript",
-              "caption": {
-                "en": "Input schema · src/contracts/tools.ts:706",
-                "pt-BR": "Schema de entrada · src/contracts/tools.ts:706"
-              },
-              "code": "z.object({})"
-            }
-          ]
+         "type": "link",
+         "href": "outcomes",
+         "text": {
+          "pt-BR": "Sequência de evidências e conclusão",
+          "en": "Evidence and completion sequence"
+         }
         }
-      ]
+       ]
+      },
+      {
+       "id": "contextory-hooks-rebuild",
+       "title": {
+        "pt-BR": "Reconstruir hooks",
+        "en": "Hooks rebuild"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Repara hooks gerenciados de um agente; exige serviço disponível e preserva confiança nativa.",
+          "en": "Repair one provider’s managed hooks; requires a reachable service and preserves native trust."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:127",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:127"
+         },
+         "code": "z.object({\n      operationId,\n      provider: z.enum([\"codex\", \"claude\", \"bob\"]),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-workspace-get",
+       "title": {
+        "pt-BR": "Consultar workspace",
+        "en": "Workspace get"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Descobre identidades de projetos/workspaces e estado opcional de pedidos coordenados.",
+          "en": "Discover project/workspace identities and optional coordinated-request status."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:135",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:135"
+         },
+         "code": "z.object({ groupId: id.optional() })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-workspace-request-create",
+       "title": {
+        "pt-BR": "Criar pedido entre projetos",
+        "en": "Workspace request create"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Cria pedidos locais vinculados nos projetos escolhidos com recuperação de criação parcial.",
+          "en": "Create linked local requests for selected projects with recoverable partial creation."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:140",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:140"
+         },
+         "code": "z.object({\n      operationId,\n      projectIds: z.array(id).min(2).max(16),\n      title: z.string().trim().min(1).max(300),\n      description: text,\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-version-get",
+       "title": {
+        "pt-BR": "Consultar versões",
+        "en": "Version get"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Lê estado global de versões, commits e registros semânticos com paginação independente.",
+          "en": "Read repository-wide version state, commits and semantic records with independent pagination."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:150",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:150"
+         },
+         "code": "z.object({\n      releaseId: id.optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-release-prepare",
+       "title": {
+        "pt-BR": "Preparar release",
+        "en": "Release prepare"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Prepara um plano de release sem editar fontes; dispensa lease de especificação.",
+          "en": "Prepare a concrete release plan without source edits; no spec lease is needed."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:159",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:159"
+         },
+         "code": "z.object({\n      operationId,\n      bump: z.enum([\"auto\", \"patch\", \"minor\", \"major\"]).default(\"auto\"),\n      version: z.string().max(100).optional(),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-release-change",
+       "title": {
+        "pt-BR": "Alterar release",
+        "en": "Release change"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Aplica, publica, recupera ou cancela um plano autorizado usando a revisão atual.",
+          "en": "Apply, publish, recover or cancel an authorized release plan using its current revision."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:168",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:168"
+         },
+         "code": "z.object({\n      operationId,\n      id,\n      expectedRevision: z.number().int().positive(),\n      action: z.enum([\"apply\", \"publish\", \"recover\", \"cancel\"]),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-project-export",
+       "title": {
+        "pt-BR": "Exportar projeto",
+        "en": "Project export"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Pagina dados armazenados para documentação preservando sequência, snapshots e proveniência.",
+          "en": "Page stored datasets for documentation, retaining sequence, snapshots and provenance."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:178",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:178"
+         },
+         "code": "z.object({\n      section: z\n        .enum([\n          \"overview\",\n          \"records\",\n          \"revisions\",\n          \"history\",\n          \"relationships\",\n          \"code_files\",\n          \"code_nodes\",\n          \"code_edges\",\n          \"code_imports\",\n          \"jobs\",\n          \"usage\",\n          \"artifacts\",\n        ])\n        .default(\"overview\"),\n      entityId: id.optional(),\n      artifact: z.string().min(1).max(200).optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-catalog-get",
+       "title": {
+        "pt-BR": "Consultar catálogo",
+        "en": "Catalog get"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Lê definições, propostas pendentes, atualização das fontes e inventário opcional.",
+          "en": "Read catalog definitions, pending proposals, source freshness and optional file inventory."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:204",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:204"
+         },
+         "code": "z.object({\n      category: category.optional(),\n      path: z.string().max(2000).optional(),\n      query: z.string().max(4000).optional(),\n      inventory: z.boolean().default(false),\n      pendingOnly: z.boolean().default(false),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-catalog-change",
+       "title": {
+        "pt-BR": "Alterar catálogo",
+        "en": "Catalog change"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "en": "Compatible maintenance needs no new human decision. Agents may auto-approve implementation conflicts too, with an explicit conflict assessment, rationale, source/test links and validation. Conflicts involving process rules or results, changed approved behavior, retirements and uncertain conflicts require human review before implementation. New observations have optional baseline review and do not trigger mandatory approval alerts.",
+          "pt-BR": "Manutenção compatível dispensa nova decisão humana. Agentes também podem aprovar automaticamente conflitos de implementação, registrando avaliação do conflito, motivo, fontes/testes e validação. Conflitos com regras de processo ou resultados, mudanças em comportamento aprovado, aposentadorias e conflitos incertos exigem revisão humana antes da implementação. Observações novas têm revisão inicial opcional e não geram alertas de aprovação obrigatória."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:217",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:217"
+         },
+         "code": "z.object({\n      operationId,\n      ...lease,\n      action: z.enum([\"create\", \"revise\", \"retire\"]),\n      id: id.optional(),\n      expectedRevision,\n      content: catalogContent.optional(),\n      reason: text.trim().min(1),\n      migrationId: id.optional(),\n      compatibility: z\n        .enum([\"preserved\", \"changed\", \"conflicting\", \"unknown\"])\n        .default(\"unknown\"),\n      impact: z\n        .enum([\"implementation\", \"process\", \"outcome\", \"unknown\"])\n        .default(\"unknown\"),\n      autoApprove: z.boolean().default(false),\n      decisionIds: z.array(id).max(30).default([]),\n      explanation: z\n        .object({\n          change: text.trim().min(1),\n          approvalReason: text.trim().min(1),\n          behavior: text.trim().min(1),\n        })\n        .optional(),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-catalog-review",
+       "title": {
+        "pt-BR": "Revisar catálogo",
+        "en": "Catalog review"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "en": "Human UI only. Approve/reject an exact revision without a required comment, or send feedback with update instructions. Source snapshots refresh automatically without approval. The legacy refresh action remains compatible. Requested changes keep implementation blocked until the agent revises the proposal and receives another decision.",
+          "pt-BR": "Exclusivo da interface humana. Aprove/rejeite uma revisão exata sem comentário obrigatório, ou envie feedback com instruções de ajuste. Snapshots das fontes são atualizados automaticamente, sem aprovação. A ação antiga de refresh permanece compatível. Ajustes solicitados mantêm a implementação bloqueada até o agente revisar a proposta e receber outra decisão."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:246",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:246"
+         },
+         "code": "z\n      .object({\n        operationId,\n        id,\n        expectedRevision: z.number().int().positive(),\n        action: z.enum([\"approve\", \"reject\", \"feedback\", \"refresh\"]),\n        reason: z.string().max(12000).trim().default(\"\"),\n      })\n      .refine((p) => p.action !== \"feedback\" || p.reason.length > 0, {\n        message: \"Describe the update you want the agent to make.\",\n        path: [\"reason\"],\n      })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-catalog-migrate",
+       "title": {
+        "pt-BR": "Migrar catálogo",
+        "en": "Catalog migrate"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Inicia descrições em lotes retomáveis; candidatos varridos ainda precisam de revisão semântica.",
+          "en": "Bootstrap file descriptions in resumable batches; scanned candidates still need semantic review."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:262",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:262"
+         },
+         "code": "z.object({\n      operationId,\n      ...lease,\n      migrationId: id.optional(),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-context-get",
+       "title": {
+        "pt-BR": "Consultar contexto",
+        "en": "Context get"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Lê contratos, trabalho ativo, receitas e orientações antes da implementação.",
+          "en": "Read workspace contracts, active work, check recipes and guidance before implementation."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:272",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:272"
+         },
+         "code": "z.object({ specId: id.optional() })"
+        },
+        {
+         "type": "paragraph",
+         "text": {
+          "en": "The response includes uiLanguage (en or pt-BR) and contentLanguageInstruction from the editor-configured project. Use it for all newly authored UI-facing prose; preserve stored history and exact protocol/source identifiers. Standalone projects default to English unless an editor configured their ledger.",
+          "pt-BR": "A resposta inclui uiLanguage (en ou pt-BR) e contentLanguageInstruction do projeto configurado pelo editor. Use esse idioma em cada novo texto da interface; preserve o histórico e os identificadores exatos de protocolo/código. Projetos independentes usam inglês por padrão, salvo configuração do editor em seu registro."
+         }
+        }
+       ]
+      },
+      {
+       "id": "contextory-entity-get",
+       "title": {
+        "pt-BR": "Consultar entidade",
+        "en": "Entity get"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Lê revisão atual ou imutável, página de filhos, job ou página de artefato.",
+          "en": "Read a current or immutable record revision, child page, job or artifact page."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:277",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:277"
+         },
+         "code": "z.object({\n      id,\n      revision: z.number().int().positive().optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-history-get",
+       "title": {
+        "pt-BR": "Consultar histórico",
+        "en": "History get"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Pagina auditoria; usa nextBefore como before para continuar.",
+          "en": "Page audit history; pass nextBefore as before to continue."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:287",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:287"
+         },
+         "code": "z.object({\n      entityId: id.optional(),\n      before: z.number().int().positive().optional(),\n      limit: z.number().int().min(1).max(100).default(40),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-request-change",
+       "title": {
+        "pt-BR": "Alterar pedido",
+        "en": "Request change"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Cria ou revisa um pedido autorizado preservando a intenção original.",
+          "en": "Create or revise an authorized implementation request while preserving original intent."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:296",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:296"
+         },
+         "code": "z\n      .object({\n        operationId,\n        action: z.enum([\"create\", \"revise\", \"cancel\"]),\n        id: id.optional(),\n        expectedRevision,\n        title: z.string().min(1).max(300).optional(),\n        description: text.optional(),\n        reason: text.optional(),\n      })\n      .superRefine((p, ctx) => {\n        if (p.action !== \"cancel\" && (!p.title || !p.description))\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Create and revise need a title and description.\",\n          });\n        if (p.action !== \"create\" && (!p.id || !p.expectedRevision))\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Revision and cancellation need id and expectedRevision.\",\n          });\n        if (p.action !== \"create\" && !p.reason)\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Revision and cancellation need an audit reason.\",\n          });\n      })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-spec-change",
+       "title": {
+        "pt-BR": "Alterar especificação",
+        "en": "Spec change"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Cria marcos/especificações, revisa/reabre/bloqueia/cancela ou solicita conclusão verificada.",
+          "en": "Create milestones/specs, revise/reopen/block/cancel work or explicitly request verified completion."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:327",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:327"
+         },
+         "code": "z.object({\n      operationId,\n      action: z.enum([\n        \"milestone\",\n        \"create\",\n        \"revise\",\n        \"reopen\",\n        \"complete\",\n        \"block\",\n        \"cancel\",\n      ]),\n      id: id.optional(),\n      parentId: id.optional(),\n      expectedRevision,\n      title: z.string().min(1).max(300).optional(),\n      description: text.optional(),\n      criteria: z.array(z.string().min(1).max(2000)).min(1).max(50).optional(),\n      paths: z.array(z.string().max(2000)).max(100).optional(),\n      dependencies: z.array(id).max(50).optional(),\n      reason: text.optional(),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-criterion-waive",
+       "title": {
+        "en": "Waive a criterion",
+        "pt-BR": "Dispensar um crit?rio"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "en": "Create or revoke an auditable waiver under the active spec lease. A waiver is not passing evidence and is only for a requirement that cannot be met or checked with available inputs.",
+          "pt-BR": "Cria ou revoga uma dispensa audit?vel sob o lease ativo da especifica??o. Uma dispensa n?o ? evid?ncia aprovada e s? serve para um requisito que n?o pode ser atendido ou verificado com os dados dispon?veis."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:352",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:352"
+         },
+         "code": "z\n      .object({\n        operationId,\n        ...lease,\n        action: z.enum([\"waive\", \"revoke\"]).default(\"waive\"),\n        criterionId: id,\n        waiverId: id.optional(),\n        reason: text,\n        approvalId: id.optional(),\n      })\n      .superRefine((p, ctx) => {\n        if (p.action === \"revoke\" && !p.waiverId)\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Revoking a waiver needs its waiverId.\",\n            path: [\"waiverId\"],\n          });\n        if (p.action === \"waive\" && p.waiverId)\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Create a new waiver without waiverId.\",\n            path: [\"waiverId\"],\n          });\n      })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-git-change",
+       "title": {
+        "en": "Synchronize tracked-work branches",
+        "pt-BR": "Sincronizar branches de trabalho rastreado"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "en": "Read or synchronize request/milestone branches, record exact-head agent readiness, or merge a verified branch. Remote pushes are exact fast-forwards; merges require completed children, a clean worktree and current readiness.",
+          "pt-BR": "L? ou sincroniza branches de pedidos/marcos, registra a prontid?o do agente para o HEAD exato ou integra um branch verificado. Pushes remotos usam fast-forward exato; merges exigem filhos conclu?dos, worktree limpo e prontid?o atual."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:380",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:380"
+         },
+         "code": "z\n      .object({\n        operationId,\n        action: z.enum([\"status\", \"sync\", \"ready\", \"merge\"]),\n        targetId: id,\n        expectedRevision,\n        headSha: z\n          .string()\n          .regex(/^[a-f0-9]{40,64}$/)\n          .optional(),\n        ready: z.boolean().optional(),\n        summary: z.string().max(4000).trim().optional(),\n      })\n      .superRefine((p, ctx) => {\n        if (p.action === \"ready\") {\n          if (\n            !p.expectedRevision ||\n            !p.headSha ||\n            p.ready === undefined ||\n            !p.summary\n          )\n            ctx.addIssue({\n              code: \"custom\",\n              message:\n                \"Readiness needs expectedRevision, exact headSha, ready, and a summary.\",\n            });\n        }\n        if (p.action === \"merge\" && (!p.expectedRevision || !p.headSha))\n          ctx.addIssue({\n            code: \"custom\",\n            message:\n              \"Merge needs expectedRevision and the headSha that received readiness.\",\n          });\n      })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-session-attach",
+       "title": {
+        "pt-BR": "Associar sessão",
+        "en": "Session attach"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Registra sessão do agente; usa o nativeSessionId exato do hook ou o omite.",
+          "en": "Register an agent session; use the exact hook-supplied nativeSessionId or omit it."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:418",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:418"
+         },
+         "code": "z.object({ operationId, nativeSessionId: id.optional() })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-usage-get",
+       "title": {
+        "pt-BR": "Consultar uso",
+        "en": "Usage get"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Lê modelos/tokens observados; contagens ausentes continuam indisponíveis.",
+          "en": "Read observed models/token metadata; unavailable counts stay unavailable."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:423",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:423"
+         },
+         "code": "z.object({\n      entityId: id.optional(),\n      provider: z.enum([\"codex\", \"claude\", \"bob\"]).optional(),\n      nativeSessionId: z.string().min(1).max(200).optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-spec-lease",
+       "title": {
+        "pt-BR": "Gerenciar lease",
+        "en": "Spec lease"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Obtém, renova ou libera o lease de implementação com uma sessão associada.",
+          "en": "Claim, renew or release one specification’s implementation lease with an attached session."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:434",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:434"
+         },
+         "code": "z.object({\n      operationId,\n      specId: id,\n      expectedRevision,\n      action: z.enum([\"claim\", \"renew\", \"release\"]),\n      sessionId: id,\n      leaseId: id.optional(),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-finding-record",
+       "title": {
+        "pt-BR": "Registrar problema",
+        "en": "Finding record"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Registra problema, impacto e resolução; bloqueios não resolvidos impedem a conclusão.",
+          "en": "Record an issue, impact and resolution; unresolved blocking findings prevent completion."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:446",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:446"
+         },
+         "code": "z.object({\n      operationId,\n      ...lease,\n      id: id.optional(),\n      expectedRevision,\n      title: z.string().min(1).max(300),\n      observation: text,\n      impact: text,\n      resolution: text.optional(),\n      status: z.enum([\"open\", \"resolved\", \"deferred\"]),\n      blocking: z.boolean().default(true),\n      sources: z.array(source).max(30).default([]),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-decision-record",
+       "title": {
+        "pt-BR": "Registrar decisão",
+        "en": "Decision record"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "en": "Record impact and concise decision rationale. Implementation-to-implementation supersession auto-reviews; process/outcome or unclassified conflicts require the exact human-approved proposal approvalId with matching decisionIds and replacement description before implementation. Prior decisions retain their original content and supersedes links across specs.",
+          "pt-BR": "Registre impacto e motivo conciso da decisão. Substituições entre decisões de implementação têm revisão automática; conflitos de processo/resultado ou sem classificação exigem approvalId da proposta humana exata, com decisionIds e descrição substituta correspondentes, antes da implementação. Decisões anteriores preservam o conteúdo e os vínculos supersedes entre especificações."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:463",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:463"
+         },
+         "code": "z.object({\n      operationId,\n      ...lease,\n      title: z.string().min(1).max(300),\n      choice: text,\n      rationale: text,\n      alternatives: z.string().max(12000).default(\"None material\"),\n      consequences: text,\n      supersedes: id.optional(),\n      impact: z\n        .enum([\"implementation\", \"process\", \"outcome\", \"unknown\"])\n        .default(\"unknown\"),\n      approvalId: id.optional(),\n      sources: z.array(source).max(30).default([]),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-evidence-record",
+       "title": {
+        "pt-BR": "Registrar evidência",
+        "en": "Evidence record"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Registra evidência externa/manual relatada, separada de verificações independentes.",
+          "en": "Record reported external/manual evidence; it remains separate from independent checks."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:482",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:482"
+         },
+         "code": "z.object({\n      operationId,\n      ...lease,\n      title: z.string().min(1).max(300),\n      detail: text,\n      criteria: z.array(id).min(1).max(50),\n      result: z.enum([\"passed\", \"failed\", \"not_run\"]),\n      command: z.string().max(4000).optional(),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-check-run",
+       "title": {
+        "pt-BR": "Executar verificação",
+        "en": "Check run"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Executa receita configurada de forma independente e retorna um job para acompanhamento.",
+          "en": "Run a configured recipe independently and return a job to poll."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:495",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:495"
+         },
+         "code": "z.object({\n      operationId,\n      ...lease,\n      recipeId: id,\n      criteria: z.array(id).min(1).max(50),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-outcome-submit",
+       "title": {
+        "pt-BR": "Enviar resultado",
+        "en": "Outcome submit"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Associe cada crit?rio uma ?nica vez ? evid?ncia aprovada atual ou a uma dispensa ativa. Dispensa n?o ? evid?ncia aprovada; pedidos conclu?dos com dispensas permanecem identificados.",
+          "en": "Submit every criterion exactly once with current passing evidence or one active waiver. A waiver is not passing evidence; completing a request with waivers remains explicitly marked."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:505",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:505"
+         },
+         "code": "z.object({\n      operationId,\n      ...lease,\n      expectedRevision: z.number().int().positive(),\n      summary: text,\n      issuesSummary: text,\n      decisionsSummary: text,\n      limitations: text,\n      report: text,\n      changelog: z.string().min(1).max(2000),\n      catalog: z\n        .object({ recordIds: z.array(id).max(200), explanation: text })\n        .optional(),\n      criteria: z\n        .array(\n          z\n            .object({\n              criterionId: id,\n              evidenceIds: z.array(id).max(30).default([]),\n              waiverId: id.optional(),\n            })\n            .superRefine((p, ctx) => {\n              if (p.evidenceIds.length > 0 === Boolean(p.waiverId))\n                ctx.addIssue({\n                  code: \"custom\",\n                  message:\n                    \"Map a criterion to passing evidence or one waiver, exactly once.\",\n                });\n            }),\n        )\n        .min(1)\n        .max(50),\n      commits: z\n        .array(z.string().regex(/^[a-f0-9]{40,64}$/))\n        .max(100)\n        .default([]),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-search",
+       "title": {
+        "pt-BR": "Buscar",
+        "en": "Search"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Busca código e memória do projeto por recuperação lexical, semântica ou híbrida.",
+          "en": "Search source and project memory using lexical, semantic or hybrid retrieval."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:546",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:546"
+         },
+         "code": "z.object({\n      codebaseId: id.optional(),\n      query: z.string().min(1).max(4000),\n      mode: z.enum([\"lexical\", \"semantic\", \"hybrid\"]).default(\"hybrid\"),\n      limit: z.number().int().min(1).max(20).default(5),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-code-context-get",
+       "title": {
+        "pt-BR": "Consultar contexto de código",
+        "en": "Code context get"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Recupera contexto atual de código/tarefa ordenado com caminhos e orçamento limitado.",
+          "en": "Retrieve ranked current source/task context with paths and a bounded estimated-token budget."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:556",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:556"
+         },
+         "code": "z.object({\n      codebaseId: id.optional(),\n      query: z.string().min(1).max(4000),\n      paths: z.array(z.string().max(2000)).max(20).default([]),\n      specId: id.optional(),\n      budgetTokens: z.number().int().min(512).max(6000).default(3000),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-code-architecture-get",
+       "title": {
+        "pt-BR": "Consultar arquitetura",
+        "en": "Code architecture get"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Lê subsistemas, dependências, entradas e cobertura; refresh usa true por padrão.",
+          "en": "Read subsystems, dependencies, entry points and coverage; refresh defaults to true."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:567",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:567"
+         },
+         "code": "z.object({\n      codebaseId: id.optional(),\n      refresh: z.boolean().default(true),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-code-path-get",
+       "title": {
+        "pt-BR": "Consultar caminho",
+        "en": "Code path get"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Explica um caminho indexado limitado entre duas raízes de código/registros.",
+          "en": "Explain a bounded indexed path between two source/record roots."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:575",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:575"
+         },
+         "code": "z.object({\n      codebaseId: id.optional(),\n      from: z.string().min(1).max(2500),\n      to: z.string().min(1).max(2500),\n      direction: z.enum([\"forward\", \"both\"]).default(\"both\"),\n      maxDepth: z.number().int().min(1).max(10).default(6),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-code-index-refresh",
+       "title": {
+        "pt-BR": "Atualizar índice",
+        "en": "Code index refresh"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Atualiza a projeção de código ou valida/importa dados opcionais Graphify.",
+          "en": "Refresh source projection or validate/import optional Graphify data."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:586",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:586"
+         },
+         "code": "z.object({\n      codebaseId: id.optional(),\n      graphifyPath: z.string().min(1).max(2000).optional(),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-codebase-list",
+       "title": {
+        "pt-BR": "Listar repositórios",
+        "en": "Codebase list"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Lista o projeto atual e suas referências isoladas somente leitura.",
+          "en": "List the current project and its isolated read-only reference registrations."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:594",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:594"
+         },
+         "code": "z.object({})"
+        }
+       ]
+      },
+      {
+       "id": "contextory-codebase-change",
+       "title": {
+        "pt-BR": "Alterar referência",
+        "en": "Codebase change"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Registra ou desconecta uma referência local autorizada; preserva as fontes.",
+          "en": "Register or detach an authorized local reference; source files remain untouched."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:599",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:599"
+         },
+         "code": "z\n      .object({\n        operationId,\n        action: z.enum([\"add\", \"remove\"]),\n        root: z.string().min(1).max(2000).optional(),\n        name: z.string().trim().min(1).max(100).optional(),\n        codebaseId: id.optional(),\n      })\n      .refine(\n        (p) => (p.action === \"add\" ? Boolean(p.root) : Boolean(p.codebaseId)),\n        \"Add requires root; remove requires codebaseId.\",\n      )"
+        }
+       ]
+      },
+      {
+       "id": "contextory-relationship-change",
+       "title": {
+        "pt-BR": "Alterar relação",
+        "en": "Relationship change"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Vincula registros ou locais de código com relação tipada e justificativa.",
+          "en": "Link project records or source locations with a typed relationship and rationale."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:615",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:615"
+         },
+         "code": "z.object({\n      operationId,\n      from: id,\n      to: id.optional(),\n      source: source.optional(),\n      kind: z.enum([\"implements\", \"resolves\", \"validated_by\", \"related_to\"]),\n      rationale: text,\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-impact-get",
+       "title": {
+        "pt-BR": "Consultar impacto",
+        "en": "Impact get"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Percorre relações de código/registros com direção, profundidade e tamanho limitados.",
+          "en": "Traverse source/record relationships with explicit direction, depth and size bounds."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:627",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:627"
+         },
+         "code": "z.object({\n      codebaseId: id.optional(),\n      id: z.string().min(1).max(2500),\n      direction: z.enum([\"forward\", \"reverse\", \"both\"]).default(\"reverse\"),\n      depth: z.number().int().min(1).max(10).default(5),\n      limit: z.number().int().min(1).max(200).default(50),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-flow-trace",
+       "title": {
+        "pt-BR": "Traçar fluxo",
+        "en": "Flow trace"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Traça chamadas/fluxo limitados a partir de símbolo ou posição.",
+          "en": "Trace bounded calls/control flow from a symbol or source position."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:638",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:638"
+         },
+         "code": "z.object({\n      codebaseId: id.optional(),\n      root: z.object({\n        path: z.string().min(1).max(2000),\n        position: z\n          .object({\n            line: z.number().int().nonnegative(),\n            character: z.number().int().nonnegative(),\n          })\n          .optional(),\n        symbol: z.string().max(500).optional(),\n        start: z.enum([\"cursor\", \"function\"]).optional(),\n      }),\n      view: z.enum([\"calls\", \"flow\"]).default(\"calls\"),\n      direction: z.enum([\"outgoing\", \"incoming\"]).default(\"outgoing\"),\n      limits,\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-flow-expand",
+       "title": {
+        "pt-BR": "Expandir fluxo",
+        "en": "Flow expand"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Pagina grafo armazenado ou expande fronteira validando o snapshot de código.",
+          "en": "Page a stored graph or expand a frontier while validating its source snapshot."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:659",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:659"
+         },
+         "code": "z.object({\n      codebaseId: id.optional(),\n      graphId: id,\n      snapshotId: id,\n      nodeId: id.optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(30),\n      limits,\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-report-export",
+       "title": {
+        "pt-BR": "Exportar relatório",
+        "en": "Report export"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Exporta relatório, changelog de trabalho concluído ou JSON de um pedido por artefato.",
+          "en": "Export one request’s report, completed-work changelog or JSON through an artifact handle."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:672",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:672"
+         },
+         "code": "z.object({\n      format: z.enum([\"report\", \"changelog\", \"json\"]).default(\"report\"),\n      requestId: id,\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-docs-get",
+       "title": {
+        "en": "Read project documentation",
+        "pt-BR": "Consultar documentação de projeto"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "en": "Read paired explanations by query/path/record, source freshness, bundled guidance or a runtime job. Pagination remains explicit.",
+          "pt-BR": "Consulte explicações bilíngues por texto/caminho/registro, atualização das fontes, guias incluídos ou job de runtime. A paginação permanece explícita."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:61",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:61"
+         },
+         "code": "z.object({\n      section: z\n        .enum([\"overview\", \"sections\", \"guidance\", \"job\"])\n        .default(\"overview\"),\n      query: z.string().max(4000).default(\"\"),\n      path: z.string().max(2000).optional(),\n      recordId: id.optional(),\n      pageId: id.optional(),\n      sectionId: id.optional(),\n      resource: z.string().max(2000).optional(),\n      jobId: id.optional(),\n      locale: z.enum([\"en\", \"pt-BR\"]).default(\"en\"),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(10),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-docs-run",
+       "title": {
+        "en": "Run bundled documentation operations",
+        "pt-BR": "Executar operações de documentação incluídas"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "en": "Queue any upstream documentation operation on demand; mutating operations need a lease and Pages publication needs explicit authorization plus publish=true. Poll the durable job and inspect its result.",
+          "pt-BR": "Enfileire operações de documentação sob demanda; mutações exigem lease e publicar no Pages exige autorização explícita e publish=true. Consulte o job durável e inspecione seu resultado."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:80",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:80"
+         },
+         "code": "z.object({\n      operationId,\n      action: z.enum([\n        \"map\",\n        \"init\",\n        \"validate\",\n        \"build\",\n        \"integrations\",\n        \"migrate\",\n        \"readme\",\n        \"pages_plan\",\n        \"pages_publish\",\n        \"pages_status\",\n      ]),\n      specId: id.optional(),\n      leaseId: id.optional(),\n      name: z.string().trim().min(1).max(300).optional(),\n      kind: z.enum([\"application\", \"library\", \"plugin\"]).optional(),\n      sourceRoots: z\n        .array(z.string().min(1).max(2000))\n        .min(1)\n        .max(30)\n        .optional(),\n      apply: z.boolean().default(false),\n      siteUrl: z.string().max(2000).optional(),\n      remote: z.string().max(300).optional(),\n      publish: z.boolean().default(false),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(1000).default(100),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-docs-link",
+       "title": {
+        "en": "Associate a reviewed explanation",
+        "pt-BR": "Associar uma explicação revisada"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "en": "Record a source-hash-bound observed association to local records after review, preserving revisions and history; this does not approve requirements.",
+          "pt-BR": "Registre após revisão uma associação observada a registros locais vinculada a hashes de origem, preservando revisões/histórico; isso não aprova requisitos."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema ? src/contracts/tools.ts:114",
+          "pt-BR": "Schema de entrada ? src/contracts/tools.ts:114"
+         },
+         "code": "z.object({\n      operationId,\n      ...lease,\n      pageId: id,\n      sectionId: id,\n      corpusFingerprint: z.string().length(64),\n      recordIds: z.array(id).max(30),\n      reason: text,\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-disk-usage-get",
+       "title": {
+        "en": "Disk usage get",
+        "pt-BR": "Consultar uso do disco"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "en": "Read free space and bounded logical file sizes for common generated paths and dot-prefixed project folders. Optional workspace-relative paths narrow the scan. The tool marks partial scans and skips Git metadata, linked directories and nested checkouts. Confirm the directory's purpose before using measurements to plan cleanup.",
+          "pt-BR": "Consulte o espaço livre e os tamanhos lógicos dos arquivos em caminhos comuns de saída e pastas do projeto com prefixo de ponto. Caminhos opcionais relativos ao workspace delimitam a varredura. A ferramenta sinaliza medições parciais e ignora metadados do Git, diretórios vinculados e repositórios aninhados. Confirme a finalidade da pasta antes de usar as medições para planejar a limpeza."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema · src/contracts/tools.ts:680",
+          "pt-BR": "Schema de entrada · src/contracts/tools.ts:680"
+         },
+         "code": "z.object({\n      paths: z.array(z.string().min(1).max(240)).min(1).max(12).optional(),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-request-queue-get",
+       "title": {
+        "en": "Request queue status",
+        "pt-BR": "Consultar fila de solicitações"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "en": "List up to 30 queued requests for the selected project with their drafting states and IDs. Ready entries can be taken during handoff.",
+          "pt-BR": "Liste até 30 solicitações do projeto selecionado, com seus estados de preparação e IDs. As entradas prontas podem ser assumidas na transição entre trabalhos."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema · src/contracts/tools.ts:687",
+          "pt-BR": "Schema de entrada · src/contracts/tools.ts:687"
+         },
+         "code": "z.object({})"
+        }
+       ]
+      },
+      {
+       "id": "contextory-request-queue-take",
+       "title": {
+        "en": "Take the next ready request",
+        "pt-BR": "Assumir a próxima solicitação pronta"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "en": "Use the ID of the first ready entry after work and reviews finish. This creates a tracked request from the original user text and independent draft. Retrying an already taken entry returns the same request.",
+          "pt-BR": "Use o ID da primeira entrada pronta após concluir o trabalho e as revisões. A ferramenta cria uma solicitação rastreada a partir do texto original e do rascunho independente. Repetir uma retirada já concluída devolve a mesma solicitação."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema · src/contracts/tools.ts:692",
+          "pt-BR": "Schema de entrada · src/contracts/tools.ts:692"
+         },
+         "code": "z.object({ id })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-request-queue-add",
+       "title": {
+        "en": "Queue a separate user request",
+        "pt-BR": "Enfileirar uma solicitação independente"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "en": "While implementing a tracked spec, use the current lease and a new operation ID to queue a clearly independent user request. Pass its original text. Keep related steering and $priority messages in the current chat. After a successful save, continue the active assignment.",
+          "pt-BR": "Durante a implementação de uma especificação rastreada, use a concessão atual e um novo ID de operação para enfileirar uma solicitação claramente independente. Envie o texto original. Mantenha orientações relacionadas e mensagens com $priority na conversa atual. Depois de salvar, continue o trabalho em andamento."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema · src/contracts/tools.ts:697",
+          "pt-BR": "Schema de entrada · src/contracts/tools.ts:697"
+         },
+         "code": "z.object({\n      operationId,\n      ...lease,\n      prompt: z.string().trim().min(1).max(maxRequestPrompt),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-lattix-get",
+       "title": {
+        "en": "Read optional Lattix context",
+        "pt-BR": "Consultar contexto opcional do Lattix"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "en": "Read matching project metadata and up to 40 dependency observations for the exact Contextory folder via the trusted editor. Status describes a connected, unmatched, unsupported or unavailable integration. Partial results identify limited coverage.",
+          "pt-BR": "Consulte os metadados do projeto correspondente e até 40 observações de dependências da pasta exata do Contextory por meio do editor confiável. O status indica se a integração está conectada, sem correspondência, sem suporte ou indisponível. Resultados parciais identificam cobertura limitada."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema · src/contracts/tools.ts:706",
+          "pt-BR": "Schema de entrada · src/contracts/tools.ts:706"
+         },
+         "code": "z.object({})"
+        }
+       ]
+      }
+     ]
     },
     {
       "id": "release-v0-18-0",
