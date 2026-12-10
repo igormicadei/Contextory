@@ -488,7 +488,36 @@ test("native MCP discovery survives the editor service starting later without re
     arguments: {},
   });
   assert.ok(!context.isError, JSON.stringify(context));
-  const brief = JSON.parse((context.content as { text: string }[])[0].text);
+  let brief = JSON.parse((context.content as { text: string }[])[0].text);
+  if (typeof brief.artifactId === "string") {
+    const artifactId = brief.artifactId as string;
+    let content = "";
+    let offset = 0;
+    for (let pageNumber = 0; ; pageNumber++) {
+      assert.ok(
+        pageNumber < 100,
+        "Context brief artifact did not finish paging",
+      );
+      const pageResult = await client.callTool({
+        name: "contextory_entity_get",
+        arguments: { id: artifactId, offset, limit: 10 },
+      });
+      assert.ok(!pageResult.isError, JSON.stringify(pageResult));
+      const page = JSON.parse(
+        (pageResult.content as { text: string }[])[0].text,
+      );
+      assert.equal(page.offset, offset);
+      assert.equal(typeof page.content, "string");
+      content += page.content;
+      if (page.nextOffset === null) break;
+      assert.ok(
+        Number.isInteger(page.nextOffset) && page.nextOffset > offset,
+        "Context brief artifact returned an invalid next offset",
+      );
+      offset = page.nextOffset;
+    }
+    brief = JSON.parse(content);
+  }
   assert.deepEqual(brief.retrieval, retrievalGuidance);
   assert.deepEqual(brief.workflow, workflowGuidance);
   assert.ok(
