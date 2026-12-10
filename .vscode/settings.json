@@ -160,6 +160,16 @@
       "timeoutMs": 180000
     },
     {
+      "id": "documentation-source-map",
+      "name": "Reviewed documentation source map and audit fingerprint",
+      "executable": "node",
+      "args": [
+        "scripts/docs.mjs",
+        "validate"
+      ],
+      "timeoutMs": 180000
+    },
+    {
       "id": "visual-exploration",
       "name": "Visual exploration navigation and UI regression",
       "executable": "node",
