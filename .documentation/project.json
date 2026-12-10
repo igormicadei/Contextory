@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "f1057b444d78f2df1a059522299e8e1707698c26e0f3e8117720d0f3644806eb"
+    "reviewedSourceFingerprint": "fb3ec911d12cd6d82f34e6bd3a6814aea3f57387039adcf84bfdf41a78d6d177"
   },
   "features": [
     {
@@ -5106,6 +5106,9 @@
         },
         {
           "path": "scripts/verify-release.mjs"
+        },
+        {
+          "path": "AGENTS.md"
         }
       ],
       "sections": [
@@ -5333,6 +5336,27 @@
                 "pt-BR": "Auditar o projeto local e um conjunto de projetos"
               },
               "code": "npm run storage:audit\nnpm run storage:audit -- --record\nnpm run storage:audit -- --projects C:/Projetos --full\nnpm run release:retain\nnpm run release:finish"
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Keep reusable tests and small deterministic fixtures with the test sources. For new per-run output, use the ignored .artifacts/runs/<run-id>/ directory in the owning worktree. Use results/ for logs and reports, fixtures/ for generated inputs and scratch/ for temporary files. Keep a concise check result or approved evidence link in Contextory before cleaning the run.",
+                "pt-BR": "Mantenha testes reutilizáveis e fixtures pequenas e determinísticas junto ao código dos testes. Para novas saídas de execução, use o diretório ignorado .artifacts/runs/<run-id>/ no worktree responsável. Use results/ para logs e relatórios, fixtures/ para entradas geradas e scratch/ para arquivos temporários. Registre no Contextory um resultado conciso ou link para a evidência aprovada antes de limpar a execução."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Include dot-prefixed folders in native searches with rg --hidden. For cleanup, inspect ignored output paths such as .artifact/ explicitly. The audit discovers dot-prefixed folders and projects, skips Git metadata and links, and reports .contextory-local/ as one location. Pass a narrower workspace-relative path to inspect that location in detail. Keep authored documentation, private workspace state and files that still serve a project or test.",
+                "pt-BR": "Inclua pastas com prefixo de ponto nas buscas locais com rg --hidden. Para a limpeza, inspecione explicitamente saídas ignoradas como .artifact/. A auditoria encontra pastas e projetos com prefixo de ponto, ignora metadados do Git e links e apresenta .contextory-local/ como um único local. Informe um caminho relativo ao workspace para examinar uma parte dele. Preserve a documentação mantida pela equipe, o estado privado do workspace e arquivos ainda usados pelo projeto ou por testes."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Include related changes to docs/, authored .documentation/ sources, shared Contextory settings and portable skills in each worktree commit. Add these paths to the spec along with implementation and reusable test files before the final checks. Inspect new paths and keep raw output and machine-local state ignored.",
+                "pt-BR": "Inclua as alterações relacionadas em docs/, nas fontes de .documentation/, nas configurações compartilhadas do Contextory e nas skills portáteis em cada commit do worktree. Adicione esses caminhos à especificação junto com a implementação e os arquivos de teste reutilizáveis antes das verificações finais. Confira os novos caminhos e mantenha saídas brutas e estado local fora do Git."
+              }
             },
             {
               "type": "paragraph",
@@ -6980,8 +7004,8 @@
             {
               "type": "paragraph",
               "text": {
-                "en": "Read free space and bounded logical file sizes in the selected project. Optional paths are relative to the workspace. The tool reports partial scans, skips linked directories and nested Git checkouts, and returns review instructions when storage needs attention.",
-                "pt-BR": "Consulte o espaço livre e os tamanhos lógicos dos arquivos em uma varredura limitada no projeto selecionado. Os caminhos opcionais são relativos ao workspace. A ferramenta sinaliza varreduras parciais, ignora diretórios vinculados e repositórios Git aninhados e orienta a revisão quando o armazenamento precisa de atenção."
+                "en": "Read free space and bounded logical file sizes for common generated paths and dot-prefixed project folders. Optional workspace-relative paths narrow the scan. The tool marks partial scans and skips Git metadata, linked directories and nested checkouts. Confirm the directory's purpose before using measurements to plan cleanup.",
+                "pt-BR": "Consulte o espaço livre e os tamanhos lógicos dos arquivos em caminhos comuns de saída e pastas do projeto com prefixo de ponto. Caminhos opcionais relativos ao workspace delimitam a varredura. A ferramenta sinaliza medições parciais e ignora metadados do Git, diretórios vinculados e repositórios aninhados. Confirme a finalidade da pasta antes de usar as medições para planejar a limpeza."
               }
             },
             {

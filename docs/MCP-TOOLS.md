@@ -999,7 +999,7 @@ z.object({
 
 ## Disk usage get
 
-Read free space and bounded logical file sizes in the selected project. Optional paths are relative to the workspace. The tool reports partial scans, skips linked directories and nested Git checkouts, and returns review instructions when storage needs attention.
+Read free space and bounded logical file sizes for common generated paths and dot-prefixed project folders. Optional workspace-relative paths narrow the scan. The tool marks partial scans and skips Git metadata, linked directories and nested checkouts. Confirm the directory's purpose before using measurements to plan cleanup.
 
 Input schema · src/contracts/tools.ts:679
 
