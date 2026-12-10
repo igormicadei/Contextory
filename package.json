@@ -2,7 +2,7 @@
   "name": "contextory-workspace",
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
-  "version": "0.19.0",
+  "version": "0.19.1",
   "publisher": "contextory-local",
   "icon": "media/contextory-icon.png",
   "private": true,

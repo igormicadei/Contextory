@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.19.1 (2026-12-10)
+
+### Commits
+
+- 010a182d06029fe7941dd16668e82fe915b4d3ac: SPEC-30859dd1: Refresh reviewed docs fingerprints \[generation 7\]
+- aeb6d18aa8217d393c76a49bf2211357f575e8c7: SPEC-30859dd1: Configure docs source-map check \[generation 9\]
+- 6503b0a6b059b1ebb92f1c6930dc29e36a0ae9b3: Merge MS-2d5ba331 into REQ-32c8b27e
+- d5059472ba405073adc06bf38dc2f11a576bffbc: Merge REQ-32c8b27e into main
+- 336049a1770d6b30fb45f0ed6dc35b2139a2ba88: docs: prepare Contextory 0.19.1 release
+- 650a075d5fbc579e4601a599d97ab66b6e8c1847: docs: keep release manifest within tooling limits
+
+### Project decisions, features and rules recorded in this interval
+
+These ledger entries are associated by recording interval, not verified commit inclusion. Refer to their immutable revisions for provenance.
+
+- KCH-e0df35ee@2 (knowledge_change, auto_approved): revise: Extension package metadata
+- KCH-fabfb51e@2 (knowledge_change, auto_approved): revise: Workspace independent qualification recipes
+- KN-053f4a2f@12 (knowledge, observed): Version 0.10.0 local package and source qualification
+- KN-060204e8@24 (knowledge, policy_approved): Human review and Git-governed request completion
+- KN-157f7351@6 (knowledge, observed): Request and milestone Git lifecycle
+- KN-20f55f67@8 (knowledge, observed): Locked package metadata
+- KN-2818130e@2 (knowledge, observed): Preserve documentation audits through release version changes
+- KN-2a8cccd9@18 (knowledge, policy_approved): Extension package metadata
+- KN-4b871155@19 (knowledge, observed): Audited conversation continuity and bilingual agent review guidance
+- KN-6d548c6a@11 (knowledge, observed): Version 0.11.0 package, release notes and publication qualification
+- KN-7d9e9bf7@8 (knowledge, observed): Managed project changelog
+- KN-8aabec0e@2 (knowledge, observed): Read release notes at the recorded Git commit
+- KN-adc365a7@2 (knowledge, observed): Release documentation fingerprint planner
+- KN-aecdbe22@8 (knowledge, observed): Canonical bilingual documentation corpus
+- KN-cceeb3b9@5 (knowledge, observed): Repository-wide Git mutation lock
+- KN-d42a6f6a@14 (knowledge, observed): Version 0.9.0 release assembly and qualification
+- KN-dba05cbb@14 (knowledge, observed): Runtime version and shared model contracts
+- KN-ebf11eac@5 (knowledge, observed): View version changes and open local release files
+- KN-ed5920b1@13 (knowledge, policy_approved): Workspace independent qualification recipes
+- KN-fbae0c2b@3 (knowledge, observed): Project release version adapters
+- OUT-11d8e978@1 (outcome, submitted): Verified documentation source auditing and release planning for the pushed spec head.
+- OUT-29a2241f@1 (outcome, submitted): Refreshed the documentation source fingerprint and verified release planning against the exact planned version and changelog state. All four criteria passed on pushed commit aeb6d18aa8217d393c76a49bf2
+- REQ-32c8b27e@6 (request, completed): Refresh documentation audit fingerprints through releases
+- SPEC-30859dd1@18 (spec, completed): Refresh and preserve reviewed documentation source fingerprints
+
+
 ## 0.19.0 (2026-12-10)
 
 ### Commits
