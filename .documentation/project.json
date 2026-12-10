@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "695923601f67eb500dac0bd2f3c57ea8f862d950257e2e57586b843b9f8a6649"
+    "reviewedSourceFingerprint": "abc984cde6b779b33f38b8ec89adeaa622ae6c099ede70101f3cba0a8aef9da3"
   },
   "features": [
     {
@@ -190,6 +190,9 @@
       "sources": [
         {
           "path": "src/releases/manager.ts"
+        },
+        {
+          "path": "src/releases/docs-fingerprint.ts"
         }
       ],
       "pages": [
@@ -3179,6 +3182,9 @@
           "path": "src/releases/manager.ts"
         },
         {
+          "path": "src/releases/docs-fingerprint.ts"
+        },
+        {
           "path": "src/releases/git.ts"
         },
         {
@@ -3262,6 +3268,10 @@
                 {
                   "pt-BR": "Prepare um plano concreto: inspecione a versão proposta, HEAD, arquivos de versão e changelog. A preparação não edita o código.",
                   "en": "Prepare a concrete release plan: inspect proposed version, HEAD, changed version files and changelog. Preparation does not edit source."
+                },
+                {
+                  "pt-BR": "Se houver uma auditoria de documentação revisada, a preparação confere o fingerprint atual e registra no plano o fingerprint correspondente aos arquivos planejados. Uma auditoria desatualizada bloqueia a preparação.",
+                  "en": "When a reviewed documentation audit exists, preparation verifies its current fingerprint and records the fingerprint for the planned files. A stale audit blocks preparation."
                 },
                 {
                   "pt-BR": "Com autorização para a release, aplique o plano revisado para criar o commit de versão e a tag local anotada. Resolva planos obsoletos ou alterações locais alheias antes de aplicar.",
