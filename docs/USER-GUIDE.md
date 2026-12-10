@@ -82,6 +82,14 @@ With Lattix available in the same trusted VS Code extension host, Contextory use
 
 Set contextory.lattixEnabled to false to disable the connection for a project. The tool reports availability and partial results when relevant. Contextory requests and code tools continue to work independently.
 
+<a id="lattix-ui-design"></a>
+
+## Use the Lattix UI system in Contextory
+
+Contextory uses the Lattix layout and design system as a visual reference for Work, Requests, Approvals and the editor-tool tabs. It keeps the existing Contextory project selector, request intake, review governance and progress workflows.
+
+Colors resolve through VS Code theme variables: the sidebar uses sidebar tokens, the horizontal panel uses panel tokens and editor tabs use editor tokens. Cards and controls use subtle foreground tints. The system uses 20px page titles, 16px section headings, 6px/8px/10px/14px radii and 4px-to-20px spacing. Status badges use readable text over token tints, with a clear primary action and quiet secondary controls.
+
 <a id="configure-checks"></a>
 
 ## Configure checks
@@ -203,3 +211,7 @@ Ask your agent to use contextory-plan for a substantial request. It traces the c
 - src/service/lattix.ts
 - tests/integration/lattix.test.ts
 - src/editor/visible-queue.ts
+- media/sidebar.css
+- src/webview/tools.ts
+- tests/ui/theme.spec.ts
+- tests/ui/tools.spec.ts
