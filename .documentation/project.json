@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "131e5aa97d02577b063bce37e941b5740ccfd738ce867bcda8f19dd0ef4da6aa"
+    "reviewedSourceFingerprint": "695923601f67eb500dac0bd2f3c57ea8f862d950257e2e57586b843b9f8a6649"
   },
   "features": [
     {
@@ -3005,6 +3005,9 @@
           "path": "skills/contextory-documentation/SKILL.md"
         },
         {
+          "path": "src/agents/instructions.ts"
+        },
+        {
           "path": "tests/integration/documentation.test.ts"
         },
         {
@@ -3094,6 +3097,10 @@
                 {
                   "en": "Review the generated responsive Carbon site, both locales, local search, examples, native source comments and coverage gaps. Consumer bundles include their own read-only documentation MCP and installer. Do not claim complete behavior coverage from file counts or a passed build.",
                   "pt-BR": "Revise o site Carbon responsivo, ambos os idiomas, busca local, exemplos, comentários nativos e lacunas de cobertura. Bundles consumidores incluem MCP de documentação somente leitura e instalador próprios. Não deduza cobertura comportamental completa de contagens ou builds aprovados."
+                },
+                {
+                  "en": "When the project has Lattix-specific source, configuration or documented behavior, keep its repository-owned Lattix documentation current. Update the existing Lattix guide/page, or add a page to the existing documentation corpus or create docs/lattix.md and link it if none exists. Base it on repository sources; this does not depend on Lattix being installed or connected.",
+                  "pt-BR": "Quando o projeto tiver código-fonte, configuração ou comportamento documentado específico do Lattix, mantenha atualizada a documentação do Lattix no repositório. Atualize o guia ou a página existente, ou adicione uma página ao corpus de documentação ou crie docs/lattix.md e inclua um link se ainda não houver uma. Baseie o conteúdo nas fontes do repositório; isso não depende de o Lattix estar instalado ou conectado."
                 }
               ]
             },

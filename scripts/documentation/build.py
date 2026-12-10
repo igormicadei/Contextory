@@ -192,7 +192,9 @@ def export_markdown():
         old_anchors = "".join('<a id="' + html.escape(anchor, quote=True) + '"></a>\n' for anchor in aliases.get(old_url, []))
         if old_anchors:
             text = old_anchors + "\n" + text
-        core.safe_path(ROOT, target).write_text(text.rstrip() + "\n", encoding="utf-8")
+        core.safe_path(ROOT, target).write_text(
+            text.rstrip() + "\n", encoding="utf-8", newline="\n"
+        )
 
 
 def consumer_bundle():
