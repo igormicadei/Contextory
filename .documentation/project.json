@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "abc984cde6b779b33f38b8ec89adeaa622ae6c099ede70101f3cba0a8aef9da3"
+    "reviewedSourceFingerprint": "d0bd63c860ed5f3e6fca781048f76405a2a4539c8ff2733236b4f4efebcd4f69"
   },
   "features": [
     {
@@ -592,8 +592,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Este guia descreve o Contextory 0.18.0. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
-                "en": "This guide covers Contextory 0.18.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
+                "pt-BR": "Este guia descreve o Contextory 0.19.1. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
+                "en": "This guide covers Contextory 0.19.1. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
               }
             },
             {
@@ -883,8 +883,8 @@
               "type": "steps",
               "items": [
                 {
-                  "en": "Download contextory-workspace-0.18.0.vsix and its .sha256 from the v0.18.0 GitHub release.",
-                  "pt-BR": "Baixe contextory-workspace-0.18.0.vsix e seu .sha256 na release v0.18.0 do GitHub."
+                  "en": "Download contextory-workspace-0.19.1.vsix and its .sha256 from the v0.19.1 GitHub release.",
+                  "pt-BR": "Baixe contextory-workspace-0.19.1.vsix e seu .sha256 na release v0.19.1 do GitHub."
                 },
                 {
                   "en": "Compare the package SHA-256 with the accompanying checksum.",
@@ -902,10 +902,10 @@
             },
             {
               "type": "link",
-              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.18.0",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.19.1",
               "text": {
-                "en": "Download version 0.18.0",
-                "pt-BR": "Baixar a versão 0.18.0"
+                "en": "Download version 0.19.1",
+                "pt-BR": "Baixar a versão 0.19.1"
               }
             },
             {
@@ -915,7 +915,7 @@
                 "en": "Verify and install the release package",
                 "pt-BR": "Verificar e instalar o pacote da release"
               },
-              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.18.0.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.18.0.sha256\ncode --install-extension .\\contextory-workspace-0.18.0.vsix"
+              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.19.1.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.19.1.sha256\ncode --install-extension .\\contextory-workspace-0.19.1.vsix"
             },
             {
               "type": "paragraph",
@@ -3305,10 +3305,10 @@
             },
             {
               "type": "link",
-              "href": "release-v0-18-0",
+              "href": "release-v0-19-1",
               "text": {
-                "en": "Read the 0.18.0 release notes",
-                "pt-BR": "Leia as notas da versão 0.18.0"
+                "en": "Read the 0.19.1 release notes",
+                "pt-BR": "Leia as notas da versão 0.19.1"
               }
             }
           ]
@@ -5756,15 +5756,15 @@
         {
           "id": "current-version",
           "title": {
-            "en": "Contextory 0.18.0",
-            "pt-BR": "Contextory 0.18.0"
+            "en": "Contextory 0.19.1",
+            "pt-BR": "Contextory 0.19.1"
           },
           "blocks": [
             {
               "type": "paragraph",
               "text": {
-                "en": "Version 0.18.0 adds an independent request queue in Agents, an optional Lattix connection, and disk audits and verified cleanup for release builds.",
-                "pt-BR": "A versão 0.18.0 adiciona uma fila independente de solicitações em Agentes, uma conexão opcional com o Lattix e auditorias de disco e limpeza verificada de builds de lançamento."
+                "en": "Version 0.19.1 publishes the current Contextory line with independent queued request intake, direct `$priority` steering, optional Lattix context, dot-folder storage audits, and verified release retention. Release planning also keeps the reviewed documentation audit current across version changes.",
+                "pt-BR": "A versão 0.19.1 publica a linha atual do Contextory com entrada independente de solicitações na fila, direcionamento direto com `$priority`, contexto opcional do Lattix, auditorias de armazenamento que incluem pastas ocultas por ponto e retenção verificada de releases. O planejamento também mantém a auditoria revisada da documentação atualizada durante mudanças de versão."
               }
             },
             {
@@ -5806,9 +5806,17 @@
               "type": "link",
               "href": "install",
               "text": {
-                "en": "Install the 0.18.0 package",
-                "pt-BR": "Instalar o pacote 0.18.0"
+                "en": "Install the 0.19.1 package",
+                "pt-BR": "Instalar o pacote 0.19.1"
               }
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "Read the 0.19.1 release notes",
+                "pt-BR": "Leia as notas da versão 0.19.1"
+              },
+              "href": "release-v0-19-1"
             },
             {
               "type": "link",
@@ -5973,8 +5981,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "O Contextory 0.18.0 define 45 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.",
-                "en": "Contextory 0.18.0 defines 45 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
+                "pt-BR": "O Contextory 0.19.1 define 46 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.",
+                "en": "Contextory 0.19.1 defines 46 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
               }
             },
             {
@@ -9519,6 +9527,188 @@
                 "en": "Canonical resource path"
               },
               "code": "<!-- contextory-managed-resource -->\n\n# Retrieval and coverage\n\n## Hook recovery\n\nUse `contextory_hooks_rebuild` only for an intended project's missing, stale or duplicate managed hooks: `{ \"projectId\": \"<project>\", \"provider\": \"codex\", \"operationId\": \"<new unique ID>\" }`. Supported providers are `codex`, `claude` and `bob`; Generic MCP has no hooks. The response separates changed hook files, launcher restoration and current-service MCP/hook observations. It never reads or writes native approval records, global hooks, MCP configuration or portable skills. Keep the exact operation ID/input for an interrupted retry; a later repair needs a new ID. Project/workspace scope is unchanged and reference codebases cannot be repaired through this tool.\n\nIf files are unchanged but hooks remain unobserved, review native trust and reload the affected session instead of issuing more rebuilds. The installed Codex client may distinguish `C:\\\\` and `c:\\\\` when looking up hook approval: use `/hooks` from the affected session's actual project path. When MCP is unavailable, the editor's **Contextory: Rebuild Agent Hooks** command or sidebar **Rebuild hooks** action can initiate recovery after the local service starts. Inspect service output if startup itself fails; rebuilding through MCP requires a reachable service.\n\n## Choose the lookup\n\n| Need                                                | Tool and useful inputs                                                                                                                                                                                                                                                 |\n| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| Workspace contracts, active work, configured checks | `contextory_context_get`, optionally `specId`. This brief is cached orientation, not a fresh source investigation.                                                                                                                                                     |\n| Locate code for a task                              | `contextory_code_context_get` with `query`, known `paths`, optional `specId` and `budgetTokens` (512–6000, default 3000). Exact definitions rank before mentions; neighborhoods and linked project records are bounded.                                                |\n| Understand subsystems and entry points              | `contextory_code_architecture_get`. Default `refresh:true` verifies saved source; use `refresh:false` only when a cached overview is sufficient.                                                                                                                       |\n| Find callers, dependencies, tests or linked work    | `contextory_impact_get` with `id`, `direction` (`reverse` for dependents, `forward` for dependencies, `both` for surrounding relationships), `depth` and `limit`.                                                                                                      |\n| Explain how two things connect                      | `contextory_code_path_get` with `from`, `to`, optional `direction` (`forward` or `both`) and `maxDepth`. Returned edges retain their original direction.                                                                                                               |\n| Inspect calls or branches                           | `contextory_flow_trace` with `root:{path,symbol}` or a zero-based position, `view: calls/flow`, `direction: outgoing/incoming`, and optional limits. Supported engines cover TS/JS and Python.                                                                         |\n| Recover earlier intent and rationale                | `contextory_search` with a focused `query`, `mode` and `limit`; inspect full records with `contextory_entity_get`, including a cited `revision` when checking history. Verify current state before relying on an old decision.                                         |\n| Continue a bounded result                           | `contextory_entity_get` uses `offset`/`limit` for children, job results and 400-character artifact pages. `contextory_history_get` uses the returned `nextBefore` as `before`. Flow pages/expansion use `contextory_flow_expand` with the original graph/snapshot IDs. |\n\nFor example, a task lookup can use `{\"query\":\"How do provider connections install skills?\",\"paths\":[\"src/providers\"],\"budgetTokens\":2000}`. Follow it with impact on the cited definition and inspect its current file and relevant callers. Avoid assuming this example's paths exist in another project.\n\nSource tools accept file paths, unique names or `source:path#qualifiedName` where their schemas permit. Choose a path-qualified candidate when a name is ambiguous. A failed search or absent bounded path does not prove two components are independent. Inspect category, evidence locations and provenance for each material edge. Semantic unavailability has an explicit lexical fallback in hybrid search; semantic-only search may fail. Narrow query/path scope or page results when truncated instead of presenting a bounded slice as exhaustive.\n\n## Freshness and coverage\n\nSaved file create/edit/delete/rename, Git changes and configuration changes trigger debounced refresh, backed by polling. Task context, impact and path queries also verify disk content before answering. Re-query after relevant saves; do not request a full manual reindex after every edit. Source context describes saved files. Only trusted editor flow requests can carry unsaved overlays; their snapshots are separate and expire when documents change.\n\nFor an empty/stale/failed index, inspect status/errors and use `contextory_code_index_refresh` when a retry can help. For partial coverage, inspect the actual gaps: file/byte bounds may call for narrower reviewed configuration, while dynamic dispatch, callbacks and external code require native inspection. Repeated refresh does not create missing language support or execution evidence.\n\nNative extraction covers TS/JS through its compiler and Python through isolated AST parsing. Markdown links and recognized configuration paths add explicit connections. Graphify JSON adds other language facts with supplied provenance. Changed cited source invalidates imported facts: regenerate the export and re-import using `contextory_code_index_refresh` with a workspace-relative `graphifyPath`; refresh alone cannot regenerate external analysis. Static calls, inferred message links and test references do not prove execution or coverage.\n\n`contextory.project.json` holds reviewed configuration: schemaVersion 1, optional name, include/exclude patterns, entryPoints, conventions, maxFiles and maxBytes. Generated topology lives in rebuildable local storage; it does not approve requirements or overwrite authoritative work records. Consult user instructions and current decisions before treating a discovered convention as a constraint.\n\n## Reference codebases\n\n### Active workspace projects\n\nTrusted local multi-root workspaces attach up to sixteen independent folder services. `contextory_workspace_get` lists public project IDs, names and canonical roots, plus attached workspace contexts; it never returns credential paths. All tools accept `projectId` and `workspaceId` as common scope. Selection applies only to that call. Omitting projectId/current stays on the server's project, regardless of the editor's selected project or earlier calls. Multiple attached editor contexts require workspaceId for cross-project operations. Unknown, detached or identity-changed projects fail; do not retry against a different project. Use the same projectId when reading returned record IDs, artifacts or graph pages. Keep the returned project identity with relative source paths and symbols. Read-only lookups never merge project memory.\n\nThe editor project selector scopes Requests, Knowledge, History, Versions, Architecture, checks and source navigation together; requests and specs carry project badges. Each folder retains its existing root-derived storage, ledger, graph, catalog, references, releases and checks. Removing a folder detaches its routing without deleting data. Shared/native hook observations stay with their observing project; usage is not inferred across project leases. A workspace is not a new merged project.\n\nThe CLI `projects [group-id] --descriptor <generic.json>` reads active membership or a coordinated request; `--project <id>` and `--workspace <id>` scope other CLI calls. A standalone service has only its local project until an editor attaches membership. Do not use codebaseId or a reference registration to authorize cross-project work. Coordinated requests use the workflow skill's project-owned branches.\n\nWhen advertised, `contextory_codebase_list` returns the active workspace (`current`) and up to eight named local references. Register only a directory within the user's requested scope using `contextory_codebase_change` with `action:\"add\"`, an absolute `root`, optional `name`, and a new `operationId`. Registration resolves aliases and persists in the current service storage; it does not modify the reference. Detach using `action:\"remove\"`, its `codebaseId` and a new operation ID. Cached projections remain rebuildable service data.\n\nPass that ID as `codebaseId` on architecture, code context, search, impact, path, index/import and flow trace/expand calls. Paths, Graphify input and source IDs resolve inside that reference. References cannot use current-project `specId` or workflow mutations. Omission or `current` always means the active workspace, even after another reference query. Separate requests can analyze different references concurrently; there is no global project switch or inferred cross-repository relationship. Preserve each response's `codebase`, snapshot, coverage and citations when combining an explanation. A same-path/same-name symbol in two repositories is not the same source.\n\nReference context/impact/path/search and default architecture queries verify saved files on demand. References are not watched in the background. `refresh:false` explicitly uses cached architecture; use the default refresh after edits, and regenerate/re-import stale Graphify facts within the selected reference. Source files are parsed without executing them. Existing include/exclude/configuration and language coverage rules apply separately to each root. Reference search uses lexical graph matching (hybrid reports fallback); semantic-only reference search is unavailable. No active-project decisions, requirements, checks or unsaved editor overlays are imported into reference analysis.\n\nCLI equivalents are `references`, `reference-add <folder> [--name <label>]`, `reference-remove <id>`, and source commands with `--codebase <id>`. Always keep `--root`/storage/descriptor on the current project whose reference registry you intend to use. Architecture in the editor offers **Add reference**, a **Codebase** selector and **Detach reference**; source navigation stays inside the selected root. Applying any learned behavior to the current application remains a separate user-authorized implementation task.\n\n## Clients without a capability\n\nUse only the tools advertised in the current session. After an extension upgrade, an existing connection may still expose older tools until the client reloads its MCP connection. Continue useful work with available search/flow tools, the packaged CLI, or native `rg`/file reads; state the missing graph coverage when it affects conclusions. Hooks are advisory and optional.\n\nRun `node <installation>/dist/contextory.mjs help` for current CLI inputs. `context`, `impact`, `path`, `architecture` and `index` return JSON; `mcp` starts a hook-free stdio server. Supply the intended `--root` and either the existing service `--descriptor` or deliberately chosen `--storage` so the client reads the intended workspace and ledger. CLI code lookups do not replace MCP workflow mutations. Preserve the user's task and the host's permissions.\n\n## Application definitions and documentation\n\nUse `contextory_catalog_get` for file purposes, rules/features, UI placement/interactions, declared tests, pending proposals and source freshness. Record/proposal/inventory cursors are independent; keep paging each until exhausted. `contextory_project_export` overview enumerates stored documentation datasets; page current records, immutable revisions, history, relationships, source facts, jobs, usage metadata and artifacts with `offset`/`limit`. Keep sequence/snapshot and observed/approved/retired state. Use exact revisions for historical docs and current source for current behavior. The export grants no approval and exposes no service credentials or native conversations. Large result envelopes are read with `contextory_entity_get`.\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "release-v0-19-1",
+      "title": {
+        "en": "Release v0.19.1",
+        "pt-BR": "Lançamento v0.19.1"
+      },
+      "sources": [
+        {
+          "path": "src/webview/intake.ts"
+        },
+        {
+          "path": "src/core/intake.ts"
+        },
+        {
+          "path": "src/editor/intake.ts"
+        },
+        {
+          "path": "src/hooks/launcher.ts"
+        },
+        {
+          "path": "src/agents/instructions.ts"
+        },
+        {
+          "path": "src/service/lattix.ts"
+        },
+        {
+          "path": "src/storage/disk-usage.mts"
+        },
+        {
+          "path": "src/releases/manager.ts"
+        },
+        {
+          "path": "src/releases/docs-fingerprint.ts"
+        },
+        {
+          "path": "src/releases/github-download.ts"
+        },
+        {
+          "path": "scripts/verify-release.mjs"
+        },
+        {
+          "path": "scripts/retain-release.mjs"
+        },
+        {
+          "path": "tests/integration/intake.test.ts"
+        },
+        {
+          "path": "tests/integration/lattix.test.ts"
+        },
+        {
+          "path": "tests/integration/storage-maintenance.test.ts"
+        },
+        {
+          "path": "tests/integration/releases.test.ts"
+        },
+        {
+          "path": "tests/integration/release-files.test.ts"
+        }
+      ],
+      "sections": [
+        {
+          "id": "request-intake",
+          "title": {
+            "en": "Queue independent requests and steer the active task",
+            "pt-BR": "Enfileire solicitações independentes e direcione a tarefa atual"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Submit a separate request with `$add-queue <request>` in a trusted Codex or Claude Code hook, or use Requests > + New request. Contextory sends the original text to an independent drafting call that proposes a title and acceptance checks, leaving the active conversation focused on its current assignment. Use `$priority` at the start of a message to keep it in the current chat, including when it asks for separate work.",
+                "pt-BR": "Envie uma solicitação separada com `$add-queue <solicitação>` em um hook confiável do Codex ou Claude Code, ou use Solicitações > + Nova solicitação. O Contextory encaminha o texto original a uma chamada independente que propõe um título e critérios de aceitação, mantendo a conversa ativa focada na tarefa atual. Comece a mensagem com `$priority` para mantê-la no chat atual, inclusive quando ela pedir outro trabalho."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "After the active work and its reviews finish, Contextory can continue with a ready queued request through a visible native conversation or the trusted completion hook.",
+                "pt-BR": "Depois que o trabalho atual e suas revisões terminam, o Contextory pode continuar com uma solicitação pronta da fila por meio de uma conversa nativa visível ou do hook confiável de conclusão."
+              }
+            },
+            {
+              "type": "link",
+              "href": "user-guide",
+              "text": {
+                "en": "Read the request workflow guide",
+                "pt-BR": "Leia o guia do fluxo de solicitações"
+              }
+            }
+          ]
+        },
+        {
+          "id": "optional-lattix",
+          "title": {
+            "en": "Add optional Lattix project context",
+            "pt-BR": "Adicione o contexto opcional do Lattix"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "When the Lattix extension and connection are available, Contextory can retrieve project metadata and dependency observations for the linked folder. The integration is optional and the project documentation remains useful when Lattix is unavailable.",
+                "pt-BR": "Quando a extensão e a conexão do Lattix estão disponíveis, o Contextory pode consultar metadados do projeto e observações de dependências da pasta vinculada. A integração é opcional e a documentação do projeto continua útil quando o Lattix não está disponível."
+              }
+            },
+            {
+              "type": "link",
+              "href": "user-guide",
+              "text": {
+                "en": "Read the Lattix setup guide",
+                "pt-BR": "Leia o guia de configuração do Lattix"
+              }
+            }
+          ]
+        },
+        {
+          "id": "storage-and-release",
+          "title": {
+            "en": "Audit generated files and finish releases cleanly",
+            "pt-BR": "Audite arquivos gerados e conclua releases com limpeza"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Storage audits include dot-prefixed project folders and distinguish reusable fixtures from per-run artifacts. The release workflow publishes the VSIX and checksum to GitHub, verifies the published bytes, retains the latest stable pair locally and cleans release-owned build output. Older official packages remain available from their GitHub Releases.",
+                "pt-BR": "As auditorias de armazenamento incluem pastas do projeto iniciadas por ponto e distinguem fixtures reutilizáveis de artefatos de cada execução. O fluxo de release publica o VSIX e o checksum no GitHub, verifica os arquivos publicados, mantém localmente o par estável mais recente e limpa a saída de build pertencente à release. Pacotes oficiais anteriores continuam disponíveis nas respectivas releases do GitHub."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Contextory can download an earlier release asset through the GitHub CLI and verify its size and SHA-256. Release planning also preserves the reviewed documentation audit when planned version files change.",
+                "pt-BR": "O Contextory pode baixar um artefato de uma release anterior pela CLI do GitHub e verificar seu tamanho e SHA-256. O planejamento da release também preserva a auditoria revisada da documentação quando os arquivos de versão planejados mudam."
+              }
+            },
+            {
+              "type": "link",
+              "href": "contributing",
+              "text": {
+                "en": "Read the build and storage workflow",
+                "pt-BR": "Leia o fluxo de build e armazenamento"
+              }
+            }
+          ]
+        },
+        {
+          "id": "install",
+          "title": {
+            "en": "Install and verify",
+            "pt-BR": "Instale e verifique"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Download contextory-workspace-0.19.1.vsix and the matching .sha256 from the v0.19.1 GitHub release.",
+                  "pt-BR": "Baixe contextory-workspace-0.19.1.vsix e o arquivo .sha256 correspondente na release v0.19.1 do GitHub."
+                },
+                {
+                  "en": "Compare the package SHA-256 with the accompanying checksum.",
+                  "pt-BR": "Compare o SHA-256 do pacote com o checksum fornecido."
+                },
+                {
+                  "en": "Choose Extensions > Install from VSIX, select the package, and reload the editor.",
+                  "pt-BR": "Escolha Extensões > Instalar do VSIX, selecione o pacote e recarregue o editor."
+                }
+              ]
+            },
+            {
+              "type": "link",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.19.1",
+              "text": {
+                "en": "Download the 0.19.1 release",
+                "pt-BR": "Baixe a versão 0.19.1"
+              }
             }
           ]
         }
