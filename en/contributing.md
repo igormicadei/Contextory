@@ -73,6 +73,14 @@ npm run release:retain
 npm run release:finish
 ```
 
+Keep reusable tests and small deterministic fixtures with the test sources. For new per-run output, use the ignored .artifacts/runs/<run-id>/ directory in the owning worktree. Use results/ for logs and reports, fixtures/ for generated inputs and scratch/ for temporary files. Keep a concise check result or approved evidence link in Contextory before cleaning the run.
+
+Include dot-prefixed folders in native searches with rg --hidden. For cleanup, inspect ignored output paths such as .artifact/ explicitly. The audit discovers dot-prefixed folders and projects, skips Git metadata and links, and reports .contextory-local/ as one location. Pass a narrower workspace-relative path to inspect that location in detail. Keep authored documentation, private workspace state and files that still serve a project or test.
+
+Reuse tool-managed download caches across projects. For new projects, use uv for Python or pnpm for Node where supported. Keep each checkout’s installed dependencies and build outputs scoped to its lockfile. Reuse Playwright browser downloads, Cargo registry downloads and compatible model files in their shared caches. Verify an existing project’s locked environment before retiring a previous installation.
+
+Include related changes to docs/, authored .documentation/ sources, shared Contextory settings and portable skills in each worktree commit. Add these paths to the spec along with implementation and reusable test files before the final checks. Inspect new paths and keep raw output and machine-local state ignored.
+
 Record the local baseline weekly. Free-space status warns below 80 GiB and becomes critical below 50 GiB. The baseline compares completed samples and flags growth of at least 10 GiB. Share the collection report with the agent performing the cleanup. Its ranked paths are sampled logical sizes. Check active jobs, linked worktrees and pinned evidence before authorized cleanup, then run the same audit again.
 
 Keep generated binaries, copied runtimes and validation payloads in Git-ignored locations. For an authorized release, upload the exact qualified VSIX and checksum to the matching GitHub Release and close development and validation processes in the release checkout. Run npm run release:finish on the release workstation. It verifies the published tag, downloadable assets and documentation, keeps the latest stable pair in artifacts/, retires byte-identical obsolete copies and the matching qualification copy, and cleans generated build output. Use npm run release:verify to check publication read-only or npm run release:retain to preview local retention separately.
@@ -127,4 +135,5 @@ Add the matching Portuguese message to src/i18n/pt-BR.json and preserve numbered
 - skills/contextory-storage/SKILL.md
 - .gitignore
 - scripts/verify-release.mjs
+- AGENTS.md
 

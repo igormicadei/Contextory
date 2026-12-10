@@ -3,10 +3,10 @@
 ## Work e Requests
 
 1. Abra o Contextory e selecione o Project responsável. Work mostra a especificação atual, evidências registradas por critério, verificações em execução, bloqueios e o último registro relevante. Um projeto vazio oferece um novo pedido.
-2. Escolha Requests e + New request. Preencha Title e What should change?, selecione os projetos afetados quando necessário e use Create request. Abra um pedido para inspecionar seu plano; expanda o resumo e as ações quando precisar.
+2. Escolha Requests e + New request. Escreva a solicitação em What should change?, escolha os projetos afetados quando necessário e selecione Adicionar à fila. O Contextory prepara o título, a descrição e os critérios separadamente. Abra uma solicitação rastreada para consultar seu plano.
 3. Expanda um marco, selecione sua especificação e abra Specification details para plano, problemas, decisões, evidências, resultado, uso ou histórico. As contagens descrevem verificações registradas; elas não estimam o tempo restante.
 4. Use Tools para abrir Documentation, Knowledge, Versions, Releases, History, Code map e Architecture em abas próprias do editor. Ao escolher uma ferramenta novamente, o Contextory ativa a aba existente. Use os grupos do editor para organizar essas abas.
-5. Abra Tools > Releases para encontrar pacotes e checksums de versões do projeto atual em artifacts ou dist. Clique no arquivo para abri-lo ou use o menu de contexto para abrir sua pasta no gerenciador de arquivos.
+5. Abra Ferramentas > Versões e lançamentos para consultar as versões do projeto atual. Selecione uma versão para consultar seus pacotes locais ou baixar um pacote verificado do GitHub.
 
 ![Lista de pedidos ao lado da especificação selecionada.](../assets/panel-requests.png)
 

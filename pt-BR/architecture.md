@@ -14,9 +14,11 @@ Proxies MCP nativos conectam-se a descritores privados do serviço local. Hooks 
 
 Além de lembretes e metadados normalizados, hooks nativos impõem decisões de aprovação pendentes antes da implementação e de Stop. Agentes só aprovam automaticamente manutenção/conflitos de implementação; conflitos de processo/resultado aguardam revisão humana. A imposição depende de o cliente confiar e executar os hooks atualizados.
 
-## Conversas iniciadas pelo editor
+## Prepare com um modelo separado e encaminhe à conversa nativa
 
-O Extension Host abre uma sessão por projeto com o App Server do Codex, a CLI do Claude Code em stream JSON ou o ACP do Bob Shell. Os adaptadores associam respostas e permissões à própria sessão. Cada runtime recebe o servidor MCP do projeto e usa sua autenticação e suas políticas nativas. A aba mantém a conversa atual em memória no Extension Host. Uma recarga encerra essa execução. As conversas abertas no cliente nativo continuam sob controle dele.
+O editor assume cada rascunho da fila no registro do projeto. Ele envia a solicitação original a um modelo do VS Code em uma chamada separada ou a uma sessão temporária do Codex em modo somente leitura. O rascunho volta à entrada original da fila. A conversa de implementação fica no cliente nativo.
+
+Um adaptador nativo pode registrar registerVisibleQueueStarter com canStart(root) e open(root). O adaptador fornece um meio de enviar mensagens depois que a conversa fica visível. Antes de enviar, o Contextory verifica de novo o item pronto, trabalhos ativos e revisões pendentes. Codex e Claude Code aceitam o encaminhamento por hooks Stop confiáveis. A integração embutida não oferece abertura automática de uma conversa ociosa nesses clientes. Os demais clientes podem usar a mensagem para assumir o item em Solicitações.
 
 ## Preserve os registros autoritativos
 
@@ -46,4 +48,7 @@ O Contextory armazena explicações concisas e metadados observados, não transc
 - src/knowledge/catalog.ts
 - src/core/workflow.ts
 - tests/integration/approval-policy.test.ts
+- src/editor/intake.ts
+- src/editor/visible-queue.ts
+- src/core/intake.ts
 

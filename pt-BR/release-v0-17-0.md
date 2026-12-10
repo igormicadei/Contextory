@@ -25,7 +25,6 @@ Os runtimes instalados do Codex e do Claude Code concluíram mensagens e continu
 ## Fontes
 
 - src/extension.ts
-- src/webview/agent-runs.ts
 - src/webview/versions.ts
 - src/providers/interaction/runs.ts
 - src/providers/interaction/codex.ts

@@ -6,6 +6,8 @@ Abra Ferramentas > Versões e publicações para explorar as versões do reposit
 
 Clique em um arquivo local para abri-lo. Use o menu de contexto para escolher um editor, abrir ao lado, mostrar no Explorador de Arquivos, abrir a pasta no Windows Terminal ou copiar o arquivo ou caminho. O histórico também está disponível em contextory_version_get. A observação de uma tag local não comprova a publicação remota.
 
+Para uma versão anterior, selecione Baixar do GitHub nos detalhes da versão e escolha o arquivo e o destino. O Contextory usa a CLI do GitHub (gh) para o remoto configurado e a tag exata da versão. Ele confere o tamanho e o SHA-256 do arquivo com o digest do GitHub ou o checksum publicado junto com ele. A janela de salvamento começa na pasta Downloads.
+
 ![Versões do projeto e detalhes de releases no Panel do editor.](../assets/panel-versions.png)
 
 Versions capturado da aplicação.
@@ -13,9 +15,10 @@ Versions capturado da aplicação.
 ## Prepare, aplique e publique separadamente
 
 1. Prepare um plano concreto: inspecione a versão proposta, HEAD, arquivos de versão e changelog. A preparação não edita o código.
-2. Com autorização para a release, aplique o plano revisado para criar o commit de versão e a tag local anotada. Resolva planos obsoletos ou alterações locais alheias antes de aplicar.
-3. Publique a tag exata em uma ação separada usando o remoto Git e autenticação configurados. Verifique o estado remoto. Aplicar localmente não publica pacotes da extensão, releases nem o site de documentação.
-4. Depois de um resultado incerto, recupere a operação com seu ID/entrada originais. Nunca force nem substitua uma tag existente. Cancele apenas planos ainda não aplicados.
+2. Se houver uma auditoria de documentação revisada, a preparação confere o fingerprint atual e registra no plano o fingerprint correspondente aos arquivos planejados. Uma auditoria desatualizada bloqueia a preparação.
+3. Com autorização para a release, aplique o plano revisado para criar o commit de versão e a tag local anotada. Resolva planos obsoletos ou alterações locais alheias antes de aplicar.
+4. Publique a tag exata em uma ação separada usando o remoto Git e autenticação configurados. Verifique o estado remoto. Aplicar localmente não publica pacotes da extensão, releases nem o site de documentação.
+5. Depois de um resultado incerto, recupere a operação com seu ID/entrada originais. Nunca force nem substitua uma tag existente. Cancele apenas planos ainda não aplicados.
 
 Inspecionar e preparar; usar IDs/revisões retornados nas próximas ações
 
@@ -27,7 +30,7 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 
 > Implementar software ou reescrever documentação não autoriza lançar o repositório. Publicação de release e instalação em um editor ativo continuam sendo ações separadas do usuário.
 
-[Leia as notas da versão 0.18.0](release-v0-18-0.md)
+[Leia as notas da versão 0.19.1](release-v0-19-1.md)
 
 ## Configure adaptadores de versão
 
@@ -38,6 +41,7 @@ Registros semânticos associados entre limites de releases continuam sendo assoc
 ## Fontes
 
 - src/releases/manager.ts
+- src/releases/docs-fingerprint.ts
 - src/releases/git.ts
 - src/releases/config.ts
 - src/releases/notes.ts
@@ -45,4 +49,6 @@ Registros semânticos associados entre limites de releases continuam sendo assoc
 - src/webview/releases.ts
 - tests/integration/releases.test.ts
 - contextory.release.json
+- src/releases/github-download.ts
+- tests/integration/release-files.test.ts
 

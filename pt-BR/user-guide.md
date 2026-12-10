@@ -30,19 +30,21 @@ Barra lateral capturada da aplicação; os registros são exemplos.
 
 ## Inicie uma conversa com um agente
 
-Em um projeto local confiável, abra Ferramentas > Agentes. Escolha Codex, Claude Code ou IBM Bob, escreva a mensagem e selecione Enviar mensagem. A aba mostra a resposta e o andamento. Use Enviar próxima mensagem para continuar ou Interromper conversa para finalizar a execução. Quando o agente solicitar permissão, confira a operação e escolha Permitir uma vez ou Negar.
+Inicie uma conversa na barra lateral do Codex, Claude Code ou IBM Bob para seu projeto confiável. Continue o trabalho, revise permissões e reabra conversas nesse cliente.
 
-O Contextory procura a CLI do Codex ou do Claude Code na extensão instalada ou no PATH. Para o IBM Bob, instale o Bob Shell e autentique-se nele. O editor IBM Bob tem sua própria integração. Se necessário, indique o caminho absoluto em contextory.agentExecutable.codex, contextory.agentExecutable.claude ou contextory.agentExecutable.bob nas configurações de usuário.
-
-Em Versões e lançamentos, Preparar versão com agente preenche uma mensagem editável de revisão para o projeto selecionado. Envie a mensagem para pedir a versão sugerida, notas de lançamento e verificações. As ações de aplicar e publicar continuam disponíveis no plano de lançamento.
+Em Versões e lançamentos, selecione Preparar versão com agente para copiar uma mensagem de revisão do projeto selecionado. Cole a mensagem na conversa nativa para pedir uma sugestão de versão, notas de lançamento e verificações.
 
 ## Coloque uma solicitação na fila enquanto o agente trabalha
 
-No workspace confiável selecionado, abra Ferramentas > Agentes > Fila de solicitações, escreva a nova solicitação e escolha Adicionar à fila. O Contextory salva o texto original no histórico do projeto. Uma chamada separada ao modelo de linguagem do VS Code prepara título, descrição e critérios. Quando o VS Code não oferece um modelo, o Contextory usa uma conversa temporária do Codex em modo somente leitura, se disponível. A conversa atual recebe a próxima mensagem quando estiver apta a continuar. A fila aceita até 30 entradas pendentes por projeto.
+Para enviar por uma conversa confiável do Codex ou Claude Code, comece a mensagem com $add-queue e acrescente a solicitação. O hook UserPromptSubmit salva a solicitação antes de ela chegar ao modelo e informa o ID da entrada. O alias /add-queue também funciona se o cliente o encaminhar ao hook.
 
-Expanda a entrada para conferir o texto original e o rascunho. Se a preparação falhar ou for interrompida, use Tentar preparar novamente ou Remover da fila. As entradas prontas são retiradas na ordem de envio. O texto original define o escopo e o rascunho sugere como documentá-lo.
+No Contextory, escolha Solicitações > + Nova solicitação, escreva o pedido em O que deve mudar?, escolha os projetos afetados quando for o caso e selecione Adicionar à fila. Se o agente atual receber uma nova solicitação claramente independente, ele pode enviá-la para a mesma fila e continuar o trabalho atual.
 
-Uma conversa gerenciada pode assumir uma solicitação enviada durante sua execução quando ficar ociosa e terminar o trabalho ou as revisões que bloqueavam a fila. Um hook Stop confiável do Codex ou do Claude Code pode oferecer a próxima solicitação pronta à sessão que concluiu o trabalho rastreado. Em outros clientes ou se a sessão já tiver encerrado, peça ao agente para consultar contextory_request_queue_get e usar contextory_request_queue_take quando estiver pronto. O hook UserPromptSubmit cuida da configuração da conversa normal, e novos itens da fila são enviados pelo formulário dedicado.
+Continuações, correções, perguntas relacionadas e mensagens ambíguas ficam na conversa atual. Comece a mensagem com $priority para mantê-la na conversa atual, mesmo quando ela pedir outro trabalho. As regras de escopo e aprovação continuam valendo.
+
+O Contextory guarda o texto original e prepara o título, a descrição e os critérios em uma chamada separada ao modelo de linguagem do VS Code ou em uma sessão temporária do Codex em modo somente leitura. Para usar uma CLI específica do Codex, configure contextory.agentExecutable.codex nas preferências de usuário. Expanda uma entrada para conferir o original e o rascunho, tentar preparar de novo ou removê-la. O texto original define o escopo.
+
+As solicitações prontas são assumidas na ordem de envio. Um hook Stop confiável do Codex ou Claude Code pode oferecer o próximo item pronto à sessão que concluiu o pedido rastreado e suas revisões. O hook aguarda alguns segundos se o editor já estiver preparando um rascunho. A abertura automática em um projeto ocioso exige uma integração que abra uma conversa nativa visível. Para outros clientes ou quando não houver encaminhamento, use Copiar mensagem para assumir no primeiro item pronto e cole a mensagem em uma conversa nativa ociosa.
 
 ## Conecte ao Lattix quando disponível
 
@@ -112,7 +114,6 @@ Peça ao agente para usar contextory-plan em um pedido que exige investigação.
 
 ## Fontes
 
-- src/webview/agent-runs.ts
 - src/webview/versions.ts
 - src/providers/interaction/runtime.ts
 - src/webview/main.ts
@@ -159,4 +160,5 @@ Peça ao agente para usar contextory-plan em um pedido que exige investigação.
 - tests/ui/agent-runs.spec.ts
 - src/service/lattix.ts
 - tests/integration/lattix.test.ts
+- src/editor/visible-queue.ts
 

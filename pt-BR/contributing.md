@@ -73,6 +73,14 @@ npm run release:retain
 npm run release:finish
 ```
 
+Mantenha testes reutilizáveis e fixtures pequenas e determinísticas junto ao código dos testes. Para novas saídas de execução, use o diretório ignorado .artifacts/runs/<run-id>/ no worktree responsável. Use results/ para logs e relatórios, fixtures/ para entradas geradas e scratch/ para arquivos temporários. Registre no Contextory um resultado conciso ou link para a evidência aprovada antes de limpar a execução.
+
+Inclua pastas com prefixo de ponto nas buscas locais com rg --hidden. Para a limpeza, inspecione explicitamente saídas ignoradas como .artifact/. A auditoria encontra pastas e projetos com prefixo de ponto, ignora metadados do Git e links e apresenta .contextory-local/ como um único local. Informe um caminho relativo ao workspace para examinar uma parte dele. Preserve a documentação mantida pela equipe, o estado privado do workspace e arquivos ainda usados pelo projeto ou por testes.
+
+Reutilize caches de download gerenciados pelas ferramentas entre projetos. Para novos projetos, use uv para Python ou pnpm para Node quando houver suporte. Mantenha as dependências instaladas e os arquivos de build de cada checkout vinculados ao seu lockfile. Reutilize os downloads de navegadores do Playwright, os downloads do registro Cargo e modelos compatíveis em seus caches compartilhados. Verifique o ambiente de um projeto existente com seu lockfile antes de descartar uma instalação anterior.
+
+Inclua as alterações relacionadas em docs/, nas fontes de .documentation/, nas configurações compartilhadas do Contextory e nas skills portáteis em cada commit do worktree. Adicione esses caminhos à especificação junto com a implementação e os arquivos de teste reutilizáveis antes das verificações finais. Confira os novos caminhos e mantenha saídas brutas e estado local fora do Git.
+
 Registre a linha de base local semanalmente. O espaço livre gera um aviso abaixo de 80 GiB e passa ao estado crítico abaixo de 50 GiB. Compare amostras completas e investigue crescimento de pelo menos 10 GiB. Compartilhe o relatório de projetos com o agente responsável pela limpeza. A lista usa amostras de tamanhos lógicos. Confira tarefas ativas, worktrees e evidências fixadas antes da limpeza autorizada e repita a auditoria ao terminar.
 
 Mantenha binários gerados, cópias de runtimes e dados de validação em locais ignorados pelo Git. Em uma release autorizada, envie o VSIX qualificado e seu checksum à GitHub Release correspondente e feche os processos de desenvolvimento e validação no checkout da release. Na estação de trabalho da release, execute npm run release:finish. O comando verifica a tag publicada, os assets disponíveis para download e a documentação, mantém o par estável mais recente em artifacts/, remove cópias antigas idênticas e a cópia de qualificação correspondente e limpa saídas geradas pelo build. Use npm run release:verify para verificar a publicação somente para leitura ou npm run release:retain para conferir a prévia da retenção local separadamente.
@@ -127,4 +135,5 @@ Adicione a mensagem correspondente a src/i18n/pt-BR.json e preserve os marcadore
 - skills/contextory-storage/SKILL.md
 - .gitignore
 - scripts/verify-release.mjs
+- AGENTS.md
 

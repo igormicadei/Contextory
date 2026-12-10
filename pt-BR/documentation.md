@@ -18,6 +18,7 @@ Navegador de documentação de produção com explicações isoladas de teste e 
 2. Mapeie o projeto e escreva explicações substantivas em inglês/pt-BR em .documentation/project.json. A inicialização incluída cria um rascunho, não documentação pronta. Preserve conteúdo, traduções, IDs, URLs e assets existentes.
 3. Use contextory_docs_run para operações de mapa/inicialização/validação/geração/integrações/migração/README/Pages e consulte o job retornado. A geração acontece sob demanda e não bloqueia a inicialização do serviço. Mutações exigem o lease atual da especificação do agente.
 4. Revise o site Carbon responsivo, ambos os idiomas, busca local, exemplos, comentários nativos e lacunas de cobertura. Bundles consumidores incluem MCP de documentação somente leitura e instalador próprios. Não deduza cobertura comportamental completa de contagens ou builds aprovados.
+5. Quando o projeto tiver código-fonte, configuração ou comportamento documentado específico do Lattix, mantenha atualizada a documentação do Lattix no repositório. Atualize o guia ou a página existente, ou adicione uma página ao corpus de documentação ou crie docs/lattix.md e inclua um link se ainda não houver uma. Baseie o conteúdo nas fontes do repositório; isso não depende de o Lattix estar instalado ou conectado.
 
 O gerador cria sites Carbon com schema 2, e a consulta também lê schema 1. A migração gera prévia por padrão, cria backup ao aplicar e mantém o conteúdo em rascunho para revisão. O build do próprio site schema-1 do Contextory continua fixado separadamente; este recurso não atualiza esse corpus.
 
@@ -45,6 +46,7 @@ Python ausente afeta apenas jobs de geração. Configure o executável e inicie 
 - src/webview/main.ts
 - resources/documentation/PROVENANCE.json
 - skills/contextory-documentation/SKILL.md
+- src/agents/instructions.ts
 - tests/integration/documentation.test.ts
 - tests/ui/documentation.spec.ts
 - scripts/documentation-resources.mjs

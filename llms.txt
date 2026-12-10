@@ -1,6 +1,6 @@
 # Contextory
 
-> plugin · 0.18.0
+> plugin · 0.19.1
 
 ## pt-BR
 
@@ -52,6 +52,7 @@
 - [Skill de fluxo de implementação](pt-BR/skill-contextory-workflow-skill.md)
 - [Referência de conclusão e evidências](pt-BR/skill-contextory-workflow-references-completion.md)
 - [Referência de recuperação e cobertura](pt-BR/skill-contextory-codebase-references-retrieval.md)
+- [Lançamento v0.19.1](pt-BR/release-v0-19-1.md)
 ## en
 
 - [Contextory](en/overview.md)
@@ -102,6 +103,7 @@
 - [Implementation workflow skill](en/skill-contextory-workflow-skill.md)
 - [Completion and evidence reference](en/skill-contextory-workflow-references-completion.md)
 - [Retrieval and coverage reference](en/skill-contextory-codebase-references-retrieval.md)
+- [Release v0.19.1](en/release-v0-19-1.md)
 
 ## Full exports
 

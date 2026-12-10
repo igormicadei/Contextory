@@ -6,6 +6,8 @@ Open Tools > Versions & Releases to browse versions for the whole repository. Se
 
 Click a local file to open it. Use its context menu to pick an editor, open it to the side, reveal it in File Explorer, open the folder in Windows Terminal, or copy the file or its path. Version history is also available through contextory_version_get. Local tag observation does not prove remote publication.
 
+For a previous release, select Download from GitHub in the version details and choose the asset and destination. Contextory uses the GitHub CLI (gh) for the configured GitHub remote and the exact release tag. It checks the asset size and SHA-256 against the GitHub digest or the accompanying checksum. The save dialog starts in Downloads.
+
 ![Project versions and release details in the editor Panel.](../assets/panel-versions.png)
 
 Versions captured from the application.
@@ -13,9 +15,10 @@ Versions captured from the application.
 ## Prepare, apply and publish separately
 
 1. Prepare a concrete release plan: inspect proposed version, HEAD, changed version files and changelog. Preparation does not edit source.
-2. With authorization for the release, apply the reviewed plan to create its version commit and annotated local tag. Resolve stale plans or unrelated dirty changes before applying.
-3. Publish the exact tag as a separate action using the configured Git remote and authentication. Verify remote state. Local application alone does not publish extension packages, releases or the documentation site.
-4. After an uncertain result, recover the owned operation with its original operation ID/input. Never force or replace an existing tag. Cancel only an untouched plan.
+2. When a reviewed documentation audit exists, preparation verifies its current fingerprint and records the fingerprint for the planned files. A stale audit blocks preparation.
+3. With authorization for the release, apply the reviewed plan to create its version commit and annotated local tag. Resolve stale plans or unrelated dirty changes before applying.
+4. Publish the exact tag as a separate action using the configured Git remote and authentication. Verify remote state. Local application alone does not publish extension packages, releases or the documentation site.
+5. After an uncertain result, recover the owned operation with its original operation ID/input. Never force or replace an existing tag. Cancel only an untouched plan.
 
 Inspect and prepare; use returned IDs/revisions for later actions
 
@@ -27,7 +30,7 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 
 > Implementing software or rewriting documentation does not authorize releasing the repository. Release publication and a live editor installation remain separate user actions.
 
-[Read the 0.18.0 release notes](release-v0-18-0.md)
+[Read the 0.19.1 release notes](release-v0-19-1.md)
 
 ## Configure version adapters
 
@@ -38,6 +41,7 @@ Semantic records associated between release cutoffs remain interval associations
 ## Sources
 
 - src/releases/manager.ts
+- src/releases/docs-fingerprint.ts
 - src/releases/git.ts
 - src/releases/config.ts
 - src/releases/notes.ts
@@ -45,4 +49,6 @@ Semantic records associated between release cutoffs remain interval associations
 - src/webview/releases.ts
 - tests/integration/releases.test.ts
 - contextory.release.json
+- src/releases/github-download.ts
+- tests/integration/release-files.test.ts
 

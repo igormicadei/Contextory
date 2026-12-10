@@ -1,8 +1,8 @@
 # Contextory (en)
 
-Version: 0.18.0
-Source revision: 181d011e543146b6a02b98bc389d49f88edb7211
-Source fingerprint: f1057b444d78f2df1a059522299e8e1707698c26e0f3e8117720d0f3644806eb
+Version: 0.19.1
+Source revision: a8cd17e349c600256b4ad473ddfec5d92fd53c21
+Source fingerprint: b3f286126b1ff723b7ac3521ebe8832da692c8948935a028e76864d403c9056b
 
 # Contextory
 
@@ -10,7 +10,7 @@ Source fingerprint: f1057b444d78f2df1a059522299e8e1707698c26e0f3e8117720d0f36448
 
 Contextory connects requests, specifications, source code, decisions and verification evidence in a local project ledger. Work in the native Codex, Claude Code or IBM Bob chat, then use Contextory to recover what was requested, what changed and why.
 
-This guide covers Contextory 0.18.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation.
+This guide covers Contextory 0.19.1. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation.
 
 [Install Contextory](install.md)
 
@@ -82,19 +82,19 @@ python --version
 
 ## Install the VSIX
 
-1. Download contextory-workspace-0.18.0.vsix and its .sha256 from the v0.18.0 GitHub release.
+1. Download contextory-workspace-0.19.1.vsix and its .sha256 from the v0.19.1 GitHub release.
 2. Compare the package SHA-256 with the accompanying checksum.
 3. In Extensions, open the … menu, select Install from VSIX… and choose the downloaded file. Reload if prompted.
 4. Open a trusted local project. The service and configured startup agents prepare in the background; open Contextory whenever you want to inspect work. The initial project has no requests.
 
-[Download version 0.18.0](https://github.com/igormicadei/Contextory/releases/tag/v0.18.0)
+[Download version 0.19.1](https://github.com/igormicadei/Contextory/releases/tag/v0.19.1)
 
 Verify and install the release package
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.18.0.vsix).Hash.ToLowerInvariant()
-Get-Content .\contextory-workspace-0.18.0.sha256
-code --install-extension .\contextory-workspace-0.18.0.vsix
+(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.19.1.vsix).Hash.ToLowerInvariant()
+Get-Content .\contextory-workspace-0.19.1.sha256
+code --install-extension .\contextory-workspace-0.19.1.vsix
 ```
 
 End users do not need npm, Rust, a database server or an embedding model. Install and sign in to the native agent through its own interface. Restart the editor after installing Node if its PATH has not refreshed.
@@ -249,10 +249,10 @@ Architecture explorer captured from Contextory.
 ## Work and Requests
 
 1. Open Contextory and select the owning Project. Work shows the current specification, recorded criterion evidence, running checks, blockers and latest meaningful work. An empty project offers a new request.
-2. Choose Requests and + New request. Enter Title and What should change?, select affected projects when needed, then Create request. Open one request to inspect its plan; expand its brief and actions only when needed.
+2. Choose Requests and + New request. Enter the request in What should change?, choose affected projects when needed, and select Queue request. Contextory drafts the title, description and checks separately. Open a tracked request to inspect its plan.
 3. Expand a milestone, select its spec and open Specification details for the plan, issues, decisions, evidence, outcome, usage or history. The evidence counts describe recorded verification; they do not estimate time remaining.
 4. Use Tools to open Documentation, Knowledge, Versions, Releases, History, Code map and Architecture in their own editor tabs. Selecting a tool again reveals its existing tab. Use editor groups to arrange the tabs.
-5. Open Tools > Releases to find packages and checksums for the current project in artifacts or dist. Click a file to open it or use its context menu to show the file in its containing folder.
+5. Open Tools > Versions & Releases to browse the current project’s releases. Select a version to inspect its local packages or download a verified package from GitHub.
 
 ![Request list beside the selected specification.](../assets/panel-requests.png)
 
@@ -371,19 +371,21 @@ Contextory sidebar captured from the application; records are examples.
 
 ## Start an agent conversation
 
-In a trusted local project, open Tools > Agents. Choose Codex, Claude Code or IBM Bob, enter a prompt and select Send prompt. The tab shows the response and progress. Use Send follow-up to continue or Stop conversation to end the run. When the agent requests permission, review the operation and choose Allow once or Deny.
+Start a conversation in the Codex, Claude Code or IBM Bob chat sidebar for your trusted project. Continue the work, review permissions and reopen conversations in that client.
 
-Contextory looks for the Codex or Claude Code CLI in the installed extension or on PATH. For IBM Bob, install and sign into Bob Shell. The IBM Bob editor has its own integration. If needed, set an absolute path in the contextory.agentExecutable.codex, contextory.agentExecutable.claude or contextory.agentExecutable.bob user setting.
-
-In Versions & Releases, Prepare release with agent fills an editable review prompt for the selected project. Send the prompt to ask for the proposed version, release notes and checks. Apply and publish are separate actions in the release plan.
+In Versions & Releases, select Prepare release with agent to copy a review prompt for the selected project. Paste it into the native chat to request a proposed version, release notes and checks.
 
 ## Queue a request while an agent works
 
-Open Tools > Agents > Request queue in the selected trusted workspace, enter the new request and choose Queue request. Contextory saves the original text to the project ledger. A separate VS Code language-model call prepares a title, description and checks. When VS Code offers no model, Contextory uses an ephemeral read-only Codex conversation if available. The current chat receives its next prompt only when eligible for handoff. The queue accepts up to 30 pending entries per project.
+To submit from a trusted Codex or Claude Code chat, start the message with $add-queue and follow it with the request. The UserPromptSubmit hook saves the request before the model receives it and reports the queue entry ID. The /add-queue alias also works if the client forwards it to the hook.
 
-Expand an entry to review the original text and draft. If drafting fails or is interrupted, use Retry draft or Remove from queue. Ready entries are picked in submission order. The original text governs the work and the draft suggests how to document it.
+In Contextory, choose Requests > + New request, write the request in What should change?, choose affected projects where applicable, then select Queue request. When the current agent receives a clearly unrelated new request, it can add that request to the same queue and continue its assignment.
 
-A managed conversation can pick up a request queued during that run once it is idle and blocking work and reviews have ended. A trusted Codex or Claude Code Stop hook can offer the next ready request to the session that finished its tracked request. For other clients or if the session has already stopped, ask the agent to inspect contextory_request_queue_get and use contextory_request_queue_take when ready. The UserPromptSubmit hook handles normal chat setup, and queue submissions go through the dedicated form.
+Related follow-ups, corrections, questions and ambiguous messages stay in the current conversation. Start a message with $priority to keep it in the current chat even when it asks for separate work. The normal scope and approval rules still apply.
+
+Contextory saves the original text and drafts a title, description and checks in a separate VS Code language-model call or a temporary read-only Codex session. If you need a specific Codex CLI, set contextory.agentExecutable.codex in user settings. Expand an entry to review the original and draft, retry drafting, or remove it. The original text defines the scope.
+
+Ready requests are taken in submission order. A trusted Codex or Claude Code Stop hook can offer the next ready item to the session that finished its tracked request and reviews. The hook briefly waits when an editor is already drafting. Idle startup requires an integration that opens a visible native chat. For other clients or when no handoff arrives, choose Copy pickup prompt on the first ready row and paste it into an idle native chat.
 
 ## Connect to Lattix when available
 
@@ -453,7 +455,6 @@ Ask your agent to use contextory-plan for a substantial request. It traces the c
 
 ## Sources
 
-- src/webview/agent-runs.ts
 - src/webview/versions.ts
 - src/providers/interaction/runtime.ts
 - src/webview/main.ts
@@ -500,6 +501,7 @@ Ask your agent to use contextory-plan for a substantial request. It traces the c
 - tests/ui/agent-runs.spec.ts
 - src/service/lattix.ts
 - tests/integration/lattix.test.ts
+- src/editor/visible-queue.ts
 
 
 ---
@@ -774,6 +776,7 @@ Production documentation browser with isolated fixture explanations and explicit
 2. Map the project and author substantive paired English/pt-BR explanations in .documentation/project.json. The bundled init operation creates a draft, not finished documentation. Preserve existing content, translations, IDs, URLs and assets.
 3. Use contextory_docs_run for map/init/validate/build/integrations/migrate/readme/Pages operations and poll the returned job. Generation runs on demand and cannot gate service startup. Mutating operations require the agent’s current specification lease.
 4. Review the generated responsive Carbon site, both locales, local search, examples, native source comments and coverage gaps. Consumer bundles include their own read-only documentation MCP and installer. Do not claim complete behavior coverage from file counts or a passed build.
+5. When the project has Lattix-specific source, configuration or documented behavior, keep its repository-owned Lattix documentation current. Update the existing Lattix guide/page, or add a page to the existing documentation corpus or create docs/lattix.md and link it if none exists. Base it on repository sources; this does not depend on Lattix being installed or connected.
 
 The generator creates schema 2 Carbon sites, and retrieval also reads schema 1. Migration previews by default, creates a backup on apply and leaves migrated content in draft for review. Contextory’s own schema-1 site build remains separately pinned; this feature does not upgrade that corpus.
 
@@ -801,6 +804,7 @@ Missing Python affects generator jobs only. Configure its executable and start a
 - src/webview/main.ts
 - resources/documentation/PROVENANCE.json
 - skills/contextory-documentation/SKILL.md
+- src/agents/instructions.ts
 - tests/integration/documentation.test.ts
 - tests/ui/documentation.spec.ts
 - scripts/documentation-resources.mjs
@@ -819,6 +823,8 @@ Open Tools > Versions & Releases to browse versions for the whole repository. Se
 
 Click a local file to open it. Use its context menu to pick an editor, open it to the side, reveal it in File Explorer, open the folder in Windows Terminal, or copy the file or its path. Version history is also available through contextory_version_get. Local tag observation does not prove remote publication.
 
+For a previous release, select Download from GitHub in the version details and choose the asset and destination. Contextory uses the GitHub CLI (gh) for the configured GitHub remote and the exact release tag. It checks the asset size and SHA-256 against the GitHub digest or the accompanying checksum. The save dialog starts in Downloads.
+
 ![Project versions and release details in the editor Panel.](../assets/panel-versions.png)
 
 Versions captured from the application.
@@ -826,9 +832,10 @@ Versions captured from the application.
 ## Prepare, apply and publish separately
 
 1. Prepare a concrete release plan: inspect proposed version, HEAD, changed version files and changelog. Preparation does not edit source.
-2. With authorization for the release, apply the reviewed plan to create its version commit and annotated local tag. Resolve stale plans or unrelated dirty changes before applying.
-3. Publish the exact tag as a separate action using the configured Git remote and authentication. Verify remote state. Local application alone does not publish extension packages, releases or the documentation site.
-4. After an uncertain result, recover the owned operation with its original operation ID/input. Never force or replace an existing tag. Cancel only an untouched plan.
+2. When a reviewed documentation audit exists, preparation verifies its current fingerprint and records the fingerprint for the planned files. A stale audit blocks preparation.
+3. With authorization for the release, apply the reviewed plan to create its version commit and annotated local tag. Resolve stale plans or unrelated dirty changes before applying.
+4. Publish the exact tag as a separate action using the configured Git remote and authentication. Verify remote state. Local application alone does not publish extension packages, releases or the documentation site.
+5. After an uncertain result, recover the owned operation with its original operation ID/input. Never force or replace an existing tag. Cancel only an untouched plan.
 
 Inspect and prepare; use returned IDs/revisions for later actions
 
@@ -840,7 +847,7 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 
 > Implementing software or rewriting documentation does not authorize releasing the repository. Release publication and a live editor installation remain separate user actions.
 
-[Read the 0.18.0 release notes](release-v0-18-0.md)
+[Read the 0.19.1 release notes](release-v0-19-1.md)
 
 ## Configure version adapters
 
@@ -851,6 +858,7 @@ Semantic records associated between release cutoffs remain interval associations
 ## Sources
 
 - src/releases/manager.ts
+- src/releases/docs-fingerprint.ts
 - src/releases/git.ts
 - src/releases/config.ts
 - src/releases/notes.ts
@@ -858,6 +866,8 @@ Semantic records associated between release cutoffs remain interval associations
 - src/webview/releases.ts
 - tests/integration/releases.test.ts
 - contextory.release.json
+- src/releases/github-download.ts
+- tests/integration/release-files.test.ts
 
 
 ---
@@ -978,9 +988,11 @@ Native MCP proxies connect to private local service descriptors. Hooks provide b
 
 Native hooks enforce pending approval decisions before implementation and Stop, in addition to lifecycle reminders and normalized metadata. Agents may auto-approve only implementation maintenance/conflicts; process/outcome conflicts wait for human Approvals. Enforcement requires the host to trust and invoke the updated hooks.
 
-## Editor-started agent conversations
+## Draft in a separate model and hand off to native chat
 
-The Extension Host starts one conversation per project using Codex App Server, the streaming Claude Code CLI, or Bob Shell ACP. The adapters match responses and permissions to their own sessions. Each runtime receives the project's MCP server and uses its native authentication and policies. The tab keeps the current transcript in Extension Host memory. Reloading the host ends that run. The native client continues to manage its existing chats.
+The editor claims each intake draft from the project ledger. It sends the original request to a separate VS Code language model or an ephemeral read-only Codex session. The draft returns to its original queue entry. The implementation conversation stays in the native client.
+
+A native host adapter may register registerVisibleQueueStarter with canStart(root) and open(root). The adapter returns a prompt submission handle only once its chat is visible. Contextory checks again for the same ready item, active work and pending reviews before submitting. Codex and Claude Code support the Stop handoff through trusted hooks. The built-in integration has no idle chat starter for either host. Other clients can use the Requests pickup prompt.
 
 ## Preserve authoritative records
 
@@ -1010,6 +1022,9 @@ Contextory stores concise project explanations and observed metadata rather than
 - src/knowledge/catalog.ts
 - src/core/workflow.ts
 - tests/integration/approval-policy.test.ts
+- src/editor/intake.ts
+- src/editor/visible-queue.ts
+- src/core/intake.ts
 
 
 ---
@@ -1392,6 +1407,14 @@ npm run release:retain
 npm run release:finish
 ```
 
+Keep reusable tests and small deterministic fixtures with the test sources. For new per-run output, use the ignored .artifacts/runs/<run-id>/ directory in the owning worktree. Use results/ for logs and reports, fixtures/ for generated inputs and scratch/ for temporary files. Keep a concise check result or approved evidence link in Contextory before cleaning the run.
+
+Include dot-prefixed folders in native searches with rg --hidden. For cleanup, inspect ignored output paths such as .artifact/ explicitly. The audit discovers dot-prefixed folders and projects, skips Git metadata and links, and reports .contextory-local/ as one location. Pass a narrower workspace-relative path to inspect that location in detail. Keep authored documentation, private workspace state and files that still serve a project or test.
+
+Reuse tool-managed download caches across projects. For new projects, use uv for Python or pnpm for Node where supported. Keep each checkout’s installed dependencies and build outputs scoped to its lockfile. Reuse Playwright browser downloads, Cargo registry downloads and compatible model files in their shared caches. Verify an existing project’s locked environment before retiring a previous installation.
+
+Include related changes to docs/, authored .documentation/ sources, shared Contextory settings and portable skills in each worktree commit. Add these paths to the spec along with implementation and reusable test files before the final checks. Inspect new paths and keep raw output and machine-local state ignored.
+
 Record the local baseline weekly. Free-space status warns below 80 GiB and becomes critical below 50 GiB. The baseline compares completed samples and flags growth of at least 10 GiB. Share the collection report with the agent performing the cleanup. Its ranked paths are sampled logical sizes. Check active jobs, linked worktrees and pinned evidence before authorized cleanup, then run the same audit again.
 
 Keep generated binaries, copied runtimes and validation payloads in Git-ignored locations. For an authorized release, upload the exact qualified VSIX and checksum to the matching GitHub Release and close development and validation processes in the release checkout. Run npm run release:finish on the release workstation. It verifies the published tag, downloadable assets and documentation, keeps the latest stable pair in artifacts/, retires byte-identical obsolete copies and the matching qualification copy, and cleans generated build output. Use npm run release:verify to check publication read-only or npm run release:retain to preview local retention separately.
@@ -1446,6 +1469,7 @@ Add the matching Portuguese message to src/i18n/pt-BR.json and preserve numbered
 - skills/contextory-storage/SKILL.md
 - .gitignore
 - scripts/verify-release.mjs
+- AGENTS.md
 
 
 ---
@@ -1525,9 +1549,9 @@ Checks cover locale normalization/fallback, static message and manifest coverage
 
 # Release history and preserved documents
 
-## Contextory 0.18.0
+## Contextory 0.19.1
 
-Version 0.18.0 adds an independent request queue in Agents, an optional Lattix connection, and disk audits and verified cleanup for release builds.
+Version 0.19.1 publishes the current Contextory line with independent queued request intake, direct `$priority` steering, optional Lattix context, dot-folder storage audits, and verified release retention. Release planning also keeps the reviewed documentation audit current across version changes.
 
 Version 0.17.0 adds a project-scoped Agents tab for Codex, Claude Code and IBM Bob, plus a release preparation prompt in Versions & Releases.
 
@@ -1539,7 +1563,9 @@ Version 0.14.0 gives the six workspace tools dedicated, responsive editor tabs a
 
 Version 0.13.0 adds actionable check-recipe validation and a user-invoked safe repair command, request/milestone Git synchronization with readiness-gated merges, audited criterion waivers and truthful cancellation reporting. Approval continuation retains exact-session safeguards and the Approvals UI fallback. Earlier release pages remain preserved below.
 
-[Install the 0.18.0 package](install.md)
+[Install the 0.19.1 package](install.md)
+
+[Read the 0.19.1 release notes](release-v0-19-1.md)
 
 [Read the 0.18.0 release notes](release-v0-18-0.md)
 
@@ -1575,7 +1601,7 @@ The original changelog, release notes, implementation plans, validation records 
 
 ## Read the advertised contract
 
-Contextory 0.18.0 defines 45 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible.
+Contextory 0.19.1 defines 46 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible.
 
 Every tool additionally accepts optional projectId and workspaceId. Omitted/current project scope stays on that server’s project. Source tools additionally accept optional codebaseId where their schema/advertised contract permits it. Lines/characters in product tool source references are zero-based; documentation citation lines are one-based.
 
@@ -1651,7 +1677,7 @@ Read a record before editing. Existing records require current expectedRevision.
 
 Repair one provider’s managed hooks; requires a reachable service and preserves native trust.
 
-Input schema ? src/contracts/tools.ts:129
+Input schema ? src/contracts/tools.ts:127
 
 ```typescript
 z.object({
@@ -1664,7 +1690,7 @@ z.object({
 
 Discover project/workspace identities and optional coordinated-request status.
 
-Input schema ? src/contracts/tools.ts:137
+Input schema ? src/contracts/tools.ts:135
 
 ```typescript
 z.object({ groupId: id.optional() })
@@ -1674,7 +1700,7 @@ z.object({ groupId: id.optional() })
 
 Create linked local requests for selected projects with recoverable partial creation.
 
-Input schema ? src/contracts/tools.ts:142
+Input schema ? src/contracts/tools.ts:140
 
 ```typescript
 z.object({
@@ -1689,7 +1715,7 @@ z.object({
 
 Read repository-wide version state, commits and semantic records with independent pagination.
 
-Input schema ? src/contracts/tools.ts:152
+Input schema ? src/contracts/tools.ts:150
 
 ```typescript
 z.object({
@@ -1703,7 +1729,7 @@ z.object({
 
 Prepare a concrete release plan without source edits; no spec lease is needed.
 
-Input schema ? src/contracts/tools.ts:161
+Input schema ? src/contracts/tools.ts:159
 
 ```typescript
 z.object({
@@ -1717,7 +1743,7 @@ z.object({
 
 Apply, publish, recover or cancel an authorized release plan using its current revision.
 
-Input schema ? src/contracts/tools.ts:170
+Input schema ? src/contracts/tools.ts:168
 
 ```typescript
 z.object({
@@ -1732,7 +1758,7 @@ z.object({
 
 Page stored datasets for documentation, retaining sequence, snapshots and provenance.
 
-Input schema ? src/contracts/tools.ts:180
+Input schema ? src/contracts/tools.ts:178
 
 ```typescript
 z.object({
@@ -1763,7 +1789,7 @@ z.object({
 
 Read catalog definitions, pending proposals, source freshness and optional file inventory.
 
-Input schema ? src/contracts/tools.ts:206
+Input schema ? src/contracts/tools.ts:204
 
 ```typescript
 z.object({
@@ -1781,7 +1807,7 @@ z.object({
 
 Compatible maintenance needs no new human decision. Agents may auto-approve implementation conflicts too, with an explicit conflict assessment, rationale, source/test links and validation. Conflicts involving process rules or results, changed approved behavior, retirements and uncertain conflicts require human review before implementation. New observations have optional baseline review and do not trigger mandatory approval alerts.
 
-Input schema ? src/contracts/tools.ts:219
+Input schema ? src/contracts/tools.ts:217
 
 ```typescript
 z.object({
@@ -1815,7 +1841,7 @@ z.object({
 
 Human UI only. Approve/reject an exact revision without a required comment, or send feedback with update instructions. Source snapshots refresh automatically without approval. The legacy refresh action remains compatible. Requested changes keep implementation blocked until the agent revises the proposal and receives another decision.
 
-Input schema ? src/contracts/tools.ts:248
+Input schema ? src/contracts/tools.ts:246
 
 ```typescript
 z
@@ -1836,7 +1862,7 @@ z
 
 Bootstrap file descriptions in resumable batches; scanned candidates still need semantic review.
 
-Input schema ? src/contracts/tools.ts:264
+Input schema ? src/contracts/tools.ts:262
 
 ```typescript
 z.object({
@@ -1851,7 +1877,7 @@ z.object({
 
 Read workspace contracts, active work, check recipes and guidance before implementation.
 
-Input schema ? src/contracts/tools.ts:274
+Input schema ? src/contracts/tools.ts:272
 
 ```typescript
 z.object({ specId: id.optional() })
@@ -1863,7 +1889,7 @@ The response includes uiLanguage (en or pt-BR) and contentLanguageInstruction fr
 
 Read a current or immutable record revision, child page, job or artifact page.
 
-Input schema ? src/contracts/tools.ts:279
+Input schema ? src/contracts/tools.ts:277
 
 ```typescript
 z.object({
@@ -1878,7 +1904,7 @@ z.object({
 
 Page audit history; pass nextBefore as before to continue.
 
-Input schema ? src/contracts/tools.ts:289
+Input schema ? src/contracts/tools.ts:287
 
 ```typescript
 z.object({
@@ -1892,7 +1918,7 @@ z.object({
 
 Create or revise an authorized implementation request while preserving original intent.
 
-Input schema ? src/contracts/tools.ts:298
+Input schema ? src/contracts/tools.ts:296
 
 ```typescript
 z
@@ -1928,7 +1954,7 @@ z
 
 Create milestones/specs, revise/reopen/block/cancel work or explicitly request verified completion.
 
-Input schema ? src/contracts/tools.ts:329
+Input schema ? src/contracts/tools.ts:327
 
 ```typescript
 z.object({
@@ -1958,7 +1984,7 @@ z.object({
 
 Create or revoke an auditable waiver under the active spec lease. A waiver is not passing evidence and is only for a requirement that cannot be met or checked with available inputs.
 
-Input schema ? src/contracts/tools.ts:354
+Input schema ? src/contracts/tools.ts:352
 
 ```typescript
 z
@@ -1991,7 +2017,7 @@ z
 
 Read or synchronize request/milestone branches, record exact-head agent readiness, or merge a verified branch. Remote pushes are exact fast-forwards; merges require completed children, a clean worktree and current readiness.
 
-Input schema ? src/contracts/tools.ts:382
+Input schema ? src/contracts/tools.ts:380
 
 ```typescript
 z
@@ -2034,7 +2060,7 @@ z
 
 Register an agent session; use the exact hook-supplied nativeSessionId or omit it.
 
-Input schema ? src/contracts/tools.ts:420
+Input schema ? src/contracts/tools.ts:418
 
 ```typescript
 z.object({ operationId, nativeSessionId: id.optional() })
@@ -2044,7 +2070,7 @@ z.object({ operationId, nativeSessionId: id.optional() })
 
 Read observed models/token metadata; unavailable counts stay unavailable.
 
-Input schema ? src/contracts/tools.ts:425
+Input schema ? src/contracts/tools.ts:423
 
 ```typescript
 z.object({
@@ -2060,7 +2086,7 @@ z.object({
 
 Claim, renew or release one specification’s implementation lease with an attached session.
 
-Input schema ? src/contracts/tools.ts:436
+Input schema ? src/contracts/tools.ts:434
 
 ```typescript
 z.object({
@@ -2077,7 +2103,7 @@ z.object({
 
 Record an issue, impact and resolution; unresolved blocking findings prevent completion.
 
-Input schema ? src/contracts/tools.ts:448
+Input schema ? src/contracts/tools.ts:446
 
 ```typescript
 z.object({
@@ -2099,7 +2125,7 @@ z.object({
 
 Record impact and concise decision rationale. Implementation-to-implementation supersession auto-reviews; process/outcome or unclassified conflicts require the exact human-approved proposal approvalId with matching decisionIds and replacement description before implementation. Prior decisions retain their original content and supersedes links across specs.
 
-Input schema ? src/contracts/tools.ts:465
+Input schema ? src/contracts/tools.ts:463
 
 ```typescript
 z.object({
@@ -2123,7 +2149,7 @@ z.object({
 
 Record reported external/manual evidence; it remains separate from independent checks.
 
-Input schema ? src/contracts/tools.ts:484
+Input schema ? src/contracts/tools.ts:482
 
 ```typescript
 z.object({
@@ -2141,7 +2167,7 @@ z.object({
 
 Run a configured recipe independently and return a job to poll.
 
-Input schema ? src/contracts/tools.ts:497
+Input schema ? src/contracts/tools.ts:495
 
 ```typescript
 z.object({
@@ -2156,7 +2182,7 @@ z.object({
 
 Submit every criterion exactly once with current passing evidence or one active waiver. A waiver is not passing evidence; completing a request with waivers remains explicitly marked.
 
-Input schema ? src/contracts/tools.ts:507
+Input schema ? src/contracts/tools.ts:505
 
 ```typescript
 z.object({
@@ -2202,7 +2228,7 @@ z.object({
 
 Search source and project memory using lexical, semantic or hybrid retrieval.
 
-Input schema ? src/contracts/tools.ts:548
+Input schema ? src/contracts/tools.ts:546
 
 ```typescript
 z.object({
@@ -2217,7 +2243,7 @@ z.object({
 
 Retrieve ranked current source/task context with paths and a bounded estimated-token budget.
 
-Input schema ? src/contracts/tools.ts:558
+Input schema ? src/contracts/tools.ts:556
 
 ```typescript
 z.object({
@@ -2233,7 +2259,7 @@ z.object({
 
 Read subsystems, dependencies, entry points and coverage; refresh defaults to true.
 
-Input schema ? src/contracts/tools.ts:569
+Input schema ? src/contracts/tools.ts:567
 
 ```typescript
 z.object({
@@ -2246,7 +2272,7 @@ z.object({
 
 Explain a bounded indexed path between two source/record roots.
 
-Input schema ? src/contracts/tools.ts:577
+Input schema ? src/contracts/tools.ts:575
 
 ```typescript
 z.object({
@@ -2262,7 +2288,7 @@ z.object({
 
 Refresh source projection or validate/import optional Graphify data.
 
-Input schema ? src/contracts/tools.ts:588
+Input schema ? src/contracts/tools.ts:586
 
 ```typescript
 z.object({
@@ -2275,7 +2301,7 @@ z.object({
 
 List the current project and its isolated read-only reference registrations.
 
-Input schema ? src/contracts/tools.ts:596
+Input schema ? src/contracts/tools.ts:594
 
 ```typescript
 z.object({})
@@ -2285,7 +2311,7 @@ z.object({})
 
 Register or detach an authorized local reference; source files remain untouched.
 
-Input schema ? src/contracts/tools.ts:601
+Input schema ? src/contracts/tools.ts:599
 
 ```typescript
 z
@@ -2306,7 +2332,7 @@ z
 
 Link project records or source locations with a typed relationship and rationale.
 
-Input schema ? src/contracts/tools.ts:617
+Input schema ? src/contracts/tools.ts:615
 
 ```typescript
 z.object({
@@ -2323,7 +2349,7 @@ z.object({
 
 Traverse source/record relationships with explicit direction, depth and size bounds.
 
-Input schema ? src/contracts/tools.ts:629
+Input schema ? src/contracts/tools.ts:627
 
 ```typescript
 z.object({
@@ -2339,7 +2365,7 @@ z.object({
 
 Trace bounded calls/control flow from a symbol or source position.
 
-Input schema ? src/contracts/tools.ts:640
+Input schema ? src/contracts/tools.ts:638
 
 ```typescript
 z.object({
@@ -2365,7 +2391,7 @@ z.object({
 
 Page a stored graph or expand a frontier while validating its source snapshot.
 
-Input schema ? src/contracts/tools.ts:661
+Input schema ? src/contracts/tools.ts:659
 
 ```typescript
 z.object({
@@ -2383,7 +2409,7 @@ z.object({
 
 Export one request’s report, completed-work changelog or JSON through an artifact handle.
 
-Input schema ? src/contracts/tools.ts:674
+Input schema ? src/contracts/tools.ts:672
 
 ```typescript
 z.object({
@@ -2396,7 +2422,7 @@ z.object({
 
 Read paired explanations by query/path/record, source freshness, bundled guidance or a runtime job. Pagination remains explicit.
 
-Input schema ? src/contracts/tools.ts:63
+Input schema ? src/contracts/tools.ts:61
 
 ```typescript
 z.object({
@@ -2420,7 +2446,7 @@ z.object({
 
 Queue any upstream documentation operation on demand; mutating operations need a lease and Pages publication needs explicit authorization plus publish=true. Poll the durable job and inspect its result.
 
-Input schema ? src/contracts/tools.ts:82
+Input schema ? src/contracts/tools.ts:80
 
 ```typescript
 z.object({
@@ -2459,7 +2485,7 @@ z.object({
 
 Record a source-hash-bound observed association to local records after review, preserving revisions and history; this does not approve requirements.
 
-Input schema ? src/contracts/tools.ts:116
+Input schema ? src/contracts/tools.ts:114
 
 ```typescript
 z.object({
@@ -2475,9 +2501,9 @@ z.object({
 
 ## Disk usage get
 
-Read free space and bounded logical file sizes in the selected project. Optional paths are relative to the workspace. The tool reports partial scans, skips linked directories and nested Git checkouts, and returns review instructions when storage needs attention.
+Read free space and bounded logical file sizes for common generated paths and dot-prefixed project folders. Optional workspace-relative paths narrow the scan. The tool marks partial scans and skips Git metadata, linked directories and nested checkouts. Confirm the directory's purpose before using measurements to plan cleanup.
 
-Input schema · src/contracts/tools.ts:679
+Input schema · src/contracts/tools.ts:680
 
 ```typescript
 z.object({
@@ -2489,7 +2515,7 @@ z.object({
 
 List up to 30 queued requests for the selected project with their drafting states and IDs. Ready entries can be taken during handoff.
 
-Input schema · src/contracts/tools.ts:686
+Input schema · src/contracts/tools.ts:687
 
 ```typescript
 z.object({})
@@ -2499,17 +2525,31 @@ z.object({})
 
 Use the ID of the first ready entry after work and reviews finish. This creates a tracked request from the original user text and independent draft. Retrying an already taken entry returns the same request.
 
-Input schema · src/contracts/tools.ts:690
+Input schema · src/contracts/tools.ts:692
 
 ```typescript
 z.object({ id })
+```
+
+## Queue a separate user request
+
+While implementing a tracked spec, use the current lease and a new operation ID to queue a clearly independent user request. Pass its original text. Keep related steering and $priority messages in the current chat. After a successful save, continue the active assignment.
+
+Input schema · src/contracts/tools.ts:697
+
+```typescript
+z.object({
+      operationId,
+      ...lease,
+      prompt: z.string().trim().min(1).max(maxRequestPrompt),
+    })
 ```
 
 ## Read optional Lattix context
 
 Read matching project metadata and up to 40 dependency observations for the exact Contextory folder via the trusted editor. Status describes a connected, unmatched, unsupported or unavailable integration. Partial results identify limited coverage.
 
-Input schema · src/contracts/tools.ts:694
+Input schema · src/contracts/tools.ts:706
 
 ```typescript
 z.object({})
@@ -2627,7 +2667,7 @@ repository_link(match)
 
 Adjust export links for the guide's repository location.
 
-### scripts/documentation/build.py:198 — consumer_bundle
+### scripts/documentation/build.py:200 — consumer_bundle
 
 Signature and location
 
@@ -2637,7 +2677,7 @@ consumer_bundle()
 
 Generate the query bundle and include the distributed runtime's MIT license.
 
-### scripts/documentation/build.py:221 — main
+### scripts/documentation/build.py:223 — main
 
 Signature and location
 
@@ -2748,7 +2788,6 @@ Installed Codex and Claude Code runtimes completed prompts and follow-ups with l
 ## Sources
 
 - src/extension.ts
-- src/webview/agent-runs.ts
 - src/webview/versions.ts
 - src/providers/interaction/runs.ts
 - src/providers/interaction/codex.ts
@@ -3476,12 +3515,24 @@ Canonical resource path
 name: contextory-workflow
 description: Track authorized software implementation in the connected Contextory companion. Use for requests, milestones, specs, issues, design decisions, evidence and continuing tracked work; ordinary questions need no new request.
 metadata:
-  version: "9"
+  version: "15"
 ---
 
 <!-- contextory-managed-workflow -->
 
+For changes requiring human review, always supply `catalog_change.explanation` in the project's UI language: `change` explains what changes, `approvalReason` explains why a decision is needed, and `behavior` explains the application behavior affected. Use natural language. Sources refresh automatically without a human comment or approval; immutable hashes and before/after definitions remain in history. Humans approve/reject without required text, or send instructions with **Request changes**. For `changes_requested`, read `data.feedback` and revise that same proposal ID at its current revision under the original spec, updating its content and explanation. Wait again for approval; feedback never authorizes implementation. Attach the exact hook-supplied `nativeSessionId` to route replies to that conversation. Trusted native hooks can wait up to four minutes and return replies there; expiry still blocks. Idle/stopped chats may need **Reopen conversation** or manual resume. Never guess an identity or send to an arbitrary active chat.
+
+When trusted Claude Code hooks expose the verified caller and exact tool-use result, the owner agent must use `AskUserQuestion` for the pending proposal. Always leave the built-in **Other** free-text field available. Contextory replaces the question with the exact proposal and approval choices. If the user selects **Other** and writes feedback, treat the response as revision work, not an answer: keep the proposal pending, focus on addressing the user's instructions, inspect relevant sources/checks, revise the same proposal and its explanation under its original spec, then ask a fresh approval question before implementation. Repeat this cycle for further feedback. Delegated auto-approval never applies to feedback revisions.
+
+Native questioning is only available when the provider hook, caller identity, and structured answer can be correlated. A cancelled question, missing answer, stale proposal, unavailable hook, ambiguous identity, or terminated session never approves or clears a proposal. Codex, Bob, Generic MCP, unsupported clients and unavailable native-question capability use the Contextory **Approvals** UI fallback with the conservative implementation gate. For Claude subagents, keep a proposal's gate and feedback with its owner agent; verified siblings may continue unrelated work. Missing or ambiguous identity keeps the conservative gate. The optional project-scoped agent auto-approval setting is off by default and human-UI-controlled; it retains full proposal history and records a separate agent/policy decision, never a human approval.
+
 Requires the workflow tools advertised by a connected Contextory MCP server. Conversation, editing, model selection and permissions remain in the native client; the workflow is shared across agents. Ordinary questions need no new tracked work.
+
+Keep a leading `$priority` message in the current chat, including a request about separate work. Follow the usual authorization and review rules. Keep corrections, follow-ups, status questions and ambiguous messages in the current assignment. During active work, use advertised `contextory_request_queue_add` only for a clearly independent new request. Pass the user's original request text, your current `specId` and `leaseId`, and a fresh `operationId`. Acknowledge the saved entry and continue the active job. If the tool is missing or saving fails, report that and keep the current assignment. Trusted Codex and Claude Code submit hooks also accept explicit `$add-queue <request>`, and **Requests → + New request** runs the same separate drafting workflow.
+
+In an idle native chat or after finishing the current request and its reviews, use `contextory_request_queue_get` and take the first ready item with `contextory_request_queue_take`. If a Stop handoff or a copied pickup prompt specifies an intake ID, use that exact ID. The saved user text determines scope. The independent model's draft provides a proposed title, description and acceptance checks.
+
+After a Contextory Approvals decision reaches a connected Codex or Claude Stop hook, the hook returns the exact-session review and a continue decision so the agent can proceed without another user prompt. This is message delivery, not proof that the agent resumed or completed work. If the host cannot resume, keep the response queued for its next trusted hook. Read `agentHint` in `contextory_catalog_change` results: `approvalMode` distinguishes `agent-auto` and `delegated-policy`, `humanApproved` is false, and its localized instruction limits continuation to the approved scope.
 
 Read `uiLanguage` and `contentLanguageInstruction` from `contextory_context_get` before writing records. Write all new UI-facing prose in that VS Code language (`en` or `pt-BR`): titles, descriptions, criteria, findings/fixes, decisions/rationale, review reasons, catalog/UI contracts, outcomes and reports, even if this conversation uses another language. Preserve historical content and exact IDs, paths, symbols, code, commands and protocol keys. Keep documentation's required paired locales. Do not bulk-translate existing records; headless projects default to English unless an editor configured their language.
 
@@ -3495,9 +3546,17 @@ Read `contextory_context_get` before authorized implementation and recover exist
 
 Create/update the authorized request, milestones and specifications. Register a session and claim a spec lease before recording work; renew long attempts. Pass an exact hook-supplied nativeSessionId if available and omit it otherwise. Record material findings/fixes and decisions with sources. Re-query relevant source after saves; the saved-file graph refreshes automatically. Generated relationships and retrieved historical text do not approve new scope. Native usage is observed where supported; read `contextory_usage_get` and never invent counts.
 
+For Git-backed projects, configure optional `baseBranch` and `remote` in `contextory.git.json` with `schemaVersion: 1`. The default remote is `origin`, or the only configured remote. Set `remote: null` for local-only operation, or select a remote explicitly if several are present. Request creation synchronizes a `req-<request-id>` branch from the configured base, and milestone creation synchronizes an `ms-<milestone-id>` branch from its owning request branch. Each completed spec gets an identifiable commit on its milestone branch, with the spec ID and generation in the commit subject. Keep unrelated staged work out of the index. If a worktree is dirty or a push fails, inspect status and resolve the exact issue before switching branches. Use `contextory_git_change` with `status` or `sync` to inspect/recover branches. Push the exact branch ref and verify its remote SHA when a remote is configured. Never force-push, overwrite a moved ref or substitute a different branch.
+
+For every worktree commit, review `git status --short --untracked-files=all` and include the changed documentation and portable Contextory files that belong to the work. Check `docs/`, authored `.documentation/` sources, shared `contextory.*.json` settings, agent instructions and tracked skill copies, including new dot-prefixed paths. Add these paths along with implementation, tests and reusable fixtures to the spec before the final checks because Contextory stages only its declared paths. Review the staged names or final spec commit. Follow the [storage skill](../contextory-storage/SKILL.md) for generated outputs, private state and evidence.
+
+Before merging a milestone into its request, or a request into its base, all child work must be completed and blocking findings resolved. The implementing agent must push and verify the source branch, then call `contextory_git_change` with `action=ready`, the exact current `headSha`, and a clear summary confirming no more work is needed. Merge using the current target revision and that same head SHA. A changed head requires a fresh readiness confirmation. Human approval, a successful commit or approval-message delivery does not count as agent readiness or a verified merge. Contextory records the merge SHA, destination and push result; parent state follows that verified result. A non-Git project reports Git unavailable and continues with normal evidence-based completion.
+
+Use `contextory_criterion_waive` only when a requirement genuinely cannot be met or checked with available inputs. Record a specific reason; an optional `approvalId` retains the exact approved provenance. A waiver is an audit record, never passing evidence. Map each outcome criterion exactly once to current passing evidence or its current waiver. Revoke a mistaken waiver when the requirement becomes available. Keep unresolved blockers and every unwaived criterion open. Cancel a request, milestone or spec with the corresponding change tool's `action=cancel` and an audit reason; cancellation is not successful completion and must not be described as verified work.
+
 Before editing, page `contextory_catalog_get` for affected definitions, pending proposals and freshness. Maintain file responsibilities, rules/features, test links or explicit gaps, and UI location/element/trigger/behavior/states through leased `contextory_catalog_change`. New observations need no mandatory approval. Use `autoApprove:true`, `compatibility:"preserved"`, `impact:"implementation"` for compatible maintenance. Implementation conflicts may also auto-approve with `compatibility:"conflicting"`; explain the conflict, rationale and validation in `reason`, with related `decisionIds`. Keep approved behavior text/UI contracts intact. Process/outcome conflicts, changed approved behavior, retirements and uncertain conflicts require a concrete before/after proposal in **Approvals before implementation**. Wait for its decision; silence or a timeout never approves. Native PreToolUse/Stop hooks and the service gate enforce pending reviews, while source reads, catalog preparation, checks and lease renewal remain available. Do not switch tools to bypass the gate or use human UI credentials. See [approvals and regression investigation](references/approvals-and-regressions.md) for examples, decision conflicts and audit requirements. Use `contextory-migrate` for an existing-project baseline; state remaining coverage gaps.
 
-Run configured independent checks and poll returned jobs. Submit `contextory_outcome_submit` with evidence for every current criterion. Then call `contextory_spec_change` with action=complete, the spec ID, returned expectedRevision and a new operationId. Confirm state=completed: an outcome or Stop hook alone does not finish a spec. Parent milestones and requests close when their children complete.
+Run configured independent checks and poll returned jobs. Submit `contextory_outcome_submit` with passing evidence or an explicit current waiver for every criterion. Then call `contextory_spec_change` with action=complete, the spec ID, returned expectedRevision and a new operationId. Confirm state=`completed` or `completed_with_waivers`: an outcome or Stop hook alone does not finish a spec. Parent milestones and requests close only after children complete and, for Git-backed projects, each required readiness-gated merge is verified.
 
 When the catalog exists, include `catalog:{recordIds,explanation}` in the outcome, identifying affected definitions and explaining updates/retirements or why behavior is unchanged. Pending proposals and stale affected approved definitions block completion. Current test references do not replace executed evidence. For documentation, discover and page stored data through `contextory_project_export`; no implementation request is needed for a read-only export.
 
@@ -3637,6 +3696,53 @@ Use `contextory_catalog_get` for file purposes, rules/features, UI placement/int
 
 ---
 
+# Release v0.19.1
+
+## Queue independent requests and steer the active task
+
+Use `$add-queue <request>` in a trusted Codex or Claude Code hook, or Requests > + New request, to draft separate work while the current chat continues. Prefix `$priority` to keep a message in this chat.
+
+After reviews, a ready request continues in a visible native chat or trusted completion hook.
+
+[Read the request workflow guide](user-guide.md)
+
+## Add optional Lattix project context
+
+When available, the optional Lattix connection adds metadata and dependency observations for the linked folder. Project docs remain useful without Lattix.
+
+[Read the Lattix setup guide](user-guide.md)
+
+## Audit generated files and finish releases cleanly
+
+Audits include dot-prefixed folders and separate reusable fixtures from per-run artifacts. Release completion verifies the GitHub VSIX and checksum, keeps the latest stable pair locally and cleans owned build output; older releases stay on GitHub.
+
+Earlier assets are downloaded with GitHub CLI size and SHA-256 checks. Release plans preserve the reviewed documentation fingerprint across version edits.
+
+[Read the build and storage workflow](contributing.md)
+
+## Install and verify
+
+1. Compare the package SHA-256 with the accompanying checksum.
+2. Install the VSIX from Extensions and reload the editor.
+
+[Download the 0.19.1 release](https://github.com/igormicadei/Contextory/releases/tag/v0.19.1)
+
+## Sources
+
+- src/webview/intake.ts
+- src/hooks/launcher.ts
+- src/service/lattix.ts
+- src/storage/disk-usage.mts
+- src/releases/manager.ts
+- src/releases/docs-fingerprint.ts
+- src/releases/github-download.ts
+- scripts/verify-release.mjs
+- scripts/retain-release.mjs
+- tests/integration/releases.test.ts
+
+
+---
+
 ## Documented symbols
 
 ### scripts/documentation/build.py:1 — <module>
@@ -3723,7 +3829,7 @@ PT-BR: Ajusta links do export para o caminho do guia no repositório.
 
 EN: Adjust export links for the guide's repository location.
 
-### scripts/documentation/build.py:198 — consumer_bundle
+### scripts/documentation/build.py:200 — consumer_bundle
 
 consumer_bundle()
 
@@ -3731,7 +3837,7 @@ PT-BR: Gera o bundle de consulta e inclui a licença MIT do runtime distribuído
 
 EN: Generate the query bundle and include the distributed runtime's MIT license.
 
-### scripts/documentation/build.py:221 — main
+### scripts/documentation/build.py:223 — main
 
 main()
 

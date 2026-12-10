@@ -18,6 +18,7 @@ Production documentation browser with isolated fixture explanations and explicit
 2. Map the project and author substantive paired English/pt-BR explanations in .documentation/project.json. The bundled init operation creates a draft, not finished documentation. Preserve existing content, translations, IDs, URLs and assets.
 3. Use contextory_docs_run for map/init/validate/build/integrations/migrate/readme/Pages operations and poll the returned job. Generation runs on demand and cannot gate service startup. Mutating operations require the agent’s current specification lease.
 4. Review the generated responsive Carbon site, both locales, local search, examples, native source comments and coverage gaps. Consumer bundles include their own read-only documentation MCP and installer. Do not claim complete behavior coverage from file counts or a passed build.
+5. When the project has Lattix-specific source, configuration or documented behavior, keep its repository-owned Lattix documentation current. Update the existing Lattix guide/page, or add a page to the existing documentation corpus or create docs/lattix.md and link it if none exists. Base it on repository sources; this does not depend on Lattix being installed or connected.
 
 The generator creates schema 2 Carbon sites, and retrieval also reads schema 1. Migration previews by default, creates a backup on apply and leaves migrated content in draft for review. Contextory’s own schema-1 site build remains separately pinned; this feature does not upgrade that corpus.
 
@@ -45,6 +46,7 @@ Missing Python affects generator jobs only. Configure its executable and start a
 - src/webview/main.ts
 - resources/documentation/PROVENANCE.json
 - skills/contextory-documentation/SKILL.md
+- src/agents/instructions.ts
 - tests/integration/documentation.test.ts
 - tests/ui/documentation.spec.ts
 - scripts/documentation-resources.mjs
