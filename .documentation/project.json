@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "b3f286126b1ff723b7ac3521ebe8832da692c8948935a028e76864d403c9056b"
+    "reviewedSourceFingerprint": "c52210e780d69cae353a478bb0cd2bdbf57f3af1e41c05213f841584e2efb20d"
   },
   "features": [
     {
@@ -531,6 +531,42 @@
       "pages": [
         "user-guide",
         "api"
+      ]
+    },
+    {
+      "id": "lattix-ui-theme",
+      "name": {
+        "en": "Apply the Lattix visual system to Contextory",
+        "pt-BR": "Aplicar o sistema visual do Lattix ao Contextory"
+      },
+      "sources": [
+        {
+          "path": "media/sidebar.css"
+        },
+        {
+          "path": "src/webview/document.ts"
+        },
+        {
+          "path": "src/webview/main.ts"
+        },
+        {
+          "path": "src/webview/tools.ts"
+        },
+        {
+          "path": "tests/ui/theme.spec.ts"
+        },
+        {
+          "path": "tests/ui/console.spec.ts"
+        },
+        {
+          "path": "tests/ui/workspace.spec.ts"
+        },
+        {
+          "path": "tests/ui/tools.spec.ts"
+        }
+      ],
+      "pages": [
+        "user-guide"
       ]
     }
   ],
@@ -1856,6 +1892,18 @@
         },
         {
           "path": "src/editor/visible-queue.ts"
+        },
+        {
+          "path": "media/sidebar.css"
+        },
+        {
+          "path": "src/webview/tools.ts"
+        },
+        {
+          "path": "tests/ui/theme.spec.ts"
+        },
+        {
+          "path": "tests/ui/tools.spec.ts"
         }
       ],
       "sections": [
@@ -2046,6 +2094,29 @@
               "text": {
                 "en": "Set contextory.lattixEnabled to false to disable the connection for a project. The tool reports availability and partial results when relevant. Contextory requests and code tools continue to work independently.",
                 "pt-BR": "Defina contextory.lattixEnabled como false para desativar a conexão no projeto. A ferramenta informa a disponibilidade e indica resultados parciais quando necessário. As solicitações e ferramentas de código do Contextory continuam funcionando de forma independente."
+              }
+            }
+          ]
+        },
+        {
+          "id": "lattix-ui-design",
+          "title": {
+            "en": "Use the Lattix UI system in Contextory",
+            "pt-BR": "Use o sistema visual do Lattix no Contextory"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Contextory uses the Lattix layout and design system as a visual reference for Work, Requests, Approvals and the editor-tool tabs. It keeps the existing Contextory project selector, request intake, review governance and progress workflows.",
+                "pt-BR": "O Contextory usa o layout e o sistema visual do Lattix como referência para Trabalho, Solicitações, Aprovações e as abas de ferramentas do editor. Ele mantém o seletor de projetos, a entrada de solicitações, a governança de revisões e os fluxos de progresso já existentes."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Colors resolve through VS Code theme variables: the sidebar uses sidebar tokens, the horizontal panel uses panel tokens and editor tabs use editor tokens. Cards and controls use subtle foreground tints. The system uses 20px page titles, 16px section headings, 6px/8px/10px/14px radii and 4px-to-20px spacing. Status badges use readable text over token tints, with a clear primary action and quiet secondary controls.",
+                "pt-BR": "As cores usam variáveis do tema do VS Code: a barra lateral usa tokens da lateral, o painel horizontal usa tokens do painel e as abas do editor usam tokens do editor. Cartões e controles usam tons sutis da cor de texto. O sistema usa títulos de página de 20px, títulos de seção de 16px, cantos de 6px/8px/10px/14px e espaçamentos de 4px a 20px. Badges de status usam texto legível sobre tons dos tokens, com uma ação principal clara e controles secundários discretos."
               }
             }
           ]

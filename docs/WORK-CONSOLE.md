@@ -12,6 +12,16 @@ In **Agents**, select Codex, Claude Code or IBM Bob and send a prompt from the s
 
 The same view stacks in a narrow sidebar and splits work and details in a wide, shallow panel. Moving the view keeps the project, specification, drafts, expanded details and scroll positions. Native editor themes and keyboard controls remain active.
 
+## Visual system
+
+The shared tokens and the separation between Lattix visual references and Contextory workflows are described in [Lattix UI integration](lattix.md).
+
+Work, Requests and Approvals share the Lattix UI visual language. Colors come from the active VS Code theme: the sidebar uses sidebar tokens, the horizontal panel uses panel tokens, and editor-tab tools use editor tokens. Text, borders, inputs, buttons and status colors use their corresponding VS Code tokens. Cards and controls use subtle foreground tints so they remain distinct across themes.
+
+The console uses the system UI font with the editor font for project identifiers, 20px page titles, 16px section headings and 11px uppercase labels. It uses 6px, 8px, 10px and 14px corner radii with a 4px-to-20px spacing scale. Work presents the current specification as a focus card with compact request rows; Requests keeps search, the selected request and progressive specification details together; Approvals keeps review decisions and optional baseline browsing in separate cards. Primary actions stay prominent while secondary actions use quiet controls. List actions remain easy to find by pointer and keyboard.
+
+Project selection and identity badges use the same tokens and compact control shapes. Selecting a project still scopes its records and source, distinguishes duplicate project names, and ignores delayed responses from another project. The Lattix Projects manager and editable project-details screen are visual references; Contextory continues to use its existing workspace project selector and request/review workflows.
+
 ## Understand progress
 
 The current-work card and specification plan show criteria with recorded passing independent checks, reported evidence, missing evidence, running checks, blockers and the latest meaningful work record. When available, the attempt start time comes from the actual lease-claim audit event.

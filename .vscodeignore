@@ -29,6 +29,7 @@ AGENTS.md
 CLAUDE.md
 .contextory-local/**
 artifacts/**
+.artifacts/**
 test-results/**
 playwright-report/**
 playwright.config.ts
