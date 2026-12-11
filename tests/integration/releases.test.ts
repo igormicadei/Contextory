@@ -56,6 +56,8 @@ async function repository(t: TestContext) {
 async function addReviewedDocumentationAudit(
   f: Awaited<ReturnType<typeof repository>>,
   stale = false,
+  schemaVersion = 1,
+  malformed = false,
 ) {
   await mkdir(join(f.root, ".documentation"), { recursive: true });
   await mkdir(join(f.root, "src"), { recursive: true });
@@ -64,7 +66,7 @@ async function addReviewedDocumentationAudit(
     'export const version = "1.0.0";\n',
   );
   const manifest = {
-    schemaVersion: 1,
+    schemaVersion,
     version: "1.0.0",
     sourceRoots: ["src"],
     exclude: [],
@@ -79,7 +81,7 @@ async function addReviewedDocumentationAudit(
     : await documentationSourceFingerprint(f.root, manifest);
   await writeFile(
     join(f.root, ".documentation", "project.json"),
-    JSON.stringify(manifest, null, 2) + "\n",
+    malformed ? "{ malformed\n" : JSON.stringify(manifest, null, 2) + "\n",
   );
   await writeFile(
     join(f.root, "contextory.release.json"),
@@ -141,6 +143,67 @@ test("release plans retain the reviewed docs fingerprint for planned version fil
     ),
     currentFingerprint = await documentationSourceFingerprint(f.root, applied);
   assert.equal(applied.audit.reviewedSourceFingerprint, currentFingerprint);
+});
+
+test("release plans accept schema 2 documentation manifests without writing them", async (t) => {
+  const f = await repository(t);
+  await addReviewedDocumentationAudit(f, false, 2);
+  const manifestPath = join(f.root, ".documentation/project.json");
+  const before = await readFile(manifestPath, "utf8");
+  const head = await f.git.head();
+  const plan = await f.prepare({ version: "1.0.1" });
+  const plannedFiles = plan.data.files as { path: string; after: string }[];
+  const plannedProject = plannedFiles.find(
+    (file) => file.path === ".documentation/project.json",
+  );
+  assert.ok(plannedProject, "the versioned documentation manifest is planned");
+  const plannedData = JSON.parse(plannedProject.after);
+  assert.equal(plannedData.schemaVersion, 2);
+  assert.equal(plannedData.version, "1.0.1");
+  assert.notEqual(
+    plannedData.audit.reviewedSourceFingerprint,
+    JSON.parse(before).audit.reviewedSourceFingerprint,
+  );
+  assert.equal(
+    plannedData.audit.reviewedSourceFingerprint,
+    await documentationSourceFingerprint(
+      f.root,
+      plannedData,
+      new Map(plannedFiles.map((file) => [file.path, file.after])),
+    ),
+    "the planned audit matches the planned source contents",
+  );
+  assert.equal(await f.git.head(), head);
+  assert.equal(await f.git.dirty(), "");
+  assert.equal(await readFile(manifestPath, "utf8"), before);
+});
+
+test("release planning rejects unsupported and malformed documentation manifests", async (t) => {
+  for (const fixture of [
+    {
+      schemaVersion: 3,
+      malformed: false,
+      errorCode: "DOCUMENTATION_AUDIT_INVALID",
+    },
+    { schemaVersion: 1, malformed: true, errorCode: "VERSION_DRIFT" },
+  ]) {
+    const f = await repository(t);
+    await addReviewedDocumentationAudit(
+      f,
+      false,
+      fixture.schemaVersion,
+      fixture.malformed,
+    );
+    const manifestPath = join(f.root, ".documentation/project.json");
+    const before = await readFile(manifestPath, "utf8");
+    const head = await f.git.head();
+    await assert.rejects(f.prepare(), {
+      code: fixture.errorCode,
+    });
+    assert.equal(await f.git.head(), head);
+    assert.equal(await f.git.dirty(), "");
+    assert.equal(await readFile(manifestPath, "utf8"), before);
+  }
 });
 
 test("release plans refuse a stale documentation audit without writing files", async (t) => {
