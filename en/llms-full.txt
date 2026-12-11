@@ -1,8 +1,8 @@
 # Contextory (en)
 
 Version: 0.19.2
-Source revision: 3518e37a67855a2e1e8eca0752f21c0c13ae5bd0
-Source fingerprint: 5f7dabbf7812c875f0634c9ae8ed9092309b6a0e37fbeb69d9731779a9f8c9f1
+Source revision: cb670a7627d5e783e50dac3cab9fd03ca5a8f9d8
+Source fingerprint: b25f5c1d3a789e12011101b5aa36629d231bb62a013b9d66aab71e6041297cb8
 
 # Contextory
 
@@ -862,7 +862,7 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 
 > Implementing software or rewriting documentation does not authorize releasing the repository. Release publication and a live editor installation remain separate user actions.
 
-[Read the 0.19.1 release notes](release-v0-19-1.md)
+[Read the 0.19.2 release notes](release-v0-19-2.md)
 
 ## Configure version adapters
 
@@ -3780,6 +3780,53 @@ Earlier assets are downloaded with GitHub CLI size and SHA-256 checks. Release p
 - scripts/verify-release.mjs
 - scripts/retain-release.mjs
 - tests/integration/releases.test.ts
+
+
+---
+
+# Release v0.19.2
+
+## Recover setup after an Extension Host reload
+
+Activation clears a stale setup-change notice when the saved provider fingerprints are unchanged. A later real setup change can still raise the configured notice or restart action.
+
+## Keep release planning and history reliable
+
+Release planning accepts the reviewed schema 2 documentation manifest without migrating its schema or changing its audit history. Release-history reconciliation verifies the exact local and remote published tag and never moves a Git ref.
+
+## Apply the Lattix visual system across workspace tools
+
+Work, Requests, Approvals and project context use the refreshed Lattix visual system while retaining Contextory's existing project, request and review workflows.
+
+## Refresh dependencies and release guidance
+
+Updated the cross-spawn and minimatch dependency locks; full and production dependency audits reported zero vulnerabilities. The release workflow now requires reviewing the canonical Lattix documentation and aligning version files, release notes, package metadata, generated docs and the final artifact. The Lattix page remains current because this release changes no Lattix behavior or configuration.
+
+## Install and verify
+
+1. Compare the VSIX SHA-256 with the accompanying checksum file.
+2. In VS Code, choose Extensions: Install from VSIX, select the package and reload the window.
+
+[Download the 0.19.2 release](https://github.com/igormicadei/Contextory/releases/tag/v0.19.2)
+
+## Sources
+
+- src/extension.ts
+- src/providers/reload.ts
+- src/releases/manager.ts
+- src/releases/docs-fingerprint.ts
+- src/releases/git.ts
+- src/releases/config.ts
+- src/service/lattix.ts
+- package.json
+- package-lock.json
+- AGENTS.md
+- docs/lattix.md
+- docs/PROJECT-RELEASES.md
+- skills/contextory-workflow/SKILL.md
+- tests/core/reload.test.ts
+- tests/integration/releases.test.ts
+- tests/ui/theme.spec.ts
 
 
 ---

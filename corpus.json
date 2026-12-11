@@ -2845,10 +2845,10 @@
             },
             {
               "type": "link",
-              "href": "release-v0-19-1",
+              "href": "release-v0-19-2",
               "text": {
-                "en": "Read the 0.19.1 release notes",
-                "pt-BR": "Leia as notas da versão 0.19.1"
+                "en": "Read the 0.19.2 release notes",
+                "pt-BR": "Leia as notas da versão 0.19.2"
               }
             }
           ]
@@ -9567,6 +9567,159 @@
           ]
         }
       ]
+    },
+    {
+      "id": "release-v0-19-2",
+      "title": {
+        "en": "Release v0.19.2",
+        "pt-BR": "Lançamento v0.19.2"
+      },
+      "sources": [
+        {
+          "path": "src/extension.ts"
+        },
+        {
+          "path": "src/providers/reload.ts"
+        },
+        {
+          "path": "src/releases/manager.ts"
+        },
+        {
+          "path": "src/releases/docs-fingerprint.ts"
+        },
+        {
+          "path": "src/releases/git.ts"
+        },
+        {
+          "path": "src/releases/config.ts"
+        },
+        {
+          "path": "src/service/lattix.ts"
+        },
+        {
+          "path": "package.json"
+        },
+        {
+          "path": "package-lock.json"
+        },
+        {
+          "path": "AGENTS.md"
+        },
+        {
+          "path": "docs/lattix.md"
+        },
+        {
+          "path": "docs/PROJECT-RELEASES.md"
+        },
+        {
+          "path": "skills/contextory-workflow/SKILL.md"
+        },
+        {
+          "path": "tests/core/reload.test.ts"
+        },
+        {
+          "path": "tests/integration/releases.test.ts"
+        },
+        {
+          "path": "tests/ui/theme.spec.ts"
+        }
+      ],
+      "sections": [
+        {
+          "id": "setup-recovery",
+          "title": {
+            "en": "Recover setup after an Extension Host reload",
+            "pt-BR": "Recupere a configuração após recarregar o Extension Host"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Activation clears a stale setup-change notice when the saved provider fingerprints are unchanged. A later real setup change can still raise the configured notice or restart action.",
+                "pt-BR": "A ativação limpa o aviso de alteração da configuração quando os fingerprints salvos dos provedores não mudaram. Uma alteração real posterior ainda pode exibir o aviso configurado ou oferecer a reinicialização."
+              }
+            }
+          ]
+        },
+        {
+          "id": "release-planning",
+          "title": {
+            "en": "Keep release planning and history reliable",
+            "pt-BR": "Mantenha o planejamento e o histórico de releases confiáveis"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Release planning accepts the reviewed schema 2 documentation manifest without migrating its schema or changing its audit history. Release-history reconciliation verifies the exact local and remote published tag and never moves a Git ref.",
+                "pt-BR": "O planejamento de releases aceita o manifesto de documentação revisado no schema 2 sem migrar seu schema nem alterar o histórico de auditoria. A reconciliação do histórico verifica a tag publicada exata no repositório local e no remoto e nunca move uma referência Git."
+              }
+            }
+          ]
+        },
+        {
+          "id": "workspace-design",
+          "title": {
+            "en": "Apply the Lattix visual system across workspace tools",
+            "pt-BR": "Aplique o sistema visual Lattix nas ferramentas do workspace"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Work, Requests, Approvals and project context use the refreshed Lattix visual system while retaining Contextory's existing project, request and review workflows.",
+                "pt-BR": "Trabalho, Solicitações, Aprovações e contexto do projeto usam o sistema visual Lattix atualizado e mantêm os fluxos existentes de projeto, solicitação e revisão do Contextory."
+              }
+            }
+          ]
+        },
+        {
+          "id": "dependencies-and-guidance",
+          "title": {
+            "en": "Refresh dependencies and release guidance",
+            "pt-BR": "Atualize dependências e orientações de release"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Updated the cross-spawn and minimatch dependency locks; full and production dependency audits reported zero vulnerabilities. The release workflow now requires reviewing the canonical Lattix documentation and aligning version files, release notes, package metadata, generated docs and the final artifact. The Lattix page remains current because this release changes no Lattix behavior or configuration.",
+                "pt-BR": "Os lockfiles das dependências cross-spawn e minimatch foram atualizados; as auditorias completas e de produção não encontraram vulnerabilidades. O fluxo de release agora exige revisar a documentação Lattix canônica e alinhar arquivos de versão, notas da release, metadados do pacote, documentação gerada e artefato final. A página Lattix continua atual porque esta release não altera seu comportamento nem sua configuração."
+              }
+            }
+          ]
+        },
+        {
+          "id": "install",
+          "title": {
+            "en": "Install and verify",
+            "pt-BR": "Instale e verifique"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Compare the VSIX SHA-256 with the accompanying checksum file.",
+                  "pt-BR": "Compare o SHA-256 do VSIX com o arquivo de checksum correspondente."
+                },
+                {
+                  "en": "In VS Code, choose Extensions: Install from VSIX, select the package and reload the window.",
+                  "pt-BR": "No VS Code, escolha Extensões: Instalar do VSIX, selecione o pacote e recarregue a janela."
+                }
+              ]
+            },
+            {
+              "type": "link",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.19.2",
+              "text": {
+                "en": "Download the 0.19.2 release",
+                "pt-BR": "Baixe a release 0.19.2"
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "features": [
@@ -10121,8 +10274,8 @@
     }
   ],
   "hasUserInterface": true,
-  "sourceRevision": "3518e37a67855a2e1e8eca0752f21c0c13ae5bd0",
-  "sourceFingerprint": "5f7dabbf7812c875f0634c9ae8ed9092309b6a0e37fbeb69d9731779a9f8c9f1",
+  "sourceRevision": "cb670a7627d5e783e50dac3cab9fd03ca5a8f9d8",
+  "sourceFingerprint": "b25f5c1d3a789e12011101b5aa36629d231bb62a013b9d66aab71e6041297cb8",
   "sources": [
     {
       "path": "scripts/documentation/build.py",
@@ -10457,14 +10610,14 @@
       },
       {
         "path": ".documentation/markdown-targets.json",
-        "sha256": "0565fb3a7d38d8242eb4ea167bd38ef18eaed91ce6281285f5b776f0b8514eda",
-        "bytes": 1021,
+        "sha256": "b7299f45618f2ba8248a5a9d118515df7746cfb8a64fde3e207865a9ac4ab6d2",
+        "bytes": 1070,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": ".documentation/redirects.json",
-        "sha256": "1ff155d60072d97606f7f3f6930d4ae500e90acefb0837c28299278242842129",
-        "bytes": 2159,
+        "sha256": "a749d5be33566ccfa4fa881037e763865b68c8b016fbdfb71b0493eb0ecd7a2f",
+        "bytes": 2210,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -10594,6 +10747,18 @@
         "reason": "cited outside source ownership roots"
       },
       {
+        "path": "docs/PROJECT-RELEASES.md",
+        "sha256": "7fb0918703c5a860385c151eeb959683276f100b3a1490d7011ab114b29383cc",
+        "bytes": 4849,
+        "reason": "cited outside source ownership roots"
+      },
+      {
+        "path": "docs/lattix.md",
+        "sha256": "f1456390dd8c0e9f00f0bd094cfa3188f5f74aba17f95988eeadc7f10533d320",
+        "bytes": 397,
+        "reason": "cited outside source ownership roots"
+      },
+      {
         "path": "media/contextory-icon.png",
         "sha256": "5087019f159f18e1f7b4678cffc94f594a09df8465a31d2803cb872d5c8ca243",
         "bytes": 9079,
@@ -10615,6 +10780,12 @@
         "path": "media/sidebar.css",
         "sha256": "54ffdbb0ed4465b840789708fbaade9b19f594c645f96827dbc2e90c35c03d88",
         "bytes": 96510,
+        "reason": "cited outside source ownership roots"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "7f44b6de007e1578e00654127c9d6fb562f7c2f875f85c89fb6ef5b13d0a9e85",
+        "bytes": 152304,
         "reason": "cited outside source ownership roots"
       },
       {
