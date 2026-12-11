@@ -3365,8 +3365,8 @@
               "type": "steps",
               "items": [
                 {
-                  "pt-BR": "Prepare um plano concreto: inspecione a versão proposta, HEAD, arquivos de versão e changelog. A preparação não edita o código.",
-                  "en": "Prepare a concrete release plan: inspect proposed version, HEAD, changed version files and changelog. Preparation does not edit source."
+                  "pt-BR": "Faça checkout do branch de release configurado antes de preparar um plano: inspecione a versão proposta, HEAD, arquivos de versão e changelog. A preparação não edita o código.",
+                  "en": "Check out the configured release branch before preparing a plan: inspect proposed version, HEAD, changed version files and changelog. Preparation does not edit source."
                 },
                 {
                   "pt-BR": "Se houver uma auditoria de documentação revisada, a preparação confere o fingerprint atual e registra no plano o fingerprint correspondente aos arquivos planejados. Uma auditoria desatualizada bloqueia a preparação.",

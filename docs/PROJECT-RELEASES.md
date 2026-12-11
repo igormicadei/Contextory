@@ -24,7 +24,7 @@ Versions captured from the application.
 
 ## Prepare, apply and publish separately
 
-1. Prepare a concrete release plan: inspect proposed version, HEAD, changed version files and changelog. Preparation does not edit source.
+1. Check out the configured release branch before preparing a plan: inspect proposed version, HEAD, changed version files and changelog. Preparation does not edit source.
 2. When a reviewed documentation audit exists, preparation verifies its current fingerprint and records the fingerprint for the planned files. A stale audit blocks preparation.
 3. With authorization for the release, apply the reviewed plan to create its version commit and annotated local tag. Resolve stale plans or unrelated dirty changes before applying.
 4. Publish the exact tag as a separate action using the configured Git remote and authentication. Verify remote state. Local application alone does not publish extension packages, releases or the documentation site.
