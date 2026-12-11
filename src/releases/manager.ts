@@ -48,6 +48,12 @@ interface ReleaseData extends Record<string, unknown> {
   releaseCommit?: string;
   error?: string;
 }
+interface StableTag {
+  tag: string;
+  version: string;
+  object: string;
+  head: string;
+}
 export interface VersionStatus {
   available: boolean;
   reason?: string;
@@ -161,6 +167,33 @@ export class ReleaseManager {
     }
     return status;
   }
+  private async stableTags(config: ReleaseConfig): Promise<StableTag[]> {
+    const raw = await this.git.run([
+      "for-each-ref",
+      "--count=1001",
+      "--format=%(refname:strip=2)%09%(objectname)",
+      "refs/tags/",
+    ]);
+    const lines = raw ? raw.split("\n") : [];
+    if (lines.length > 1000)
+      fail(
+        "RELEASE_LIMIT",
+        "More than 1000 Git tags; narrow the repository before managing releases.",
+      );
+    const tags: StableTag[] = [];
+    for (const line of lines) {
+      const [tag, object] = line.split("\t");
+      if (!tag.startsWith(config.tagPrefix)) continue;
+      const version = tag.slice(config.tagPrefix.length);
+      if (!stableVersion.test(version)) continue;
+      parts(version);
+      const head = await this.git
+        .run(["rev-parse", "--verify", `refs/tags/${tag}^{commit}`])
+        .catch(() => undefined);
+      if (head) tags.push({ tag, version, object, head });
+    }
+    return tags.sort((a, b) => compare(a.version, b.version));
+  }
   private async sync() {
     try {
       await this.git.assertRoot();
@@ -171,36 +204,7 @@ export class ReleaseManager {
       const shallow =
         (await this.git.run(["rev-parse", "--is-shallow-repository"])) ===
         "true";
-      const raw = await this.git.run([
-        "for-each-ref",
-        "--count=1001",
-        "--format=%(refname:strip=2)%09%(objectname)",
-        "refs/tags/",
-      ]);
-      const tagLines = raw ? raw.split("\n") : [];
-      if (tagLines.length > 1000)
-        fail(
-          "RELEASE_LIMIT",
-          "More than 1000 Git tags; narrow the repository before managing releases.",
-        );
-      const tags: {
-        tag: string;
-        version: string;
-        object: string;
-        head: string;
-      }[] = [];
-      for (const line of tagLines) {
-        const [tag, object] = line.split("\t");
-        if (!tag.startsWith(config.tagPrefix)) continue;
-        const version = tag.slice(config.tagPrefix.length);
-        if (!stableVersion.test(version)) continue;
-        parts(version);
-        const commit = await this.git
-          .run(["rev-parse", "--verify", `refs/tags/${tag}^{commit}`])
-          .catch(() => undefined);
-        if (commit) tags.push({ tag, version, object, head: commit });
-      }
-      tags.sort((a, b) => compare(a.version, b.version));
+      const tags = await this.stableTags(config);
       const gaps: string[] = [];
       if (shallow)
         gaps.push(
@@ -421,6 +425,18 @@ export class ReleaseManager {
       };
     });
   }
+  private async pushUrl(remote: string) {
+    const urls = await this.git
+      .run(["remote", "get-url", "--push", "--all", remote])
+      .catch(() => "");
+    const values = urls.split("\n").filter(Boolean);
+    if (values.length !== 1)
+      fail(
+        "INVALID_REMOTE",
+        "Release publication requires a remote with exactly one push URL.",
+      );
+    return values[0];
+  }
   private async remoteIdentity(remote: string) {
     const urls = await this.git
       .run(["remote", "get-url", "--push", "--all", remote])
@@ -431,6 +447,211 @@ export class ReleaseManager {
         "Release publication requires a remote with exactly one push URL.",
       );
     return digest(urls);
+  }
+  private async remoteTag(url: string, tag: string) {
+    let output: string;
+    try {
+      output = await this.git.run([
+        "ls-remote",
+        url,
+        `refs/tags/${tag}`,
+        `refs/tags/${tag}^{}`,
+      ]);
+    } catch {
+      fail(
+        "REMOTE_VERIFICATION_FAILED",
+        "Could not read the configured push remote's exact tag refs.",
+      );
+    }
+    const refs = new Map<string, string>();
+    for (const line of output.split("\n").filter(Boolean)) {
+      const [hash, ref] = line.trim().split(/\s+/, 2);
+      if (!/^[a-f0-9]{40,64}$/.test(hash) || !ref || refs.has(ref))
+        fail(
+          "REMOTE_VERIFICATION_FAILED",
+          "The configured push remote returned ambiguous tag refs.",
+        );
+      refs.set(ref, hash);
+    }
+    return {
+      tagObject: refs.get(`refs/tags/${tag}`),
+      commit: refs.get(`refs/tags/${tag}^{}`),
+    };
+  }
+  reconcile(p: Input<"contextory_release_reconcile">, actor: Actor) {
+    return this.serial(() =>
+      this.lock(async () => {
+        const method = "release.history_reconcile";
+        const old = this.ledger.db
+          .prepare("SELECT signature,result FROM operations WHERE id=?")
+          .get(p.operationId);
+        if (old)
+          return this.ledger.transaction(
+            p.operationId,
+            actor,
+            method,
+            p,
+            () => null,
+          );
+
+        const record = this.ledger.get(p.id);
+        if (record.kind !== "release")
+          fail("INVALID_RELEASE", "Select a project release record.");
+        if (record.revision !== p.expectedRevision)
+          fail(
+            "REVISION_CONFLICT",
+            `Read ${p.id} again and use expectedRevision ${record.revision}.`,
+          );
+        if (!["tagged", "published"].includes(record.state))
+          fail(
+            "INVALID_RELEASE_STATE",
+            "Only an existing tagged or published release can be reconciled.",
+          );
+
+        await this.git.assertRoot();
+        const current = data(record);
+        const config = await releaseConfig(this.ledger.root);
+        const tag = current.tag;
+        if (
+          !tag ||
+          tag !== `${config.tagPrefix}${current.version}` ||
+          (await this.git.run(["check-ref-format", `refs/tags/${tag}`]).catch(
+            () => undefined,
+          )) === undefined
+        )
+          fail("INVALID_RELEASE", "The stored release tag is not supported by the current configuration.");
+        if (!config.remote || current.remote !== config.remote)
+          fail(
+            "REMOTE_CHANGED",
+            "The configured release remote differs from the remote recorded for this release.",
+          );
+        if ((await this.git.run(["rev-parse", "--is-shallow-repository"])) === "true")
+          fail(
+            "INCOMPLETE_HISTORY",
+            "Fetch full Git history before reconciling release membership.",
+          );
+        const configuredPushUrl = await this.pushUrl(config.remote);
+        const remoteIdentity = digest(configuredPushUrl);
+        if (!current.remoteIdentity || current.remoteIdentity !== remoteIdentity)
+          fail(
+            "REMOTE_CHANGED",
+            "The release push URL differs from the one recorded for this release.",
+          );
+
+        const localTagObject = await this.tagObject(tag);
+        const localCommit = await this.git
+          .run(["rev-parse", "--verify", `refs/tags/${tag}^{commit}`])
+          .catch(() => undefined);
+        if (
+          localTagObject !== p.expectedTagObject ||
+          localCommit !== p.expectedCommit
+        )
+          fail(
+            "LOCAL_TAG_MISMATCH",
+            "The local annotated tag does not match the explicitly expected tag object and commit.",
+          );
+        if (
+          (await this.git
+            .run(["cat-file", "-t", p.expectedTagObject])
+            .catch(() => undefined)) !== "tag" ||
+          (await this.git
+            .run(["cat-file", "-t", p.expectedCommit])
+            .catch(() => undefined)) !== "commit"
+        )
+          fail(
+            "UNSUPPORTED_TAG",
+            "Release reconciliation requires an annotated tag that peels to a commit.",
+          );
+
+        const remoteTag = await this.remoteTag(configuredPushUrl, tag);
+        if (
+          remoteTag.tagObject !== p.expectedTagObject ||
+          remoteTag.commit !== p.expectedCommit
+        )
+          fail(
+            "REMOTE_TAG_MISMATCH",
+            "The configured push remote's tag object and peeled commit do not match the explicit expectations.",
+          );
+
+        const tags = await this.stableTags(config);
+        const observed = tags.find((item) => item.tag === tag);
+        if (
+          !observed ||
+          observed.object !== p.expectedTagObject ||
+          observed.head !== p.expectedCommit
+        )
+          fail(
+            "LOCAL_TAG_MISMATCH",
+            "The local version tag is absent or does not match the verified refs.",
+          );
+        let base: string | undefined;
+        for (const previous of tags
+          .filter((item) => compare(item.version, current.version) < 0)
+          .reverse())
+          if (await this.git.ancestor(previous.head, p.expectedCommit)) {
+            base = previous.head;
+            break;
+          }
+        const commits = await this.git.commits(p.expectedCommit, base);
+        const verified = {
+          remote: config.remote,
+          remoteIdentity,
+          tagObject: p.expectedTagObject,
+          commit: p.expectedCommit,
+        };
+        const result = this.ledger.transaction(
+          p.operationId,
+          actor,
+          method,
+          p,
+          () => {
+            const latest = this.ledger.get(p.id);
+            if (latest.kind !== "release")
+              fail("INVALID_RELEASE", "Select a project release record.");
+            if (latest.revision !== p.expectedRevision)
+              fail(
+                "REVISION_CONFLICT",
+                `Read ${p.id} again and use expectedRevision ${latest.revision}.`,
+              );
+            const prior = data(latest);
+            if (!["tagged", "published"].includes(latest.state))
+              fail(
+                "INVALID_RELEASE_STATE",
+                "Only an existing tagged or published release can be reconciled.",
+              );
+            const updated = this.ledger.update(latest, p.expectedRevision, {
+              data: {
+                ...prior,
+                base,
+                commits,
+                releaseCommit: p.expectedCommit,
+                tagObject: p.expectedTagObject,
+                membershipComplete: true,
+              },
+            });
+            this.ledger.audit("release.history_reconciled", latest.id, actor, {
+              version: prior.version,
+              tag,
+              reason: p.reason.trim(),
+              previous: {
+                tagObject: prior.tagObject,
+                commit: prior.releaseCommit ?? prior.head,
+                base: prior.base,
+                commitCount: prior.commits.length,
+              },
+              verified,
+              membership: {
+                base,
+                commits: commits.map((commit) => commit.hash),
+              },
+            });
+            return updated;
+          },
+        );
+        await this.sync();
+        return result;
+      }),
+    );
   }
   prepare(p: Input<"contextory_release_prepare">, actor: Actor) {
     return this.serial(async () => {

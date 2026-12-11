@@ -76,6 +76,8 @@ const schema = z
     versionFiles: z.array(adapter).min(1).max(30).optional(),
   })
   .strict();
+const maxReleaseFileBytes = 512 * 1024;
+const maxDocumentationManifestBytes = 2 * 1024 * 1024;
 export type VersionFile = z.infer<typeof adapter>;
 export type ReleaseConfig = z.infer<typeof schema> & {
   versionFiles: VersionFile[];
@@ -127,11 +129,18 @@ export async function releasePath(root: string, path: string) {
 export async function fileText(root: string, path: string) {
   const absolute = await releasePath(root, path);
   try {
-    if ((await lstat(absolute)).size > 512 * 1024)
+    const documentationManifest =
+      path.replaceAll("\\", "/") === ".documentation/project.json";
+    const limit = documentationManifest
+      ? maxDocumentationManifestBytes
+      : maxReleaseFileBytes;
+    if ((await lstat(absolute)).size > limit) {
+      const displayLimit = documentationManifest ? "2 MiB" : "512 KiB";
       throw new ContextoryError(
         "RELEASE_LIMIT",
-        `Release file ${path} exceeds 512 KiB.`,
+        `Release file ${path} exceeds ${displayLimit}.`,
       );
+    }
     return await readFile(absolute, "utf8");
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code === "ENOENT") return null;

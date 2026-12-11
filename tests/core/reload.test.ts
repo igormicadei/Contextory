@@ -12,8 +12,8 @@ function fixture(accept = false, fail = false) {
   };
   let prompts = 0,
     restarts = 0;
-  const make = () =>
-    new SetupReload(
+  const make = async () => {
+    const reload = new SetupReload(
       store,
       async () => {
         prompts++;
@@ -24,21 +24,27 @@ function fixture(accept = false, fail = false) {
         if (fail) throw new Error("Restart unavailable");
       },
     );
+    await reload.acknowledgeHostActivation();
+    return reload;
+  };
   return { make, counts: () => ({ prompts, restarts }) };
 }
 
-test("setup changes batch into one persisted offer; unchanged reactivation and declining cannot loop", async () => {
+test("manual activation clears a declined notice and unchanged setup stays quiet", async () => {
   const f = fixture(),
-    reload = f.make();
+    reload = await f.make();
   await reload.offer("prompt");
   await reload.changed("codex", "v1");
   await reload.changed("claude", "v1");
   await Promise.all([reload.offer("prompt"), reload.offer("prompt")]);
-  const reopened = f.make();
+  assert.equal(reload.pending, true);
+  const reopened = await f.make();
+  assert.equal(reopened.pending, false);
   await reopened.changed("codex", "v1");
   await reopened.offer("prompt");
   assert.deepEqual(f.counts(), { prompts: 1, restarts: 0 });
   await reopened.changed("codex", "v2");
+  assert.equal(reopened.pending, true);
   await reopened.offer("prompt");
   assert.deepEqual(f.counts(), { prompts: 2, restarts: 0 });
 });
@@ -46,12 +52,13 @@ test("setup changes batch into one persisted offer; unchanged reactivation and d
 test("accepted and automatic restarts persist before reactivation; never mode leaves manual control", async () => {
   for (const mode of ["prompt", "automatic"] as const) {
     const f = fixture(true),
-      reload = f.make();
+      reload = await f.make();
     await reload.changed("codex", "v1");
     await reload.offer("never");
     assert.deepEqual(f.counts(), { prompts: 0, restarts: 0 });
     await reload.offer(mode);
-    await f.make().offer(mode);
+    const reopened = await f.make();
+    await reopened.offer(mode);
     assert.deepEqual(f.counts(), {
       prompts: mode === "prompt" ? 1 : 0,
       restarts: 1,
@@ -65,9 +72,10 @@ test("accepted and automatic restarts persist before reactivation; never mode le
 
 test("failed restart cannot create an automatic reactivation loop", async () => {
   const f = fixture(true, true),
-    reload = f.make();
+    reload = await f.make();
   await reload.changed("codex", "v1");
   await assert.rejects(reload.offer("automatic"), /Restart unavailable/);
-  await f.make().offer("automatic");
+  const reopened = await f.make();
+  await reopened.offer("automatic");
   assert.deepEqual(f.counts(), { prompts: 0, restarts: 1 });
 });

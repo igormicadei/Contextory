@@ -39,5 +39,9 @@ export const cliCommands = [
   ],
   ["release-recover <id> <rev>", "Resume an owned interrupted release"],
   ["release-cancel <id> <rev>", "Cancel an untouched release plan"],
+  [
+    "release-reconcile <id> <rev> <tag-object> <commit> <reason...>",
+    "Reconcile verified refs in an existing release record",
+  ],
   ["mcp", "Serve the same tools over stdio until EOF"],
 ] as const;

@@ -21,6 +21,16 @@ export class SetupReload {
   get pending() {
     return this.store.get<State>(key)?.pending ?? false;
   }
+  /**
+   * A fresh instance is created when the Extension Host activates. Any pending
+   * request belongs to the previous host, so acknowledge it before the UI reads
+   * the status while retaining setup fingerprints for change detection.
+   */
+  async acknowledgeHostActivation() {
+    const state = this.store.get<State>(key);
+    if (!state?.pending) return;
+    await this.store.update(key, { ...state, pending: false, offered: false });
+  }
   async changed(provider: string, fingerprint: string, configChanged = false) {
     const state = this.store.get<State>(key) ?? {
       fingerprints: {},

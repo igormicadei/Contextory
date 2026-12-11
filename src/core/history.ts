@@ -7,6 +7,7 @@ export const activityVerbs: Record<string, string> = {
   "catalog.proposal_updated": "Updated proposal for review",
   "release.observed": "Observed Git version",
   "release.reconciled": "Completed version membership after full Git fetch",
+  "release.history_reconciled": "Reconciled release history to verified Git refs",
   "release.git_changed": "Updated project Git version context",
   "release.prepared": "Prepared project release plan",
   "release.applying": "Started project version commit",
