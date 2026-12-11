@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "5f7dabbf7812c875f0634c9ae8ed9092309b6a0e37fbeb69d9731779a9f8c9f1"
+    "reviewedSourceFingerprint": "35eb1351351a4c0c38cf371495b28702865a42b664a2f114f6099855f2475ecb"
   },
   "features": [
     {
@@ -3412,10 +3412,10 @@
             },
             {
               "type": "link",
-              "href": "release-v0-19-1",
+              "href": "release-v0-19-2",
               "text": {
-                "en": "Read the 0.19.1 release notes",
-                "pt-BR": "Leia as notas da versão 0.19.1"
+                "en": "Read the 0.19.2 release notes",
+                "pt-BR": "Leia as notas da versão 0.19.2"
               }
             }
           ]
@@ -9821,6 +9821,159 @@
               "text": {
                 "en": "Download the 0.19.1 release",
                 "pt-BR": "Baixe a versão 0.19.1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "release-v0-19-2",
+      "title": {
+        "en": "Release v0.19.2",
+        "pt-BR": "Lançamento v0.19.2"
+      },
+      "sources": [
+        {
+          "path": "src/extension.ts"
+        },
+        {
+          "path": "src/providers/reload.ts"
+        },
+        {
+          "path": "src/releases/manager.ts"
+        },
+        {
+          "path": "src/releases/docs-fingerprint.ts"
+        },
+        {
+          "path": "src/releases/git.ts"
+        },
+        {
+          "path": "src/releases/config.ts"
+        },
+        {
+          "path": "src/service/lattix.ts"
+        },
+        {
+          "path": "package.json"
+        },
+        {
+          "path": "package-lock.json"
+        },
+        {
+          "path": "AGENTS.md"
+        },
+        {
+          "path": "docs/lattix.md"
+        },
+        {
+          "path": "docs/PROJECT-RELEASES.md"
+        },
+        {
+          "path": "skills/contextory-workflow/SKILL.md"
+        },
+        {
+          "path": "tests/core/reload.test.ts"
+        },
+        {
+          "path": "tests/integration/releases.test.ts"
+        },
+        {
+          "path": "tests/ui/theme.spec.ts"
+        }
+      ],
+      "sections": [
+        {
+          "id": "setup-recovery",
+          "title": {
+            "en": "Recover setup after an Extension Host reload",
+            "pt-BR": "Recupere a configuração após recarregar o Extension Host"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Activation clears a stale setup-change notice when the saved provider fingerprints are unchanged. A later real setup change can still raise the configured notice or restart action.",
+                "pt-BR": "A ativação limpa o aviso de alteração da configuração quando os fingerprints salvos dos provedores não mudaram. Uma alteração real posterior ainda pode exibir o aviso configurado ou oferecer a reinicialização."
+              }
+            }
+          ]
+        },
+        {
+          "id": "release-planning",
+          "title": {
+            "en": "Keep release planning and history reliable",
+            "pt-BR": "Mantenha o planejamento e o histórico de releases confiáveis"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Release planning accepts the reviewed schema 2 documentation manifest without migrating its schema or changing its audit history. Release-history reconciliation verifies the exact local and remote published tag and never moves a Git ref.",
+                "pt-BR": "O planejamento de releases aceita o manifesto de documentação revisado no schema 2 sem migrar seu schema nem alterar o histórico de auditoria. A reconciliação do histórico verifica a tag publicada exata no repositório local e no remoto e nunca move uma referência Git."
+              }
+            }
+          ]
+        },
+        {
+          "id": "workspace-design",
+          "title": {
+            "en": "Apply the Lattix visual system across workspace tools",
+            "pt-BR": "Aplique o sistema visual Lattix nas ferramentas do workspace"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Work, Requests, Approvals and project context use the refreshed Lattix visual system while retaining Contextory's existing project, request and review workflows.",
+                "pt-BR": "Trabalho, Solicitações, Aprovações e contexto do projeto usam o sistema visual Lattix atualizado e mantêm os fluxos existentes de projeto, solicitação e revisão do Contextory."
+              }
+            }
+          ]
+        },
+        {
+          "id": "dependencies-and-guidance",
+          "title": {
+            "en": "Refresh dependencies and release guidance",
+            "pt-BR": "Atualize dependências e orientações de release"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Updated the cross-spawn and minimatch dependency locks; full and production dependency audits reported zero vulnerabilities. The release workflow now requires reviewing the canonical Lattix documentation and aligning version files, release notes, package metadata, generated docs and the final artifact. The Lattix page remains current because this release changes no Lattix behavior or configuration.",
+                "pt-BR": "Os lockfiles das dependências cross-spawn e minimatch foram atualizados; as auditorias completas e de produção não encontraram vulnerabilidades. O fluxo de release agora exige revisar a documentação Lattix canônica e alinhar arquivos de versão, notas da release, metadados do pacote, documentação gerada e artefato final. A página Lattix continua atual porque esta release não altera seu comportamento nem sua configuração."
+              }
+            }
+          ]
+        },
+        {
+          "id": "install",
+          "title": {
+            "en": "Install and verify",
+            "pt-BR": "Instale e verifique"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Compare the VSIX SHA-256 with the accompanying checksum file.",
+                  "pt-BR": "Compare o SHA-256 do VSIX com o arquivo de checksum correspondente."
+                },
+                {
+                  "en": "In VS Code, choose Extensions: Install from VSIX, select the package and reload the window.",
+                  "pt-BR": "No VS Code, escolha Extensões: Instalar do VSIX, selecione o pacote e recarregue a janela."
+                }
+              ]
+            },
+            {
+              "type": "link",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.19.2",
+              "text": {
+                "en": "Download the 0.19.2 release",
+                "pt-BR": "Baixe a release 0.19.2"
               }
             }
           ]

@@ -43,7 +43,7 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 
 > Implementing software or rewriting documentation does not authorize releasing the repository. Release publication and a live editor installation remain separate user actions.
 
-[Read the 0.19.1 release notes](releases/v0.19.1.md)
+[Read the 0.19.2 release notes](releases/v0.19.2.md)
 
 <a id="configuration"></a>
 
@@ -72,6 +72,4 @@ Semantic records associated between release cutoffs remain interval associations
 - src/service/application.ts
 - src/core/history.ts
 - src/agents/instructions.ts
-- skills/contextory-workflow/SKILL.md
-- docs/lattix.md
 - tests/integration/headless.test.ts
