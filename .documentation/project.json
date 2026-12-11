@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "35cf2874b7dd135d24ac22651088b080f9de72557aecaa1b991d1408d6ea8c8b"
+    "reviewedSourceFingerprint": "51863f7aea01b046d51b790b88229a9e356832971120733446f8534fdcfdab2e"
   },
   "features": [
     {
@@ -3367,6 +3367,10 @@
                 {
                   "pt-BR": "Faça checkout do branch de release configurado antes de preparar um plano: inspecione a versão proposta, HEAD, arquivos de versão e changelog. A preparação não edita o código.",
                   "en": "Check out the configured release branch before preparing a plan: inspect proposed version, HEAD, changed version files and changelog. Preparation does not edit source."
+                },
+                {
+                  "pt-BR": "Revise a documentação Lattix canônica existente e atualize-a para mudanças de comportamento, configuração ou versão do Lattix incluídas nesta release, mantendo os idiomas pareados. Alinhe os arquivos de versão configurados e lockfiles, o changelog ou docs/releases/<tag>.md e os metadados do pacote/release à versão proposta; gere novamente a documentação e confira o artefato final no commit exato da release.",
+                  "en": "Review the existing canonical Lattix documentation and update it for Lattix behavior, configuration or version changes included in this release, keeping required locales paired. Align configured version files and lockfiles, the changelog or docs/releases/<tag>.md, and package/release metadata with the proposed version; regenerate documentation and verify the final artifact against the exact release commit."
                 },
                 {
                   "pt-BR": "Se houver uma auditoria de documentação revisada, a preparação confere o fingerprint atual e registra no plano o fingerprint correspondente aos arquivos planejados. Uma auditoria desatualizada bloqueia a preparação.",
