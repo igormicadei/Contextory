@@ -287,6 +287,16 @@ async function main() {
           action: command.slice("release-".length),
         });
         break;
+      case "release-reconcile":
+        result = await call("contextory_release_reconcile", {
+          operationId: options.get("operation") ?? randomUUID(),
+          id: required(0),
+          expectedRevision: Number(required(1)),
+          expectedTagObject: required(2),
+          expectedCommit: required(3),
+          reason: args.slice(4).join(" "),
+        });
+        break;
       case "references":
         result = await call("contextory_codebase_list", {});
         break;

@@ -141,6 +141,26 @@ test("headless MCP and CLI share project releases without a request or lease and
       ?.openWorldHint,
     true,
   );
+  const reconcile = catalog.find(
+    (t) => t.name === "contextory_release_reconcile",
+  );
+  assert.equal(reconcile?.annotations?.readOnlyHint, false);
+  const rejectedReconcile = await client.callTool({
+    name: "contextory_release_reconcile",
+    arguments: {
+      operationId: operationId(),
+      id: "REL-missing",
+      expectedRevision: 1,
+      expectedTagObject: "a".repeat(40),
+      expectedCommit: "b".repeat(40),
+      reason: "Verify headless service routing.",
+    },
+  });
+  assert.equal(rejectedReconcile.isError, true);
+  assert.equal(
+    JSON.parse((rejectedReconcile.content as { text: string }[])[0].text).code,
+    "NOT_FOUND",
+  );
   const status = await call("contextory_version_get", {});
   assert.equal(status.currentVersion, "0.0.0");
   const plan = await call("contextory_release_prepare", {
@@ -163,6 +183,26 @@ test("headless MCP and CLI share project releases without a request or lease and
   assert.equal((await run("versions")).releases.items[0].id, plan.id);
   const cancelled = await run("release-cancel", plan.id, String(plan.revision));
   assert.equal(cancelled.state, "cancelled");
+  await assert.rejects(
+    exec(
+      process.execPath,
+      [
+        cli,
+        "release-reconcile",
+        "REL-missing",
+        "1",
+        "a".repeat(40),
+        "b".repeat(40),
+        "verify headless CLI routing",
+        "--root",
+        f.root,
+        "--storage",
+        f.storage,
+      ],
+      { windowsHide: true, timeout: 30000 },
+    ),
+    /Record REL-missing was not found/,
+  );
   assert.equal(await git.dirty(), "");
 });
 test("headless MCP discovers and uses catalog migration and documentation without granting human approval", async (t) => {

@@ -6,10 +6,10 @@ import { application, claimed, agent, operationId } from "../helpers";
 import { ReleaseGit } from "../../src/releases/git";
 import { ReleaseManager } from "../../src/releases/manager";
 import { documentationSourceFingerprint } from "../../src/releases/docs-fingerprint";
-import { Ledger } from "../../src/storage/ledger";
+import { Ledger, digest } from "../../src/storage/ledger";
 import { watchReleases } from "../../src/releases/watch";
 import type { Entity } from "../../src/contracts/model";
-import { releasePath, releaseConfig } from "../../src/releases/config";
+import { fileText, releasePath, releaseConfig } from "../../src/releases/config";
 
 async function repository(t: TestContext) {
   const f = await application(t),
@@ -52,6 +52,183 @@ async function repository(t: TestContext) {
     })) as Entity;
   return { ...f, git, first, commit, prepare, change };
 }
+
+async function movedReleaseFixture(t: TestContext, remoteMatches: boolean) {
+  const f = await repository(t);
+  const releaseSource = await f.commit("fix: release source");
+  const pkg = JSON.parse(
+      await readFile(join(f.root, "package.json"), "utf8"),
+    ) as Record<string, unknown>,
+    lock = JSON.parse(
+      await readFile(join(f.root, "package-lock.json"), "utf8"),
+    ) as { version: string; packages: Record<string, { version: string }> };
+  pkg.version = "1.1.0";
+  lock.version = "1.1.0";
+  lock.packages[""]!.version = "1.1.0";
+  await writeFile(join(f.root, "package.json"), JSON.stringify(pkg) + "\n");
+  await writeFile(
+    join(f.root, "package-lock.json"),
+    JSON.stringify(lock) + "\n",
+  );
+  await f.git.run(["add", "package.json", "package-lock.json"]);
+  await f.git.run(["commit", "-m", "chore(release): 1.1.0"]);
+  const recordedCommit = await f.git.head();
+  const tag = "v1.1.0";
+  await f.git.run(["tag", "-a", tag, recordedCommit, "-m", "Version 1.1.0"]);
+  const recordedTagObject = await f.git.run(["rev-parse", `refs/tags/${tag}`]);
+  const remote = join(f.directory, "release-remote.git");
+  await mkdir(remote);
+  await new ReleaseGit(remote).run(["init", "--bare"]);
+  await f.git.run([
+    "remote",
+    "add",
+    "origin",
+    remote.replaceAll("\\", "/"),
+  ]);
+  if (!remoteMatches) await f.git.run(["push", "origin", "main", "--tags"]);
+
+  const verifiedCommit = await f.commit("docs: correct published release record");
+  await f.git.run(["tag", "-d", tag]);
+  await f.git.run(["tag", "-a", tag, verifiedCommit, "-m", "Verified version 1.1.0"]);
+  const verifiedTagObject = await f.git.run(["rev-parse", `refs/tags/${tag}`]);
+  if (remoteMatches) await f.git.run(["push", "origin", "main", "--tags"]);
+  const remoteUrl = await f.git.run([
+    "remote",
+    "get-url",
+    "--push",
+    "--all",
+    "origin",
+  ]);
+  const config = await releaseConfig(f.root);
+  const release = f.ledger.create(
+    "release",
+    "Version 1.1.0",
+    {
+      version: "1.1.0",
+      tag,
+      head: releaseSource,
+      releaseCommit: recordedCommit,
+      tagObject: recordedTagObject,
+      base: f.first,
+      commits: await f.git.commits(recordedCommit, f.first),
+      semantic: [],
+      cutoff: f.ledger.sequence(),
+      config: config.fingerprint,
+      remote: "origin",
+      remoteIdentity: digest(remoteUrl),
+      branch: "main",
+      membershipComplete: true,
+    },
+    undefined,
+    "tagged",
+  );
+  const remoteRefs = await f.git.run([
+    "ls-remote",
+    remoteUrl,
+    `refs/tags/${tag}`,
+    `refs/tags/${tag}^{}`,
+  ]);
+  return {
+    ...f,
+    release,
+    tag,
+    recordedCommit,
+    recordedTagObject,
+    verifiedCommit,
+    verifiedTagObject,
+    remoteUrl,
+    remoteRefs,
+  };
+}
+
+test("release history reconciliation requires exact local and push-remote refs", async (t) => {
+  const f = await movedReleaseFixture(t, false);
+  const input = {
+    operationId: operationId(),
+    id: f.release.id,
+    expectedRevision: f.release.revision,
+    expectedTagObject: f.verifiedTagObject,
+    expectedCommit: f.verifiedCommit,
+    reason: "Verify that a mismatched remote tag cannot rewrite release history.",
+  };
+  await assert.rejects(
+    f.call("contextory_release_reconcile", input),
+    { code: "REMOTE_TAG_MISMATCH" },
+  );
+  const unchanged = f.ledger.get(f.release.id);
+  assert.equal(unchanged.revision, f.release.revision);
+  assert.equal(unchanged.data.tagObject, f.recordedTagObject);
+  assert.equal(unchanged.data.releaseCommit, f.recordedCommit);
+  assert.equal(
+    await f.git.run(["rev-parse", `refs/tags/${f.tag}`]),
+    f.verifiedTagObject,
+  );
+  assert.equal(
+    await f.git.run([
+      "ls-remote",
+      f.remoteUrl,
+      `refs/tags/${f.tag}`,
+      `refs/tags/${f.tag}^{}`,
+    ]),
+    f.remoteRefs,
+  );
+});
+
+test("release history reconciliation appends verified membership without writing refs and retries idempotently", async (t) => {
+  const f = await movedReleaseFixture(t, true);
+  const input = {
+    operationId: operationId(),
+    id: f.release.id,
+    expectedRevision: f.release.revision,
+    expectedTagObject: f.verifiedTagObject,
+    expectedCommit: f.verifiedCommit,
+    reason: "The published tag refs were independently verified before ledger repair.",
+  };
+  const reconciled = (await f.call(
+    "contextory_release_reconcile",
+    input,
+  )) as Entity;
+  assert.equal(reconciled.revision, f.release.revision + 1);
+  assert.equal(reconciled.state, "tagged");
+  assert.equal(reconciled.data.releaseCommit, f.verifiedCommit);
+  assert.equal(reconciled.data.tagObject, f.verifiedTagObject);
+  assert.equal(reconciled.data.base, f.first);
+  assert.equal(reconciled.data.membershipComplete, true);
+  assert.deepEqual(
+    (reconciled.data.commits as { hash: string }[]).map(({ hash }) => hash),
+    (await f.git.commits(f.verifiedCommit, f.first)).map(({ hash }) => hash),
+  );
+  assert.equal(
+    f.ledger.get(f.release.id, f.release.revision).data.releaseCommit,
+    f.recordedCommit,
+  );
+  const audit = f.ledger
+    .events(50, Number.MAX_SAFE_INTEGER, f.release.id)
+    .find(({ type }) => type === "release.history_reconciled");
+  assert.equal(audit?.data.reason, input.reason);
+  assert.equal(
+    (audit?.data.previous as Record<string, unknown> | undefined)?.commit,
+    f.recordedCommit,
+  );
+  assert.equal(
+    await f.git.run(["rev-parse", `refs/tags/${f.tag}`]),
+    f.verifiedTagObject,
+  );
+  assert.equal(
+    await f.git.run([
+      "ls-remote",
+      f.remoteUrl,
+      `refs/tags/${f.tag}`,
+      `refs/tags/${f.tag}^{}`,
+    ]),
+    f.remoteRefs,
+  );
+  assert.deepEqual(
+    await f.call("contextory_release_reconcile", input),
+    reconciled,
+  );
+  assert.deepEqual((await f.app.releases.observe()).gaps, []);
+});
 
 async function addReviewedDocumentationAudit(
   f: Awaited<ReturnType<typeof repository>>,
@@ -176,6 +353,46 @@ test("release plans accept schema 2 documentation manifests without writing them
   assert.equal(await f.git.head(), head);
   assert.equal(await f.git.dirty(), "");
   assert.equal(await readFile(manifestPath, "utf8"), before);
+});
+
+test("release planning accepts the bounded current documentation manifest size", async (t) => {
+  const f = await repository(t);
+  await addReviewedDocumentationAudit(f, false, 2);
+  const manifestPath = join(f.root, ".documentation/project.json");
+  const initial = await readFile(manifestPath, "utf8");
+  const targetSize = 512 * 1024 + 713;
+  await writeFile(
+    manifestPath,
+    initial + " ".repeat(targetSize - Buffer.byteLength(initial)),
+  );
+  await f.git.run(["add", ".documentation/project.json"]);
+  await f.git.run(["commit", "-m", "docs: qualify current manifest size"]);
+
+  const before = await readFile(manifestPath, "utf8");
+  const head = await f.git.head();
+  const plan = await f.prepare({ version: "1.0.1" });
+  const plannedFiles = plan.data.files as { path: string; after: string }[];
+  const plannedProject = plannedFiles.find(
+    (file) => file.path === ".documentation/project.json",
+  );
+  assert.ok(plannedProject, "the oversized versioned manifest is planned");
+  assert.ok(Buffer.byteLength(plannedProject.after) > 512 * 1024);
+  assert.equal(JSON.parse(plannedProject.after).schemaVersion, 2);
+  assert.equal(await f.git.head(), head);
+  assert.equal(await f.git.dirty(), "");
+  assert.equal(await readFile(manifestPath, "utf8"), before);
+
+  await writeFile(
+    join(f.root, "large-release-input.md"),
+    "x".repeat(512 * 1024 + 1),
+  );
+  await assert.rejects(fileText(f.root, "large-release-input.md"), {
+    code: "RELEASE_LIMIT",
+  });
+  await writeFile(manifestPath, " ".repeat(2 * 1024 * 1024 + 1));
+  await assert.rejects(fileText(f.root, ".documentation/project.json"), {
+    code: "RELEASE_LIMIT",
+  });
 });
 
 test("release planning rejects unsupported and malformed documentation manifests", async (t) => {

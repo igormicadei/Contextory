@@ -28,13 +28,15 @@ Versions captured from the application.
 2. When a reviewed documentation audit exists, preparation verifies its current fingerprint and records the fingerprint for the planned files. A stale audit blocks preparation.
 3. With authorization for the release, apply the reviewed plan to create its version commit and annotated local tag. Resolve stale plans or unrelated dirty changes before applying.
 4. Publish the exact tag as a separate action using the configured Git remote and authentication. Verify remote state. Local application alone does not publish extension packages, releases or the documentation site.
-5. After an uncertain result, recover the owned operation with its original operation ID/input. Never force or replace an existing tag. Cancel only an untouched plan.
+5. If an existing release tag disagrees with its record, reconcile only after confirming that the expected annotated tag object and commit match both the local tag and configured push remote. The operation appends an audited revision and never writes Git refs.
+6. After an uncertain result, recover the owned operation with its original operation ID/input. Never force or replace an existing tag. Cancel only an untouched plan.
 
 Inspect and prepare; use returned IDs/revisions for later actions
 
 ```powershell
 node dist/contextory.mjs versions
 node dist/contextory.mjs release-prepare minor --operation prepare-unique-id
+node dist/contextory.mjs release-reconcile REL-ID REV TAG-OBJECT COMMIT "Verified local and remote tag refs" --operation reconcile-unique-id
 node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 ```
 
@@ -63,3 +65,10 @@ Semantic records associated between release cutoffs remain interval associations
 - contextory.release.json
 - src/releases/github-download.ts
 - tests/integration/release-files.test.ts
+- src/contracts/tools.ts
+- src/cli.ts
+- src/cli-commands.ts
+- src/service/application.ts
+- src/core/history.ts
+- src/agents/instructions.ts
+- tests/integration/headless.test.ts

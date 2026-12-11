@@ -175,6 +175,18 @@ export const tools = {
       action: z.enum(["apply", "publish", "recover", "cancel"]),
     }),
   },
+  contextory_release_reconcile: {
+    description:
+      "Reconcile a retained tagged/published release record only after its explicitly expected annotated tag object and peeled commit match both the local tag and the configured remote's push URL. Requires the current record revision and an audit reason. Appends a ledger revision and audit event without writing Git refs. Exact operationId/input retries are idempotent; stale records, shallow history, changed remotes and mismatched refs are rejected.",
+    schema: z.object({
+      operationId,
+      id,
+      expectedRevision: z.number().int().positive(),
+      expectedTagObject: z.string().regex(/^[a-f0-9]{40,64}$/),
+      expectedCommit: z.string().regex(/^[a-f0-9]{40,64}$/),
+      reason: text.trim().min(1),
+    }),
+  },
   contextory_project_export: {
     description:
       "Discover and page all documentation datasets stored by Contextory: records, immutable revisions, audit history, record/source relationships, code files/nodes/edges/imports, checks/jobs, native usage metadata and artifacts. Use overview first, then section with offset/limit until nextOffset=null; artifact reads page 400-character units by returned file name. Optional entityId filters record revisions/history/relationships/jobs/usage. Preserves sequence/snapshot and provenance. No credentials or native conversations are exposed. Read-only documentation needs no request.",

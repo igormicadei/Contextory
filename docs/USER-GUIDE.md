@@ -128,6 +128,8 @@ Counts are not billing or quota estimates. Cached and reasoning tokens are subse
 
 The proxy keeps discovery available during delayed startup and retries readiness for up to five minutes, with foreground waits bounded to 15 seconds. It rereads descriptors after restarts and never automatically replays a dispatched mutation. A contract mismatch needs the displayed reload/restart action.
 
+If you choose Later after an agent setup change, the reload notice stays until the Extension Host activates again. Reload the VS Code window or restart the Extension Host; Contextory clears the notice at activation and keeps setup fingerprints so unchanged configuration does not prompt again.
+
 <a id="project-documentation-link"></a>
 
 ## Project explanations
