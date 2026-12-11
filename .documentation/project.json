@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "c52210e780d69cae353a478bb0cd2bdbf57f3af1e41c05213f841584e2efb20d"
+    "reviewedSourceFingerprint": "51863f7aea01b046d51b790b88229a9e356832971120733446f8534fdcfdab2e"
   },
   "features": [
     {
@@ -2210,6 +2210,13 @@
                 "pt-BR": "O proxy mantém a descoberta disponível na inicialização atrasada e tenta aguardar prontidão por até cinco minutos, com esperas de até 15 segundos por chamada. Ele relê descritores após reinícios e nunca repete automaticamente uma mutação já enviada. Uma divergência de contrato exige a ação de recarga/reinício informada.",
                 "en": "The proxy keeps discovery available during delayed startup and retries readiness for up to five minutes, with foreground waits bounded to 15 seconds. It rereads descriptors after restarts and never automatically replays a dispatched mutation. A contract mismatch needs the displayed reload/restart action."
               }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "If you choose Later after an agent setup change, the reload notice stays until the Extension Host activates again. Reload the VS Code window or restart the Extension Host; Contextory clears the notice at activation and keeps setup fingerprints so unchanged configuration does not prompt again.",
+                "pt-BR": "Se você escolher Later após uma alteração na configuração do agente, o aviso de recarga permanece até o Extension Host iniciar novamente. Recarregue a janela do VS Code ou reinicie o Extension Host; o Contextory limpa o aviso na ativação e preserva as assinaturas da configuração para que uma configuração sem mudanças não peça nova recarga."
+              }
             }
           ]
         },
@@ -3281,6 +3288,27 @@
         },
         {
           "path": "tests/integration/release-files.test.ts"
+        },
+        {
+          "path": "src/contracts/tools.ts"
+        },
+        {
+          "path": "src/cli.ts"
+        },
+        {
+          "path": "src/cli-commands.ts"
+        },
+        {
+          "path": "src/service/application.ts"
+        },
+        {
+          "path": "src/core/history.ts"
+        },
+        {
+          "path": "src/agents/instructions.ts"
+        },
+        {
+          "path": "tests/integration/headless.test.ts"
         }
       ],
       "sections": [
@@ -3337,8 +3365,12 @@
               "type": "steps",
               "items": [
                 {
-                  "pt-BR": "Prepare um plano concreto: inspecione a versão proposta, HEAD, arquivos de versão e changelog. A preparação não edita o código.",
-                  "en": "Prepare a concrete release plan: inspect proposed version, HEAD, changed version files and changelog. Preparation does not edit source."
+                  "pt-BR": "Faça checkout do branch de release configurado antes de preparar um plano: inspecione a versão proposta, HEAD, arquivos de versão e changelog. A preparação não edita o código.",
+                  "en": "Check out the configured release branch before preparing a plan: inspect proposed version, HEAD, changed version files and changelog. Preparation does not edit source."
+                },
+                {
+                  "pt-BR": "Revise a documentação Lattix canônica existente e atualize-a para mudanças de comportamento, configuração ou versão do Lattix incluídas nesta release, mantendo os idiomas pareados. Alinhe os arquivos de versão configurados e lockfiles, o changelog ou docs/releases/<tag>.md e os metadados do pacote/release à versão proposta; gere novamente a documentação e confira o artefato final no commit exato da release.",
+                  "en": "Review the existing canonical Lattix documentation and update it for Lattix behavior, configuration or version changes included in this release, keeping required locales paired. Align configured version files and lockfiles, the changelog or docs/releases/<tag>.md, and package/release metadata with the proposed version; regenerate documentation and verify the final artifact against the exact release commit."
                 },
                 {
                   "pt-BR": "Se houver uma auditoria de documentação revisada, a preparação confere o fingerprint atual e registra no plano o fingerprint correspondente aos arquivos planejados. Uma auditoria desatualizada bloqueia a preparação.",
@@ -3353,6 +3385,10 @@
                   "en": "Publish the exact tag as a separate action using the configured Git remote and authentication. Verify remote state. Local application alone does not publish extension packages, releases or the documentation site."
                 },
                 {
+                  "pt-BR": "Se a tag de um release existente divergir do registro, reconcilie somente depois de confirmar que o objeto da tag anotada e o commit esperados coincidem na tag local e no remoto de push configurado. A operação acrescenta uma revisão auditada e nunca escreve refs Git.",
+                  "en": "If an existing release tag disagrees with its record, reconcile only after confirming that the expected annotated tag object and commit match both the local tag and configured push remote. The operation appends an audited revision and never writes Git refs."
+                },
+                {
                   "pt-BR": "Depois de um resultado incerto, recupere a operação com seu ID/entrada originais. Nunca force nem substitua uma tag existente. Cancele apenas planos ainda não aplicados.",
                   "en": "After an uncertain result, recover the owned operation with its original operation ID/input. Never force or replace an existing tag. Cancel only an untouched plan."
                 }
@@ -3365,7 +3401,7 @@
                 "pt-BR": "Inspecionar e preparar; usar IDs/revisões retornados nas próximas ações",
                 "en": "Inspect and prepare; use returned IDs/revisions for later actions"
               },
-              "code": "node dist/contextory.mjs versions\nnode dist/contextory.mjs release-prepare minor --operation prepare-unique-id\nnode dist/contextory.mjs versions REL-ID --offset 0 --limit 20"
+              "code": "node dist/contextory.mjs versions\nnode dist/contextory.mjs release-prepare minor --operation prepare-unique-id\nnode dist/contextory.mjs release-reconcile REL-ID REV TAG-OBJECT COMMIT \"Verified local and remote tag refs\" --operation reconcile-unique-id\nnode dist/contextory.mjs versions REL-ID --offset 0 --limit 20"
             },
             {
               "type": "notice",
@@ -4752,6 +4788,12 @@
         },
         {
           "path": "tests/ui/sidebar.spec.ts"
+        },
+        {
+          "path": "src/providers/reload.ts"
+        },
+        {
+          "path": "tests/core/reload.test.ts"
         }
       ],
       "sections": [
@@ -4888,8 +4930,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Rebuild hooks grava arquivos gerenciados imediatamente. Reparos com mudanças seguem contextory.restartAfterSetup: prompt, automatic ou never. A extensão Codex inspecionada não expõe comando público para atualizar hooks; o Contextory não concede confiança nativa nem garante recarga imediata em chat ativo. Revise /hooks na sessão, preserve maiúsculas/minúsculas do caminho e reabra o chat após reiniciar extensões quando necessário.",
-                "en": "Rebuild hooks writes managed files immediately. Changed repairs follow contextory.restartAfterSetup: prompt, automatic or never. The installed Codex extension exposes no public hook-refresh command; Contextory cannot grant native trust or guarantee immediate reload inside a running chat. Review /hooks in that session, keep workspace path casing consistent and reopen the chat after restarting extensions when required."
+                "pt-BR": "Rebuild hooks grava arquivos gerenciados imediatamente. Reparos com mudanças seguem contextory.restartAfterSetup: prompt, automatic ou never. A extensão Codex inspecionada não expõe comando público para atualizar hooks; o Contextory não concede confiança nativa nem garante recarga imediata em chat ativo. Revise /hooks na sessão, preserve maiúsculas/minúsculas do caminho e reabra o chat após reiniciar extensões quando necessário. Se adiar a reinicialização, o aviso permanece até o Extension Host iniciar novamente. Recarregar a janela do VS Code ou reiniciar o Extension Host limpa o aviso; uma configuração sem mudanças não solicita nova reinicialização.",
+                "en": "Rebuild hooks writes managed files immediately. Changed repairs follow contextory.restartAfterSetup: prompt, automatic or never. The installed Codex extension exposes no public hook-refresh command; Contextory cannot grant native trust or guarantee immediate reload inside a running chat. Review /hooks in that session, keep workspace path casing consistent and reopen the chat after restarting extensions when required. If you defer the restart, the notice remains until the Extension Host activates again. Reloading the VS Code window or restarting the Extension Host clears the notice; unchanged setup does not prompt again."
               }
             }
           ]
@@ -6053,7 +6095,7 @@
          "type": "paragraph",
          "text": {
           "pt-BR": "O Contextory 0.19.1 define 46 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.",
-          "en": "Contextory 0.19.1 defines 46 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
+          "en": "Contextory currently defines 47 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
          }
         },
         {
@@ -6245,6 +6287,31 @@
           "pt-BR": "Schema de entrada ? src/contracts/tools.ts:168"
          },
          "code": "z.object({\n      operationId,\n      id,\n      expectedRevision: z.number().int().positive(),\n      action: z.enum([\"apply\", \"publish\", \"recover\", \"cancel\"]),\n    })"
+        }
+       ]
+      },
+      {
+       "id": "contextory-release-reconcile",
+       "title": {
+        "pt-BR": "Reconciliar histórico do release",
+        "en": "Reconcile release history"
+       },
+       "blocks": [
+        {
+         "type": "paragraph",
+         "text": {
+          "pt-BR": "Reconcilia um registro tagged/published apenas após validar o objeto da tag anotada e o commit esperados na tag local e no remoto de push configurado. Acrescenta uma revisão auditada e não escreve refs Git.",
+          "en": "Reconcile a tagged/published record only after verifying the expected annotated tag object and commit against the local tag and configured push remote. Append an audited revision without writing Git refs."
+         }
+        },
+        {
+         "type": "code",
+         "language": "typescript",
+         "caption": {
+          "en": "Input schema · src/contracts/tools.ts:178",
+          "pt-BR": "Schema de entrada · src/contracts/tools.ts:178"
+         },
+         "code": "z.object({\n      operationId,\n      id,\n      expectedRevision: z.number().int().positive(),\n      expectedTagObject: z.string().regex(/^[a-f0-9]{40,64}$/),\n      expectedCommit: z.string().regex(/^[a-f0-9]{40,64}$/),\n      reason: text.trim().min(1),\n    })"
         }
        ]
       },

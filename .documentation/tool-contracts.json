@@ -49,6 +49,11 @@
       "line": 168
     },
     {
+      "name": "contextory_release_reconcile",
+      "schema": "z.object({\n      operationId,\n      id,\n      expectedRevision: z.number().int().positive(),\n      expectedTagObject: z.string().regex(/^[a-f0-9]{40,64}$/),\n      expectedCommit: z.string().regex(/^[a-f0-9]{40,64}$/),\n      reason: text.trim().min(1),\n    })",
+      "line": 178
+    },
+    {
       "name": "contextory_project_export",
       "schema": "z.object({\n      section: z\n        .enum([\n          \"overview\",\n          \"records\",\n          \"revisions\",\n          \"history\",\n          \"relationships\",\n          \"code_files\",\n          \"code_nodes\",\n          \"code_edges\",\n          \"code_imports\",\n          \"jobs\",\n          \"usage\",\n          \"artifacts\",\n        ])\n        .default(\"overview\"),\n      entityId: id.optional(),\n      artifact: z.string().min(1).max(200).optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })",
       "line": 178

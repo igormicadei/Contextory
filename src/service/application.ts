@@ -915,6 +915,8 @@ export class Application {
         return this.releases.prepare(a as Input<typeof key>, actor);
       case "contextory_release_change":
         return this.releases.change(a as Input<typeof key>, actor);
+      case "contextory_release_reconcile":
+        return this.releases.reconcile(a as Input<typeof key>, actor);
       case "contextory_project_export":
         return projectExport(this, a as Input<typeof key>);
       case "contextory_catalog_get":

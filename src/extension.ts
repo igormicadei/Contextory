@@ -129,6 +129,7 @@ export async function activate(context: vscode.ExtensionContext) {
       )) === tx("Restart Extension Host"),
     restartExtensionHost,
   );
+  await setupReload.acknowledgeHostActivation();
   const offerSetupReload = () => {
     void setupReload
       .offer(

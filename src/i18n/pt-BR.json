@@ -732,6 +732,7 @@
   "← Back": "← Voltar",
   "Observed Git version": "Versão Git observada",
   "Completed version membership after full Git fetch": "Inclusão da versão completada após busca Git completa",
+  "Reconciled release history to verified Git refs": "Hist\u00f3rico de release reconciliado com as refer\u00eancias Git verificadas",
   "Updated project Git version context": "Contexto de versões Git do projeto atualizado",
   "Prepared project release plan": "Plano de release do projeto preparado",
   "Started project version commit": "Commit de versão do projeto iniciado",
