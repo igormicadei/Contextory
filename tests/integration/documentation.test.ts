@@ -342,6 +342,12 @@ test("migration preview preserves schema 1 and apply backs up authored content w
   assert.equal(current.schemaVersion, 2);
   assert.equal(current.draft, true);
   assert.deepEqual(current.pages, corpus.pages);
+  const readable = (await f.call("contextory_docs_get", {
+    section: "sections",
+    pageId: "quickstart",
+  })) as any;
+  assert.equal(readable.state, "draft");
+  assert.equal(readable.total, 1);
   await assert.rejects(
     f.call("contextory_docs_run", {
       ...lease,

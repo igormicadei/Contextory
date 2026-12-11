@@ -6,6 +6,7 @@ import { ContextoryError } from "../contracts/model";
 import type { Input } from "../contracts/tools";
 import type { Ledger } from "../storage/ledger";
 import { workspacePath } from "../verification/workspace";
+import { isProjectDocumentationSchemaVersion } from "./schema";
 
 type Localized = string | Record<string, string>;
 interface Section {
@@ -140,7 +141,7 @@ export class DocumentationReader {
           (error instanceof Error ? error.message : String(error)),
       );
     }
-    if (![1, 2].includes(value.schemaVersion))
+    if (!isProjectDocumentationSchemaVersion(value.schemaVersion))
       throw new ContextoryError(
         "DOCS_SCHEMA",
         "Unsupported documentation schema; preserve it and update Contextory.",
