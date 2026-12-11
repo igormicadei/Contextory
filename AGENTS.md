@@ -11,7 +11,7 @@ Maintain the project catalog through advertised catalog tools: file responsibili
 - `src/codebase`: persistent source projection, extractors, freshness and queries.
 - `src/service`, `src/contracts`, `src/core`, `src/storage`: application/tool contracts, tracked work and authoritative ledger.
 - `src/knowledge`, `src/analysis`, `src/editor`: project memory, source flow and editor integration.
-- `src/releases`: project-wide Git observation, release plans, version adapters and recoverable tag publication. Versions are independent of requests; implementation does not authorize releasing this workspace.
+- `src/releases`: project-wide Git observation, release plans, version adapters and recoverable tag publication. During an authorized release, review the existing Lattix documentation and update it for release-relevant Lattix behavior, configuration or version changes; align configured version files and lockfiles, changelog or `docs/releases/<tag>.md`, release/package metadata, generated docs and the final artifact with the proposed version. Versions are independent of requests; implementation does not authorize releasing this workspace.
 - `src/providers/clients.ts`: host capability/discovery differences. Keep shared behavior independent of any host.
 - `src/agents/instructions.ts`: shared runtime retrieval/workflow instructions for native/headless MCP, briefs and hook reminders.
 - `src/webview`, `media`, `tests`: UI, assets and core/integration/analysis/UI/host validation.
