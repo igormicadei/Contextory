@@ -1,5 +1,175 @@
 # Changelog
 
+## 0.19.2 (2026-12-11)
+
+### Commits
+
+- 1ff573fb10f54eabfed4c09a982b5a5bab70ae6b: docs: record verified v0.19.1 Pages deployment
+- f99956552423bd89af76a4129e318dfbdaa135e7: SPEC-b01574c1: Restyle Work, Requests, Approvals and project context \[generation 11\]
+- c9a1f382614d0386f470c9234e8dbc646e5d8a3f: Merge MS-86765b3d into REQ-d8a643d1
+- a62e2c848a1c4f51bc8071350ed643de90d1b3af: Merge REQ-d8a643d1 into main
+- a9daedca72199cb5445d36ee4187bb554640cc1d: docs: compact MCP API reference JSON indentation
+- 95fbb1f746353ef9b79e683447877e445d8b1ee8: SPEC-ffaa9981: Accept schema 2 documentation manifests during release planning \[generation 7\]
+- 54ba93bee3c98ea7111aad311adb6dd4608cee7f: Merge MS-56b9fc0e into REQ-a834c939
+- f4e59b5855b5fe336f8e5817383b77d8de2808f0: Merge REQ-a834c939 into main
+- 6c17517159294b0d0d7034a70e10549b044cfa87: SPEC-e38c49ce: Reconcile verified release history \[generation 10\]
+- efaeccf85ac3fca7ceeaa6f79741ec8411a6a683: SPEC-dce979ac: Clear setup reload notice on activation \[generation 4\]
+- 19d2dab14b6921eac2d1d188239104ec8d9f0901: SPEC-e38c49ce: Document release branch planning order \[generation 12\]
+- 36c713607cfe28f7101e0da46618762998408601: SPEC-dce979ac: Assert later setup changes raise a new notice \[generation 5\]
+- dfcd5abb591c9c4863e2d48175505f4809e99c3a: SPEC-e38c49ce: Refresh reviewed docs fingerprint \[generation 12\]
+- 2547996b4acd5e053b301017c20b4d3546e26793: SPEC-36460c32: Refresh vulnerable runtime dependency locks before release \[generation 1\]
+- 340664058ede8a89e7ce96e02bf172dff49631e1: SPEC-e38c49ce: Add audited reconciliation for an already published moved release tag \[generation 13\]
+- ad0b42bd4275a34899dc664e19ab4475be31a694: SPEC-dce979ac: Clear the setup reload notice after Extension Host activation \[generation 6\]
+- fb9950292d60ec74f0ce324b6c884c36ff074835: SPEC-12da4bde: Keep Lattix docs and release artifacts aligned \[generation 2\]
+- 583d4212d6fa990180ef6796f3ad5d7bb7d52894: Merge MS-d09c9b19 into REQ-200637ba
+- e060e35e0d53f55383cf2e0d0c43cca2539e3f28: Merge REQ-200637ba into main
+
+### Project decisions, features and rules recorded in this interval
+
+These ledger entries are associated by recording interval, not verified commit inclusion. Refer to their immutable revisions for provenance.
+
+- DEC-29fdbe02@1 (decision, active): Share documentation project schema support
+- ISS-61096c6b@2 (finding, resolved): Manual Extension Host activation kept the old setup reload notice
+- ISS-7967819d@1 (finding, resolved): Release planner rejected schema 2 documentation manifests
+- ISS-cff754ba@2 (finding, resolved): Shallow panel clipping in the responsive layout
+- KCH-0a3f3d4e@2 (knowledge_change, auto_approved): revise: Workspace console and editor-tool theme styles
+- KCH-1591ae46@2 (knowledge_change, auto_approved): revise: Automatic editor service recovery and independent recipe validation
+- KCH-18b4964c@2 (knowledge_change, auto_approved): revise: Responsive Contextory editor tool layouts
+- KCH-2bca621e@2 (knowledge_change, auto_approved): revise: Lattix theme system for Contextory workspace surfaces
+- KCH-3a91868a@2 (knowledge_change, auto_approved): revise: Lattix theme system for Contextory workspace surfaces
+- KCH-4d196d64@2 (knowledge_change, auto_approved): revise: Workspace tools in reusable editor tabs
+- KCH-4ff44436@2 (knowledge_change, auto_approved): revise: Preserve documentation audits through release version changes
+- KCH-5263f948@2 (knowledge_change, auto_approved): revise: Workspace console and editor-tool theme styles
+- KCH-6e6e6e69@2 (knowledge_change, auto_approved): revise: Project documentation reader
+- KCH-7098ed3d@2 (knowledge_change, auto_approved): revise: Lattix UI integration guide
+- KCH-a8ccd29d@2 (knowledge_change, auto_approved): revise: Workspace console layout and theme styles
+- KCH-acd8a8a8@2 (knowledge_change, auto_approved): revise: Lattix theme system for Contextory workspace surfaces
+- KCH-b49ee726@2 (knowledge_change, auto_approved): revise: Native hook reload is distinct from service health and managed-file repair
+- KCH-bca2dc37@2 (knowledge_change, auto_approved): revise: Release documentation fingerprint planner
+- KN-02832820@9 (knowledge, observed): Audited automatic approval of implementation maintenance and conflicts
+- KN-02954b4b@3 (knowledge, observed): Native chat priority and independent request routing
+- KN-053f4a2f@18 (knowledge, observed): Version 0.10.0 local package and source qualification
+- KN-060204e8@26 (knowledge, policy_approved): Human review and Git-governed request completion
+- KN-07312e93@20 (knowledge, policy_approved): Focused workspace console in sidebar and horizontal panel
+- KN-0b720aa8@15 (knowledge, observed): Native connection user guidance
+- KN-0fbe28be@4 (knowledge, observed): Default run output and portable worktree commits
+- KN-10f33ab1@2 (knowledge, observed): Ready request handoff to visible native conversations
+- KN-14c2f9cd@15 (knowledge, observed): Project-scoped managed hook recovery
+- KN-157f7351@9 (knowledge, observed): Request and milestone Git lifecycle
+- KN-17b55d4f@8 (knowledge, observed): Project agent approval policy switch
+- KN-1a2608c8@4 (knowledge, observed): Canonical Contextory workflow skill
+- KN-20f55f67@13 (knowledge, observed): Locked package metadata
+- KN-2818130e@6 (knowledge, policy_approved): Preserve documentation audits through release version changes
+- KN-2a8cccd9@20 (knowledge, policy_approved): Extension package metadata
+- KN-2cde575f@11 (knowledge, observed): Contextory follows English or Brazilian Portuguese editor language
+- KN-2d08b05c@6 (knowledge, observed): Service-owned hook repair and retained results
+- KN-2d76b8a3@2 (knowledge, observed): Audited reconciliation of published release history
+- KN-2f368442@8 (knowledge, policy_approved): Responsive Contextory editor tool layouts
+- KN-2f3a7207@8 (knowledge, policy_approved): Open and manage local release files
+- KN-30a88e9a@2 (knowledge, observed): Project-wide release manager
+- KN-342ebc2c@6 (knowledge, observed): Audited criterion waivers and truthful completion
+- KN-347e0de1@8 (knowledge, policy_approved): Browse bundled Contextory Help and available agent capabilities
+- KN-3a2034ea@3 (knowledge, observed): Local release completion verifies publication and cleans generated output
+- KN-3a434696@4 (knowledge, policy_approved): Project documentation reader
+- KN-3b54a914@3 (knowledge, policy_approved): Lattix UI integration guide
+- KN-3c7491b5@4 (knowledge, policy_approved): Project disk measurement
+- KN-3d9c6b50@16 (knowledge, observed): Persistent pending knowledge review attention and deduplicated editor alerts
+- KN-411757ef@16 (knowledge, observed): Shared native and headless project workflow guidance
+- KN-456a5f5a@3 (knowledge, observed): Isolated documentation runtime bridge
+- KN-4b871155@23 (knowledge, observed): Audited conversation continuity and bilingual agent review guidance
+- KN-4c82c869@5 (knowledge, observed): Correlated native approval decisions and durable audit
+- KN-4fb2b39f@1 (knowledge, observed): Release configuration and version-file validation
+- KN-54e12752@3 (knowledge, observed): Bind agent prompts and permission decisions to a project and conversation
+- KN-55b13738@10 (knowledge, observed): Independent documentation and Carbon runtime linked to project changes
+- KN-59912fa7@2 (knowledge, observed): GitHub Pages deployment metadata
+- KN-6202b69f@26 (knowledge, policy_approved): Portable tool schemas and project scope
+- KN-66e941b0@18 (knowledge, observed): Rebuild hooks from the selected project
+- KN-67330941@12 (knowledge, observed): Current release overview and installation
+- KN-6ba0d336@6 (knowledge, policy_approved): Repeatable storage review
+- KN-6d548c6a@16 (knowledge, observed): Version 0.11.0 package, release notes and publication qualification
+- KN-707ace6c@4 (knowledge, observed): Recover a saved Codex chat after a verified project move
+- KN-71fd416e@14 (knowledge, observed): Within-spec recorded progress and provenance
+- KN-753db2a2@2 (knowledge, observed): Keep Lattix documentation and release files aligned
+- KN-77e7df33@12 (knowledge, observed): Project explanations in Documentation with contextual entry points
+- KN-787dd5ed@13 (knowledge, policy_approved): Native hook reload is distinct from service health and managed-file repair
+- KN-79441e4a@16 (knowledge, policy_approved): Multi-folder editor services and project-scoped navigation
+- KN-7b091862@11 (knowledge, observed): Automatic review snapshots without comments or implicit approval
+- KN-7d0ff4b2@8 (knowledge, policy_approved): Workspace console and editor-tool theme styles
+- KN-7d9e9bf7@12 (knowledge, observed): Managed project changelog
+- KN-8028a73d@9 (knowledge, observed): Repair or review invalid check settings
+- KN-803cc5e9@11 (knowledge, observed): Review notification navigation is confined to the workspace console
+- KN-84afac00@12 (knowledge, observed): Required review counts and visible agent auto-approval provenance
+- KN-85f84837@19 (knowledge, observed): Project selector, ownership badges and cross-project branch navigation
+- KN-88c1bfc0@2 (knowledge, observed): Project documentation schema versions
+- KN-8a572b8d@10 (knowledge, observed): Human source refresh without implicit knowledge approval
+- KN-8aabec0e@4 (knowledge, observed): Read release notes at the recorded Git commit
+- KN-91fdf5da@4 (knowledge, observed): Verified documentation resource packaging
+- KN-9cb331fd@10 (knowledge, observed): Source-linked history for regression investigation
+- KN-a37f3ea2@17 (knowledge, observed): Recoverable cross-project requests with independently verified local branches
+- KN-a4b4c4b4@16 (knowledge, policy_approved): Brazilian Portuguese runtime message catalog
+- KN-aa55407e@5 (knowledge, observed): Plan and implement tracked work with separate portable skills
+- KN-ad8c24fe@5 (knowledge, observed): Portable project documentation workflow
+- KN-adc365a7@4 (knowledge, policy_approved): Release documentation fingerprint planner
+- KN-aecdbe22@11 (knowledge, observed): Canonical bilingual documentation corpus
+- KN-af30d4ff@3 (knowledge, observed): Vendored documentation resources preserve exact upstream Git bytes
+- KN-b65188ed@16 (knowledge, observed): Version 0.6.0 documentation and upgrade guidance
+- KN-ba31325c@11 (knowledge, observed): Timeout-aware service diagnostics and usable panel work actions
+- KN-bb8b1335@8 (knowledge, observed): Exact-session approval continuation and auto-approval hints
+- KN-bb9f9beb@16 (knowledge, observed): Project-owned application and tool dispatch
+- KN-bd31c018@13 (knowledge, observed): New agent-authored UI content uses the project editor language
+- KN-beae20ae@7 (knowledge, observed): New specifications retrieve relevant explanations before record linking
+- KN-bf321cfd@13 (knowledge, observed): Plain-language approval and requested changes
+- KN-c3298ff0@13 (knowledge, observed): Primary Approvals queue separate from Knowledge browsing
+- KN-c47f2a55@2 (knowledge, observed): Work console and connection recovery guide
+- KN-cbcd54c3@12 (knowledge, observed): Catalog pending-only query before pagination
+- KN-cceeb3b9@7 (knowledge, observed): Repository-wide Git mutation lock
+- KN-d0bf74d2@9 (knowledge, observed): Localized controls around unchanged historical project entries
+- KN-d2cc8346@12 (knowledge, observed): Recoverable knowledge review with pending items first
+- KN-d42a6f6a@20 (knowledge, observed): Version 0.9.0 release assembly and qualification
+- KN-d530694f@3 (knowledge, observed): Maintain Lattix documentation from repository sources
+- KN-d5b0210c@9 (knowledge, policy_approved): Lattix theme system for Contextory workspace surfaces
+- KN-d680aa6c@3 (knowledge, observed): Scoped pickup of independently submitted requests
+- KN-daf148c0@16 (knowledge, observed): Native connection setup feedback
+- KN-dba05cbb@18 (knowledge, observed): Runtime version and shared model contracts
+- KN-dc553876@4 (knowledge, observed): Request queue in the Agents editor
+- KN-dd938bd3@19 (knowledge, observed): Hook repair preserves client trust and verifies observations separately
+- KN-dfeb1d86@3 (knowledge, observed): Optional read-only Lattix project context
+- KN-e0cb1ae9@7 (knowledge, observed): Owner-scoped approval gate and feedback revision loop
+- KN-e58031b2@21 (knowledge, policy_approved): Automatic editor service recovery and independent recipe validation
+- KN-e7479217@5 (knowledge, observed): Preserve an editor project when its folder moves
+- KN-e7fc261e@11 (knowledge, observed): Explicit project scope preserves independent ownership and native roles
+- KN-eb29cdfa@4 (knowledge, observed): Headless CLI and explicit project selection
+- KN-ebf11eac@8 (knowledge, observed): View version changes and open local release files
+- KN-eeee8127@6 (knowledge, observed): Native chat approval question and free-text review
+- KN-f203521a@1 (knowledge, observed): Bound release inputs by file purpose
+- KN-f8ecedcd@14 (knowledge, policy_approved): Workspace tools in reusable editor tabs
+- KN-fb79a7d6@3 (knowledge, observed): Bundled documentation operations and guidance
+- KN-fbae0c2b@6 (knowledge, observed): Project release version adapters
+- KN-fca87b4c@5 (knowledge, observed): Check recipe auto-fix preserves configured command intent
+- KN-fd09867e@12 (knowledge, observed): Visibility-independent background startup and readiness recovery
+- OUT-2f9395e9@1 (outcome, submitted): Validated the bilingual Lattix documentation and release-artifact workflow checkpoint.
+- OUT-32faefea@1 (outcome, submitted): Implemented and verified exact-ref historical tag reconciliation and schema-aware, purpose-bounded release input handling.
+- OUT-598fbd70@1 (outcome, submitted): Applied the Lattix visual system across the Contextory workspace console and editor tools while preserving project scoping, intake, review, progress, service recovery and keyboard workflows. Added bil
+- OUT-5d1fc48a@1 (outcome, submitted): Manual Extension Host activation clears the stale setup reload notice before the UI reads it, keeps provider fingerprints, and allows later setup changes to trigger a new offer.
+- OUT-68058d69@1 (outcome, submitted): Release planning accepts schema 2 documentation project manifests through a shared schema guard while preserving schema 1 audit behavior.
+- OUT-71b4110a@1 (outcome, submitted): Validated audited release reconciliation and schema 2 manifest planning in the isolated suite.
+- OUT-75347165@1 (outcome, submitted): Refreshed vulnerable transitive dependency locks and verified clean install, build, and audits.
+- OUT-9101ea56@1 (outcome, submitted): Verified the reload notice lifecycle and documented its activation behavior.
+- OUT-ac496cf3@1 (outcome, submitted): Implemented the Lattix visual system across Contextory’s workspace console and editor tools, then fixed clipping in shallow horizontal panels.
+- OUT-ae1520e2@1 (outcome, submitted): Added audited, append-only reconciliation for an already published release tag and bounded only the reviewed schema 2 documentation manifest to 2 MiB.
+- OUT-d5ff7f5f@1 (outcome, submitted): Refreshed vulnerable transitive runtime dependency locks with compatible fixed versions and verified a clean build and audit.
+- OUT-d9ae71f4@1 (outcome, submitted): Added and validated the Lattix documentation and release-file checkpoint across bilingual project guidance and managed workflow skills.
+- REQ-200637ba@6 (request, completed): Fix persistent reload notice and prepare release history
+- REQ-a834c939@5 (request, completed): Allow schema 2 documentation manifests in release planning
+- REQ-d8a643d1@5 (request, completed): Apply the Lattix layout and design system to Contextory UI
+- SPEC-12da4bde@7 (spec, completed): Keep Lattix docs and release artifacts aligned
+- SPEC-36460c32@5 (spec, completed): Refresh vulnerable runtime dependency locks before release
+- SPEC-b01574c1@22 (spec, completed): Restyle Work, Requests, Approvals and project context
+- SPEC-dce979ac@18 (spec, completed): Clear the setup reload notice after Extension Host activation
+- SPEC-e38c49ce@30 (spec, completed): Add audited reconciliation for an already published moved release tag
+- SPEC-ffaa9981@13 (spec, completed): Accept schema 2 documentation manifests during release planning
+
+
 ## 0.19.1 (2026-12-10)
 
 ### Commits
