@@ -44,6 +44,7 @@ test("manual activation clears a declined notice and unchanged setup stays quiet
   await reopened.offer("prompt");
   assert.deepEqual(f.counts(), { prompts: 1, restarts: 0 });
   await reopened.changed("codex", "v2");
+  assert.equal(reopened.pending, true);
   await reopened.offer("prompt");
   assert.deepEqual(f.counts(), { prompts: 2, restarts: 0 });
 });
