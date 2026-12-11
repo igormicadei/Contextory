@@ -155,6 +155,23 @@ z.object({
     })
 ```
 
+## Reconciliar histórico do release
+
+Reconcilia um registro tagged/published apenas após validar o objeto da tag anotada e o commit esperados na tag local e no remoto de push configurado. Acrescenta uma revisão auditada e não escreve refs Git.
+
+Schema de entrada · src/contracts/tools.ts:178
+
+```typescript
+z.object({
+      operationId,
+      id,
+      expectedRevision: z.number().int().positive(),
+      expectedTagObject: z.string().regex(/^[a-f0-9]{40,64}$/),
+      expectedCommit: z.string().regex(/^[a-f0-9]{40,64}$/),
+      reason: text.trim().min(1),
+    })
+```
+
 ## Exportar projeto
 
 Pagina dados armazenados para documentação preservando sequência, snapshots e proveniência.

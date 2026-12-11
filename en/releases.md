@@ -14,17 +14,20 @@ Versions captured from the application.
 
 ## Prepare, apply and publish separately
 
-1. Prepare a concrete release plan: inspect proposed version, HEAD, changed version files and changelog. Preparation does not edit source.
-2. When a reviewed documentation audit exists, preparation verifies its current fingerprint and records the fingerprint for the planned files. A stale audit blocks preparation.
-3. With authorization for the release, apply the reviewed plan to create its version commit and annotated local tag. Resolve stale plans or unrelated dirty changes before applying.
-4. Publish the exact tag as a separate action using the configured Git remote and authentication. Verify remote state. Local application alone does not publish extension packages, releases or the documentation site.
-5. After an uncertain result, recover the owned operation with its original operation ID/input. Never force or replace an existing tag. Cancel only an untouched plan.
+1. Check out the configured release branch before preparing a plan: inspect proposed version, HEAD, changed version files and changelog. Preparation does not edit source.
+2. Review the existing canonical Lattix documentation and update it for Lattix behavior, configuration or version changes included in this release, keeping required locales paired. Align configured version files and lockfiles, the changelog or docs/releases/<tag>.md, and package/release metadata with the proposed version; regenerate documentation and verify the final artifact against the exact release commit.
+3. When a reviewed documentation audit exists, preparation verifies its current fingerprint and records the fingerprint for the planned files. A stale audit blocks preparation.
+4. With authorization for the release, apply the reviewed plan to create its version commit and annotated local tag. Resolve stale plans or unrelated dirty changes before applying.
+5. Publish the exact tag as a separate action using the configured Git remote and authentication. Verify remote state. Local application alone does not publish extension packages, releases or the documentation site.
+6. If an existing release tag disagrees with its record, reconcile only after confirming that the expected annotated tag object and commit match both the local tag and configured push remote. The operation appends an audited revision and never writes Git refs.
+7. After an uncertain result, recover the owned operation with its original operation ID/input. Never force or replace an existing tag. Cancel only an untouched plan.
 
 Inspect and prepare; use returned IDs/revisions for later actions
 
 ```powershell
 node dist/contextory.mjs versions
 node dist/contextory.mjs release-prepare minor --operation prepare-unique-id
+node dist/contextory.mjs release-reconcile REL-ID REV TAG-OBJECT COMMIT "Verified local and remote tag refs" --operation reconcile-unique-id
 node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 ```
 
@@ -51,4 +54,11 @@ Semantic records associated between release cutoffs remain interval associations
 - contextory.release.json
 - src/releases/github-download.ts
 - tests/integration/release-files.test.ts
+- src/contracts/tools.ts
+- src/cli.ts
+- src/cli-commands.ts
+- src/service/application.ts
+- src/core/history.ts
+- src/agents/instructions.ts
+- tests/integration/headless.test.ts
 

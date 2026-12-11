@@ -22,7 +22,7 @@ REQUEST_TIMEOUT indica que a operação excedeu seu limite; não comprova SERVIC
 
 Para contextory.checks inv?lido, escolha Auto-fix safe issues na barra lateral ou execute Contextory: Corrigir configura??es de verifica??es. A rotina aplica somente corre??es determin?sticas; revise os problemas exibidos e use Review settings para execut?veis ausentes, comandos malformados ou campos n?o suportados. A conex?o e as ?ltimas receitas v?lidas permanecem dispon?veis enquanto a configura??o ? corrigida.
 
-Rebuild hooks grava arquivos gerenciados imediatamente. Reparos com mudanças seguem contextory.restartAfterSetup: prompt, automatic ou never. A extensão Codex inspecionada não expõe comando público para atualizar hooks; o Contextory não concede confiança nativa nem garante recarga imediata em chat ativo. Revise /hooks na sessão, preserve maiúsculas/minúsculas do caminho e reabra o chat após reiniciar extensões quando necessário.
+Rebuild hooks grava arquivos gerenciados imediatamente. Reparos com mudanças seguem contextory.restartAfterSetup: prompt, automatic ou never. A extensão Codex inspecionada não expõe comando público para atualizar hooks; o Contextory não concede confiança nativa nem garante recarga imediata em chat ativo. Revise /hooks na sessão, preserve maiúsculas/minúsculas do caminho e reabra o chat após reiniciar extensões quando necessário. Se adiar a reinicialização, o aviso permanece até o Extension Host iniciar novamente. Recarregar a janela do VS Code ou reiniciar o Extension Host limpa o aviso; uma configuração sem mudanças não solicita nova reinicialização.
 
 ## Recupere resultados de código e conclusão
 
@@ -65,4 +65,6 @@ Inclua versão do Contextory, editor/versão, versões Node/Python, erro exato e
 - src/webview/main.ts
 - tests/core/recipe-validation.test.ts
 - tests/ui/sidebar.spec.ts
+- src/providers/reload.ts
+- tests/core/reload.test.ts
 

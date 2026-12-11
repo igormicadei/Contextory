@@ -52,6 +52,12 @@ Com o Lattix disponível no mesmo host de extensões confiável do VS Code, o Co
 
 Defina contextory.lattixEnabled como false para desativar a conexão no projeto. A ferramenta informa a disponibilidade e indica resultados parciais quando necessário. As solicitações e ferramentas de código do Contextory continuam funcionando de forma independente.
 
+## Use o sistema visual do Lattix no Contextory
+
+O Contextory usa o layout e o sistema visual do Lattix como referência para Trabalho, Solicitações, Aprovações e as abas de ferramentas do editor. Ele mantém o seletor de projetos, a entrada de solicitações, a governança de revisões e os fluxos de progresso já existentes.
+
+As cores usam variáveis do tema do VS Code: a barra lateral usa tokens da lateral, o painel horizontal usa tokens do painel e as abas do editor usam tokens do editor. Cartões e controles usam tons sutis da cor de texto. O sistema usa títulos de página de 20px, títulos de seção de 16px, cantos de 6px/8px/10px/14px e espaçamentos de 4px a 20px. Badges de status usam texto legível sobre tons dos tokens, com uma ação principal clara e controles secundários discretos.
+
 ## Configure verificações
 
 Exemplo de receita do workspace
@@ -83,6 +89,8 @@ As contagens não estimam cobrança ou cota. Tokens de cache e raciocínio são 
 4. Depois de um reparo sem alterações, inspecione a confiança nativa e os logs do serviço. Repetir reparos não aprova hooks. No Codex, aprovações de /hooks podem diferir entre caminhos C: e c:.
 
 O proxy mantém a descoberta disponível na inicialização atrasada e tenta aguardar prontidão por até cinco minutos, com esperas de até 15 segundos por chamada. Ele relê descritores após reinícios e nunca repete automaticamente uma mutação já enviada. Uma divergência de contrato exige a ação de recarga/reinício informada.
+
+Se você escolher Later após uma alteração na configuração do agente, o aviso de recarga permanece até o Extension Host iniciar novamente. Recarregue a janela do VS Code ou reinicie o Extension Host; o Contextory limpa o aviso na ativação e preserva as assinaturas da configuração para que uma configuração sem mudanças não peça nova recarga.
 
 ## Explicações do projeto
 
@@ -161,4 +169,8 @@ Peça ao agente para usar contextory-plan em um pedido que exige investigação.
 - src/service/lattix.ts
 - tests/integration/lattix.test.ts
 - src/editor/visible-queue.ts
+- media/sidebar.css
+- src/webview/tools.ts
+- tests/ui/theme.spec.ts
+- tests/ui/tools.spec.ts
 

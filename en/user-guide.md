@@ -52,6 +52,12 @@ With Lattix available in the same trusted VS Code extension host, Contextory use
 
 Set contextory.lattixEnabled to false to disable the connection for a project. The tool reports availability and partial results when relevant. Contextory requests and code tools continue to work independently.
 
+## Use the Lattix UI system in Contextory
+
+Contextory uses the Lattix layout and design system as a visual reference for Work, Requests, Approvals and the editor-tool tabs. It keeps the existing Contextory project selector, request intake, review governance and progress workflows.
+
+Colors resolve through VS Code theme variables: the sidebar uses sidebar tokens, the horizontal panel uses panel tokens and editor tabs use editor tokens. Cards and controls use subtle foreground tints. The system uses 20px page titles, 16px section headings, 6px/8px/10px/14px radii and 4px-to-20px spacing. Status badges use readable text over token tints, with a clear primary action and quiet secondary controls.
+
 ## Configure checks
 
 Example workspace recipe
@@ -83,6 +89,8 @@ Counts are not billing or quota estimates. Cached and reasoning tokens are subse
 4. After one unchanged repair, inspect native trust and service logs. Repeating repairs cannot approve hooks. On Codex, /hooks approvals can differ for C: and c: path casing.
 
 The proxy keeps discovery available during delayed startup and retries readiness for up to five minutes, with foreground waits bounded to 15 seconds. It rereads descriptors after restarts and never automatically replays a dispatched mutation. A contract mismatch needs the displayed reload/restart action.
+
+If you choose Later after an agent setup change, the reload notice stays until the Extension Host activates again. Reload the VS Code window or restart the Extension Host; Contextory clears the notice at activation and keeps setup fingerprints so unchanged configuration does not prompt again.
 
 ## Project explanations
 
@@ -161,4 +169,8 @@ Ask your agent to use contextory-plan for a substantial request. It traces the c
 - src/service/lattix.ts
 - tests/integration/lattix.test.ts
 - src/editor/visible-queue.ts
+- media/sidebar.css
+- src/webview/tools.ts
+- tests/ui/theme.spec.ts
+- tests/ui/tools.spec.ts
 

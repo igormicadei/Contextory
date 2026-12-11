@@ -22,7 +22,7 @@ REQUEST_TIMEOUT means an operation exceeded its request budget; it does not esta
 
 For invalid contextory.checks, use Auto-fix safe issues in the sidebar or run Contextory: Auto-fix Check Settings. The routine applies deterministic repairs only; review the displayed remaining issues and use Review settings for missing executables, malformed commands or unsupported fields. The connection and last valid recipes stay available while invalid settings are corrected.
 
-Rebuild hooks writes managed files immediately. Changed repairs follow contextory.restartAfterSetup: prompt, automatic or never. The installed Codex extension exposes no public hook-refresh command; Contextory cannot grant native trust or guarantee immediate reload inside a running chat. Review /hooks in that session, keep workspace path casing consistent and reopen the chat after restarting extensions when required.
+Rebuild hooks writes managed files immediately. Changed repairs follow contextory.restartAfterSetup: prompt, automatic or never. The installed Codex extension exposes no public hook-refresh command; Contextory cannot grant native trust or guarantee immediate reload inside a running chat. Review /hooks in that session, keep workspace path casing consistent and reopen the chat after restarting extensions when required. If you defer the restart, the notice remains until the Extension Host activates again. Reloading the VS Code window or restarting the Extension Host clears the notice; unchanged setup does not prompt again.
 
 ## Recover source results and completion
 
@@ -65,4 +65,6 @@ Include Contextory version, editor/version, Node/Python versions, exact error te
 - src/webview/main.ts
 - tests/core/recipe-validation.test.ts
 - tests/ui/sidebar.spec.ts
+- src/providers/reload.ts
+- tests/core/reload.test.ts
 

@@ -2,7 +2,7 @@
 
 ## Read the advertised contract
 
-Contextory 0.19.1 defines 46 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible.
+Contextory currently defines 47 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible.
 
 Every tool additionally accepts optional projectId and workspaceId. Omitted/current project scope stays on that server’s project. Source tools additionally accept optional codebaseId where their schema/advertised contract permits it. Lines/characters in product tool source references are zero-based; documentation citation lines are one-based.
 
@@ -152,6 +152,23 @@ z.object({
       id,
       expectedRevision: z.number().int().positive(),
       action: z.enum(["apply", "publish", "recover", "cancel"]),
+    })
+```
+
+## Reconcile release history
+
+Reconcile a tagged/published record only after verifying the expected annotated tag object and commit against the local tag and configured push remote. Append an audited revision without writing Git refs.
+
+Input schema · src/contracts/tools.ts:178
+
+```typescript
+z.object({
+      operationId,
+      id,
+      expectedRevision: z.number().int().positive(),
+      expectedTagObject: z.string().regex(/^[a-f0-9]{40,64}$/),
+      expectedCommit: z.string().regex(/^[a-f0-9]{40,64}$/),
+      reason: text.trim().min(1),
     })
 ```
 

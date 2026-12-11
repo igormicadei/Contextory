@@ -1,8 +1,8 @@
 # Contextory (pt-BR)
 
-Version: 0.19.1
-Source revision: a8cd17e349c600256b4ad473ddfec5d92fd53c21
-Source fingerprint: b3f286126b1ff723b7ac3521ebe8832da692c8948935a028e76864d403c9056b
+Version: 0.19.2
+Source revision: 3518e37a67855a2e1e8eca0752f21c0c13ae5bd0
+Source fingerprint: 5f7dabbf7812c875f0634c9ae8ed9092309b6a0e37fbeb69d9731779a9f8c9f1
 
 # Contextory
 
@@ -393,6 +393,12 @@ Com o Lattix disponível no mesmo host de extensões confiável do VS Code, o Co
 
 Defina contextory.lattixEnabled como false para desativar a conexão no projeto. A ferramenta informa a disponibilidade e indica resultados parciais quando necessário. As solicitações e ferramentas de código do Contextory continuam funcionando de forma independente.
 
+## Use o sistema visual do Lattix no Contextory
+
+O Contextory usa o layout e o sistema visual do Lattix como referência para Trabalho, Solicitações, Aprovações e as abas de ferramentas do editor. Ele mantém o seletor de projetos, a entrada de solicitações, a governança de revisões e os fluxos de progresso já existentes.
+
+As cores usam variáveis do tema do VS Code: a barra lateral usa tokens da lateral, o painel horizontal usa tokens do painel e as abas do editor usam tokens do editor. Cartões e controles usam tons sutis da cor de texto. O sistema usa títulos de página de 20px, títulos de seção de 16px, cantos de 6px/8px/10px/14px e espaçamentos de 4px a 20px. Badges de status usam texto legível sobre tons dos tokens, com uma ação principal clara e controles secundários discretos.
+
 ## Configure verificações
 
 Exemplo de receita do workspace
@@ -424,6 +430,8 @@ As contagens não estimam cobrança ou cota. Tokens de cache e raciocínio são 
 4. Depois de um reparo sem alterações, inspecione a confiança nativa e os logs do serviço. Repetir reparos não aprova hooks. No Codex, aprovações de /hooks podem diferir entre caminhos C: e c:.
 
 O proxy mantém a descoberta disponível na inicialização atrasada e tenta aguardar prontidão por até cinco minutos, com esperas de até 15 segundos por chamada. Ele relê descritores após reinícios e nunca repete automaticamente uma mutação já enviada. Uma divergência de contrato exige a ação de recarga/reinício informada.
+
+Se você escolher Later após uma alteração na configuração do agente, o aviso de recarga permanece até o Extension Host iniciar novamente. Recarregue a janela do VS Code ou reinicie o Extension Host; o Contextory limpa o aviso na ativação e preserva as assinaturas da configuração para que uma configuração sem mudanças não peça nova recarga.
 
 ## Explicações do projeto
 
@@ -502,6 +510,10 @@ Peça ao agente para usar contextory-plan em um pedido que exige investigação.
 - src/service/lattix.ts
 - tests/integration/lattix.test.ts
 - src/editor/visible-queue.ts
+- media/sidebar.css
+- src/webview/tools.ts
+- tests/ui/theme.spec.ts
+- tests/ui/tools.spec.ts
 
 
 ---
@@ -831,17 +843,20 @@ Versions capturado da aplicação.
 
 ## Prepare, aplique e publique separadamente
 
-1. Prepare um plano concreto: inspecione a versão proposta, HEAD, arquivos de versão e changelog. A preparação não edita o código.
-2. Se houver uma auditoria de documentação revisada, a preparação confere o fingerprint atual e registra no plano o fingerprint correspondente aos arquivos planejados. Uma auditoria desatualizada bloqueia a preparação.
-3. Com autorização para a release, aplique o plano revisado para criar o commit de versão e a tag local anotada. Resolva planos obsoletos ou alterações locais alheias antes de aplicar.
-4. Publique a tag exata em uma ação separada usando o remoto Git e autenticação configurados. Verifique o estado remoto. Aplicar localmente não publica pacotes da extensão, releases nem o site de documentação.
-5. Depois de um resultado incerto, recupere a operação com seu ID/entrada originais. Nunca force nem substitua uma tag existente. Cancele apenas planos ainda não aplicados.
+1. Faça checkout do branch de release configurado antes de preparar um plano: inspecione a versão proposta, HEAD, arquivos de versão e changelog. A preparação não edita o código.
+2. Revise a documentação Lattix canônica existente e atualize-a para mudanças de comportamento, configuração ou versão do Lattix incluídas nesta release, mantendo os idiomas pareados. Alinhe os arquivos de versão configurados e lockfiles, o changelog ou docs/releases/<tag>.md e os metadados do pacote/release à versão proposta; gere novamente a documentação e confira o artefato final no commit exato da release.
+3. Se houver uma auditoria de documentação revisada, a preparação confere o fingerprint atual e registra no plano o fingerprint correspondente aos arquivos planejados. Uma auditoria desatualizada bloqueia a preparação.
+4. Com autorização para a release, aplique o plano revisado para criar o commit de versão e a tag local anotada. Resolva planos obsoletos ou alterações locais alheias antes de aplicar.
+5. Publique a tag exata em uma ação separada usando o remoto Git e autenticação configurados. Verifique o estado remoto. Aplicar localmente não publica pacotes da extensão, releases nem o site de documentação.
+6. Se a tag de um release existente divergir do registro, reconcilie somente depois de confirmar que o objeto da tag anotada e o commit esperados coincidem na tag local e no remoto de push configurado. A operação acrescenta uma revisão auditada e nunca escreve refs Git.
+7. Depois de um resultado incerto, recupere a operação com seu ID/entrada originais. Nunca force nem substitua uma tag existente. Cancele apenas planos ainda não aplicados.
 
 Inspecionar e preparar; usar IDs/revisões retornados nas próximas ações
 
 ```powershell
 node dist/contextory.mjs versions
 node dist/contextory.mjs release-prepare minor --operation prepare-unique-id
+node dist/contextory.mjs release-reconcile REL-ID REV TAG-OBJECT COMMIT "Verified local and remote tag refs" --operation reconcile-unique-id
 node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 ```
 
@@ -868,6 +883,13 @@ Registros semânticos associados entre limites de releases continuam sendo assoc
 - contextory.release.json
 - src/releases/github-download.ts
 - tests/integration/release-files.test.ts
+- src/contracts/tools.ts
+- src/cli.ts
+- src/cli-commands.ts
+- src/service/application.ts
+- src/core/history.ts
+- src/agents/instructions.ts
+- tests/integration/headless.test.ts
 
 
 ---
@@ -1252,7 +1274,7 @@ REQUEST_TIMEOUT indica que a operação excedeu seu limite; não comprova SERVIC
 
 Para contextory.checks inv?lido, escolha Auto-fix safe issues na barra lateral ou execute Contextory: Corrigir configura??es de verifica??es. A rotina aplica somente corre??es determin?sticas; revise os problemas exibidos e use Review settings para execut?veis ausentes, comandos malformados ou campos n?o suportados. A conex?o e as ?ltimas receitas v?lidas permanecem dispon?veis enquanto a configura??o ? corrigida.
 
-Rebuild hooks grava arquivos gerenciados imediatamente. Reparos com mudanças seguem contextory.restartAfterSetup: prompt, automatic ou never. A extensão Codex inspecionada não expõe comando público para atualizar hooks; o Contextory não concede confiança nativa nem garante recarga imediata em chat ativo. Revise /hooks na sessão, preserve maiúsculas/minúsculas do caminho e reabra o chat após reiniciar extensões quando necessário.
+Rebuild hooks grava arquivos gerenciados imediatamente. Reparos com mudanças seguem contextory.restartAfterSetup: prompt, automatic ou never. A extensão Codex inspecionada não expõe comando público para atualizar hooks; o Contextory não concede confiança nativa nem garante recarga imediata em chat ativo. Revise /hooks na sessão, preserve maiúsculas/minúsculas do caminho e reabra o chat após reiniciar extensões quando necessário. Se adiar a reinicialização, o aviso permanece até o Extension Host iniciar novamente. Recarregar a janela do VS Code ou reiniciar o Extension Host limpa o aviso; uma configuração sem mudanças não solicita nova reinicialização.
 
 ## Recupere resultados de código e conclusão
 
@@ -1295,6 +1317,8 @@ Inclua versão do Contextory, editor/versão, versões Node/Python, erro exato e
 - src/webview/main.ts
 - tests/core/recipe-validation.test.ts
 - tests/ui/sidebar.spec.ts
+- src/providers/reload.ts
+- tests/core/reload.test.ts
 
 
 ---
@@ -1751,6 +1775,23 @@ z.object({
       id,
       expectedRevision: z.number().int().positive(),
       action: z.enum(["apply", "publish", "recover", "cancel"]),
+    })
+```
+
+## Reconciliar histórico do release
+
+Reconcilia um registro tagged/published apenas após validar o objeto da tag anotada e o commit esperados na tag local e no remoto de push configurado. Acrescenta uma revisão auditada e não escreve refs Git.
+
+Schema de entrada · src/contracts/tools.ts:178
+
+```typescript
+z.object({
+      operationId,
+      id,
+      expectedRevision: z.number().int().positive(),
+      expectedTagObject: z.string().regex(/^[a-f0-9]{40,64}$/),
+      expectedCommit: z.string().regex(/^[a-f0-9]{40,64}$/),
+      reason: text.trim().min(1),
     })
 ```
 
