@@ -3,6 +3,10 @@ import { lstat, readFile, readdir } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { applyEdits, modify, parse, type ParseError } from "jsonc-parser";
 import { ContextoryError } from "../contracts/model";
+import {
+  isProjectDocumentationSchemaVersion,
+  supportedProjectDocumentationSchemaVersions,
+} from "../documentation/schema";
 import { fileText, type PlannedFile } from "./config";
 
 const manifestPath = ".documentation/project.json";
@@ -262,10 +266,14 @@ export async function documentationSourceFingerprint(
 function readManifest(text: string) {
   const errors: ParseError[] = [];
   const value = parse(text, errors) as DocumentationManifest;
-  if (errors.length || !value || value.schemaVersion !== 1)
+  if (
+    errors.length ||
+    !value ||
+    !isProjectDocumentationSchemaVersion(value.schemaVersion)
+  )
     fail(
       "DOCUMENTATION_AUDIT_INVALID",
-      "The documentation manifest is not valid schema version 1.",
+      `The documentation manifest must use a supported schema version (${supportedProjectDocumentationSchemaVersions.join(", ")}).`,
     );
   return value;
 }
