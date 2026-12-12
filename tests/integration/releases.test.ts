@@ -613,6 +613,14 @@ test("release planning preserves a matching version page and rejects mismatched 
     after: string;
   }[]).find((file) => file.path === path);
   assert.deepEqual(notesFile, { path, before: page, after: page });
+
+  const tagged = await f.change(plan, "apply");
+  assert.equal(tagged.state, "tagged");
+  assert.equal(await readFile(join(f.root, path), "utf8"), page);
+  const committedPaths = (await f.git.run(["show", "--format=", "--name-only", "HEAD"]))
+    .split(/\r?\n/)
+    .filter(Boolean);
+  assert.ok(!committedPaths.includes(path));
 });
 
 test("release plans reject dirty work, stale heads, staging conflicts and moved historical tags", async (t) => {
