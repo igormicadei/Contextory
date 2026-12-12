@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.3 (2026-12-12)
+
+Contextory adds audited test-only skips, clarifies release history, and preserves branch history when recovering completed milestone merges. It also updates release and cleanup guidance for current downloads and Lattix documentation.
+
+
 ## 0.19.2 (2026-12-11)
 
 ### Commits
