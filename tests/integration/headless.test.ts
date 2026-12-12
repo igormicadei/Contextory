@@ -93,6 +93,7 @@ test("standalone headless MCP advertises and executes hook-only recovery without
 test("headless MCP and CLI share project releases without a request or lease and retain plans across restart", async (t) => {
   const f = await fixture(t),
     git = new ReleaseGit(f.root);
+  await mkdir(join(f.root, "docs", "releases"), { recursive: true });
   await git.run(["init", "-b", "main"]);
   await git.run(["config", "user.name", "Fixture"]);
   await git.run(["config", "user.email", "fixture@example.invalid"]);
@@ -165,6 +166,8 @@ test("headless MCP and CLI share project releases without a request or lease and
   assert.equal(status.currentVersion, "0.0.0");
   const plan = await call("contextory_release_prepare", {
     operationId: operationId(),
+    releaseNotes:
+      "This release improves headless version tracking and preserves the release plan across service restarts.",
   });
   assert.equal(plan.state, "prepared");
   assert.equal(plan.data.version, "0.1.0");
@@ -324,7 +327,26 @@ test("standalone stdio MCP runs without editor clients and releases its service 
     arguments: {},
   });
   assert.ok(!briefResult.isError, JSON.stringify(briefResult));
-  const brief = JSON.parse((briefResult.content as { text: string }[])[0].text);
+  let brief = JSON.parse((briefResult.content as { text: string }[])[0].text);
+  if (brief.artifactId) {
+    const artifactId = brief.artifactId as string;
+    let offset = 0;
+    let content = "";
+    while (true) {
+      const pageResult = await client.callTool({
+        name: "contextory_entity_get",
+        arguments: { id: artifactId, offset, limit: 50 },
+      });
+      assert.ok(!pageResult.isError, JSON.stringify(pageResult));
+      const page = JSON.parse(
+        (pageResult.content as { text: string }[])[0].text,
+      );
+      content += page.content;
+      if (page.nextOffset === null) break;
+      offset = page.nextOffset as number;
+    }
+    brief = JSON.parse(content);
+  }
   assert.deepEqual(brief.retrieval, retrievalGuidance);
   assert.deepEqual(brief.workflow, workflowGuidance);
   const result = await client.callTool({

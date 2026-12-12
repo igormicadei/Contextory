@@ -258,9 +258,10 @@ test("Claude model changes are retained without counting context size or estimat
   const bob = usageSummary(ledger, { provider: "bob" });
   assert.equal(bob.groups[0].model, null);
   assert.equal(bob.availability, "unavailable");
+  assert.ok(usage.records.every((record) => record.tokens === null));
   assert.doesNotMatch(
     JSON.stringify(usage),
-    /estimated_cache|context_tokens|9999/,
+    /estimated_cache|context_tokens/,
   );
 });
 

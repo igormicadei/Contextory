@@ -787,10 +787,17 @@ export class ReleaseManager {
             "RELEASE_NOTES_PATH_CONFLICT",
             `Configure a changelog path separate from ${notesPath}.`,
           );
-        if ((await fileText(this.ledger.root, notesPath)) !== null)
+        const existingNotes = await fileText(this.ledger.root, notesPath);
+        if (
+          existingNotes !== null &&
+          !existingNotes
+            .toLowerCase()
+            .replace(/\s+/g, " ")
+            .includes(releaseNotes.toLowerCase().replace(/\s+/g, " ").trim())
+        )
           fail(
-            "RELEASE_NOTES_EXISTS",
-            `${notesPath} already exists. Review and reconcile it before preparing this version so existing notes are not overwritten.`,
+            "RELEASE_NOTES_MISMATCH",
+            `${notesPath} already exists but does not contain the supplied release notes. Reconcile the page before preparing this version; existing documentation is never overwritten.`,
           );
         const previous = this.rows()
           .filter((e) => ["tagged", "published"].includes(e.state))
@@ -848,7 +855,11 @@ export class ReleaseManager {
             after: replaceVersion(adapter, before, current, version),
           });
         }
-        files.push({ path: notesPath, before: null, after: section });
+        files.push({
+          path: notesPath,
+          before: existingNotes,
+          after: existingNotes ?? section,
+        });
         const before = await fileText(this.ledger.root, config.changelogPath);
         files.push({
           path: config.changelogPath,

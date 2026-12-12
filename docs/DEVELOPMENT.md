@@ -76,7 +76,7 @@ Build the local distributable
 npm run package:vsix
 ```
 
-Packaging stages its runtime separately and leaves one versioned qualification VSIX and checksum under .contextory-local/package/. Use Extensions > Install from VSIX to test that package. Development uses the runtime under dist/. Close the development host and headless tools before running npm run build:clean. If the active VS Code window must remain open, use a separate authorized checkout and close only consumers of that checkout's dist/. Host smoke runs keep a JSON report and remove their temporary profiles on exit.
+Packaging stages its runtime separately and leaves one versioned qualification VSIX and checksum under .contextory-local/package/. Use Extensions > Install from VSIX to test that package. Development uses the runtime under dist/. Close the development host and headless tools before running npm run build:clean. If the active VS Code window or shared ledger must remain open, use an isolated release checkout with no active consumers and run cleanup there with normal user-level write access. Resolve any pending Contextory review gate before mutating generated output; it is separate from the host filesystem prompt. Preserve protected data, and report denials without changing ACLs or terminating processes. Host smoke runs keep a JSON report and remove their temporary profiles on exit.
 
 [Review qualification evidence](VALIDATION.md)
 

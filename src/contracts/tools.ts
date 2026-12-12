@@ -158,7 +158,7 @@ export const tools = {
   },
   contextory_release_prepare: {
     description:
-      "Before preparing, review the canonical Lattix documentation and update it for release-relevant changes. If no repository-owned Lattix page exists, create docs/lattix.md and link it from the documentation index even when Lattix is not installed. Update current install/download instructions and every affected version file, lockfile, release note, changelog, package/release metadata and generated document; verify the final artifact against the exact release commit. Prepare a concrete project-wide plan from a clean Git root with exact base/head/branch, SemVer and included commits. releaseNotes is required: write natural-language user-facing notes from those exact commits and keep hashes, branch names and commit inventories in structured metadata. bump=auto derives a recommendation from Conventional Commits; explicit version supports stable SemVer. This tool only prepares a plan; it does not edit source, commit, tag or publish. No request/spec lease is needed. Review the complete plan before applying it.",
+      "Before preparing, review the canonical Lattix documentation and update it for release-relevant changes. If no repository-owned Lattix page exists, create docs/lattix.md and link it from the documentation index even when Lattix is not installed. Update current install/download instructions and every affected version file, lockfile, release note, changelog, package/release metadata and generated document; verify the final artifact against the exact release commit. Prepare a concrete project-wide plan from a clean Git root with exact base/head/branch, SemVer and included commits. releaseNotes is required: write natural-language user-facing notes from those exact commits and keep hashes, branch names and commit inventories in structured metadata. If docs/releases/<tag>.md already exists, preserve it only when it contains the supplied releaseNotes; otherwise preparation fails and requires reconciling that page first. bump=auto derives a recommendation from Conventional Commits; explicit version supports stable SemVer. This tool only prepares a plan; it does not edit source, commit, tag or publish. No request/spec lease is needed. Review the complete plan before applying it.",
     schema: z.object({
       operationId,
       bump: z.enum(["auto", "patch", "minor", "major"]).default("auto"),
@@ -709,7 +709,7 @@ export const tools = {
   },
   contextory_disk_usage_get: {
     description:
-      "Report free space and bounded logical file sizes for common generated paths and dot-prefixed project directories. Optional workspace-relative paths narrow the scan. Git metadata, linked directories and nested Git checkouts are skipped. Partial measurements are marked. Use the directory's purpose and ownership to decide what is safe to clean.",
+      "Read-only report of free space and bounded logical file sizes for common generated paths and dot-prefixed project directories; it never deletes files. Optional workspace-relative paths narrow the scan. Git metadata, linked directories and nested Git checkouts are skipped. Partial measurements are marked. For authorized cleanup, use the repository's documented native command with normal user-level write access after release verification; check Contextory review status and resolve any pending review through its approval flow.",
     schema: z.object({
       paths: z.array(z.string().min(1).max(240)).min(1).max(12).optional(),
     }),

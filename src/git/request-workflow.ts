@@ -410,6 +410,41 @@ export class RequestGitWorkflow {
     const previous = entity.data.git as GitState | undefined;
     let establishedBase = previous?.baseSha ?? baseSha;
     let recovered: GitState["recovery"];
+    const mergedMilestone =
+      !previous &&
+      entity.kind === "milestone" &&
+      parentBranch === baseBranch &&
+      (!remote || remoteSha === localHead) &&
+      (await this.git.ancestor(localHead, baseSha)) &&
+      (await this.findMerge(
+        baseBranch,
+        localHead,
+        `Merge ${entity.id} into ${entity.parentId}`,
+      ));
+    if (mergedMilestone) {
+      const mergeParent = mergedMilestone.parents[0];
+      if (!mergeParent)
+        throw new ContextoryError(
+          "GIT_BASE_MISMATCH",
+          "The already-merged milestone does not have a verifiable request parent.",
+        );
+      const mergeBase = await this.git.run([
+        "merge-base",
+        localHead,
+        mergeParent,
+      ]);
+      if (
+        !/^[a-f0-9]{40,64}$/i.test(mergeBase) ||
+        !(await this.git.ancestor(mergeBase, localHead))
+      )
+        throw new ContextoryError(
+          "GIT_BASE_MISMATCH",
+          "The already-merged milestone does not have a verifiable request base.",
+        );
+      // Recognize a completed merge before considering fast-forward recovery:
+      // moving the source ref to the target would change the verified history.
+      establishedBase = mergeBase;
+    }
     if (
       !(await this.git.ancestor(establishedBase, localHead)) &&
       !previous &&
@@ -473,44 +508,11 @@ export class RequestGitWorkflow {
         "git.branch_recovered",
       );
     }
-    if (!(await this.git.ancestor(establishedBase, localHead))) {
-      const mergedMilestone =
-        !previous &&
-        entity.kind === "milestone" &&
-        parentBranch === baseBranch &&
-        (!remote || remoteSha === localHead) &&
-        (await this.git.ancestor(localHead, baseSha)) &&
-        (await this.findMerge(
-          baseBranch,
-          localHead,
-          `Merge ${entity.id} into ${entity.parentId}`,
-        ));
-      if (!mergedMilestone)
-        throw new ContextoryError(
-          "GIT_BASE_MISMATCH",
-          "The existing branch does not descend from its recorded base; Contextory will not repoint it.",
-        );
-      const mergeParent = mergedMilestone.parents[0];
-      if (!mergeParent)
-        throw new ContextoryError(
-          "GIT_BASE_MISMATCH",
-          "The already-merged milestone does not have a verifiable request parent.",
-        );
-      const mergeBase = await this.git.run([
-        "merge-base",
-        localHead,
-        mergeParent,
-      ]);
-      if (
-        !/^[a-f0-9]{40,64}$/i.test(mergeBase) ||
-        !(await this.git.ancestor(mergeBase, localHead))
-      )
-        throw new ContextoryError(
-          "GIT_BASE_MISMATCH",
-          "The already-merged milestone does not have a verifiable request base.",
-        );
-      establishedBase = mergeBase;
-    }
+    if (!(await this.git.ancestor(establishedBase, localHead)))
+      throw new ContextoryError(
+        "GIT_BASE_MISMATCH",
+        "The existing branch does not descend from its recorded base; Contextory will not repoint it.",
+      );
     if (checkout) await this.switchClean(branch);
     const pushed = await this.pushBranch(remote, branch);
     const headSha = await this.branchHead(branch);
