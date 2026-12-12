@@ -1,5 +1,5 @@
 {
-  "version": "0.19.2",
+  "version": "0.19.3",
   "pages": [
     "changelog.html",
     "docs/CODEBASE-INTELLIGENCE-PLAN.html",
@@ -24,6 +24,7 @@
     "docs/releases/v0.18.0.html",
     "docs/releases/v0.19.1.html",
     "docs/releases/v0.19.2.html",
+    "docs/releases/v0.19.3.html",
     "docs/releases/v0.2.3.html",
     "docs/releases/v0.2.4.html",
     "docs/releases/v0.2.5.html",
@@ -49,6 +50,7 @@
     "en/history.html",
     "en/install.html",
     "en/knowledge.html",
+    "en/lattix.html",
     "en/outcomes.html",
     "en/overview.html",
     "en/quickstart.html",
@@ -64,6 +66,7 @@
     "en/release-v0-18-0.html",
     "en/release-v0-19-1.html",
     "en/release-v0-19-2.html",
+    "en/release-v0-19-3.html",
     "en/release-v0-2-3.html",
     "en/release-v0-2-4.html",
     "en/release-v0-2-5.html",
@@ -101,6 +104,7 @@
     "pt-BR/history.html",
     "pt-BR/install.html",
     "pt-BR/knowledge.html",
+    "pt-BR/lattix.html",
     "pt-BR/outcomes.html",
     "pt-BR/overview.html",
     "pt-BR/quickstart.html",
@@ -116,6 +120,7 @@
     "pt-BR/release-v0-18-0.html",
     "pt-BR/release-v0-19-1.html",
     "pt-BR/release-v0-19-2.html",
+    "pt-BR/release-v0-19-3.html",
     "pt-BR/release-v0-2-3.html",
     "pt-BR/release-v0-2-4.html",
     "pt-BR/release-v0-2-5.html",
@@ -192,6 +197,7 @@
     "docs/releases/v0.17.0.html": "release-v0-17-0",
     "docs/releases/v0.18.0.html": "release-v0-18-0",
     "docs/releases/v0.19.1.html": "release-v0-19-1",
-    "docs/releases/v0.19.2.html": "release-v0-19-2"
+    "docs/releases/v0.19.2.html": "release-v0-19-2",
+    "docs/releases/v0.19.3.html": "release-v0-19-3"
   }
 }

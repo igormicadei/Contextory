@@ -3,7 +3,7 @@
   "name": "Contextory",
   "slug": "contextory",
   "kind": "plugin",
-  "version": "0.19.2",
+  "version": "0.19.3",
   "pages": [
     {
       "id": "overview",
@@ -61,8 +61,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Este guia descreve o Contextory 0.19.1. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
-                "en": "This guide covers Contextory 0.19.1. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
+                "pt-BR": "Este guia descreve o Contextory 0.19.3. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
+                "en": "This guide covers Contextory 0.19.3. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
               }
             },
             {
@@ -352,8 +352,8 @@
               "type": "steps",
               "items": [
                 {
-                  "en": "Download contextory-workspace-0.19.1.vsix and its .sha256 from the v0.19.1 GitHub release.",
-                  "pt-BR": "Baixe contextory-workspace-0.19.1.vsix e seu .sha256 na release v0.19.1 do GitHub."
+                  "en": "Download contextory-workspace-0.19.3.vsix and its .sha256 from the v0.19.3 GitHub release.",
+                  "pt-BR": "Baixe contextory-workspace-0.19.3.vsix e seu .sha256 na release v0.19.3 do GitHub."
                 },
                 {
                   "en": "Compare the package SHA-256 with the accompanying checksum.",
@@ -371,10 +371,10 @@
             },
             {
               "type": "link",
-              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.19.1",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.19.3",
               "text": {
-                "en": "Download version 0.19.1",
-                "pt-BR": "Baixar a versão 0.19.1"
+                "en": "Download version 0.19.3",
+                "pt-BR": "Baixar a versão 0.19.3"
               }
             },
             {
@@ -384,7 +384,7 @@
                 "en": "Verify and install the release package",
                 "pt-BR": "Verificar e instalar o pacote da release"
               },
-              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.19.1.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.19.1.sha256\ncode --install-extension .\\contextory-workspace-0.19.1.vsix"
+              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.19.3.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.19.3.sha256\ncode --install-extension .\\contextory-workspace-0.19.3.vsix"
             },
             {
               "type": "paragraph",
@@ -1270,6 +1270,15 @@
           "path": "src/verification/recipe-validation.ts"
         },
         {
+          "path": "src/verification/checks.ts"
+        },
+        {
+          "path": "src/core/workflow.ts"
+        },
+        {
+          "path": "src/webview/catalog.ts"
+        },
+        {
           "path": "src/contracts/tools.ts"
         },
         {
@@ -1528,6 +1537,14 @@
                 "en": "Set contextory.lattixEnabled to false to disable the connection for a project. The tool reports availability and partial results when relevant. Contextory requests and code tools continue to work independently.",
                 "pt-BR": "Defina contextory.lattixEnabled como false para desativar a conexão no projeto. A ferramenta informa a disponibilidade e indica resultados parciais quando necessário. As solicitações e ferramentas de código do Contextory continuam funcionando de forma independente."
               }
+            },
+            {
+              "type": "link",
+              "href": "lattix",
+              "text": {
+                "en": "Read the Lattix integration and UI reference",
+                "pt-BR": "Leia a referência de integração e interface do Lattix"
+              }
             }
           ]
         },
@@ -1568,13 +1585,20 @@
                 "pt-BR": "Exemplo de receita do workspace",
                 "en": "Example workspace recipe"
               },
-              "code": "{\n  \"contextory.checks\": [{\n    \"id\": \"unit\", \"name\": \"Unit tests\",\n    \"executable\": \"node\", \"args\": [\"--test\"], \"timeoutMs\": 120000\n  }]\n}"
+              "code": "{\n  \"contextory.checks\": [{\n    \"id\": \"unit\", \"name\": \"Unit tests\",\n    \"executable\": \"node\", \"args\": [\"--test\"], \"timeoutMs\": 120000,\n    \"category\": \"test\"\n  }]\n}"
             },
             {
               "type": "paragraph",
               "text": {
                 "pt-BR": "Use executável e listas de argumentos para verificações reais do projeto. O agente chama uma receita configurada, acompanha o job e associa as evidências independentes a cada critério atual. Alterações de código, contrato ou tentativa podem invalidar evidências anteriores.",
                 "en": "Use executable plus argument arrays for real project checks. The agent invokes a configured recipe, polls its job and maps independently produced evidence to each current criterion. Source, contract or attempt changes can invalidate older evidence."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Recipes default to category other. Set category to test only for tests. In Approvals, a human can enable skipping a selected exact test recipe; the permission is off by default and becomes stale if the recipe definition changes. A skip requires a reason, active spec lease and affected criteria, and is recorded with the actor, time, recipe fingerprint, source snapshot and criterion waivers. Documentation, security, integrity, migration, release and storage checks remain mandatory. Attach current supporting evidence alongside the waiver when useful, but keep the waiver required and do not report that evidence as a pass.",
+                "pt-BR": "As receitas usam a categoria other por padrão. Defina category como test somente para testes. Em Aprovações, uma pessoa pode permitir que uma receita de teste exata seja ignorada; a permissão fica desativada por padrão e torna-se obsoleta se a definição da receita mudar. A dispensa exige motivo, lease ativo da especificação e critérios afetados, e é registrada com responsável, horário, fingerprint da receita, snapshot das fontes e dispensas dos critérios. Verificações de documentação, segurança, integridade, migração, release e armazenamento continuam obrigatórias. Quando for útil, anexe evidências atuais junto com a dispensa, mas mantenha a dispensa obrigatória e não apresente essas evidências como aprovação."
               }
             },
             {
@@ -2683,6 +2707,84 @@
       ]
     },
     {
+      "id": "lattix",
+      "title": {
+        "en": "Lattix integration and UI reference",
+        "pt-BR": "Integração e referência de interface do Lattix"
+      },
+      "sources": [
+        {
+          "path": "src/service/lattix.ts"
+        },
+        {
+          "path": "src/contracts/tools.ts"
+        },
+        {
+          "path": "package.json"
+        },
+        {
+          "path": "media/sidebar.css"
+        }
+      ],
+      "sections": [
+        {
+          "id": "optional-project-context",
+          "title": {
+            "en": "Use optional Lattix project context",
+            "pt-BR": "Use o contexto opcional do projeto no Lattix"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Contextory can read catalog metadata and up to 40 dependency observations from Lattix through a trusted VS Code extension host. The project setting contextory.lattixEnabled controls the optional connection. Link the exact repository folder in Lattix and ask the agent to use contextory_lattix_get. The integration validates that returned projects and dependencies belong to the active project folder and performs no Lattix mutations.",
+                "pt-BR": "O Contextory pode ler metadados do catálogo e até 40 observações de dependências do Lattix por meio de um host confiável de extensões do VS Code. A configuração de projeto contextory.lattixEnabled controla a conexão opcional. Vincule a pasta exata do repositório no Lattix e peça ao agente para usar contextory_lattix_get. A integração valida que os projetos e as dependências retornados pertencem à pasta ativa e não altera o Lattix."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Unavailable, unsupported or partial Lattix results are reported as such. Requests, source analysis, documentation and releases continue to work without Lattix. Treat metadata as reference information and confirm it against repository sources before changing code or release documentation.",
+                "pt-BR": "Resultados indisponíveis, sem suporte ou parciais do Lattix são identificados como tal. Solicitações, análise de código, documentação e releases continuam funcionando sem o Lattix. Trate os metadados como informação de referência e confirme-os nas fontes do repositório antes de alterar o código ou a documentação da release."
+              }
+            }
+          ]
+        },
+        {
+          "id": "visual-reference",
+          "title": {
+            "en": "Use the Lattix visual reference",
+            "pt-BR": "Use a referência visual do Lattix"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Contextory uses Lattix layout and visual design as a reference for Work, Requests, Approvals and editor tool tabs while retaining its project selector, request intake, review governance and progress behavior. Shared styles use the current VS Code theme tokens for sidebar, panel and editor surfaces.",
+                "pt-BR": "O Contextory usa o layout e o design visual do Lattix como referência para Trabalho, Solicitações, Aprovações e abas de ferramentas do editor, mantendo o seletor de projetos, a entrada de solicitações, a governança de revisão e o comportamento do progresso. Os estilos compartilhados usam os tokens atuais do tema do VS Code para as superfícies da barra lateral, do painel e do editor."
+              }
+            }
+          ]
+        },
+        {
+          "id": "release-upkeep",
+          "title": {
+            "en": "Keep Lattix documentation current",
+            "pt-BR": "Mantenha a documentação Lattix atualizada"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "During each authorized release, review the repository-owned Lattix documentation against current integration behavior, settings and shared styles. Update it for behavior, configuration or supported-version changes and keep required locale pairs together. If no Lattix page exists, create docs/lattix.md and link it from the documentation index whether or not the Lattix extension, MCP or service is installed. If there are no Lattix changes, confirm the current page remains accurate without adding duplicate content.",
+                "pt-BR": "Durante cada release autorizada, revise a documentação Lattix do repositório com base no comportamento atual da integração, nas configurações e nos estilos compartilhados. Atualize-a para mudanças de comportamento, configuração ou versões suportadas e mantenha os idiomas obrigatórios pareados. Se não houver uma página Lattix, crie docs/lattix.md e adicione um link no índice da documentação, esteja a extensão, o MCP ou o serviço Lattix instalado ou não. Se não houver mudanças no Lattix, confirme que a página atual continua correta sem adicionar conteúdo duplicado."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "releases",
       "title": {
         "pt-BR": "Versões e releases do projeto",
@@ -2755,8 +2857,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Abra Ferramentas > Versões e publicações para explorar as versões do repositório inteiro. Ao selecionar uma versão, a aba mostra os commits do Git e os arquivos locais correspondentes de artifacts ou dist. As notas vêm de docs/releases/<tag>.md ou da seção da versão no changelog configurado, lidas no commit registrado da tag. Quando não há notas, consulte a lista de commits da versão.",
-                "en": "Open Tools > Versions & Releases to browse versions for the whole repository. Select a version to see its Git commits and matching local files from artifacts or dist. Notes come from docs/releases/<tag>.md or the matching section of the configured changelog, read from the recorded tag commit. When notes are unavailable, use the version’s commit list."
+                "pt-BR": "Abra Ferramentas > Versões e publicações para explorar o repositório inteiro. Selecione uma versão para ver os commits Git exatos, os metadados da release e os arquivos locais correspondentes. As notas em linguagem natural vêm de docs/releases/<tag>.md ou da seção correspondente no changelog configurado, lidas no commit registrado da tag. Se as notas estiverem ausentes, informe essa lacuna em vez de apresentar a lista de commits como notas da release. O horário do anotador da tag e o horário de publicação remota verificada são eventos separados; horários históricos desconhecidos continuam desconhecidos.",
+                "en": "Open Tools > Versions & Releases to browse versions for the whole repository. Select a version to see its exact Git commits, release metadata and matching local files. Natural-language notes come from docs/releases/<tag>.md or the matching section of the configured changelog, read from the recorded tag commit. If notes are missing, report that gap instead of presenting a commit list as release notes. The tagger timestamp and verified remote publication timestamp are separate events; unknown historical times remain unknown."
               }
             },
             {
@@ -2802,8 +2904,20 @@
                   "en": "Check out the configured release branch before preparing a plan: inspect proposed version, HEAD, changed version files and changelog. Preparation does not edit source."
                 },
                 {
-                  "pt-BR": "Revise a documentação Lattix canônica existente e atualize-a para mudanças de comportamento, configuração ou versão do Lattix incluídas nesta release, mantendo os idiomas pareados. Alinhe os arquivos de versão configurados e lockfiles, o changelog ou docs/releases/<tag>.md e os metadados do pacote/release à versão proposta; gere novamente a documentação e confira o artefato final no commit exato da release.",
-                  "en": "Review the existing canonical Lattix documentation and update it for Lattix behavior, configuration or version changes included in this release, keeping required locales paired. Align configured version files and lockfiles, the changelog or docs/releases/<tag>.md, and package/release metadata with the proposed version; regenerate documentation and verify the final artifact against the exact release commit."
+                  "pt-BR": "Revise a documentação Lattix canônica e atualize-a para mudanças de comportamento, configuração ou versão do Lattix incluídas nesta release, mantendo os idiomas pareados. Se não houver uma página Lattix pertencente ao repositório, crie docs/lattix.md e adicione um link no índice da documentação, esteja a extensão ou o MCP do Lattix instalado ou não. Alinhe arquivos de versão e lockfiles configurados, notas da release, changelog, metadados do pacote/release, documentação gerada e links atuais de instalação/download com a versão proposta. Confira o artefato final no commit exato da release.",
+                  "en": "Review the canonical Lattix documentation and update it for Lattix behavior, configuration or version changes in this release, keeping required locale pairs. If no repository-owned Lattix page exists, create docs/lattix.md and link it from the documentation index whether or not the Lattix extension or MCP is installed. Align configured version files and lockfiles, release notes, changelog, package/release metadata, generated docs and current-version install/download links with the proposed version. Verify the final artifact against the exact release commit."
+                },
+                {
+                  "en": "Write natural-language release notes from the exact commits between the verified release base and tag target. Lead with the user-visible result, group meaningful additions, improvements and fixes, and state breaking changes, migration steps and relevant limitations. Include only outcomes supported by those commits. Omit internal work unless it affects users. Keep branch names, commit lists, full hashes, ledger IDs and timestamps in release metadata, not in the notes.",
+                  "pt-BR": "Escreva notas em linguagem natural a partir dos commits exatos entre a base verificada da release e o alvo da tag. Comece pelo resultado visível ao usuário, agrupe adições, melhorias e correções relevantes e descreva mudanças incompatíveis, etapas de migração e limitações pertinentes. Inclua apenas resultados sustentados por esses commits. Omita trabalho interno, a menos que afete os usuários. Mantenha nomes de branches, listas de commits, hashes completos, IDs do ledger e horários nos metadados da release, não nas notas."
+                },
+                {
+                  "en": "If docs/releases/<tag>.md already exists, preserve it only when it contains the supplied release notes; the plan pins the page unchanged. If the summary does not match, reconcile the page before preparing. The planner never overwrites an existing release page.",
+                  "pt-BR": "Se docs/releases/<tag>.md já existir, preserve-a somente quando ela contiver as notas informadas; o plano mantém a página sem alterações. Se o resumo não corresponder, reconcilie a página antes de preparar. O planejador nunca sobrescreve uma página de release existente."
+                },
+                {
+                  "en": "Retain the branch, exact commit membership and parent hashes, base/head commits, annotated tag object, tagger timestamp and verified publication timestamp as release metadata. Show tag time separately from publication time; set the publication time only after verifying the exact remote tag. Never substitute a commit date or invent an unknown historical time.",
+                  "pt-BR": "Mantenha como metadados da release o branch, a relação exata de commits e hashes dos pais, os commits de base/HEAD, o objeto da tag anotada, o horário do anotador da tag e o horário de publicação verificada. Mostre o horário da tag separado do horário de publicação; só registre a publicação após verificar a tag remota exata. Nunca substitua pelo horário de um commit nem invente um horário histórico desconhecido."
                 },
                 {
                   "pt-BR": "Se houver uma auditoria de documentação revisada, a preparação confere o fingerprint atual e registra no plano o fingerprint correspondente aos arquivos planejados. Uma auditoria desatualizada bloqueia a preparação.",
@@ -2834,7 +2948,7 @@
                 "pt-BR": "Inspecionar e preparar; usar IDs/revisões retornados nas próximas ações",
                 "en": "Inspect and prepare; use returned IDs/revisions for later actions"
               },
-              "code": "node dist/contextory.mjs versions\nnode dist/contextory.mjs release-prepare minor --operation prepare-unique-id\nnode dist/contextory.mjs release-reconcile REL-ID REV TAG-OBJECT COMMIT \"Verified local and remote tag refs\" --operation reconcile-unique-id\nnode dist/contextory.mjs versions REL-ID --offset 0 --limit 20"
+              "code": "node dist/contextory.mjs versions\nnode dist/contextory.mjs release-prepare minor --notes-file .artifacts/release-notes.md --operation prepare-unique-id\nnode dist/contextory.mjs release-reconcile REL-ID REV TAG-OBJECT COMMIT \"Verified local and remote tag refs\" --operation reconcile-unique-id\nnode dist/contextory.mjs versions REL-ID --offset 0 --limit 20"
             },
             {
               "type": "notice",
@@ -2845,10 +2959,10 @@
             },
             {
               "type": "link",
-              "href": "release-v0-19-2",
+              "href": "release-v0-19-3",
               "text": {
-                "en": "Read the 0.19.2 release notes",
-                "pt-BR": "Leia as notas da versão 0.19.2"
+                "en": "Read the 0.19.3 release notes",
+                "pt-BR": "Leia as notas da versão 0.19.3"
               }
             }
           ]
@@ -4903,8 +5017,8 @@
             {
               "type": "paragraph",
               "text": {
-                "en": "Packaging stages its runtime separately and leaves one versioned qualification VSIX and checksum under .contextory-local/package/. Use Extensions > Install from VSIX to test that package. Development uses the runtime under dist/. Close the development host and headless tools before running npm run build:clean. Host smoke runs keep a JSON report and remove their temporary profiles on exit.",
-                "pt-BR": "O empacotamento prepara o runtime em uma área temporária e deixa um VSIX versionado de qualificação e seu checksum em .contextory-local/package/. Use Extensions > Install from VSIX para testar esse pacote. O desenvolvimento usa o runtime em dist/. Feche o host de desenvolvimento e as ferramentas headless antes de executar npm run build:clean. Os testes de host guardam um relatório JSON e removem os perfis temporários ao terminar."
+                "en": "Packaging stages its runtime separately and leaves one versioned qualification VSIX and checksum under .contextory-local/package/. Use Extensions > Install from VSIX to test that package. Development uses the runtime under dist/. Close the development host and headless tools before running npm run build:clean. If the active VS Code window or shared ledger must remain open, use an isolated release checkout with no active consumers and run cleanup there with normal user-level write access. Resolve any pending Contextory review gate before mutating generated output; it is separate from the host filesystem prompt. Preserve protected data, and report denials without changing ACLs or terminating processes. Host smoke runs keep a JSON report and remove their temporary profiles on exit.",
+                "pt-BR": "O empacotamento prepara o runtime em uma área temporária e deixa um VSIX versionado de qualificação e seu checksum em .contextory-local/package/. Use Extensions > Install from VSIX para testar esse pacote. O desenvolvimento usa o runtime em dist/. Feche o host de desenvolvimento e as ferramentas headless antes de executar npm run build:clean. Se a janela ativa do VS Code ou o ledger compartilhado precisar permanecer aberto, use um checkout de release isolado e sem consumidores ativos, com acesso normal de gravação do usuário para a limpeza. Resolva qualquer gate de revisão pendente do Contextory antes de alterar saídas geradas; ele é separado do prompt do host para permissão no sistema de arquivos. Preserve dados protegidos e informe recusas sem alterar ACLs nem encerrar processos. Os testes de host guardam um relatório JSON e removem seus perfis temporários ao terminar."
               }
             },
             {
@@ -5302,15 +5416,15 @@
         {
           "id": "current-version",
           "title": {
-            "en": "Contextory 0.19.1",
-            "pt-BR": "Contextory 0.19.1"
+            "en": "Contextory 0.19.3",
+            "pt-BR": "Contextory 0.19.3"
           },
           "blocks": [
             {
               "type": "paragraph",
               "text": {
-                "en": "Version 0.19.1 publishes the current Contextory line with independent queued request intake, direct `$priority` steering, optional Lattix context, dot-folder storage audits, and verified release retention. Release planning also keeps the reviewed documentation audit current across version changes.",
-                "pt-BR": "A versão 0.19.1 publica a linha atual do Contextory com entrada independente de solicitações na fila, direcionamento direto com `$priority`, contexto opcional do Lattix, auditorias de armazenamento que incluem pastas ocultas por ponto e retenção verificada de releases. O planejamento também mantém a auditoria revisada da documentação atualizada durante mudanças de versão."
+                "en": "Version 0.19.3 adds audited test-only skips, clearer release timestamps and natural-language notes, safer recovery of completed milestone merges, and updated release and cleanup guidance. The current release notes describe the user-visible changes.",
+                "pt-BR": "A versão 0.19.3 adiciona dispensas auditadas apenas para testes, horários de release e notas em linguagem natural mais claros, recuperação mais segura de merges de marcos concluídos e orientações atualizadas de release e limpeza. As notas atuais descrevem as mudanças visíveis para usuários."
               }
             },
             {
@@ -5352,17 +5466,17 @@
               "type": "link",
               "href": "install",
               "text": {
-                "en": "Install the 0.19.1 package",
-                "pt-BR": "Instalar o pacote 0.19.1"
+                "en": "Install the 0.19.3 package",
+                "pt-BR": "Instalar o pacote 0.19.3"
               }
             },
             {
               "type": "link",
               "text": {
-                "en": "Read the 0.19.1 release notes",
-                "pt-BR": "Leia as notas da versão 0.19.1"
+                "en": "Read the 0.19.3 release notes",
+                "pt-BR": "Leia as notas da versão 0.19.3"
               },
-              "href": "release-v0-19-1"
+              "href": "release-v0-19-3"
             },
             {
               "type": "link",
@@ -5527,8 +5641,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "O Contextory 0.19.1 define 46 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.",
-                "en": "Contextory currently defines 47 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
+                "pt-BR": "O Contextory 0.19.3 define 48 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.",
+                "en": "Contextory 0.19.3 currently defines 48 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
               }
             },
             {
@@ -5659,7 +5773,14 @@
               "type": "paragraph",
               "text": {
                 "pt-BR": "Lê estado global de versões, commits e registros semânticos com paginação independente.",
-                "en": "Read repository-wide version state, commits and semantic records with independent pagination."
+                "en": "Read repository-wide version state, included Git commits, semantic records, and tagger and verified publication timestamps with independent pagination. Unknown historical publication times remain unknown."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "pt-BR": "O horário da tag corresponde à data do anotador; o horário de publicação só é registrado depois que a tag remota exata é verificada. Não invente horários históricos ausentes.",
+                "en": "Tag time is the annotated tagger timestamp; publication time is recorded only after the exact remote tag is verified. Do not invent missing historical times."
               }
             },
             {
@@ -5688,13 +5809,20 @@
               }
             },
             {
+              "type": "paragraph",
+              "text": {
+                "pt-BR": "Antes de preparar, atualize a documentação Lattix relevante, as instruções da versão atual para instalação e download e todos os arquivos de versão, release, pacote e documentação gerada afetados. Se não existir uma página Lattix no repositório, crie docs/lattix.md e inclua um link mesmo sem a integração instalada. releaseNotes é obrigatório: escreva notas em linguagem natural a partir dos commits exatos incluídos e mantenha hashes, branches e inventários de commits nos metadados.",
+                "en": "Before preparing, update relevant Lattix documentation, current-version install/download instructions and every affected version, release, package and generated-documentation file. If no repository-owned Lattix page exists, create docs/lattix.md and link it even when the integration is not installed. releaseNotes is required: write natural-language notes from the exact included commits and keep hashes, branches and commit inventories in metadata."
+              }
+            },
+            {
               "type": "code",
               "language": "typescript",
               "caption": {
                 "en": "Input schema ? src/contracts/tools.ts:159",
                 "pt-BR": "Schema de entrada ? src/contracts/tools.ts:159"
               },
-              "code": "z.object({\n      operationId,\n      bump: z.enum([\"auto\", \"patch\", \"minor\", \"major\"]).default(\"auto\"),\n      version: z.string().max(100).optional(),\n    })"
+              "code": "z.object({\n      operationId,\n      bump: z.enum([\"auto\", \"patch\", \"minor\", \"major\"]).default(\"auto\"),\n      releaseNotes: z.string().trim().min(40).max(12000),\n      version: z.string().max(100).optional(),\n    })"
             }
           ]
         },
@@ -7018,8 +7146,8 @@
             {
               "type": "heading",
               "text": {
-                "pt-BR": "scripts/documentation/build.py:200 — consumer_bundle",
-                "en": "scripts/documentation/build.py:200 — consumer_bundle"
+                "pt-BR": "scripts/documentation/build.py:202 — consumer_bundle",
+                "en": "scripts/documentation/build.py:202 — consumer_bundle"
               }
             },
             {
@@ -7041,8 +7169,8 @@
             {
               "type": "heading",
               "text": {
-                "pt-BR": "scripts/documentation/build.py:223 — main",
-                "en": "scripts/documentation/build.py:223 — main"
+                "pt-BR": "scripts/documentation/build.py:225 — main",
+                "en": "scripts/documentation/build.py:225 — main"
               }
             },
             {
@@ -7175,8 +7303,8 @@
             {
               "type": "paragraph",
               "text": {
-                "en": "Use contextory_disk_usage_get to inspect generated output for a project, or the disk-audit CLI to rank a directory of projects. After publishing a Contextory release, npm run release:finish verifies the tag, downloads and documentation, keeps the latest stable VSIX and checksum locally, and cleans the build output.",
-                "pt-BR": "Use contextory_disk_usage_get para inspecionar os arquivos gerados de um projeto ou a CLI disk-audit para comparar os projetos de uma pasta. Após publicar uma versão do Contextory, npm run release:finish verifica a tag, os downloads e a documentação, mantém localmente o VSIX estável mais recente e seu checksum, e limpa os arquivos do build."
+                "en": "Use contextory_disk_usage_get to inspect generated output for a project, or the disk-audit CLI to rank a directory of projects. These reports never delete files. After publishing a Contextory release, npm run release:finish verifies the tag, downloads and documentation, keeps the latest stable VSIX and checksum locally, and cleans the build output. With the user-authorized release verified and no pending Contextory review, this documented command needs no extra Contextory approval; native client permissions still apply.",
+                "pt-BR": "Use contextory_disk_usage_get para inspecionar os arquivos gerados de um projeto ou a CLI disk-audit para comparar os projetos de uma pasta. Esses relatórios nunca excluem arquivos. Após publicar uma versão do Contextory, npm run release:finish verifica a tag, os downloads e a documentação, mantém localmente o VSIX estável mais recente e seu checksum, e limpa os arquivos do build. Com a release autorizada pelo usuário verificada e sem revisões pendentes no Contextory, esse comando documentado não exige aprovação adicional do Contextory; as permissões do cliente nativo continuam valendo."
               }
             },
             {
@@ -9711,10 +9839,170 @@
             },
             {
               "type": "link",
-              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.19.2",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.19.3",
               "text": {
-                "en": "Download the 0.19.2 release",
-                "pt-BR": "Baixe a release 0.19.2"
+                "en": "Download the 0.19.3 release",
+                "pt-BR": "Baixe a release 0.19.3"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "release-v0-19-3",
+      "title": {
+        "en": "Release v0.19.3",
+        "pt-BR": "Lançamento v0.19.3"
+      },
+      "sources": [
+        {
+          "path": "src/verification/checks.ts"
+        },
+        {
+          "path": "src/core/workflow.ts"
+        },
+        {
+          "path": "src/git/request-workflow.ts"
+        },
+        {
+          "path": "tests/integration/request-git.test.ts"
+        },
+        {
+          "path": "src/webview/catalog.ts"
+        },
+        {
+          "path": "src/releases/manager.ts"
+        },
+        {
+          "path": "src/webview/versions.ts"
+        },
+        {
+          "path": "src/contracts/tools.ts"
+        },
+        {
+          "path": "src/agents/instructions.ts"
+        },
+        {
+          "path": "skills/contextory-workflow/SKILL.md"
+        },
+        {
+          "path": "skills/contextory-storage/SKILL.md"
+        },
+        {
+          "path": "docs/lattix.md"
+        },
+        {
+          "path": "docs/USER-GUIDE.md"
+        }
+      ],
+      "sections": [
+        {
+          "id": "summary",
+          "title": {
+            "en": "Release summary",
+            "pt-BR": "Resumo da versão"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Contextory adds audited test-only skips, clarifies release history, and preserves branch history when recovering completed milestone merges. It also updates release and cleanup guidance for current downloads and Lattix documentation.",
+                "pt-BR": "O Contextory adiciona skips auditados apenas para testes, esclarece o histórico de releases e preserva o histórico das branches ao recuperar merges concluídos de milestones. Também atualiza as orientações de release e limpeza para downloads atuais e documentação Lattix."
+              }
+            }
+          ]
+        },
+        {
+          "id": "test-skips",
+          "title": {
+            "en": "Skip eligible tests with an audit trail",
+            "pt-BR": "Ignore testes elegíveis com trilha de auditoria"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "A human can enable skipping for a specific check recipe classified as a test. Each skip requires a reason and affected criteria, and records the actor, time, recipe fingerprint and source snapshot. A skipped criterion remains explicitly waived. Current evidence can accompany the waiver for context, but does not count as a pass. Documentation, security, integrity, migration, release and storage checks remain mandatory.",
+                "pt-BR": "Uma pessoa pode habilitar a opção de ignorar uma receita de verificação específica, classificada como teste. Cada skip exige um motivo e os critérios afetados, e registra o autor, o horário, o fingerprint da receita e o snapshot da fonte. O critério ignorado continua explicitamente dispensado. Evidências atuais podem acompanhar a dispensa como contexto, mas não contam como aprovação. Verificações de documentação, segurança, integridade, migração, release e armazenamento continuam obrigatórias."
+              }
+            }
+          ]
+        },
+        {
+          "id": "release-history",
+          "title": {
+            "en": "Read release history with clear timestamps",
+            "pt-BR": "Consulte o histórico com horários claros"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Version details retain exact Git commit membership and audit metadata. The Versions & Releases view separates the annotated tag time from the time the exact remote tag is verified. Release notes describe user-visible outcomes in natural language; commit and branch identifiers stay in structured metadata.",
+                "pt-BR": "Os detalhes das versões mantêm a relação exata de commits Git e os metadados de auditoria. A visualização Versões e releases separa o horário da tag anotada do momento em que a tag remota exata é verificada. As notas descrevem resultados visíveis ao usuário em linguagem natural; identificadores de commits e branches ficam nos metadados estruturados."
+              }
+            }
+          ]
+        },
+        {
+          "id": "milestone-recovery",
+          "title": {
+            "en": "Recover completed milestone merges without moving refs",
+            "pt-BR": "Recupere merges concluídos de milestones sem mover refs"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Sync now checks for an exact existing milestone merge before attempting generic fast-forward recovery. When prior ledger metadata is missing, it restores that metadata while keeping both the milestone and request branch refs unchanged.",
+                "pt-BR": "A sincronização agora procura um merge existente e exato da milestone antes de tentar uma recuperação genérica por fast-forward. Quando faltam metadados anteriores no ledger, ela os restaura sem alterar as refs da milestone nem da branch da solicitação."
+              }
+            }
+          ]
+        },
+        {
+          "id": "release-and-cleanup-guidance",
+          "title": {
+            "en": "Keep release and cleanup work recoverable",
+            "pt-BR": "Mantenha releases e limpezas recuperáveis"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Release instructions now keep current-version download links and Lattix documentation aligned with each release. The planner preserves an existing version page when its supplied summary matches and stops before overwriting mismatched notes. Cleanup guidance distinguishes read-only disk reports, normal write permissions and Contextory review gates; after publication is verified and no review is pending, the documented cleanup command needs no extra Contextory approval. It directs agents to an isolated checkout when an editor or shared ledger must remain open. The Lattix reference covers optional project context and the UI design guidance; this release changes neither Lattix behavior nor configuration.",
+                "pt-BR": "As instruções de release mantêm os links de download da versão atual e a documentação Lattix alinhados a cada release. O planejador preserva uma página de versão existente quando o resumo informado corresponde e para antes de sobrescrever notas divergentes. As orientações de limpeza distinguem relatórios de disco somente para leitura, permissões normais de gravação e gates de revisão do Contextory; após verificar a publicação e sem revisões pendentes, o comando documentado de limpeza não exige aprovação adicional do Contextory. Elas orientam os agentes a usar um checkout isolado quando o editor ou ledger compartilhado precisa permanecer aberto. A referência Lattix cobre o contexto opcional do projeto e as orientações visuais da interface; esta release não altera o comportamento nem a configuração do Lattix."
+              }
+            }
+          ]
+        },
+        {
+          "id": "install",
+          "title": {
+            "en": "Install and verify",
+            "pt-BR": "Instale e verifique"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Download contextory-workspace-0.19.3.vsix and its .sha256 file from the GitHub release, then verify the SHA-256 checksum.",
+                  "pt-BR": "Baixe contextory-workspace-0.19.3.vsix e o arquivo .sha256 da release no GitHub e confira o checksum SHA-256."
+                },
+                {
+                  "en": "In VS Code, choose Extensions: Install from VSIX, select the package and reload the editor.",
+                  "pt-BR": "No VS Code, escolha Extensões: Instalar do VSIX, selecione o pacote e recarregue o editor."
+                }
+              ]
+            },
+            {
+              "type": "link",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.19.3",
+              "text": {
+                "en": "Download the 0.19.3 release",
+                "pt-BR": "Baixe a release 0.19.3"
               }
             }
           ]
@@ -10274,19 +10562,19 @@
     }
   ],
   "hasUserInterface": true,
-  "sourceRevision": "cb670a7627d5e783e50dac3cab9fd03ca5a8f9d8",
-  "sourceFingerprint": "b25f5c1d3a789e12011101b5aa36629d231bb62a013b9d66aab71e6041297cb8",
+  "sourceRevision": "67e6015a31bc2afea4ead1ffe897c2c09cdd4c45",
+  "sourceFingerprint": "beb1d82c7a371293bbce4fce4359e976959e140f25456e941b1d9ee3f5f4e09b",
   "sources": [
     {
       "path": "scripts/documentation/build.py",
-      "sha256": "b7732256d08b785bb0062ade6be412613a5f7cb5ffef06ee2f1473da152ae406",
+      "sha256": "2f14a08b8f869c912f88673e315dfd8350b7837c5c6133341f7187cee182daeb",
       "language": "python",
       "symbols": [
         {
           "name": "<module>",
           "kind": "module",
           "line": 1,
-          "endLine": 264,
+          "endLine": 266,
           "docstring": "PT-BR: Gera os guias com o runtime e os layouts padrão da skill de documentação.\n\nEN: Build guides with the documentation skill's unchanged runtime and default layouts.",
           "signature": "scripts/documentation/build.py"
         },
@@ -10358,7 +10646,7 @@
           "name": "export_markdown",
           "kind": "function",
           "line": 159,
-          "endLine": 197,
+          "endLine": 199,
           "signature": "export_markdown()",
           "docstring": "PT-BR: Atualiza apenas guias explicitamente gerenciados e preserva os originais no arquivo.\n\nEN: Update only explicitly managed guides while preserving originals in the archive."
         },
@@ -10366,23 +10654,23 @@
           "name": "export_markdown.repository_link",
           "kind": "function",
           "line": 174,
-          "endLine": 185,
+          "endLine": 187,
           "signature": "repository_link(match)",
           "docstring": "PT-BR: Ajusta links do export para o caminho do guia no repositório.\n\nEN: Adjust export links for the guide's repository location."
         },
         {
           "name": "consumer_bundle",
           "kind": "function",
-          "line": 200,
-          "endLine": 220,
+          "line": 202,
+          "endLine": 222,
           "signature": "consumer_bundle()",
           "docstring": "PT-BR: Gera o bundle de consulta e inclui a licença MIT do runtime distribuído.\n\nEN: Generate the query bundle and include the distributed runtime's MIT license."
         },
         {
           "name": "main",
           "kind": "function",
-          "line": 223,
-          "endLine": 260,
+          "line": 225,
+          "endLine": 262,
           "signature": "main()",
           "docstring": "PT-BR: Executa mapa/validação/build/export/preview sem publicar nem aprovar fontes.\n\nEN: Run mapping/validation/build/export/preview without publishing or approving sources."
         }
@@ -10396,7 +10684,7 @@
       "name": "<module>",
       "kind": "module",
       "line": 1,
-      "endLine": 264,
+      "endLine": 266,
       "docstring": "PT-BR: Gera os guias com o runtime e os layouts padrão da skill de documentação.\n\nEN: Build guides with the documentation skill's unchanged runtime and default layouts.",
       "signature": "scripts/documentation/build.py"
     },
@@ -10477,7 +10765,7 @@
       "name": "export_markdown",
       "kind": "function",
       "line": 159,
-      "endLine": 197,
+      "endLine": 199,
       "signature": "export_markdown()",
       "docstring": "PT-BR: Atualiza apenas guias explicitamente gerenciados e preserva os originais no arquivo.\n\nEN: Update only explicitly managed guides while preserving originals in the archive."
     },
@@ -10486,7 +10774,7 @@
       "name": "export_markdown.repository_link",
       "kind": "function",
       "line": 174,
-      "endLine": 185,
+      "endLine": 187,
       "signature": "repository_link(match)",
       "docstring": "PT-BR: Ajusta links do export para o caminho do guia no repositório.\n\nEN: Adjust export links for the guide's repository location."
     },
@@ -10494,8 +10782,8 @@
       "path": "scripts/documentation/build.py",
       "name": "consumer_bundle",
       "kind": "function",
-      "line": 200,
-      "endLine": 220,
+      "line": 202,
+      "endLine": 222,
       "signature": "consumer_bundle()",
       "docstring": "PT-BR: Gera o bundle de consulta e inclui a licença MIT do runtime distribuído.\n\nEN: Generate the query bundle and include the distributed runtime's MIT license."
     },
@@ -10503,8 +10791,8 @@
       "path": "scripts/documentation/build.py",
       "name": "main",
       "kind": "function",
-      "line": 223,
-      "endLine": 260,
+      "line": 225,
+      "endLine": 262,
       "signature": "main()",
       "docstring": "PT-BR: Executa mapa/validação/build/export/preview sem publicar nem aprovar fontes.\n\nEN: Run mapping/validation/build/export/preview without publishing or approving sources."
     }
@@ -10610,20 +10898,20 @@
       },
       {
         "path": ".documentation/markdown-targets.json",
-        "sha256": "b7299f45618f2ba8248a5a9d118515df7746cfb8a64fde3e207865a9ac4ab6d2",
-        "bytes": 1070,
+        "sha256": "57f681f772479c4503c82295e43f159eeca9982d118b404237e9f73e7a008dae",
+        "bytes": 1149,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": ".documentation/redirects.json",
-        "sha256": "a749d5be33566ccfa4fa881037e763865b68c8b016fbdfb71b0493eb0ecd7a2f",
-        "bytes": 2210,
+        "sha256": "d48ada4754ef90595355c086d0d96032346b1ef1c857af2dfd8b57d44af7bcc9",
+        "bytes": 2261,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": ".documentation/tool-contracts.json",
-        "sha256": "66c23da5eb2fe94447c5184d7cdc949a83c9dde5dd1234da6fb46737e6c0eb16",
-        "bytes": 21647,
+        "sha256": "5f7b8fef257e95f9be7d6ed5f9a7efce8bfb03cd8d89a17f13a62496538efb69",
+        "bytes": 21706,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -10658,8 +10946,8 @@
       },
       {
         "path": "AGENTS.md",
-        "sha256": "fdbcc11db6d00675ed017e467d97da3c4a7423994218e844a64044473c6b03fc",
-        "bytes": 5550,
+        "sha256": "af008e77d2280989870321a7ba736a092d446775959b020a61f237eb73446309",
+        "bytes": 7256,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -10748,14 +11036,20 @@
       },
       {
         "path": "docs/PROJECT-RELEASES.md",
-        "sha256": "7fb0918703c5a860385c151eeb959683276f100b3a1490d7011ab114b29383cc",
-        "bytes": 4849,
+        "sha256": "2c37e6fd776baefe159dd2a34607e04ab74b9671aa16d2021872c89122d4353b",
+        "bytes": 6322,
+        "reason": "cited outside source ownership roots"
+      },
+      {
+        "path": "docs/USER-GUIDE.md",
+        "sha256": "9df9bf8726660469d1210dc828d0e461e7888ff60314d1c43cee6eb5340386f0",
+        "bytes": 15720,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "docs/lattix.md",
-        "sha256": "f1456390dd8c0e9f00f0bd094cfa3188f5f74aba17f95988eeadc7f10533d320",
-        "bytes": 397,
+        "sha256": "8c8dfaba50cb56851decb2800b2794685e1cf8942436b05c4aff3fb8c6ee9af7",
+        "bytes": 1974,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -10778,32 +11072,32 @@
       },
       {
         "path": "media/sidebar.css",
-        "sha256": "54ffdbb0ed4465b840789708fbaade9b19f594c645f96827dbc2e90c35c03d88",
-        "bytes": 96510,
+        "sha256": "a3ef388c891c07d61c568a644b43ee48c1330a92a3b07a87e9bd94c0b2184e62",
+        "bytes": 97274,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "package-lock.json",
-        "sha256": "7f44b6de007e1578e00654127c9d6fb562f7c2f875f85c89fb6ef5b13d0a9e85",
+        "sha256": "7272028a08aa1f2314afae21e85b7c7a2ee95f18714f3dfbaa722d3a7aecf20b",
         "bytes": 152304,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "package.json",
-        "sha256": "d02f7892dfc313e5923eb365a7b8a02876aaf174e883bc0b800675b85bd46ec8",
-        "bytes": 11104,
+        "sha256": "a8fcc193c3e5110fe4601cb3a6d75e18c3bc62290e47b9e8f580cc34414857b2",
+        "bytes": 11500,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "package.nls.json",
-        "sha256": "26635faf80700dcc35279369854809abda7a0d59a22fc23750a4dd0316c2c1cb",
-        "bytes": 5273,
+        "sha256": "95cf766650083d21de82b0bf23dcdad6aaf57befcd88b6e9db7290c958d53def",
+        "bytes": 7404,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "package.nls.pt-br.json",
-        "sha256": "53b2535fcc45781a9ea496ae3b487ee254a083e85cc65141a71036b1e9a27df0",
-        "bytes": 5699,
+        "sha256": "35d794c01a45ff9c01eea8b4dc44afb882fdc649239da793da7c027531cceef2",
+        "bytes": 8227,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -10952,14 +11246,14 @@
       },
       {
         "path": "skills/contextory-storage/SKILL.md",
-        "sha256": "4c6f5e9b097e5e147da2e030f6e96df7a6fc2c8ce3f7c423fa1031822d43de28",
-        "bytes": 7714,
+        "sha256": "639d90ee2ab204318bd8e7204c19f93f466c4c8376dd20eb612f2c7a97984ed0",
+        "bytes": 9222,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "skills/contextory-workflow/SKILL.md",
-        "sha256": "bb1822c1c1e9ce675fe516be06331957beedfaf9c19d346eb5dd1a31dc9c1def",
-        "bytes": 15392,
+        "sha256": "4b6263d198fba39d08870dda5feae08d9027c7811ec89c197ee97190fa45cd7d",
+        "bytes": 18428,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -10976,8 +11270,8 @@
       },
       {
         "path": "src/agents/instructions.ts",
-        "sha256": "fa8aa9b4399d87d8d8296bc006cac3055e2b9b08ce03e527175346f5e875b8dd",
-        "bytes": 22139,
+        "sha256": "fd90e2fe32ca3a734e7d35308e35a22a2900f2c2accb9e8753eeb83659640ef1",
+        "bytes": 24567,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11012,14 +11306,14 @@
       },
       {
         "path": "src/cli-commands.ts",
-        "sha256": "7f68b62bfa62ba896019d110c3e065a3c72b4b3c55bf018f53039e59fd3be4cd",
-        "bytes": 1686,
+        "sha256": "634febcf1df465606471503029fe9a77ab7f500290ac099eddfc29c93a327310",
+        "bytes": 1723,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/cli.ts",
-        "sha256": "d5898658381ae7d2d600dabb8c8c723fcb334ab346dfd4f0d3aa5988bc704c2a",
-        "bytes": 12052,
+        "sha256": "3cc8863d29232c245eb456ece49bfc8599c5ec049bcc40bcd0d67a01b67f52f1",
+        "bytes": 12664,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11084,14 +11378,14 @@
       },
       {
         "path": "src/contracts/model.ts",
-        "sha256": "5855959489fed1753fe06e3f85305496f19e79ab4380d1a07643387a037004a2",
-        "bytes": 6153,
+        "sha256": "7db4988c483341538c7b29406f1cd7e818dc9a66c7e76718177ebbe1b2899199",
+        "bytes": 6502,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/contracts/tools.ts",
-        "sha256": "4659807502e6a1c336b323f125d8377fe2acd43f3d48edec416a17e801ec35f8",
-        "bytes": 41297,
+        "sha256": "46f7beadfb8ca758ef48620bfa54c0119077a738b16dca2a7e26da3338bffd34",
+        "bytes": 43237,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11120,8 +11414,8 @@
       },
       {
         "path": "src/core/report.ts",
-        "sha256": "61c9429f5c7ac7754e944b741d17364bfb77de93aa77a205907887305324410d",
-        "bytes": 8963,
+        "sha256": "3064c58694a264bac366e370844b40305d64bbf96e1e5fad98691a193d7a758f",
+        "bytes": 9062,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11132,8 +11426,8 @@
       },
       {
         "path": "src/core/workflow.ts",
-        "sha256": "1386bc45075224e644d285d98f23deeb1fbc8dcdb93dfd70d7c7c01ecf6338e8",
-        "bytes": 36719,
+        "sha256": "05cc2455cb29a164bea27c0b20cccdbcb0cd8f26cf5009e6d409743567571679",
+        "bytes": 40421,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11174,14 +11468,14 @@
       },
       {
         "path": "src/extension.ts",
-        "sha256": "4f2f78c51220c7d5abb7e88473498dd05825cb701d8e2635053da4b0ed634749",
-        "bytes": 76857,
+        "sha256": "0b17d8f9ed041679c28d0e9300abb8262f9558956d5c2060a878f2e11ef60fc1",
+        "bytes": 78936,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/git/request-workflow.ts",
-        "sha256": "ca025d3eb4ba1ce9dfe4c920f655cf0608a1323d4b2a20fcf4ea9cad55ab985a",
-        "bytes": 40798,
+        "sha256": "ab5fdca8dfb042d7a4aa7a4c034a82e59d44c7b101b581e53c4c6b8c41406430",
+        "bytes": 43177,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11192,8 +11486,8 @@
       },
       {
         "path": "src/hooks/approval.ts",
-        "sha256": "b73f291fa3b021686f3cb98405a3bd36c37f3f9d639cd6aaf4feee7f31d7dd00",
-        "bytes": 6167,
+        "sha256": "cdbb274fa57cb3479167a568ac30aeef1fea0e891c32f0d0eea685317a84058d",
+        "bytes": 6194,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11222,8 +11516,8 @@
       },
       {
         "path": "src/i18n/pt-BR.json",
-        "sha256": "ee76cd8b5bdb594236e4969cc01136b544304a857ca07d044e0a8b610c8e69ab",
-        "bytes": 66147,
+        "sha256": "7695f7d25a292b61b5d9b21e5d5eae785878bdd4308629c768d47f952f10bab1",
+        "bytes": 70770,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11336,8 +11630,8 @@
       },
       {
         "path": "src/providers/skill-content.ts",
-        "sha256": "b379a66300f89efb548e660ef0b6cd0f3f12914e4606f45aa77808de3dfcb8ec",
-        "bytes": 75971,
+        "sha256": "b825aad5127c6864098b633f4e2f02822a1b0473841d45ff27f79e36b863f8df",
+        "bytes": 80525,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11378,8 +11672,8 @@
       },
       {
         "path": "src/releases/manager.ts",
-        "sha256": "8e4ec2cb2103558ba1ddd20f5ffe316892809f5ebc45de6fc56417f095108d98",
-        "bytes": 42684,
+        "sha256": "162159103a3095e2ae3f151aa131f27a9e85c943afd2becfecf28a1c3b922cb5",
+        "bytes": 46348,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11396,8 +11690,8 @@
       },
       {
         "path": "src/service/application.ts",
-        "sha256": "f292b8498e2df0adc1ef75d6cf12d992b9f767dc48abe4762156ba968f342127",
-        "bytes": 58371,
+        "sha256": "5fa573d31280c32d45e5df2028a5df8d8c2daeabb4cc79e729cc1be7ad45356d",
+        "bytes": 58607,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11432,8 +11726,8 @@
       },
       {
         "path": "src/service/server.ts",
-        "sha256": "0188449cdaaafb6ba50ab0dbc2d154c8d305f16c0ddff069de3339bf1c4dc685",
-        "bytes": 21660,
+        "sha256": "e92700f9386510e0be14a345d714d63396e571adb769db408682196283c54034",
+        "bytes": 22386,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11468,14 +11762,14 @@
       },
       {
         "path": "src/verification/checks.ts",
-        "sha256": "42c969d55e2971c7f3a90b929e2c26cbfee92f6115604bb150f710aec88ca0df",
-        "bytes": 7233,
+        "sha256": "b6a878f52387a9abcb4fc9f9b49aa50644d866e3263f60ae1ab13da36897c098",
+        "bytes": 12864,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/verification/recipe-validation.ts",
-        "sha256": "ef866412836db7fcb60250bf42a64f3e052cf53414fd8f7b24fdae309d4bcf71",
-        "bytes": 7386,
+        "sha256": "66ee620d47ee673c59bd8a0d513fbfcf874df759c858b09ec7fbd30651190b79",
+        "bytes": 7916,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11498,8 +11792,8 @@
       },
       {
         "path": "src/webview/catalog.ts",
-        "sha256": "02569a5a1880ed07205a204d4549280bb32dbef36fd3a21953f571d4455de098",
-        "bytes": 13095,
+        "sha256": "39e82e28cb45a1eee414bfef5d5f377e94ffb6d519f988f7505c7fe179fc35af",
+        "bytes": 15025,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11546,8 +11840,8 @@
       },
       {
         "path": "src/webview/main.ts",
-        "sha256": "4c28ef56e4ab102f48b9fd94c43b7d88a1d6c47a9ae750eeb077f4cfb6bf7243",
-        "bytes": 91614,
+        "sha256": "db87e172edb1ab2ae62275b2a7478795ec6b8a5c8da4a051f3e5dbaf14095b4b",
+        "bytes": 92256,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11576,8 +11870,8 @@
       },
       {
         "path": "src/webview/versions.ts",
-        "sha256": "eff61829c6bd1cf8b869f30e1f463f223284a1b85eee25e7c3158d7241ff5f22",
-        "bytes": 10006,
+        "sha256": "42e073ef4012a4565fac7a8af30e4805c80e58870fc2577f5dd83935580b4f69",
+        "bytes": 12759,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11678,8 +11972,8 @@
       },
       {
         "path": "tests/integration/headless.test.ts",
-        "sha256": "147ed7f254621f036a429599e759b0f2a00b6c4530426e5d71dd96b4b9077da5",
-        "bytes": 13812,
+        "sha256": "3cf79074aa3714e83dbf81b1fe58ab45759185dfb4ae977e4358c331f23297f5",
+        "bytes": 14630,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11726,8 +12020,8 @@
       },
       {
         "path": "tests/integration/releases.test.ts",
-        "sha256": "f9c92e2a1cbd88e13ad420faafbd097aee139f6eea10a1c4b8a11eb5c4135f83",
-        "bytes": 31638,
+        "sha256": "61d23977ff1665924ae2cda0938878a7a595da52bfb37db0d9eb95c10aa9d764",
+        "bytes": 33602,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11762,8 +12056,8 @@
       },
       {
         "path": "tests/ui/catalog.spec.ts",
-        "sha256": "649001fa2f383fc05744adefcacdd0d3b1f438dac166b8dfffb9a8979f0ffcb1",
-        "bytes": 9057,
+        "sha256": "d8dfcbf19c28546a10158d18eeb30c25b5e5659fca311d98c62b8459d085cca3",
+        "bytes": 9084,
         "reason": "cited outside source ownership roots"
       },
       {

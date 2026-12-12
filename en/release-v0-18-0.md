@@ -16,7 +16,7 @@ When the Lattix extension is available in the same trusted VS Code host, context
 
 ## Audit disk use and clean release output
 
-Use contextory_disk_usage_get to inspect generated output for a project, or the disk-audit CLI to rank a directory of projects. After publishing a Contextory release, npm run release:finish verifies the tag, downloads and documentation, keeps the latest stable VSIX and checksum locally, and cleans the build output.
+Use contextory_disk_usage_get to inspect generated output for a project, or the disk-audit CLI to rank a directory of projects. These reports never delete files. After publishing a Contextory release, npm run release:finish verifies the tag, downloads and documentation, keeps the latest stable VSIX and checksum locally, and cleans the build output. With the user-authorized release verified and no pending Contextory review, this documented command needs no extra Contextory approval; native client permissions still apply.
 
 [Read the build and storage workflow](contributing.md)
 

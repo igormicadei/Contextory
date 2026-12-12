@@ -57,7 +57,7 @@ Gerar o pacote local
 npm run package:vsix
 ```
 
-O empacotamento prepara o runtime em uma área temporária e deixa um VSIX versionado de qualificação e seu checksum em .contextory-local/package/. Use Extensions > Install from VSIX para testar esse pacote. O desenvolvimento usa o runtime em dist/. Feche o host de desenvolvimento e as ferramentas headless antes de executar npm run build:clean. Os testes de host guardam um relatório JSON e removem os perfis temporários ao terminar.
+O empacotamento prepara o runtime em uma área temporária e deixa um VSIX versionado de qualificação e seu checksum em .contextory-local/package/. Use Extensions > Install from VSIX para testar esse pacote. O desenvolvimento usa o runtime em dist/. Feche o host de desenvolvimento e as ferramentas headless antes de executar npm run build:clean. Se a janela ativa do VS Code ou o ledger compartilhado precisar permanecer aberto, use um checkout de release isolado e sem consumidores ativos, com acesso normal de gravação do usuário para a limpeza. Resolva qualquer gate de revisão pendente do Contextory antes de alterar saídas geradas; ele é separado do prompt do host para permissão no sistema de arquivos. Preserve dados protegidos e informe recusas sem alterar ACLs nem encerrar processos. Os testes de host guardam um relatório JSON e removem seus perfis temporários ao terminar.
 
 [Consultar evidências de qualificação](validation.md)
 

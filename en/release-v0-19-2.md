@@ -21,7 +21,7 @@ Updated the cross-spawn and minimatch dependency locks; full and production depe
 1. Compare the VSIX SHA-256 with the accompanying checksum file.
 2. In VS Code, choose Extensions: Install from VSIX, select the package and reload the window.
 
-[Download the 0.19.2 release](https://github.com/igormicadei/Contextory/releases/tag/v0.19.2)
+[Download the 0.19.3 release](https://github.com/igormicadei/Contextory/releases/tag/v0.19.3)
 
 ## Sources
 

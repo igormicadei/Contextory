@@ -21,7 +21,7 @@ Os lockfiles das dependências cross-spawn e minimatch foram atualizados; as aud
 1. Compare o SHA-256 do VSIX com o arquivo de checksum correspondente.
 2. No VS Code, escolha Extensões: Instalar do VSIX, selecione o pacote e recarregue a janela.
 
-[Baixe a release 0.19.2](https://github.com/igormicadei/Contextory/releases/tag/v0.19.2)
+[Baixe a release 0.19.3](https://github.com/igormicadei/Contextory/releases/tag/v0.19.3)
 
 ## Fontes
 

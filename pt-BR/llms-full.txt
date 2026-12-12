@@ -1,8 +1,8 @@
 # Contextory (pt-BR)
 
-Version: 0.19.2
-Source revision: cb670a7627d5e783e50dac3cab9fd03ca5a8f9d8
-Source fingerprint: b25f5c1d3a789e12011101b5aa36629d231bb62a013b9d66aab71e6041297cb8
+Version: 0.19.3
+Source revision: 67e6015a31bc2afea4ead1ffe897c2c09cdd4c45
+Source fingerprint: beb1d82c7a371293bbce4fce4359e976959e140f25456e941b1d9ee3f5f4e09b
 
 # Contextory
 
@@ -10,7 +10,7 @@ Source fingerprint: b25f5c1d3a789e12011101b5aa36629d231bb62a013b9d66aab71e604129
 
 O Contextory conecta pedidos, especificações, código, decisões e evidências de verificação em um registro local do projeto. Trabalhe no chat nativo do Codex, Claude Code ou IBM Bob e use o Contextory para recuperar o que foi pedido, o que mudou e por quê.
 
-Este guia descreve o Contextory 0.19.1. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.
+Este guia descreve o Contextory 0.19.3. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.
 
 [Instalar o Contextory](install.md)
 
@@ -82,19 +82,19 @@ python --version
 
 ## Instale o VSIX
 
-1. Baixe contextory-workspace-0.19.1.vsix e seu .sha256 na release v0.19.1 do GitHub.
+1. Baixe contextory-workspace-0.19.3.vsix e seu .sha256 na release v0.19.3 do GitHub.
 2. Compare o SHA-256 do pacote com o checksum que o acompanha.
 3. Em Extensions, abra o menu …, selecione Install from VSIX… e escolha o arquivo baixado. Recarregue se solicitado.
 4. Abra um projeto local confiável. O serviço e os agentes configurados iniciam em segundo plano; abra o Contextory quando quiser inspecionar o trabalho. O projeto inicial não contém pedidos.
 
-[Baixar a versão 0.19.1](https://github.com/igormicadei/Contextory/releases/tag/v0.19.1)
+[Baixar a versão 0.19.3](https://github.com/igormicadei/Contextory/releases/tag/v0.19.3)
 
 Verificar e instalar o pacote da release
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.19.1.vsix).Hash.ToLowerInvariant()
-Get-Content .\contextory-workspace-0.19.1.sha256
-code --install-extension .\contextory-workspace-0.19.1.vsix
+(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.19.3.vsix).Hash.ToLowerInvariant()
+Get-Content .\contextory-workspace-0.19.3.sha256
+code --install-extension .\contextory-workspace-0.19.3.vsix
 ```
 
 Usuários finais não precisam de npm, Rust, servidor de banco de dados ou modelo de embeddings. Instale e autentique o agente nativo pela interface dele. Reinicie o editor após instalar o Node se o PATH ainda não tiver sido atualizado.
@@ -393,6 +393,8 @@ Com o Lattix disponível no mesmo host de extensões confiável do VS Code, o Co
 
 Defina contextory.lattixEnabled como false para desativar a conexão no projeto. A ferramenta informa a disponibilidade e indica resultados parciais quando necessário. As solicitações e ferramentas de código do Contextory continuam funcionando de forma independente.
 
+[Leia a referência de integração e interface do Lattix](lattix.md)
+
 ## Use o sistema visual do Lattix no Contextory
 
 O Contextory usa o layout e o sistema visual do Lattix como referência para Trabalho, Solicitações, Aprovações e as abas de ferramentas do editor. Ele mantém o seletor de projetos, a entrada de solicitações, a governança de revisões e os fluxos de progresso já existentes.
@@ -407,12 +409,15 @@ Exemplo de receita do workspace
 {
   "contextory.checks": [{
     "id": "unit", "name": "Unit tests",
-    "executable": "node", "args": ["--test"], "timeoutMs": 120000
+    "executable": "node", "args": ["--test"], "timeoutMs": 120000,
+    "category": "test"
   }]
 }
 ```
 
 Use executável e listas de argumentos para verificações reais do projeto. O agente chama uma receita configurada, acompanha o job e associa as evidências independentes a cada critério atual. Alterações de código, contrato ou tentativa podem invalidar evidências anteriores.
+
+As receitas usam a categoria other por padrão. Defina category como test somente para testes. Em Aprovações, uma pessoa pode permitir que uma receita de teste exata seja ignorada; a permissão fica desativada por padrão e torna-se obsoleta se a definição da receita mudar. A dispensa exige motivo, lease ativo da especificação e critérios afetados, e é registrada com responsável, horário, fingerprint da receita, snapshot das fontes e dispensas dos critérios. Verificações de documentação, segurança, integridade, migração, release e armazenamento continuam obrigatórias. Quando for útil, anexe evidências atuais junto com a dispensa, mas mantenha a dispensa obrigatória e não apresente essas evidências como aprovação.
 
 Configure at? 256 receitas. Configura??es inv?lidas preservam a conex?o do servi?o e sua ?ltima lista v?lida. Escolha Auto-fix safe issues no alerta da barra lateral ou execute Contextory: Corrigir configura??es de verifica??es. A rotina pode envolver um objeto de receita em um array, gerar IDs ausentes ou duplicados, derivar um nome em branco, adicionar um array args ausente e converter um timeout inequ?voco em segundos para timeoutMs. Ela nunca inventa execut?vel, altera argumentos informados, apaga receitas ou executa verifica??es. Problemas restantes continuam dispon?veis em Review settings.
 
@@ -491,6 +496,9 @@ Peça ao agente para usar contextory-plan em um pedido que exige investigação.
 - tests/integration/i18n.test.ts
 - tests/ui/i18n.spec.ts
 - src/verification/recipe-validation.ts
+- src/verification/checks.ts
+- src/core/workflow.ts
+- src/webview/catalog.ts
 - src/contracts/tools.ts
 - package.json
 - tests/core/recipe-validation.test.ts
@@ -827,11 +835,37 @@ Python ausente afeta apenas jobs de geração. Configure o executável e inicie 
 
 ---
 
+# Integração e referência de interface do Lattix
+
+## Use o contexto opcional do projeto no Lattix
+
+O Contextory pode ler metadados do catálogo e até 40 observações de dependências do Lattix por meio de um host confiável de extensões do VS Code. A configuração de projeto contextory.lattixEnabled controla a conexão opcional. Vincule a pasta exata do repositório no Lattix e peça ao agente para usar contextory_lattix_get. A integração valida que os projetos e as dependências retornados pertencem à pasta ativa e não altera o Lattix.
+
+Resultados indisponíveis, sem suporte ou parciais do Lattix são identificados como tal. Solicitações, análise de código, documentação e releases continuam funcionando sem o Lattix. Trate os metadados como informação de referência e confirme-os nas fontes do repositório antes de alterar o código ou a documentação da release.
+
+## Use a referência visual do Lattix
+
+O Contextory usa o layout e o design visual do Lattix como referência para Trabalho, Solicitações, Aprovações e abas de ferramentas do editor, mantendo o seletor de projetos, a entrada de solicitações, a governança de revisão e o comportamento do progresso. Os estilos compartilhados usam os tokens atuais do tema do VS Code para as superfícies da barra lateral, do painel e do editor.
+
+## Mantenha a documentação Lattix atualizada
+
+Durante cada release autorizada, revise a documentação Lattix do repositório com base no comportamento atual da integração, nas configurações e nos estilos compartilhados. Atualize-a para mudanças de comportamento, configuração ou versões suportadas e mantenha os idiomas obrigatórios pareados. Se não houver uma página Lattix, crie docs/lattix.md e adicione um link no índice da documentação, esteja a extensão, o MCP ou o serviço Lattix instalado ou não. Se não houver mudanças no Lattix, confirme que a página atual continua correta sem adicionar conteúdo duplicado.
+
+## Fontes
+
+- src/service/lattix.ts
+- src/contracts/tools.ts
+- package.json
+- media/sidebar.css
+
+
+---
+
 # Versões e releases do projeto
 
 ## Inspecione o histórico de versões do repositório
 
-Abra Ferramentas > Versões e publicações para explorar as versões do repositório inteiro. Ao selecionar uma versão, a aba mostra os commits do Git e os arquivos locais correspondentes de artifacts ou dist. As notas vêm de docs/releases/<tag>.md ou da seção da versão no changelog configurado, lidas no commit registrado da tag. Quando não há notas, consulte a lista de commits da versão.
+Abra Ferramentas > Versões e publicações para explorar o repositório inteiro. Selecione uma versão para ver os commits Git exatos, os metadados da release e os arquivos locais correspondentes. As notas em linguagem natural vêm de docs/releases/<tag>.md ou da seção correspondente no changelog configurado, lidas no commit registrado da tag. Se as notas estiverem ausentes, informe essa lacuna em vez de apresentar a lista de commits como notas da release. O horário do anotador da tag e o horário de publicação remota verificada são eventos separados; horários históricos desconhecidos continuam desconhecidos.
 
 Clique em um arquivo local para abri-lo. Use o menu de contexto para escolher um editor, abrir ao lado, mostrar no Explorador de Arquivos, abrir a pasta no Windows Terminal ou copiar o arquivo ou caminho. O histórico também está disponível em contextory_version_get. A observação de uma tag local não comprova a publicação remota.
 
@@ -844,25 +878,28 @@ Versions capturado da aplicação.
 ## Prepare, aplique e publique separadamente
 
 1. Faça checkout do branch de release configurado antes de preparar um plano: inspecione a versão proposta, HEAD, arquivos de versão e changelog. A preparação não edita o código.
-2. Revise a documentação Lattix canônica existente e atualize-a para mudanças de comportamento, configuração ou versão do Lattix incluídas nesta release, mantendo os idiomas pareados. Alinhe os arquivos de versão configurados e lockfiles, o changelog ou docs/releases/<tag>.md e os metadados do pacote/release à versão proposta; gere novamente a documentação e confira o artefato final no commit exato da release.
-3. Se houver uma auditoria de documentação revisada, a preparação confere o fingerprint atual e registra no plano o fingerprint correspondente aos arquivos planejados. Uma auditoria desatualizada bloqueia a preparação.
-4. Com autorização para a release, aplique o plano revisado para criar o commit de versão e a tag local anotada. Resolva planos obsoletos ou alterações locais alheias antes de aplicar.
-5. Publique a tag exata em uma ação separada usando o remoto Git e autenticação configurados. Verifique o estado remoto. Aplicar localmente não publica pacotes da extensão, releases nem o site de documentação.
-6. Se a tag de um release existente divergir do registro, reconcilie somente depois de confirmar que o objeto da tag anotada e o commit esperados coincidem na tag local e no remoto de push configurado. A operação acrescenta uma revisão auditada e nunca escreve refs Git.
-7. Depois de um resultado incerto, recupere a operação com seu ID/entrada originais. Nunca force nem substitua uma tag existente. Cancele apenas planos ainda não aplicados.
+2. Revise a documentação Lattix canônica e atualize-a para mudanças de comportamento, configuração ou versão do Lattix incluídas nesta release, mantendo os idiomas pareados. Se não houver uma página Lattix pertencente ao repositório, crie docs/lattix.md e adicione um link no índice da documentação, esteja a extensão ou o MCP do Lattix instalado ou não. Alinhe arquivos de versão e lockfiles configurados, notas da release, changelog, metadados do pacote/release, documentação gerada e links atuais de instalação/download com a versão proposta. Confira o artefato final no commit exato da release.
+3. Escreva notas em linguagem natural a partir dos commits exatos entre a base verificada da release e o alvo da tag. Comece pelo resultado visível ao usuário, agrupe adições, melhorias e correções relevantes e descreva mudanças incompatíveis, etapas de migração e limitações pertinentes. Inclua apenas resultados sustentados por esses commits. Omita trabalho interno, a menos que afete os usuários. Mantenha nomes de branches, listas de commits, hashes completos, IDs do ledger e horários nos metadados da release, não nas notas.
+4. Se docs/releases/<tag>.md já existir, preserve-a somente quando ela contiver as notas informadas; o plano mantém a página sem alterações. Se o resumo não corresponder, reconcilie a página antes de preparar. O planejador nunca sobrescreve uma página de release existente.
+5. Mantenha como metadados da release o branch, a relação exata de commits e hashes dos pais, os commits de base/HEAD, o objeto da tag anotada, o horário do anotador da tag e o horário de publicação verificada. Mostre o horário da tag separado do horário de publicação; só registre a publicação após verificar a tag remota exata. Nunca substitua pelo horário de um commit nem invente um horário histórico desconhecido.
+6. Se houver uma auditoria de documentação revisada, a preparação confere o fingerprint atual e registra no plano o fingerprint correspondente aos arquivos planejados. Uma auditoria desatualizada bloqueia a preparação.
+7. Com autorização para a release, aplique o plano revisado para criar o commit de versão e a tag local anotada. Resolva planos obsoletos ou alterações locais alheias antes de aplicar.
+8. Publique a tag exata em uma ação separada usando o remoto Git e autenticação configurados. Verifique o estado remoto. Aplicar localmente não publica pacotes da extensão, releases nem o site de documentação.
+9. Se a tag de um release existente divergir do registro, reconcilie somente depois de confirmar que o objeto da tag anotada e o commit esperados coincidem na tag local e no remoto de push configurado. A operação acrescenta uma revisão auditada e nunca escreve refs Git.
+10. Depois de um resultado incerto, recupere a operação com seu ID/entrada originais. Nunca force nem substitua uma tag existente. Cancele apenas planos ainda não aplicados.
 
 Inspecionar e preparar; usar IDs/revisões retornados nas próximas ações
 
 ```powershell
 node dist/contextory.mjs versions
-node dist/contextory.mjs release-prepare minor --operation prepare-unique-id
+node dist/contextory.mjs release-prepare minor --notes-file .artifacts/release-notes.md --operation prepare-unique-id
 node dist/contextory.mjs release-reconcile REL-ID REV TAG-OBJECT COMMIT "Verified local and remote tag refs" --operation reconcile-unique-id
 node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 ```
 
 > Implementar software ou reescrever documentação não autoriza lançar o repositório. Publicação de release e instalação em um editor ativo continuam sendo ações separadas do usuário.
 
-[Leia as notas da versão 0.19.2](release-v0-19-2.md)
+[Leia as notas da versão 0.19.3](release-v0-19-3.md)
 
 ## Configure adaptadores de versão
 
@@ -1415,7 +1452,7 @@ Gerar o pacote local
 npm run package:vsix
 ```
 
-O empacotamento prepara o runtime em uma área temporária e deixa um VSIX versionado de qualificação e seu checksum em .contextory-local/package/. Use Extensions > Install from VSIX para testar esse pacote. O desenvolvimento usa o runtime em dist/. Feche o host de desenvolvimento e as ferramentas headless antes de executar npm run build:clean. Os testes de host guardam um relatório JSON e removem os perfis temporários ao terminar.
+O empacotamento prepara o runtime em uma área temporária e deixa um VSIX versionado de qualificação e seu checksum em .contextory-local/package/. Use Extensions > Install from VSIX para testar esse pacote. O desenvolvimento usa o runtime em dist/. Feche o host de desenvolvimento e as ferramentas headless antes de executar npm run build:clean. Se a janela ativa do VS Code ou o ledger compartilhado precisar permanecer aberto, use um checkout de release isolado e sem consumidores ativos, com acesso normal de gravação do usuário para a limpeza. Resolva qualquer gate de revisão pendente do Contextory antes de alterar saídas geradas; ele é separado do prompt do host para permissão no sistema de arquivos. Preserve dados protegidos e informe recusas sem alterar ACLs nem encerrar processos. Os testes de host guardam um relatório JSON e removem seus perfis temporários ao terminar.
 
 [Consultar evidências de qualificação](validation.md)
 
@@ -1573,9 +1610,9 @@ As verificações cobrem normalização/fallback de idioma, cobertura de mensage
 
 # Histórico de releases e documentos preservados
 
-## Contextory 0.19.1
+## Contextory 0.19.3
 
-A versão 0.19.1 publica a linha atual do Contextory com entrada independente de solicitações na fila, direcionamento direto com `$priority`, contexto opcional do Lattix, auditorias de armazenamento que incluem pastas ocultas por ponto e retenção verificada de releases. O planejamento também mantém a auditoria revisada da documentação atualizada durante mudanças de versão.
+A versão 0.19.3 adiciona dispensas auditadas apenas para testes, horários de release e notas em linguagem natural mais claros, recuperação mais segura de merges de marcos concluídos e orientações atualizadas de release e limpeza. As notas atuais descrevem as mudanças visíveis para usuários.
 
 A versão 0.17.0 adiciona uma aba Agentes por projeto para Codex, Claude Code e IBM Bob, além de uma mensagem de preparação em Versões e lançamentos.
 
@@ -1587,9 +1624,9 @@ A versão 0.14.0 abre as seis ferramentas do workspace em abas próprias e respo
 
 A versão 0.13.0 adiciona validação de receitas de verificação com diagnósticos e correção segura iniciada pelo usuário, sincronização Git de pedidos e marcos com confirmação de prontidão antes da integração, dispensas auditáveis de critérios e relatórios que distinguem o cancelamento da conclusão. A continuação após aprovação mantém as proteções por sessão e a interface de Aprovações como alternativa. As páginas das releases anteriores estão preservadas abaixo.
 
-[Instalar o pacote 0.19.1](install.md)
+[Instalar o pacote 0.19.3](install.md)
 
-[Leia as notas da versão 0.19.1](release-v0-19-1.md)
+[Leia as notas da versão 0.19.3](release-v0-19-3.md)
 
 [Leia as notas da versão 0.18.0](release-v0-18-0.md)
 
@@ -1625,7 +1662,7 @@ O changelog original, notas de release, planos, registros de validação e vers�
 
 ## Leia o contrato anunciado
 
-O Contextory 0.19.1 define 46 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.
+O Contextory 0.19.3 define 48 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.
 
 Toda ferramenta também aceita projectId e workspaceId opcionais. O escopo omitido/current permanece no projeto do servidor. Ferramentas de código também aceitam codebaseId opcional onde o schema/contrato anunciado permitir. Linhas/caracteres nas referências das ferramentas do produto começam em zero; linhas das citações da documentação começam em um.
 
@@ -1739,6 +1776,8 @@ z.object({
 
 Lê estado global de versões, commits e registros semânticos com paginação independente.
 
+O horário da tag corresponde à data do anotador; o horário de publicação só é registrado depois que a tag remota exata é verificada. Não invente horários históricos ausentes.
+
 Schema de entrada ? src/contracts/tools.ts:150
 
 ```typescript
@@ -1753,12 +1792,15 @@ z.object({
 
 Prepara um plano de release sem editar fontes; dispensa lease de especificação.
 
+Antes de preparar, atualize a documentação Lattix relevante, as instruções da versão atual para instalação e download e todos os arquivos de versão, release, pacote e documentação gerada afetados. Se não existir uma página Lattix no repositório, crie docs/lattix.md e inclua um link mesmo sem a integração instalada. releaseNotes é obrigatório: escreva notas em linguagem natural a partir dos commits exatos incluídos e mantenha hashes, branches e inventários de commits nos metadados.
+
 Schema de entrada ? src/contracts/tools.ts:159
 
 ```typescript
 z.object({
       operationId,
       bump: z.enum(["auto", "patch", "minor", "major"]).default("auto"),
+      releaseNotes: z.string().trim().min(40).max(12000),
       version: z.string().max(100).optional(),
     })
 ```
@@ -2708,7 +2750,7 @@ repository_link(match)
 
 Ajusta links do export para o caminho do guia no repositório.
 
-### scripts/documentation/build.py:200 — consumer_bundle
+### scripts/documentation/build.py:202 — consumer_bundle
 
 Assinatura e localização
 
@@ -2718,7 +2760,7 @@ consumer_bundle()
 
 Gera o bundle de consulta e inclui a licença MIT do runtime distribuído.
 
-### scripts/documentation/build.py:223 — main
+### scripts/documentation/build.py:225 — main
 
 Assinatura e localização
 
@@ -2772,7 +2814,7 @@ Quando a extensão Lattix está disponível no mesmo host confiável do VS Code,
 
 ## Audite o uso do disco e limpe os arquivos de lançamento
 
-Use contextory_disk_usage_get para inspecionar os arquivos gerados de um projeto ou a CLI disk-audit para comparar os projetos de uma pasta. Após publicar uma versão do Contextory, npm run release:finish verifica a tag, os downloads e a documentação, mantém localmente o VSIX estável mais recente e seu checksum, e limpa os arquivos do build.
+Use contextory_disk_usage_get para inspecionar os arquivos gerados de um projeto ou a CLI disk-audit para comparar os projetos de uma pasta. Esses relatórios nunca excluem arquivos. Após publicar uma versão do Contextory, npm run release:finish verifica a tag, os downloads e a documentação, mantém localmente o VSIX estável mais recente e seu checksum, e limpa os arquivos do build. Com a release autorizada pelo usuário verificada e sem revisões pendentes no Contextory, esse comando documentado não exige aprovação adicional do Contextory; as permissões do cliente nativo continuam valendo.
 
 [Leia o fluxo de build e armazenamento](contributing.md)
 
@@ -3807,7 +3849,7 @@ Os lockfiles das dependências cross-spawn e minimatch foram atualizados; as aud
 1. Compare o SHA-256 do VSIX com o arquivo de checksum correspondente.
 2. No VS Code, escolha Extensões: Instalar do VSIX, selecione o pacote e recarregue a janela.
 
-[Baixe a release 0.19.2](https://github.com/igormicadei/Contextory/releases/tag/v0.19.2)
+[Baixe a release 0.19.3](https://github.com/igormicadei/Contextory/releases/tag/v0.19.3)
 
 ## Fontes
 
@@ -3827,6 +3869,54 @@ Os lockfiles das dependências cross-spawn e minimatch foram atualizados; as aud
 - tests/core/reload.test.ts
 - tests/integration/releases.test.ts
 - tests/ui/theme.spec.ts
+
+
+---
+
+# Lançamento v0.19.3
+
+## Resumo da versão
+
+O Contextory adiciona skips auditados apenas para testes, esclarece o histórico de releases e preserva o histórico das branches ao recuperar merges concluídos de milestones. Também atualiza as orientações de release e limpeza para downloads atuais e documentação Lattix.
+
+## Ignore testes elegíveis com trilha de auditoria
+
+Uma pessoa pode habilitar a opção de ignorar uma receita de verificação específica, classificada como teste. Cada skip exige um motivo e os critérios afetados, e registra o autor, o horário, o fingerprint da receita e o snapshot da fonte. O critério ignorado continua explicitamente dispensado. Evidências atuais podem acompanhar a dispensa como contexto, mas não contam como aprovação. Verificações de documentação, segurança, integridade, migração, release e armazenamento continuam obrigatórias.
+
+## Consulte o histórico com horários claros
+
+Os detalhes das versões mantêm a relação exata de commits Git e os metadados de auditoria. A visualização Versões e releases separa o horário da tag anotada do momento em que a tag remota exata é verificada. As notas descrevem resultados visíveis ao usuário em linguagem natural; identificadores de commits e branches ficam nos metadados estruturados.
+
+## Recupere merges concluídos de milestones sem mover refs
+
+A sincronização agora procura um merge existente e exato da milestone antes de tentar uma recuperação genérica por fast-forward. Quando faltam metadados anteriores no ledger, ela os restaura sem alterar as refs da milestone nem da branch da solicitação.
+
+## Mantenha releases e limpezas recuperáveis
+
+As instruções de release mantêm os links de download da versão atual e a documentação Lattix alinhados a cada release. O planejador preserva uma página de versão existente quando o resumo informado corresponde e para antes de sobrescrever notas divergentes. As orientações de limpeza distinguem relatórios de disco somente para leitura, permissões normais de gravação e gates de revisão do Contextory; após verificar a publicação e sem revisões pendentes, o comando documentado de limpeza não exige aprovação adicional do Contextory. Elas orientam os agentes a usar um checkout isolado quando o editor ou ledger compartilhado precisa permanecer aberto. A referência Lattix cobre o contexto opcional do projeto e as orientações visuais da interface; esta release não altera o comportamento nem a configuração do Lattix.
+
+## Instale e verifique
+
+1. Baixe contextory-workspace-0.19.3.vsix e o arquivo .sha256 da release no GitHub e confira o checksum SHA-256.
+2. No VS Code, escolha Extensões: Instalar do VSIX, selecione o pacote e recarregue o editor.
+
+[Baixe a release 0.19.3](https://github.com/igormicadei/Contextory/releases/tag/v0.19.3)
+
+## Fontes
+
+- src/verification/checks.ts
+- src/core/workflow.ts
+- src/git/request-workflow.ts
+- tests/integration/request-git.test.ts
+- src/webview/catalog.ts
+- src/releases/manager.ts
+- src/webview/versions.ts
+- src/contracts/tools.ts
+- src/agents/instructions.ts
+- skills/contextory-workflow/SKILL.md
+- skills/contextory-storage/SKILL.md
+- docs/lattix.md
+- docs/USER-GUIDE.md
 
 
 ---
@@ -3917,7 +4007,7 @@ PT-BR: Ajusta links do export para o caminho do guia no repositório.
 
 EN: Adjust export links for the guide's repository location.
 
-### scripts/documentation/build.py:200 — consumer_bundle
+### scripts/documentation/build.py:202 — consumer_bundle
 
 consumer_bundle()
 
@@ -3925,7 +4015,7 @@ PT-BR: Gera o bundle de consulta e inclui a licença MIT do runtime distribuído
 
 EN: Generate the query bundle and include the distributed runtime's MIT license.
 
-### scripts/documentation/build.py:223 — main
+### scripts/documentation/build.py:225 — main
 
 main()
 

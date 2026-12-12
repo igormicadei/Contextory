@@ -52,6 +52,8 @@ With Lattix available in the same trusted VS Code extension host, Contextory use
 
 Set contextory.lattixEnabled to false to disable the connection for a project. The tool reports availability and partial results when relevant. Contextory requests and code tools continue to work independently.
 
+[Read the Lattix integration and UI reference](lattix.md)
+
 ## Use the Lattix UI system in Contextory
 
 Contextory uses the Lattix layout and design system as a visual reference for Work, Requests, Approvals and the editor-tool tabs. It keeps the existing Contextory project selector, request intake, review governance and progress workflows.
@@ -66,12 +68,15 @@ Example workspace recipe
 {
   "contextory.checks": [{
     "id": "unit", "name": "Unit tests",
-    "executable": "node", "args": ["--test"], "timeoutMs": 120000
+    "executable": "node", "args": ["--test"], "timeoutMs": 120000,
+    "category": "test"
   }]
 }
 ```
 
 Use executable plus argument arrays for real project checks. The agent invokes a configured recipe, polls its job and maps independently produced evidence to each current criterion. Source, contract or attempt changes can invalidate older evidence.
+
+Recipes default to category other. Set category to test only for tests. In Approvals, a human can enable skipping a selected exact test recipe; the permission is off by default and becomes stale if the recipe definition changes. A skip requires a reason, active spec lease and affected criteria, and is recorded with the actor, time, recipe fingerprint, source snapshot and criterion waivers. Documentation, security, integrity, migration, release and storage checks remain mandatory. Attach current supporting evidence alongside the waiver when useful, but keep the waiver required and do not report that evidence as a pass.
 
 Configure up to 256 recipes. Invalid settings keep the service connection and its last valid recipe list. Choose Auto-fix safe issues in the sidebar alert or run Contextory: Auto-fix Check Settings. The routine can wrap one recipe object in an array, generate missing or duplicate IDs, derive a blank name, add a missing args array and convert an unambiguous timeout value in seconds to timeoutMs. It never invents an executable, changes supplied arguments, deletes recipes or runs checks. Remaining issues stay available through Review settings.
 
@@ -150,6 +155,9 @@ Ask your agent to use contextory-plan for a substantial request. It traces the c
 - tests/integration/i18n.test.ts
 - tests/ui/i18n.spec.ts
 - src/verification/recipe-validation.ts
+- src/verification/checks.ts
+- src/core/workflow.ts
+- src/webview/catalog.ts
 - src/contracts/tools.ts
 - package.json
 - tests/core/recipe-validation.test.ts

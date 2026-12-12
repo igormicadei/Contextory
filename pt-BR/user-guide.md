@@ -52,6 +52,8 @@ Com o Lattix disponível no mesmo host de extensões confiável do VS Code, o Co
 
 Defina contextory.lattixEnabled como false para desativar a conexão no projeto. A ferramenta informa a disponibilidade e indica resultados parciais quando necessário. As solicitações e ferramentas de código do Contextory continuam funcionando de forma independente.
 
+[Leia a referência de integração e interface do Lattix](lattix.md)
+
 ## Use o sistema visual do Lattix no Contextory
 
 O Contextory usa o layout e o sistema visual do Lattix como referência para Trabalho, Solicitações, Aprovações e as abas de ferramentas do editor. Ele mantém o seletor de projetos, a entrada de solicitações, a governança de revisões e os fluxos de progresso já existentes.
@@ -66,12 +68,15 @@ Exemplo de receita do workspace
 {
   "contextory.checks": [{
     "id": "unit", "name": "Unit tests",
-    "executable": "node", "args": ["--test"], "timeoutMs": 120000
+    "executable": "node", "args": ["--test"], "timeoutMs": 120000,
+    "category": "test"
   }]
 }
 ```
 
 Use executável e listas de argumentos para verificações reais do projeto. O agente chama uma receita configurada, acompanha o job e associa as evidências independentes a cada critério atual. Alterações de código, contrato ou tentativa podem invalidar evidências anteriores.
+
+As receitas usam a categoria other por padrão. Defina category como test somente para testes. Em Aprovações, uma pessoa pode permitir que uma receita de teste exata seja ignorada; a permissão fica desativada por padrão e torna-se obsoleta se a definição da receita mudar. A dispensa exige motivo, lease ativo da especificação e critérios afetados, e é registrada com responsável, horário, fingerprint da receita, snapshot das fontes e dispensas dos critérios. Verificações de documentação, segurança, integridade, migração, release e armazenamento continuam obrigatórias. Quando for útil, anexe evidências atuais junto com a dispensa, mas mantenha a dispensa obrigatória e não apresente essas evidências como aprovação.
 
 Configure at? 256 receitas. Configura??es inv?lidas preservam a conex?o do servi?o e sua ?ltima lista v?lida. Escolha Auto-fix safe issues no alerta da barra lateral ou execute Contextory: Corrigir configura??es de verifica??es. A rotina pode envolver um objeto de receita em um array, gerar IDs ausentes ou duplicados, derivar um nome em branco, adicionar um array args ausente e converter um timeout inequ?voco em segundos para timeoutMs. Ela nunca inventa execut?vel, altera argumentos informados, apaga receitas ou executa verifica??es. Problemas restantes continuam dispon?veis em Review settings.
 
@@ -150,6 +155,9 @@ Peça ao agente para usar contextory-plan em um pedido que exige investigação.
 - tests/integration/i18n.test.ts
 - tests/ui/i18n.spec.ts
 - src/verification/recipe-validation.ts
+- src/verification/checks.ts
+- src/core/workflow.ts
+- src/webview/catalog.ts
 - src/contracts/tools.ts
 - package.json
 - tests/core/recipe-validation.test.ts

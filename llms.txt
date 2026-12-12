@@ -1,6 +1,6 @@
 # Contextory
 
-> plugin · 0.19.2
+> plugin · 0.19.3
 
 ## pt-BR
 
@@ -13,6 +13,7 @@
 - [Inteligência de código e fluxos avançados](pt-BR/advanced.md)
 - [Conhecimento de projeto com governança](pt-BR/knowledge.md)
 - [Documentação do projeto](pt-BR/documentation.md)
+- [Integração e referência de interface do Lattix](pt-BR/lattix.md)
 - [Versões e releases do projeto](pt-BR/releases.md)
 - [Clientes, CLI e integração](pt-BR/adaptation.md)
 - [Limites e compatibilidade](pt-BR/edge-cases.md)
@@ -54,6 +55,7 @@
 - [Referência de recuperação e cobertura](pt-BR/skill-contextory-codebase-references-retrieval.md)
 - [Lançamento v0.19.1](pt-BR/release-v0-19-1.md)
 - [Lançamento v0.19.2](pt-BR/release-v0-19-2.md)
+- [Lançamento v0.19.3](pt-BR/release-v0-19-3.md)
 ## en
 
 - [Contextory](en/overview.md)
@@ -65,6 +67,7 @@
 - [Code intelligence and advanced workflows](en/advanced.md)
 - [Governed project knowledge](en/knowledge.md)
 - [Project documentation](en/documentation.md)
+- [Lattix integration and UI reference](en/lattix.md)
 - [Project versions and releases](en/releases.md)
 - [Clients, CLI and integration](en/adaptation.md)
 - [Limits and compatibility](en/edge-cases.md)
@@ -106,6 +109,7 @@
 - [Retrieval and coverage reference](en/skill-contextory-codebase-references-retrieval.md)
 - [Release v0.19.1](en/release-v0-19-1.md)
 - [Release v0.19.2](en/release-v0-19-2.md)
+- [Release v0.19.3](en/release-v0-19-3.md)
 
 ## Full exports
 

@@ -2,14 +2,14 @@
   "sources": [
     {
       "path": "scripts/documentation/build.py",
-      "sha256": "b7732256d08b785bb0062ade6be412613a5f7cb5ffef06ee2f1473da152ae406",
+      "sha256": "2f14a08b8f869c912f88673e315dfd8350b7837c5c6133341f7187cee182daeb",
       "language": "python",
       "symbols": [
         {
           "name": "<module>",
           "kind": "module",
           "line": 1,
-          "endLine": 264,
+          "endLine": 266,
           "docstring": "PT-BR: Gera os guias com o runtime e os layouts padrão da skill de documentação.\n\nEN: Build guides with the documentation skill's unchanged runtime and default layouts.",
           "signature": "scripts/documentation/build.py"
         },
@@ -81,7 +81,7 @@
           "name": "export_markdown",
           "kind": "function",
           "line": 159,
-          "endLine": 197,
+          "endLine": 199,
           "signature": "export_markdown()",
           "docstring": "PT-BR: Atualiza apenas guias explicitamente gerenciados e preserva os originais no arquivo.\n\nEN: Update only explicitly managed guides while preserving originals in the archive."
         },
@@ -89,23 +89,23 @@
           "name": "export_markdown.repository_link",
           "kind": "function",
           "line": 174,
-          "endLine": 185,
+          "endLine": 187,
           "signature": "repository_link(match)",
           "docstring": "PT-BR: Ajusta links do export para o caminho do guia no repositório.\n\nEN: Adjust export links for the guide's repository location."
         },
         {
           "name": "consumer_bundle",
           "kind": "function",
-          "line": 200,
-          "endLine": 220,
+          "line": 202,
+          "endLine": 222,
           "signature": "consumer_bundle()",
           "docstring": "PT-BR: Gera o bundle de consulta e inclui a licença MIT do runtime distribuído.\n\nEN: Generate the query bundle and include the distributed runtime's MIT license."
         },
         {
           "name": "main",
           "kind": "function",
-          "line": 223,
-          "endLine": 260,
+          "line": 225,
+          "endLine": 262,
           "signature": "main()",
           "docstring": "PT-BR: Executa mapa/validação/build/export/preview sem publicar nem aprovar fontes.\n\nEN: Run mapping/validation/build/export/preview without publishing or approving sources."
         }
@@ -214,20 +214,20 @@
       },
       {
         "path": ".documentation/markdown-targets.json",
-        "sha256": "b7299f45618f2ba8248a5a9d118515df7746cfb8a64fde3e207865a9ac4ab6d2",
-        "bytes": 1070,
+        "sha256": "57f681f772479c4503c82295e43f159eeca9982d118b404237e9f73e7a008dae",
+        "bytes": 1149,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": ".documentation/redirects.json",
-        "sha256": "a749d5be33566ccfa4fa881037e763865b68c8b016fbdfb71b0493eb0ecd7a2f",
-        "bytes": 2210,
+        "sha256": "d48ada4754ef90595355c086d0d96032346b1ef1c857af2dfd8b57d44af7bcc9",
+        "bytes": 2261,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": ".documentation/tool-contracts.json",
-        "sha256": "66c23da5eb2fe94447c5184d7cdc949a83c9dde5dd1234da6fb46737e6c0eb16",
-        "bytes": 21647,
+        "sha256": "5f7b8fef257e95f9be7d6ed5f9a7efce8bfb03cd8d89a17f13a62496538efb69",
+        "bytes": 21706,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -262,8 +262,8 @@
       },
       {
         "path": "AGENTS.md",
-        "sha256": "fdbcc11db6d00675ed017e467d97da3c4a7423994218e844a64044473c6b03fc",
-        "bytes": 5550,
+        "sha256": "af008e77d2280989870321a7ba736a092d446775959b020a61f237eb73446309",
+        "bytes": 7256,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -352,14 +352,20 @@
       },
       {
         "path": "docs/PROJECT-RELEASES.md",
-        "sha256": "7fb0918703c5a860385c151eeb959683276f100b3a1490d7011ab114b29383cc",
-        "bytes": 4849,
+        "sha256": "2c37e6fd776baefe159dd2a34607e04ab74b9671aa16d2021872c89122d4353b",
+        "bytes": 6322,
+        "reason": "cited outside source ownership roots"
+      },
+      {
+        "path": "docs/USER-GUIDE.md",
+        "sha256": "9df9bf8726660469d1210dc828d0e461e7888ff60314d1c43cee6eb5340386f0",
+        "bytes": 15720,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "docs/lattix.md",
-        "sha256": "f1456390dd8c0e9f00f0bd094cfa3188f5f74aba17f95988eeadc7f10533d320",
-        "bytes": 397,
+        "sha256": "8c8dfaba50cb56851decb2800b2794685e1cf8942436b05c4aff3fb8c6ee9af7",
+        "bytes": 1974,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -382,32 +388,32 @@
       },
       {
         "path": "media/sidebar.css",
-        "sha256": "54ffdbb0ed4465b840789708fbaade9b19f594c645f96827dbc2e90c35c03d88",
-        "bytes": 96510,
+        "sha256": "a3ef388c891c07d61c568a644b43ee48c1330a92a3b07a87e9bd94c0b2184e62",
+        "bytes": 97274,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "package-lock.json",
-        "sha256": "7f44b6de007e1578e00654127c9d6fb562f7c2f875f85c89fb6ef5b13d0a9e85",
+        "sha256": "7272028a08aa1f2314afae21e85b7c7a2ee95f18714f3dfbaa722d3a7aecf20b",
         "bytes": 152304,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "package.json",
-        "sha256": "d02f7892dfc313e5923eb365a7b8a02876aaf174e883bc0b800675b85bd46ec8",
-        "bytes": 11104,
+        "sha256": "a8fcc193c3e5110fe4601cb3a6d75e18c3bc62290e47b9e8f580cc34414857b2",
+        "bytes": 11500,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "package.nls.json",
-        "sha256": "26635faf80700dcc35279369854809abda7a0d59a22fc23750a4dd0316c2c1cb",
-        "bytes": 5273,
+        "sha256": "95cf766650083d21de82b0bf23dcdad6aaf57befcd88b6e9db7290c958d53def",
+        "bytes": 7404,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "package.nls.pt-br.json",
-        "sha256": "53b2535fcc45781a9ea496ae3b487ee254a083e85cc65141a71036b1e9a27df0",
-        "bytes": 5699,
+        "sha256": "35d794c01a45ff9c01eea8b4dc44afb882fdc649239da793da7c027531cceef2",
+        "bytes": 8227,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -556,14 +562,14 @@
       },
       {
         "path": "skills/contextory-storage/SKILL.md",
-        "sha256": "4c6f5e9b097e5e147da2e030f6e96df7a6fc2c8ce3f7c423fa1031822d43de28",
-        "bytes": 7714,
+        "sha256": "639d90ee2ab204318bd8e7204c19f93f466c4c8376dd20eb612f2c7a97984ed0",
+        "bytes": 9222,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "skills/contextory-workflow/SKILL.md",
-        "sha256": "bb1822c1c1e9ce675fe516be06331957beedfaf9c19d346eb5dd1a31dc9c1def",
-        "bytes": 15392,
+        "sha256": "4b6263d198fba39d08870dda5feae08d9027c7811ec89c197ee97190fa45cd7d",
+        "bytes": 18428,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -580,8 +586,8 @@
       },
       {
         "path": "src/agents/instructions.ts",
-        "sha256": "fa8aa9b4399d87d8d8296bc006cac3055e2b9b08ce03e527175346f5e875b8dd",
-        "bytes": 22139,
+        "sha256": "fd90e2fe32ca3a734e7d35308e35a22a2900f2c2accb9e8753eeb83659640ef1",
+        "bytes": 24567,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -616,14 +622,14 @@
       },
       {
         "path": "src/cli-commands.ts",
-        "sha256": "7f68b62bfa62ba896019d110c3e065a3c72b4b3c55bf018f53039e59fd3be4cd",
-        "bytes": 1686,
+        "sha256": "634febcf1df465606471503029fe9a77ab7f500290ac099eddfc29c93a327310",
+        "bytes": 1723,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/cli.ts",
-        "sha256": "d5898658381ae7d2d600dabb8c8c723fcb334ab346dfd4f0d3aa5988bc704c2a",
-        "bytes": 12052,
+        "sha256": "3cc8863d29232c245eb456ece49bfc8599c5ec049bcc40bcd0d67a01b67f52f1",
+        "bytes": 12664,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -688,14 +694,14 @@
       },
       {
         "path": "src/contracts/model.ts",
-        "sha256": "5855959489fed1753fe06e3f85305496f19e79ab4380d1a07643387a037004a2",
-        "bytes": 6153,
+        "sha256": "7db4988c483341538c7b29406f1cd7e818dc9a66c7e76718177ebbe1b2899199",
+        "bytes": 6502,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/contracts/tools.ts",
-        "sha256": "4659807502e6a1c336b323f125d8377fe2acd43f3d48edec416a17e801ec35f8",
-        "bytes": 41297,
+        "sha256": "46f7beadfb8ca758ef48620bfa54c0119077a738b16dca2a7e26da3338bffd34",
+        "bytes": 43237,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -724,8 +730,8 @@
       },
       {
         "path": "src/core/report.ts",
-        "sha256": "61c9429f5c7ac7754e944b741d17364bfb77de93aa77a205907887305324410d",
-        "bytes": 8963,
+        "sha256": "3064c58694a264bac366e370844b40305d64bbf96e1e5fad98691a193d7a758f",
+        "bytes": 9062,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -736,8 +742,8 @@
       },
       {
         "path": "src/core/workflow.ts",
-        "sha256": "1386bc45075224e644d285d98f23deeb1fbc8dcdb93dfd70d7c7c01ecf6338e8",
-        "bytes": 36719,
+        "sha256": "05cc2455cb29a164bea27c0b20cccdbcb0cd8f26cf5009e6d409743567571679",
+        "bytes": 40421,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -778,14 +784,14 @@
       },
       {
         "path": "src/extension.ts",
-        "sha256": "4f2f78c51220c7d5abb7e88473498dd05825cb701d8e2635053da4b0ed634749",
-        "bytes": 76857,
+        "sha256": "0b17d8f9ed041679c28d0e9300abb8262f9558956d5c2060a878f2e11ef60fc1",
+        "bytes": 78936,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/git/request-workflow.ts",
-        "sha256": "ca025d3eb4ba1ce9dfe4c920f655cf0608a1323d4b2a20fcf4ea9cad55ab985a",
-        "bytes": 40798,
+        "sha256": "ab5fdca8dfb042d7a4aa7a4c034a82e59d44c7b101b581e53c4c6b8c41406430",
+        "bytes": 43177,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -796,8 +802,8 @@
       },
       {
         "path": "src/hooks/approval.ts",
-        "sha256": "b73f291fa3b021686f3cb98405a3bd36c37f3f9d639cd6aaf4feee7f31d7dd00",
-        "bytes": 6167,
+        "sha256": "cdbb274fa57cb3479167a568ac30aeef1fea0e891c32f0d0eea685317a84058d",
+        "bytes": 6194,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -826,8 +832,8 @@
       },
       {
         "path": "src/i18n/pt-BR.json",
-        "sha256": "ee76cd8b5bdb594236e4969cc01136b544304a857ca07d044e0a8b610c8e69ab",
-        "bytes": 66147,
+        "sha256": "7695f7d25a292b61b5d9b21e5d5eae785878bdd4308629c768d47f952f10bab1",
+        "bytes": 70770,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -940,8 +946,8 @@
       },
       {
         "path": "src/providers/skill-content.ts",
-        "sha256": "b379a66300f89efb548e660ef0b6cd0f3f12914e4606f45aa77808de3dfcb8ec",
-        "bytes": 75971,
+        "sha256": "b825aad5127c6864098b633f4e2f02822a1b0473841d45ff27f79e36b863f8df",
+        "bytes": 80525,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -982,8 +988,8 @@
       },
       {
         "path": "src/releases/manager.ts",
-        "sha256": "8e4ec2cb2103558ba1ddd20f5ffe316892809f5ebc45de6fc56417f095108d98",
-        "bytes": 42684,
+        "sha256": "162159103a3095e2ae3f151aa131f27a9e85c943afd2becfecf28a1c3b922cb5",
+        "bytes": 46348,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1000,8 +1006,8 @@
       },
       {
         "path": "src/service/application.ts",
-        "sha256": "f292b8498e2df0adc1ef75d6cf12d992b9f767dc48abe4762156ba968f342127",
-        "bytes": 58371,
+        "sha256": "5fa573d31280c32d45e5df2028a5df8d8c2daeabb4cc79e729cc1be7ad45356d",
+        "bytes": 58607,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1036,8 +1042,8 @@
       },
       {
         "path": "src/service/server.ts",
-        "sha256": "0188449cdaaafb6ba50ab0dbc2d154c8d305f16c0ddff069de3339bf1c4dc685",
-        "bytes": 21660,
+        "sha256": "e92700f9386510e0be14a345d714d63396e571adb769db408682196283c54034",
+        "bytes": 22386,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1072,14 +1078,14 @@
       },
       {
         "path": "src/verification/checks.ts",
-        "sha256": "42c969d55e2971c7f3a90b929e2c26cbfee92f6115604bb150f710aec88ca0df",
-        "bytes": 7233,
+        "sha256": "b6a878f52387a9abcb4fc9f9b49aa50644d866e3263f60ae1ab13da36897c098",
+        "bytes": 12864,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/verification/recipe-validation.ts",
-        "sha256": "ef866412836db7fcb60250bf42a64f3e052cf53414fd8f7b24fdae309d4bcf71",
-        "bytes": 7386,
+        "sha256": "66ee620d47ee673c59bd8a0d513fbfcf874df759c858b09ec7fbd30651190b79",
+        "bytes": 7916,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1102,8 +1108,8 @@
       },
       {
         "path": "src/webview/catalog.ts",
-        "sha256": "02569a5a1880ed07205a204d4549280bb32dbef36fd3a21953f571d4455de098",
-        "bytes": 13095,
+        "sha256": "39e82e28cb45a1eee414bfef5d5f377e94ffb6d519f988f7505c7fe179fc35af",
+        "bytes": 15025,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1150,8 +1156,8 @@
       },
       {
         "path": "src/webview/main.ts",
-        "sha256": "4c28ef56e4ab102f48b9fd94c43b7d88a1d6c47a9ae750eeb077f4cfb6bf7243",
-        "bytes": 91614,
+        "sha256": "db87e172edb1ab2ae62275b2a7478795ec6b8a5c8da4a051f3e5dbaf14095b4b",
+        "bytes": 92256,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1180,8 +1186,8 @@
       },
       {
         "path": "src/webview/versions.ts",
-        "sha256": "eff61829c6bd1cf8b869f30e1f463f223284a1b85eee25e7c3158d7241ff5f22",
-        "bytes": 10006,
+        "sha256": "42e073ef4012a4565fac7a8af30e4805c80e58870fc2577f5dd83935580b4f69",
+        "bytes": 12759,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1282,8 +1288,8 @@
       },
       {
         "path": "tests/integration/headless.test.ts",
-        "sha256": "147ed7f254621f036a429599e759b0f2a00b6c4530426e5d71dd96b4b9077da5",
-        "bytes": 13812,
+        "sha256": "3cf79074aa3714e83dbf81b1fe58ab45759185dfb4ae977e4358c331f23297f5",
+        "bytes": 14630,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1330,8 +1336,8 @@
       },
       {
         "path": "tests/integration/releases.test.ts",
-        "sha256": "f9c92e2a1cbd88e13ad420faafbd097aee139f6eea10a1c4b8a11eb5c4135f83",
-        "bytes": 31638,
+        "sha256": "61d23977ff1665924ae2cda0938878a7a595da52bfb37db0d9eb95c10aa9d764",
+        "bytes": 33602,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1366,8 +1372,8 @@
       },
       {
         "path": "tests/ui/catalog.spec.ts",
-        "sha256": "649001fa2f383fc05744adefcacdd0d3b1f438dac166b8dfffb9a8979f0ffcb1",
-        "bytes": 9057,
+        "sha256": "d8dfcbf19c28546a10158d18eeb30c25b5e5659fca311d98c62b8459d085cca3",
+        "bytes": 9084,
         "reason": "cited outside source ownership roots"
       },
       {
