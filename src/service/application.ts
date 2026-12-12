@@ -607,6 +607,7 @@ export class Application {
       uiLanguage: this.uiLanguage,
       intake: this.intake.entries(),
       approvalPolicy: this.catalog.approvalPolicy(),
+      checkSkipPolicy: this.checks.skipPolicyStatus(),
       catalog: this.catalog.summary(),
       attemptStartedAt,
       checks: [...this.checks.running.keys()].map((id) => {
@@ -1101,6 +1102,12 @@ export class Application {
         );
       case "contextory_check_run":
         return this.checks.start(a as Input<typeof key>, actor);
+      case "contextory_check_skip":
+        return this.checks.skip(
+          a as Input<typeof key>,
+          actor,
+          await sourceSnapshot(this.ledger.root),
+        );
       case "contextory_outcome_submit": {
         const p = a as Input<typeof key>;
         await this.catalog.verify(p.specId, p.catalog);

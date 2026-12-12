@@ -1499,7 +1499,7 @@ export async function activate(context: vscode.ExtensionContext) {
           const client = await service();
           const dashboard = await client.call<Dashboard>("dashboard");
           if (dashboard.projectId !== message.projectId) break;
-          const prompt = ui`Review the current branch and unreleased changes in ${basename(client.root)}. Propose the next version, draft release notes, and list the checks and artifacts the release needs. Use Contextory's versions and project records for evidence. Keep this turn to review and preparation in chat. Ask for separate authorization before editing files, committing, tagging, pushing, or publishing.`;
+          const prompt = ui`Review the current branch and exact unreleased commits in ${basename(client.root)}. Draft concise natural-language release notes from the changes those commits actually contain: lead with the user-visible outcome, group meaningful additions, improvements and fixes, call out breaking changes or migration steps, and omit internal-only work unless users need to know. Do not put commit hashes, branch names, raw commit inventories or ledger interval entries in the narrative; Contextory retains them as release metadata. Review and update the existing Lattix documentation for release-relevant changes, create docs/lattix.md and link it if none exists even without the Lattix integration, and update current version/download/install information plus changed behavior. List the required checks and artifacts. Keep this turn to review and preparation in chat. Ask for separate authorization before editing files, committing, tagging, pushing, or publishing.`;
           await vscode.env.clipboard.writeText(prompt);
           void vscode.window.showInformationMessage(
             tx("Release review prompt copied. Paste it into your agent chat."),
@@ -1690,6 +1690,41 @@ export async function activate(context: vscode.ExtensionContext) {
             },
           );
           if (policy) postProject(client, { type: "approvalPolicy", policy });
+          await refresh();
+          break;
+        }
+        case "checkSkipPolicy": {
+          if (!Number.isInteger(message.expectedRevision)) break;
+          const client = await service();
+          const current = await client.call<Dashboard>("dashboard");
+          if (
+            current.projectId !== message.projectId ||
+            !current.checkSkipPolicy ||
+            current.checkSkipPolicy.revision !== Number(message.expectedRevision)
+          )
+            break;
+          let recipeIds = [...(current.checkSkipPolicy.allowedRecipeIds ?? [])];
+          if (message.clearStale === true) {
+            if (!current.checkSkipPolicy.staleRecipeIds.length) break;
+          } else {
+            const recipeId = String(message.recipeId ?? "");
+            const recipe = current.recipes.find(
+              (candidate) =>
+                candidate.id === recipeId && candidate.category === "test",
+            );
+            if (!recipe || typeof message.enabled !== "boolean") break;
+            recipeIds = recipeIds.filter((id) => id !== recipeId);
+            if (message.enabled) recipeIds.push(recipeId);
+          }
+          const policy = await client.call<Dashboard["checkSkipPolicy"]>(
+            "checkSkipPolicy.change",
+            {
+              recipeIds,
+              expectedRevision: Number(message.expectedRevision),
+              operationId: randomUUID(),
+            },
+          );
+          if (policy) postProject(client, { type: "checkSkipPolicy", policy });
           await refresh();
           break;
         }

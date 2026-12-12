@@ -8,9 +8,29 @@ import {
   ContextoryError,
   type Actor,
   type CheckRecipe,
+  type CheckSkipPolicy,
   type SourceSnapshot,
 } from "../contracts/model";
 import type { Input } from "../contracts/tools";
+import { digest } from "../storage/ledger";
+
+type StoredSkipPolicy = {
+  revision: number;
+  allowed: Record<string, string>;
+  changedAt?: string;
+};
+
+function recipeFingerprint(recipe: CheckRecipe) {
+  return digest({
+    id: recipe.id,
+    name: recipe.name,
+    executable: recipe.executable,
+    args: recipe.args,
+    timeoutMs: recipe.timeoutMs ?? null,
+    category: recipe.category ?? "other",
+  });
+}
+
 export class CheckRunner {
   readonly running = new Map<string, AbortController>();
   constructor(
@@ -18,6 +38,165 @@ export class CheckRunner {
     private artifactRoot: string,
     public recipes: CheckRecipe[],
   ) {}
+
+  private skipPolicy(): StoredSkipPolicy {
+    try {
+      const value = JSON.parse(
+        this.workflow.ledger.meta("check.skip.policy") ?? "{}",
+      ) as Partial<StoredSkipPolicy>;
+      const allowed =
+        value.allowed && typeof value.allowed === "object"
+          ? Object.fromEntries(
+              Object.entries(value.allowed).filter(
+                ([id, fingerprint]) =>
+                  /^[A-Za-z0-9_-]{1,100}$/.test(id) &&
+                  typeof fingerprint === "string" &&
+                  /^[a-f0-9]{64}$/i.test(fingerprint),
+              ),
+            )
+          : {};
+      return {
+        revision:
+          Number.isSafeInteger(value.revision) && Number(value.revision) >= 0
+            ? Number(value.revision)
+            : 0,
+        allowed,
+        changedAt:
+          typeof value.changedAt === "string" ? value.changedAt : undefined,
+      };
+    } catch {
+      return { revision: 0, allowed: {} };
+    }
+  }
+
+  skipPolicyStatus(): CheckSkipPolicy {
+    const policy = this.skipPolicy();
+    const current = new Map(
+      this.recipes
+        .filter((recipe) => recipe.category === "test")
+        .map((recipe) => [recipe.id, recipeFingerprint(recipe)]),
+    );
+    const allowedRecipeIds: string[] = [];
+    const staleRecipeIds: string[] = [];
+    for (const [id, fingerprint] of Object.entries(policy.allowed)) {
+      (current.get(id) === fingerprint ? allowedRecipeIds : staleRecipeIds).push(
+        id,
+      );
+    }
+    return {
+      revision: policy.revision,
+      allowedRecipeIds: allowedRecipeIds.sort(),
+      staleRecipeIds: staleRecipeIds.sort(),
+      changedAt: policy.changedAt,
+    };
+  }
+
+  changeSkipPolicy(
+    recipeIds: string[],
+    expectedRevision: number,
+    operationId: string,
+    actor: Actor,
+  ) {
+    if (!actor.human)
+      throw new ContextoryError(
+        "FORBIDDEN",
+        "Only the authenticated project UI can allow test check skips.",
+      );
+    return this.workflow.ledger.transaction(
+      operationId,
+      actor,
+      "check.skip_policy_change",
+      { recipeIds, expectedRevision },
+      () => {
+        const before = this.skipPolicy();
+        const beforeStatus = this.skipPolicyStatus();
+        if (before.revision !== expectedRevision)
+          throw new ContextoryError(
+            "REVISION_CONFLICT",
+            `Check skip policy changed. Reload revision ${before.revision} before updating it.`,
+          );
+        if (new Set(recipeIds).size !== recipeIds.length)
+          throw new ContextoryError(
+            "INVALID_ARGUMENT",
+            "Choose each test recipe at most once.",
+          );
+        const allowed: Record<string, string> = {};
+        const recipes: CheckRecipe[] = [];
+        for (const id of recipeIds) {
+          const recipe = this.recipes.find((candidate) => candidate.id === id);
+          if (!recipe || recipe.category !== "test")
+            throw new ContextoryError(
+              "NON_SKIPPABLE_CHECK",
+              "Only currently configured recipes categorized as test can be allowed to skip.",
+            );
+          allowed[id] = recipeFingerprint(recipe);
+          recipes.push(recipe);
+        }
+        const after: StoredSkipPolicy = {
+          revision: before.revision + 1,
+          allowed,
+          changedAt: new Date().toISOString(),
+        };
+        this.workflow.ledger.setMeta(
+          "check.skip.policy",
+          JSON.stringify(after),
+        );
+        this.workflow.ledger.audit(
+          "check.skip_policy_changed",
+          this.workflow.ledger.projectId,
+          actor,
+          {
+            before: beforeStatus,
+            after: {
+              revision: after.revision,
+              allowedRecipeIds: [...recipeIds].sort(),
+              recipes: recipes.map((recipe) => ({
+                id: recipe.id,
+                name: recipe.name,
+                executable: recipe.executable,
+                args: recipe.args,
+                fingerprint: allowed[recipe.id],
+              })),
+              changedAt: after.changedAt,
+            },
+          },
+        );
+        this.workflow.ledger.onChange();
+        return this.skipPolicyStatus();
+      },
+    );
+  }
+
+  skip(
+    a: Input<"contextory_check_skip">,
+    actor: Actor,
+    snapshot: SourceSnapshot,
+  ) {
+    const recipe = this.recipes.find((candidate) => candidate.id === a.recipeId);
+    if (!recipe || recipe.category !== "test")
+      throw new ContextoryError(
+        "NON_SKIPPABLE_CHECK",
+        "Only a configured test recipe can be skipped.",
+      );
+    const policy = this.skipPolicy();
+    const fingerprint = recipeFingerprint(recipe);
+    if (policy.allowed[recipe.id] !== fingerprint)
+      throw new ContextoryError(
+        "CHECK_SKIP_NOT_ALLOWED",
+        "The user has not allowed this exact test recipe to be skipped. Review check skip settings in the Approvals panel.",
+      );
+    return this.workflow.skipCheck(a, actor, snapshot, {
+      id: recipe.id,
+      name: recipe.name,
+      executable: recipe.executable,
+      args: recipe.args,
+      timeoutMs: recipe.timeoutMs,
+      category: recipe.category,
+      fingerprint,
+      policyRevision: policy.revision,
+    });
+  }
+
   start(a: Input<"contextory_check_run">, actor: Actor) {
     const ledger = this.workflow.ledger;
     const result = ledger.transaction(a.operationId, actor, "check", a, () => {

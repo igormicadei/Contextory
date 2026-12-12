@@ -800,6 +800,107 @@ export class Workflow {
         );
     return this.assertEligible(spec, snapshot);
   }
+  skipCheck(
+    a: Input<"contextory_check_skip">,
+    actor: Actor,
+    snapshot: SourceSnapshot,
+    recipe: {
+      id: string;
+      name: string;
+      executable: string;
+      args: string[];
+      timeoutMs?: number;
+      category?: string;
+      fingerprint: string;
+      policyRevision: number;
+    },
+  ) {
+    return this.ledger.transaction(
+      a.operationId,
+      actor,
+      "check.skip",
+      a,
+      () => {
+        const spec = this.assertLease(a.specId, a.leaseId, actor);
+        this.criteria(spec, a.criteria);
+        const criteria = spec.data.criteria as { id: string; text: string }[];
+        const skippedAt = new Date().toISOString();
+        const waivers = a.criteria.map((criterionId) => {
+          const existing = this.ledger
+            .list(spec.id, Number.MAX_SAFE_INTEGER)
+            .find(
+              (item) =>
+                item.kind === "waiver" &&
+                item.state === "waived" &&
+                item.data.criterionId === criterionId &&
+                item.data.contract === spec.data.contract &&
+                item.data.generation === spec.data.generation,
+            );
+          if (existing)
+            throw new ContextoryError(
+              "WAIVER_EXISTS",
+              `Criterion ${criterionId} already has an active waiver for this spec generation. Revoke it before recording another skip.`,
+            );
+          const criterion = criteria.find((item) => item.id === criterionId)!;
+          return this.create(
+            "waiver",
+            `Skipped ${recipe.name} for ${criterionId}`,
+            {
+              criterionId,
+              reason: a.reason,
+              actor: actor.id,
+              actorHuman: actor.human,
+              waivedAt: skippedAt,
+              source: "contextory-check-skip",
+              skippedCheck: {
+                recipeId: recipe.id,
+                recipeName: recipe.name,
+                executable: recipe.executable,
+                args: recipe.args,
+                timeoutMs: recipe.timeoutMs,
+                category: recipe.category,
+                fingerprint: recipe.fingerprint,
+                policyRevision: recipe.policyRevision,
+                criteria: a.criteria,
+                reason: a.reason,
+                skippedAt,
+              },
+              criterionText: criterion.text,
+              contract: spec.data.contract,
+              generation: spec.data.generation,
+              snapshot,
+            },
+            actor,
+            spec.id,
+            "waived",
+          );
+        });
+        this.ledger.audit("check.skipped", spec.id, actor, {
+          recipeId: recipe.id,
+          recipeName: recipe.name,
+          executable: recipe.executable,
+          args: recipe.args,
+          timeoutMs: recipe.timeoutMs,
+          recipeCategory: recipe.category,
+          recipeFingerprint: recipe.fingerprint,
+          policyRevision: recipe.policyRevision,
+          criteria: a.criteria,
+          waiverIds: waivers.map((waiver) => waiver.id),
+          reason: a.reason,
+          snapshot,
+          skippedAt,
+        });
+        return {
+          state: "skipped",
+          recipeId: recipe.id,
+          criteria: a.criteria,
+          waiverIds: waivers.map((waiver) => waiver.id),
+          waivers,
+          skippedAt,
+        };
+      },
+    );
+  }
   waiver(
     a: Input<"contextory_criterion_waive">,
     actor: Actor,
@@ -942,9 +1043,8 @@ export class Workflow {
               "WRONG_WAIVER",
               "The waiver does not support this spec criterion and generation.",
             );
-          continue;
         }
-        if (!item.evidenceIds.length)
+        if (!item.evidenceIds.length && !item.waiverId)
           throw new ContextoryError(
             "MISSING_CRITERIA",
             "Map each criterion to passing evidence or an explicit waiver.",
@@ -953,11 +1053,16 @@ export class Workflow {
           const e = this.kind(id, "evidence");
           if (
             e.parentId !== spec.id ||
-            !(e.data.criteria as string[]).includes(item.criterionId)
+            !(e.data.criteria as string[]).includes(item.criterionId) ||
+            e.data.contract !== spec.data.contract ||
+            e.data.generation !== spec.data.generation ||
+            (!item.waiverId && e.state !== "passed") ||
+            (e.data.snapshot as SourceSnapshot | undefined)?.hash !==
+              snapshot.hash
           )
             throw new ContextoryError(
               "WRONG_EVIDENCE",
-              "Evidence does not support this spec/criterion.",
+              "Evidence does not support this current spec criterion and source snapshot, or it is not passing evidence for an unwaived criterion.",
             );
         }
       }

@@ -46,6 +46,9 @@ interface ReleaseData extends Record<string, unknown> {
   files?: PlannedFile[];
   tagObject?: string;
   releaseCommit?: string;
+  taggedAt?: string;
+  publishedAt?: string;
+  notesPath?: string;
   error?: string;
 }
 interface StableTag {
@@ -53,6 +56,7 @@ interface StableTag {
   version: string;
   object: string;
   head: string;
+  taggedAt?: string;
 }
 export interface VersionStatus {
   available: boolean;
@@ -75,6 +79,11 @@ export interface VersionStatus {
     commitCount: number;
     semanticCount: number;
     head: string;
+    base?: string;
+    branch?: string;
+    tagObject?: string;
+    taggedAt?: string;
+    publishedAt?: string;
     remote?: string;
     error?: string;
     files: string[];
@@ -99,6 +108,35 @@ function data(e: Entity) {
 }
 function fail(code: string, message: string): never {
   throw new ContextoryError(code, message);
+}
+function validateReleaseNotes(
+  text: string,
+  commits: GitCommit[],
+  branch?: string,
+) {
+  const notes = text.trim();
+  if (!notes || notes.length < 40)
+    fail(
+      "RELEASE_NOTES_REQUIRED",
+      "Write at least 40 characters of natural-language release notes based on the included commits.",
+    );
+  if (
+    /^\s*#{1,6}\s*(?:commits?|git metadata|project decisions)\b/im.test(notes)
+  )
+    fail(
+      "RELEASE_NOTES_FORMAT",
+      "Keep commit and ledger inventories in release metadata, not in the release-note narrative.",
+    );
+  const lower = notes.toLowerCase();
+  if (
+    commits.some((commit) => lower.includes(commit.hash.slice(0, 7).toLowerCase())) ||
+    /\b(?:req|ms|spec|ses|kn|kch|ev|out|dec|fnd|fix|art)-[a-f0-9]{8}\b/i.test(notes) ||
+    (branch && branch.length >= 8 && lower.includes(branch.toLowerCase()))
+  )
+    fail(
+      "RELEASE_NOTES_METADATA",
+      "Release notes must not include commit hashes, Contextory record IDs or branch identifiers; those remain in version metadata.",
+    );
 }
 const page = <T>(items: T[], offset: number, limit: number) => ({
   items: items.slice(offset, offset + limit),
@@ -147,6 +185,11 @@ export class ReleaseManager {
         version: data(e).version,
         tag: data(e).tag,
         head: data(e).releaseCommit ?? data(e).head,
+        base: data(e).base,
+        branch: data(e).branch,
+        tagObject: data(e).tagObject,
+        taggedAt: data(e).taggedAt,
+        publishedAt: data(e).publishedAt,
         commitCount: data(e).commits.length,
         semanticCount: data(e).semantic.length,
         remote: data(e).remote,
@@ -171,7 +214,7 @@ export class ReleaseManager {
     const raw = await this.git.run([
       "for-each-ref",
       "--count=1001",
-      "--format=%(refname:strip=2)%09%(objectname)",
+      "--format=%(refname:strip=2)%09%(objectname)%09%(taggerdate:iso-strict)",
       "refs/tags/",
     ]);
     const lines = raw ? raw.split("\n") : [];
@@ -182,7 +225,7 @@ export class ReleaseManager {
       );
     const tags: StableTag[] = [];
     for (const line of lines) {
-      const [tag, object] = line.split("\t");
+      const [tag, object, taggedAt] = line.split("\t");
       if (!tag.startsWith(config.tagPrefix)) continue;
       const version = tag.slice(config.tagPrefix.length);
       if (!stableVersion.test(version)) continue;
@@ -190,7 +233,7 @@ export class ReleaseManager {
       const head = await this.git
         .run(["rev-parse", "--verify", `refs/tags/${tag}^{commit}`])
         .catch(() => undefined);
-      if (head) tags.push({ tag, version, object, head });
+      if (head) tags.push({ tag, version, object, head, taggedAt: taggedAt || undefined });
     }
     return tags.sort((a, b) => compare(a.version, b.version));
   }
@@ -216,19 +259,42 @@ export class ReleaseManager {
           (e) => data(e).tag === tag.tag && e.state !== "cancelled",
         );
         if (known) {
+          let knownRelease = known;
           const drift =
-            data(known).tagObject &&
-            (data(known).tagObject !== tag.object ||
-              (data(known).releaseCommit ?? data(known).head) !== tag.head);
+            data(knownRelease).tagObject &&
+            (data(knownRelease).tagObject !== tag.object ||
+              (data(knownRelease).releaseCommit ?? data(knownRelease).head) !== tag.head);
           if (
-            data(known).tagObject &&
-            (data(known).tagObject !== tag.object ||
-              (data(known).releaseCommit ?? data(known).head) !== tag.head)
+            data(knownRelease).tagObject &&
+            (data(knownRelease).tagObject !== tag.object ||
+              (data(knownRelease).releaseCommit ?? data(knownRelease).head) !== tag.head)
           )
             gaps.push(
               `Tag ${tag.tag} moved; retained historical membership was not overwritten.`,
             );
-          if (!drift && !shallow && data(known).membershipComplete === false) {
+          if (!data(knownRelease).taggedAt && tag.taggedAt) {
+            const releaseId = knownRelease.id;
+            knownRelease = this.ledger.transaction(
+              `git-tag-time:${releaseId}:${tag.object}`,
+              observer,
+              "release.tag_time_observed",
+              { tag: tag.tag, taggedAt: tag.taggedAt },
+              () => {
+                const latest = this.ledger.get(releaseId);
+                const updated = this.ledger.update(latest, latest.revision, {
+                  data: { ...data(latest), taggedAt: tag.taggedAt },
+                });
+                this.ledger.audit(
+                  "release.tag_time_observed",
+                  updated.id,
+                  observer,
+                  { tag: tag.tag, taggedAt: tag.taggedAt },
+                );
+                return updated;
+              },
+            );
+          }
+          if (!drift && !shallow && data(knownRelease).membershipComplete === false) {
             let base: string | undefined;
             for (const previous of tags.slice(0, i).reverse())
               if (await this.git.ancestor(previous.head, tag.head)) {
@@ -237,20 +303,21 @@ export class ReleaseManager {
               }
             const commits = await this.git.commits(tag.head, base);
             this.ledger.transaction(
-              `git-complete:${known.id}:${tag.object}`,
+              `git-complete:${knownRelease.id}:${tag.object}`,
               observer,
               "release.reconcile",
               { tag },
               () => {
-                const next = this.ledger.update(known, known.revision, {
+                const latest = this.ledger.get(knownRelease.id);
+                const next = this.ledger.update(latest, latest.revision, {
                   data: {
-                    ...known.data,
+                    ...latest.data,
                     base,
                     commits,
                     membershipComplete: true,
                   },
                 });
-                this.ledger.audit("release.reconciled", known.id, observer, {
+                this.ledger.audit("release.reconciled", knownRelease.id, observer, {
                   tag: tag.tag,
                   head: tag.head,
                 });
@@ -286,6 +353,7 @@ export class ReleaseManager {
                 commits,
                 semantic: [],
                 cutoff: 0,
+                taggedAt: tag.taggedAt,
                 provenance: "existing-local-git-tag",
                 membershipComplete: !shallow,
               },
@@ -711,6 +779,19 @@ export class ReleaseManager {
         await this.git.run(["check-ref-format", `refs/tags/${tag}`]);
         if (await this.tagObject(tag))
           fail("TAG_EXISTS", `Tag ${tag} already exists.`);
+        const releaseNotes = p.releaseNotes;
+        validateReleaseNotes(releaseNotes, this.unreleased, status.branch);
+        const notesPath = `docs/releases/${tag}.md`;
+        if (config.changelogPath.replaceAll("\\", "/") === notesPath)
+          fail(
+            "RELEASE_NOTES_PATH_CONFLICT",
+            `Configure a changelog path separate from ${notesPath}.`,
+          );
+        if ((await fileText(this.ledger.root, notesPath)) !== null)
+          fail(
+            "RELEASE_NOTES_EXISTS",
+            `${notesPath} already exists. Review and reconcile it before preparing this version so existing notes are not overwritten.`,
+          );
         const previous = this.rows()
           .filter((e) => ["tagged", "published"].includes(e.state))
           .sort((a, b) => data(b).cutoff - data(a).cutoff)[0];
@@ -755,7 +836,7 @@ export class ReleaseManager {
             state: e.state,
             relation: "recorded-in-interval" as const,
           }));
-        const section = this.changelog(version, this.unreleased, semantic);
+        const section = this.changelog(version, releaseNotes);
         const files: PlannedFile[] = [];
         for (const adapter of config.versionFiles) {
           const before = await fileText(this.ledger.root, adapter.path);
@@ -767,6 +848,7 @@ export class ReleaseManager {
             after: replaceVersion(adapter, before, current, version),
           });
         }
+        files.push({ path: notesPath, before: null, after: section });
         const before = await fileText(this.ledger.root, config.changelogPath);
         files.push({
           path: config.changelogPath,
@@ -809,6 +891,8 @@ export class ReleaseManager {
                 remoteIdentity,
                 files,
                 changelog: section,
+                releaseNotes,
+                notesPath,
                 provenance: "contextory-prepared",
               },
               undefined,
@@ -827,14 +911,8 @@ export class ReleaseManager {
       });
     });
   }
-  private changelog(
-    version: string,
-    commits: GitCommit[],
-    semantic: SemanticChange[],
-  ) {
-    const clean = (text: string) =>
-      text.replace(/[\r\n]/g, " ").replace(/[\\`*_<>\[\]#]/g, "\\$&");
-    return `## ${version} (${new Date().toISOString().slice(0, 10)})\n\n### Commits\n\n${commits.map((c) => `- ${c.hash}: ${clean(c.subject)}`).join("\n") || "- No source commits since the previous version."}\n\n### Project decisions, features and rules recorded in this interval\n\nThese ledger entries are associated by recording interval, not verified commit inclusion. Refer to their immutable revisions for provenance.\n\n${semantic.map((e) => `- ${e.id}@${e.revision} (${e.kind}, ${e.state}): ${clean(e.title)}`).join("\n") || "- No ledger definitions recorded in this interval."}\n`;
+  private changelog(version: string, releaseNotes: string) {
+    return `## ${version} (${new Date().toISOString().slice(0, 10)})\n\n${releaseNotes.trim()}\n`;
   }
   change(p: Input<"contextory_release_change">, actor: Actor) {
     return this.serial(() =>
@@ -1200,6 +1278,14 @@ export class ReleaseManager {
       ]);
     const tagObject = await this.tagObject(d.tag);
     const commits = await this.git.commits(head, d.base);
+    const taggedAt = await this.git
+      .run([
+        "for-each-ref",
+        "--format=%(taggerdate:iso-strict)",
+        `refs/tags/${d.tag}`,
+      ])
+      .then((value) => value || undefined)
+      .catch(() => d.taggedAt);
     return this.ledger.transaction(
       `release-tagged:${record.id}:${tagObject}:${this.ledger.get(record.id).revision}`,
       actor,
@@ -1209,7 +1295,13 @@ export class ReleaseManager {
         this.update(
           this.ledger.get(record.id),
           "tagged",
-          { releaseCommit: head, tagObject, commits, error: undefined },
+          {
+            releaseCommit: head,
+            tagObject,
+            commits,
+            taggedAt: taggedAt ?? d.taggedAt,
+            error: undefined,
+          },
           actor,
         ),
     );

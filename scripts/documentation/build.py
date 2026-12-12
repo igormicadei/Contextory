@@ -179,6 +179,8 @@ def export_markdown():
             destination = match[2]
             if destination.startswith("../assets/"):
                 destination = os.path.relpath(ROOT / ".documentation" / destination[3:], parent).replace("\\", "/")
+            elif destination in reverse:
+                destination = os.path.relpath(ROOT / reverse[destination], parent).replace("\\", "/")
             elif destination.endswith(".md") and destination[:-3] in pages:
                 page_id = destination[:-3]
                 destination = os.path.relpath(ROOT / reverse[page_id], parent).replace("\\", "/") if page_id in reverse else "https://igormicadei.github.io/Contextory/en/" + page_id + ".html"
