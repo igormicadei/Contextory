@@ -246,6 +246,20 @@
                 "type": "integer",
                 "minimum": 1000,
                 "maximum": 1800000
+              },
+              "category": {
+                "type": "string",
+                "enum": [
+                  "test",
+                  "documentation",
+                  "security",
+                  "integrity",
+                  "migration",
+                  "release",
+                  "storage",
+                  "other"
+                ],
+                "default": "other"
               }
             }
           }

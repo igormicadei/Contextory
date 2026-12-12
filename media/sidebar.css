@@ -2747,6 +2747,49 @@ body[data-layout="horizontal"] .workspace-console .work-row > .badge {
 .approval-policy .automation-toggle {
   margin-left: 8px;
 }
+.check-skip-policy {
+  display: block;
+}
+.check-skip-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.check-skip-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.check-skip-list li > div {
+  min-width: 0;
+}
+.check-skip-list small {
+  display: block;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+  color: var(--vscode-descriptionForeground);
+}
+.check-skip-list code {
+  white-space: pre-wrap;
+}
+.release-metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-block: 10px 14px;
+  overflow-wrap: anywhere;
+}
+.release-metadata p {
+  margin: 0;
+}
+.release-metadata code {
+  white-space: pre-wrap;
+}
 .workspace-console .approvals-view > .record {
   padding: 16px;
   background: var(--surface);

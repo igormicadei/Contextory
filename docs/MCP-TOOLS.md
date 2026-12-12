@@ -135,7 +135,9 @@ z.object({
 
 ## Version get
 
-Read repository-wide version state, commits and semantic records with independent pagination.
+Read repository-wide version state, included Git commits, semantic records, and tagger and verified publication timestamps with independent pagination. Unknown historical publication times remain unknown.
+
+Tag time is the annotated tagger timestamp; publication time is recorded only after the exact remote tag is verified. Do not invent missing historical times.
 
 Input schema ? src/contracts/tools.ts:150
 
@@ -153,12 +155,15 @@ z.object({
 
 Prepare a concrete release plan without source edits; no spec lease is needed.
 
+Before preparing, update relevant Lattix documentation, current-version install/download instructions and every affected version, release, package and generated-documentation file. If no repository-owned Lattix page exists, create docs/lattix.md and link it even when the integration is not installed. releaseNotes is required: write natural-language notes from the exact included commits and keep hashes, branches and commit inventories in metadata.
+
 Input schema ? src/contracts/tools.ts:159
 
 ```typescript
 z.object({
       operationId,
       bump: z.enum(["auto", "patch", "minor", "major"]).default("auto"),
+      releaseNotes: z.string().trim().min(40).max(12000),
       version: z.string().max(100).optional(),
     })
 ```

@@ -29,6 +29,7 @@ Options: --root <workspace> --storage <directory> --descriptor <generic.json>
          --codebase <reference-id> --name <reference-name>
          --project <project-id> --workspace <workspace-id> (editor membership)
          --offset <n> --limit <1..50> --operation <id> (durable release retries)
+         --notes <text> or --notes-file <path> (required by release-prepare)
 Source commands default to the current project. --codebase selects a reference;
 paths and citations are relative to its root. Registration never changes source.
 Default storage: <root>/.contextory-local/service. Use --descriptor to attach
@@ -52,6 +53,8 @@ const allowed = new Set([
   "offset",
   "limit",
   "operation",
+  "notes",
+  "notes-file",
 ]);
 for (let i = 2; i < process.argv.length; i++) {
   const arg = process.argv[i];
@@ -268,8 +271,21 @@ async function main() {
         break;
       case "release-prepare": {
         const value = args[0] ?? "auto";
+        const notes = options.get("notes");
+        const notesFile = options.get("notes-file");
+        if (Boolean(notes) === Boolean(notesFile))
+          throw new Error(
+            "Supply exactly one of --notes <text> or --notes-file <path> when preparing a release.",
+          );
+        const releaseNotes = notesFile
+          ? await readFile(
+              resolve(options.get("root") ?? process.cwd(), notesFile),
+              "utf8",
+            )
+          : notes!;
         result = await call("contextory_release_prepare", {
           operationId: options.get("operation") ?? randomUUID(),
+          releaseNotes,
           ...(["auto", "patch", "minor", "major"].includes(value)
             ? { bump: value }
             : { version: value }),

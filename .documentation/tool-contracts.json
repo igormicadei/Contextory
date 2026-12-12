@@ -40,7 +40,7 @@
     },
     {
       "name": "contextory_release_prepare",
-      "schema": "z.object({\n      operationId,\n      bump: z.enum([\"auto\", \"patch\", \"minor\", \"major\"]).default(\"auto\"),\n      version: z.string().max(100).optional(),\n    })",
+      "schema": "z.object({\n      operationId,\n      bump: z.enum([\"auto\", \"patch\", \"minor\", \"major\"]).default(\"auto\"),\n      releaseNotes: z.string().trim().min(40).max(12000),\n      version: z.string().max(100).optional(),\n    })",
       "line": 159
     },
     {

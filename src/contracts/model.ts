@@ -60,7 +60,17 @@ export interface CheckRecipe {
   executable: string;
   args: string[];
   timeoutMs?: number;
+  category?: CheckCategory;
 }
+export type CheckCategory =
+  | "test"
+  | "documentation"
+  | "security"
+  | "integrity"
+  | "migration"
+  | "release"
+  | "storage"
+  | "other";
 export interface CodebaseInfo {
   id: string;
   name: string;
@@ -128,6 +138,7 @@ export interface Dashboard {
   intake?: Entity[];
   uiLanguage?: import("../i18n").UiLanguage;
   approvalPolicy?: ApprovalPolicy;
+  checkSkipPolicy?: CheckSkipPolicy;
   catalog?: {
     observed: number;
     pendingChanges: number;
@@ -155,6 +166,12 @@ export interface Dashboard {
 export interface ApprovalPolicy {
   enabled: boolean;
   revision: number;
+  changedAt?: string;
+}
+export interface CheckSkipPolicy {
+  revision: number;
+  allowedRecipeIds: string[];
+  staleRecipeIds: string[];
   changedAt?: string;
 }
 export interface WorkspaceProject {

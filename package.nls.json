@@ -18,7 +18,7 @@
   "contributes.configuration.properties.contextory.restartAfterSetup.description": "Restart the Extension Host after changed native MCP/hooks or bridge runtime: offer once (default), automatically restart, or never offer. Restarting interrupts active extension tasks; native hook trust remains required. Unchanged project openings do not restart.",
   "contributes.configuration.properties.contextory.flowDepth.description": "Default call-hop depth for source flow diagrams.",
   "contributes.configuration.properties.contextory.pythonExecutable.description": "Python 3.10+ executable for isolated AST source-flow analysis. Workspace code is parsed, never imported or executed.",
-  "contributes.configuration.properties.contextory.checks.description": "Independent check recipes runnable by connected native agents. Commands execute trusted workspace code. Use executable and argument arrays, without shell fragments.",
+  "contributes.configuration.properties.contextory.checks.description": "Independent check recipes runnable by connected native agents. Commands execute trusted workspace code. Use executable and argument arrays, without shell fragments. Set category to test only for tests; only exact test recipes explicitly enabled by the user can be skipped, and other categories remain mandatory.",
   "capabilities.untrustedWorkspaces.description": "The sidebar opens read-only; connecting agents, source analysis and checks require a trusted local workspace.",
   "command.contextory.restartAgentExtensions.title": "Contextory: Restart Agent Extensions",
   "command.contextory.reconnectMovedCodexChat.title": "Contextory: Reconnect Moved Codex Chat",
@@ -38,5 +38,10 @@
   "command.contextory.traceFlowFromHere.title": "Contextory: Trace Flow from Here",
   "command.contextory.prepareSemantic.title": "Contextory: Prepare Local Semantic Search",
   "command.contextory.indexWorkspace.title": "Contextory: Index Workspace Knowledge",
-  "command.contextory.exportReport.title": "Contextory: Export Implementation Report"
+  "command.contextory.exportReport.title": "Contextory: Export Implementation Report",
+  "Base": "Base",
+  "Branch": "Branch",
+  "Release commit": "Release commit",
+  "Tag object": "Tag object",
+  "Review the current branch and exact unreleased commits in {0}. Draft concise natural-language release notes from the changes those commits actually contain: lead with the user-visible outcome, group meaningful additions, improvements and fixes, call out breaking changes or migration steps, and omit internal-only work unless users need to know. Do not put commit hashes, branch names, raw commit inventories or ledger interval entries in the narrative; Contextory retains them as release metadata. Review and update the existing Lattix documentation for release-relevant changes, create docs/lattix.md and link it if none exists even without the Lattix integration, and update current version/download/install information plus changed behavior. List the required checks and artifacts. Keep this turn to review and preparation in chat. Ask for separate authorization before editing files, committing, tagging, pushing, or publishing.": "Review the current branch and exact unreleased commits in {0}. Draft concise natural-language release notes from the changes those commits actually contain: lead with the user-visible outcome, group meaningful additions, improvements and fixes, call out breaking changes or migration steps, and omit internal-only work unless users need to know. Do not put commit hashes, branch names, raw commit inventories or ledger interval entries in the narrative; Contextory retains them as release metadata. Review and update the existing Lattix documentation for release-relevant changes, create docs/lattix.md and link it if none exists even without the Lattix integration, and update current version/download/install information plus changed behavior. List the required checks and artifacts. Keep this turn to review and preparation in chat. Ask for separate authorization before editing files, committing, tagging, pushing, or publishing."
 }

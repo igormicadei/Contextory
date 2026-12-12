@@ -1,5 +1,5 @@
 import MarkdownIt from "markdown-it";
-import { ui, tx } from "../i18n";
+import { language, ui, tx } from "../i18n";
 import type { Entity } from "../contracts/model";
 import type { VersionStatus } from "../releases/manager";
 import type { GitCommit } from "../releases/git";
@@ -62,6 +62,16 @@ markdown.core.ruler.push("release_link_labels", (state) => {
 });
 const commits = (items: GitCommit[]) =>
   `<ul class="release-commits">${items.map((c) => `<li><span>${escape(c.subject)}</span><code title="${escape(c.hash)}">${escape(c.hash.slice(0, 10))}</code></li>`).join("")}</ul>`;
+
+function formatTimestamp(value?: string) {
+  if (!value) return undefined;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return undefined;
+  return new Intl.DateTimeFormat(language(), {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(date);
+}
 
 function detailView(detail?: VersionDetail) {
   if (!detail) return "";
@@ -135,6 +145,22 @@ export function versionsView({
       state: detail.release.state,
     });
   const notes = detail?.notes;
+  const releaseData = detail?.release.data as
+    | {
+        branch?: string;
+        base?: string;
+        head?: string;
+        releaseCommit?: string;
+        tagObject?: string;
+        taggedAt?: string;
+        publishedAt?: string;
+      }
+    | undefined;
+  const taggedAt = formatTimestamp(releaseData?.taggedAt ?? selected?.taggedAt);
+  const publishedAt = formatTimestamp(
+    releaseData?.publishedAt ?? selected?.publishedAt,
+  );
+  const releaseHead = releaseData?.releaseCommit ?? releaseData?.head ?? selected?.head;
   return ui`<section class="versions-view">${heading}
     ${page.available ? ui`<div class="tool-toolbar version-status"><strong>Current version ${escape(page.currentVersion)}</strong><span>${escape(page.branch ?? tx("detached HEAD"))} · ${page.dirty ? tx("uncommitted work") : tx("clean worktree")}</span><code title="${escape(page.head)}">${escape(page.head?.slice(0, 10))}</code></div>` : `<p>${escape(page.reason)}</p>`}
     ${page.gaps.map((g) => ui`<p class="notice">${escape(g)}</p>`).join("")}
@@ -148,7 +174,7 @@ export function versionsView({
               const attrs = `data-id="${escape(r.id)}"`;
               return button(
                 "versionSelect",
-                ui`<strong>${escape(r.tag)}</strong>${badge(r.state)}`,
+                ui`<strong>${escape(r.tag)}</strong>${badge(r.state)}${r.publishedAt ? ui`<small>${tx("Published")} ${escape(formatTimestamp(r.publishedAt) ?? "")}</small>` : r.taggedAt ? ui`<small>${tx("Tagged")} ${escape(formatTimestamp(r.taggedAt) ?? "")}</small>` : ""}`,
                 `${attrs} aria-current="${selection === r.id}"`,
                 "tool-list-item",
               );
@@ -162,7 +188,15 @@ export function versionsView({
         ${
           selection
             ? ui`<article id="version-details" class="version-detail" aria-busy="${!detail && !detailError}">
-          ${release ? ui`<header class="section-heading"><div><h2 tabindex="-1">${escape(release.tag)}</h2>${badge(release.state)}</div>${selected?.files.length ? button("versionPlan", tx("Review release plan"), `data-id="${escape(release.id)}"`) : ""}</header>` : ""}
+          ${release ? ui`<header class="section-heading"><div><h2 tabindex="-1">${escape(release.tag)}</h2>${badge(release.state)}</div>${selected?.files.length ? button("versionPlan", tx("Review release plan"), `data-id="${escape(release.id)}"`) : ""}</header>
+            <div class="release-metadata">
+              ${publishedAt ? ui`<p>${tx("Published at")} <time datetime="${escape(releaseData?.publishedAt ?? selected?.publishedAt)}">${escape(publishedAt)}</time></p>` : taggedAt ? ui`<p>${tx("Tagged at")} <time datetime="${escape(releaseData?.taggedAt ?? selected?.taggedAt)}">${escape(taggedAt)}</time></p>` : ui`<p class="muted">${tx("Release time unavailable")}</p>`}
+              ${taggedAt && publishedAt ? ui`<p>${tx("Tagged at")} <time datetime="${escape(releaseData?.taggedAt ?? selected?.taggedAt)}">${escape(taggedAt)}</time></p>` : ""}
+              ${releaseData?.branch ?? selected?.branch ? ui`<p>Branch <code>${escape(releaseData?.branch ?? selected?.branch)}</code></p>` : ""}
+              ${releaseData?.base ? ui`<p>Base <code title="${escape(releaseData.base)}">${escape(releaseData.base.slice(0, 12))}</code></p>` : ""}
+              ${releaseHead ? ui`<p>Release commit <code title="${escape(releaseHead)}">${escape(releaseHead.slice(0, 12))}</code></p>` : ""}
+              ${releaseData?.tagObject ? ui`<p>Tag object <code title="${escape(releaseData.tagObject)}">${escape(releaseData.tagObject.slice(0, 12))}</code></p>` : ""}
+            </div>` : ""}
           ${selected?.error ? `<p class="notice">${escape(selected.error)}</p>` : ""}
           ${release && ["tagged", "published", "observed"].includes(release.state) ? button("releaseDownload", tx("Download from GitHub"), `data-id="${escape(release.id)}"`) : ""}
           ${detailError ? `<p class="notice" role="alert">${escape(detailError)}</p>` : !detail ? ui`<p role="status">Loading release changes…</p>` : ""}
@@ -185,6 +219,8 @@ export function versionsView({
         }
         <section class="record version-prepare"><h3>Plan a release</h3>
           <form id="release-form">
+            <label>${tx("Natural-language release notes")}<textarea name="releaseNotes" rows="7" minlength="40" maxlength="12000" required>${escape(drafts.releaseNotes ?? "")}</textarea></label>
+            <p class="muted">${tx("Start with the user-visible outcome from the exact included commits. Group meaningful additions, improvements and fixes; note breaking changes and upgrade steps; omit internal work unless it affects users. Keep commit IDs, hashes and branch names in release metadata.")}</p>
             <label>Version bump<select name="releaseBump">${["auto", "patch", "minor", "major"].map((v) => ui`<option value="${v}" ${drafts.releaseBump === v ? "selected" : ""}>${tx(v)}</option>`).join("")}</select></label>
             <label>Exact version (optional)<input name="releaseVersion" value="${escape(drafts.releaseVersion ?? "")}" placeholder="1.2.3"></label>
             <button type="submit" ${!page.available || page.dirty ? "disabled" : ""}>Prepare release plan</button>

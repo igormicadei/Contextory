@@ -735,6 +735,8 @@ function workspaceContent() {
         approvalsOffset,
         catalogStatuses,
         dashboard?.approvalPolicy,
+        dashboard?.recipes ?? [],
+        dashboard?.checkSkipPolicy,
       );
     case "architecture":
       return architectureView(
@@ -1319,6 +1321,23 @@ function action(element: Element) {
         expectedRevision: Number(data.revision),
       });
       break;
+    case "checkSkipRecipe":
+      if (!dashboard?.checkSkipPolicy || !data.id) break;
+      send({
+        type: "checkSkipPolicy",
+        recipeId: data.id,
+        enabled: data.enabled === "true",
+        expectedRevision: Number(data.revision),
+      });
+      break;
+    case "clearStaleCheckSkips":
+      if (!dashboard?.checkSkipPolicy?.staleRecipeIds.length) break;
+      send({
+        type: "checkSkipPolicy",
+        clearStale: true,
+        expectedRevision: Number(data.revision),
+      });
+      break;
     case "catalogReview": {
       if (!data.id || !data.review) break;
       if (catalogStatuses[data.id]?.state === "pending") break;
@@ -1787,6 +1806,7 @@ app.addEventListener("submit", (event) => {
         operationId: crypto.randomUUID(),
         bump: drafts.releaseBump || "auto",
         version: drafts.releaseVersion?.trim() || undefined,
+          releaseNotes: drafts.releaseNotes?.trim(),
       },
     });
   }
