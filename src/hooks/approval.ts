@@ -32,6 +32,7 @@ const recovery = new Set([
   "contextory_finding_record",
   "contextory_evidence_record",
   "contextory_check_run",
+  "contextory_check_skip",
   "contextory_hooks_rebuild",
   "contextory_catalog_change",
 ]);

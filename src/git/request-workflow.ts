@@ -29,6 +29,13 @@ export type RequestGitState = {
   commitParent?: string;
   commitTitle?: string;
   lastOperationId?: string;
+  recovery?: {
+    kind: "safe-fast-forward";
+    fromSha: string;
+    toSha: string;
+    reason: string;
+    time: string;
+  };
   updatedAt?: string;
   error?: string;
   [key: string]: unknown;
@@ -402,6 +409,70 @@ export class RequestGitWorkflow {
     }
     const previous = entity.data.git as GitState | undefined;
     let establishedBase = previous?.baseSha ?? baseSha;
+    let recovered: GitState["recovery"];
+    if (
+      !(await this.git.ancestor(establishedBase, localHead)) &&
+      !previous &&
+      (await this.git.ancestor(localHead, baseSha)) &&
+      (!remoteSha || (await this.git.ancestor(remoteSha, baseSha)))
+    ) {
+      const currentBranch = await this.git.branch().catch(() => "");
+      if (currentBranch === branch) {
+        if (await this.git.dirty())
+          throw new ContextoryError(
+            "GIT_DIRTY",
+            "The stale managed branch is checked out with worktree changes; commit or move them before safe fast-forward recovery.",
+          );
+        await this.git.run(["merge", "--ff-only", baseSha]);
+      } else {
+        const worktrees = await this.git.run(["worktree", "list", "--porcelain"]);
+        if (
+          worktrees
+            .split(/\r?\n/)
+            .includes(`branch refs/heads/${branch}`)
+        )
+          throw new ContextoryError(
+            "GIT_BRANCH_IN_USE",
+            "The stale managed branch is checked out in another worktree; update it there before recovery.",
+          );
+        await this.git.run([
+          "update-ref",
+          `refs/heads/${branch}`,
+          baseSha,
+          localHead,
+        ]);
+      }
+      recovered = {
+        kind: "safe-fast-forward",
+        fromSha: localHead,
+        toSha: baseSha,
+        reason:
+          "The uninitialized managed ref and any remote ref were verified as ancestors of the configured base; the fast-forward preserves all commits.",
+        time: new Date().toISOString(),
+      };
+      localHead = baseSha;
+      establishedBase = baseSha;
+      const current = this.ledger.get(entity.id);
+      this.store(
+        current,
+        actor,
+        {
+          ...((current.data.git as GitState | undefined) ?? {}),
+          status: "recovering",
+          branch,
+          baseBranch,
+          baseSha,
+          parentBranch,
+          headSha: baseSha,
+          remote,
+          remoteSha,
+          recovery: recovered,
+          updatedAt: recovered.time,
+        },
+        undefined,
+        "git.branch_recovered",
+      );
+    }
     if (!(await this.git.ancestor(establishedBase, localHead))) {
       const mergedMilestone =
         !previous &&

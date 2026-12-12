@@ -819,7 +819,15 @@ test("shallow membership is explicitly partial and is revised after a full histo
   });
   assert.equal((await controller.observe()).shallow, true);
   await assert.rejects(
-    controller.prepare({ operationId: operationId(), bump: "auto" }, agent),
+    controller.prepare(
+      {
+        operationId: operationId(),
+        bump: "auto",
+        releaseNotes:
+          "This release improves release history accuracy and preserves complete version membership after a full fetch.",
+      },
+      agent,
+    ),
     { code: "INCOMPLETE_HISTORY" },
   );
   const partial = ledger.all("release").find((e) => e.data.tag === "v1.1.0")!;

@@ -236,6 +236,8 @@ export function renderReport(
           ["waivedAt", "Waived at"],
           ["approvalId", "Approval provenance"],
           ["approvalProvenance", "Approval details"],
+          ["source", "Waiver source"],
+          ["skippedCheck", "Skipped check audit metadata"],
           ["contract", "Specification contract"],
           ["generation", "Specification generation"],
           ["snapshot", "Source snapshot"],

@@ -326,6 +326,24 @@ export async function startService(options: ServiceOptions) {
             params.operationId,
             actor,
           );
+        case "checkSkipPolicy.change":
+          if (
+            !Array.isArray(params.recipeIds) ||
+            params.recipeIds.some((id) => typeof id !== "string") ||
+            !Number.isInteger(params.expectedRevision) ||
+            typeof params.operationId !== "string" ||
+            params.operationId.length < 8
+          )
+            throw new ContextoryError(
+              "INVALID_ARGUMENT",
+              "Supply the selected test recipe IDs, current policy revision and a unique operationId.",
+            );
+          return app.checks.changeSkipPolicy(
+            params.recipeIds as string[],
+            Number(params.expectedRevision),
+            params.operationId,
+            actor,
+          );
         case "client.attach":
           clients.set(String(params.id), Date.now());
           startWatching();

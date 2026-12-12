@@ -1,7 +1,28 @@
-import { ContextoryError, type CheckRecipe } from "../contracts/model";
+import {
+  ContextoryError,
+  type CheckCategory,
+  type CheckRecipe,
+} from "../contracts/model";
 
 const idPattern = /^[A-Za-z0-9_-]{1,100}$/;
-const knownFields = new Set(["id", "name", "executable", "args", "timeoutMs"]);
+const categories = new Set<CheckCategory>([
+  "test",
+  "documentation",
+  "security",
+  "integrity",
+  "migration",
+  "release",
+  "storage",
+  "other",
+]);
+const knownFields = new Set([
+  "id",
+  "name",
+  "executable",
+  "args",
+  "timeoutMs",
+  "category",
+]);
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -27,7 +48,7 @@ export function checkRecipeIssues(value: unknown): string[] {
       return;
     }
 
-    const { id, name, executable, args, timeoutMs } = candidate;
+    const { id, name, executable, args, timeoutMs, category } = candidate;
     if (typeof id !== "string" || !idPattern.test(id))
       issues.push(
         `${label} needs an id of 1–100 letters, numbers, underscores, or hyphens.`,
@@ -57,6 +78,14 @@ export function checkRecipeIssues(value: unknown): string[] {
         `${label} timeoutMs must be an integer from 1000 to 1800000 (1–1800 seconds).`,
       );
 
+    if (
+      category !== undefined &&
+      (typeof category !== "string" || !categories.has(category as CheckCategory))
+    )
+      issues.push(
+        `${label} category must be one of: ${[...categories].join(", ")}.`,
+      );
+
     const unknownFields = Object.keys(candidate).filter(
       (key) => !knownFields.has(key),
     );
@@ -84,6 +113,7 @@ export function parseCheckRecipes(value: unknown): CheckRecipe[] {
     executable: recipe.executable as string,
     args: recipe.args as string[],
     timeoutMs: recipe.timeoutMs as number | undefined,
+    category: (recipe.category as CheckCategory | undefined) ?? "other",
   }));
 }
 

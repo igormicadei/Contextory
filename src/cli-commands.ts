@@ -26,8 +26,8 @@ export const cliCommands = [
     "Current project version, commits and release history",
   ],
   [
-    "release-prepare [bump]",
-    "Plan auto/patch/minor/major or an exact stable version",
+    "release-prepare [bump] --notes-file <path>",
+    "Plan a stable version with natural-language notes from included commits",
   ],
   [
     "release-apply <id> <rev>",

@@ -1,5 +1,11 @@
 import { ui, tx } from "../i18n";
-import type { ApprovalPolicy, Entity, SourceRef } from "../contracts/model";
+import type {
+  ApprovalPolicy,
+  CheckRecipe,
+  CheckSkipPolicy,
+  Entity,
+  SourceRef,
+} from "../contracts/model";
 import { badge, button, escape, sourceButton } from "./html";
 
 export type CatalogRecord = Entity & {
@@ -34,6 +40,23 @@ export interface CatalogPage {
 }
 function approvalPolicyToggle(policy: ApprovalPolicy) {
   return ui`<button type="button" data-action="approvalPolicy" role="switch" aria-checked="${policy.enabled}" aria-label="${tx("Let the agent decide on proposals")}" data-enabled="${!policy.enabled}" data-revision="${policy.revision}" class="automation-toggle"><span>${tx(policy.enabled ? "Turn off" : "Let the agent decide")}</span><span class="toggle-track" aria-hidden="true"></span></button>`;
+}
+function checkSkipPolicy(
+  recipes: CheckRecipe[],
+  policy: CheckSkipPolicy,
+) {
+  const tests = recipes.filter((recipe) => recipe.category === "test");
+  const allowed = new Set(policy.allowedRecipeIds);
+  return ui`<section class="approval-policy check-skip-policy" aria-label="Optional test check skips">
+    <div class="section-heading"><h2>${tx("Optional test check skips")}</h2></div>
+    <p>${tx("Off by default. Allow only the exact test recipes you have reviewed. Documentation, security, integrity, migration, release and storage checks cannot be skipped. A skipped check is logged as a waiver, never as a pass.")}</p>
+    ${tests.length ? ui`<ul class="check-skip-list">${tests.map((recipe) => {
+      const enabled = allowed.has(recipe.id);
+      const command = [recipe.executable, ...recipe.args].join(" ");
+      return ui`<li><div><strong>${escape(recipe.name)}</strong><small><code>${escape(recipe.id)}</code> · <code>${escape(command)}</code></small></div>${button("checkSkipRecipe", enabled ? tx("Disable skip") : tx("Allow agent to skip"), `data-id="${escape(recipe.id)}" data-enabled="${!enabled}" data-revision="${policy.revision}"`, "small")}</li>`;
+    }).join("")}</ul>` : ui`<p class="muted">${tx("No test recipes are currently configured. Set category to test on a check recipe before it can appear here.")}</p>`}
+    ${policy.staleRecipeIds.length ? ui`<p class="notice">${tx("Inactive permissions for changed or removed recipes:")} ${escape(policy.staleRecipeIds.join(", "))}. ${tx("They no longer allow a skip and can be cleared here.")}</p>${button("clearStaleCheckSkips", tx("Clear inactive permissions"), `data-revision="${policy.revision}"`, "small")}` : ""}
+  </section>`;
 }
 function definition(value: unknown) {
   const content = value as {
@@ -140,10 +163,16 @@ export function approvalsView(
   offset: number,
   statuses: Record<string, CatalogFeedback> = {},
   policy: ApprovalPolicy = { enabled: false, revision: 0 },
+  recipes: CheckRecipe[] = [],
+  skipPolicy: CheckSkipPolicy = {
+    revision: 0,
+    allowedRecipeIds: [],
+    staleRecipeIds: [],
+  },
 ) {
   const baselines = page?.records.filter((r) => r.state === "observed") ?? [];
   const proposals = page?.proposals ?? [];
-  return ui`<section class="approvals-view"><div class="section-heading"><h1>Approvals</h1>${button("catalogRefresh", tx("Refresh"), "", "small")}</div><p>Review the changes that need your decision.</p><section class="approval-policy" aria-label="Agent approval policy"><div class="section-heading"><h2>${tx("Agent auto-approval")}</h2>${approvalPolicyToggle(policy)}</div><p>${policy.enabled ? tx("The agent can approve new proposals. Contextory records each decision as agent/policy approved, never as a human approval. User feedback still requires the agent to revise and ask again.") : tx("Off by default. Pending proposals wait for a human decision. Turn this on only when you want the agent to decide; Contextory will keep the proposal and approval history.")}</p></section>${
+  return ui`<section class="approvals-view"><div class="section-heading"><h1>Approvals</h1>${button("catalogRefresh", tx("Refresh"), "", "small")}</div><p>Review the changes that need your decision.</p><section class="approval-policy" aria-label="Agent approval policy"><div class="section-heading"><h2>${tx("Agent auto-approval")}</h2>${approvalPolicyToggle(policy)}</div><p>${policy.enabled ? tx("The agent can approve new proposals. Contextory records each decision as agent/policy approved, never as a human approval. User feedback still requires the agent to revise and ask again.") : tx("Off by default. Pending proposals wait for a human decision. Turn this on only when you want the agent to decide; Contextory will keep the proposal and approval history.")}</p></section>${checkSkipPolicy(recipes, skipPolicy)}${
     !page
       ? ui('<p role="status">Loading pending approvals...</p>')
       : ui`<p class="approval-summary">${page.pendingChanges} ${page.pendingChanges === 1 ? tx("change") : tx("changes")} awaiting approval</p>${
