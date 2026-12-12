@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "a593d3d66a6bc42b506f8722a118b97bcf325bfeb23ace87dc54af830b817b2e"
+    "reviewedSourceFingerprint": "80000e06912ee06a48713a2f54cbc15a3bd045bc1880ea6afda85b27465bceb7"
   },
   "features": [
     {
@@ -919,8 +919,8 @@
               "type": "steps",
               "items": [
                 {
-                  "en": "Download contextory-workspace-0.19.1.vsix and its .sha256 from the v0.19.1 GitHub release.",
-                  "pt-BR": "Baixe contextory-workspace-0.19.1.vsix e seu .sha256 na release v0.19.1 do GitHub."
+                  "en": "Download contextory-workspace-0.19.3.vsix and its .sha256 from the v0.19.3 GitHub release.",
+                  "pt-BR": "Baixe contextory-workspace-0.19.3.vsix e seu .sha256 na release v0.19.3 do GitHub."
                 },
                 {
                   "en": "Compare the package SHA-256 with the accompanying checksum.",
@@ -938,10 +938,10 @@
             },
             {
               "type": "link",
-              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.19.1",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.19.3",
               "text": {
-                "en": "Download version 0.19.1",
-                "pt-BR": "Baixar a versão 0.19.1"
+                "en": "Download version 0.19.3",
+                "pt-BR": "Baixar a versão 0.19.3"
               }
             },
             {
@@ -951,7 +951,7 @@
                 "en": "Verify and install the release package",
                 "pt-BR": "Verificar e instalar o pacote da release"
               },
-              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.19.1.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.19.1.sha256\ncode --install-extension .\\contextory-workspace-0.19.1.vsix"
+              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.19.3.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.19.3.sha256\ncode --install-extension .\\contextory-workspace-0.19.3.vsix"
             },
             {
               "type": "paragraph",
@@ -3522,10 +3522,10 @@
             },
             {
               "type": "link",
-              "href": "release-v0-19-2",
+              "href": "release-v0-19-3",
               "text": {
-                "en": "Read the 0.19.2 release notes",
-                "pt-BR": "Leia as notas da versão 0.19.2"
+                "en": "Read the 0.19.3 release notes",
+                "pt-BR": "Leia as notas da versão 0.19.3"
               }
             }
           ]
@@ -10098,6 +10098,144 @@
               "text": {
                 "en": "Download the 0.19.2 release",
                 "pt-BR": "Baixe a release 0.19.2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "release-v0-19-3",
+      "title": {
+        "en": "Release v0.19.3",
+        "pt-BR": "Lançamento v0.19.3"
+      },
+      "sources": [
+        {
+          "path": "src/verification/checks.ts"
+        },
+        {
+          "path": "src/core/workflow.ts"
+        },
+        {
+          "path": "src/webview/catalog.ts"
+        },
+        {
+          "path": "src/releases/manager.ts"
+        },
+        {
+          "path": "src/webview/versions.ts"
+        },
+        {
+          "path": "src/contracts/tools.ts"
+        },
+        {
+          "path": "src/agents/instructions.ts"
+        },
+        {
+          "path": "skills/contextory-workflow/SKILL.md"
+        },
+        {
+          "path": "skills/contextory-storage/SKILL.md"
+        },
+        {
+          "path": "docs/lattix.md"
+        },
+        {
+          "path": "docs/USER-GUIDE.md"
+        }
+      ],
+      "sections": [
+        {
+          "id": "summary",
+          "title": {
+            "en": "Release summary",
+            "pt-BR": "Resumo da versão"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Contextory adds audited test-only skips and clearer release history, while improving the guidance for current downloads, Lattix documentation and safe cleanup.",
+                "pt-BR": "O Contextory adiciona skips auditados apenas para testes e um histórico de versões mais claro, além de melhorar as orientações para downloads atuais, documentação Lattix e limpeza segura."
+              }
+            }
+          ]
+        },
+        {
+          "id": "test-skips",
+          "title": {
+            "en": "Skip eligible tests with an audit trail",
+            "pt-BR": "Ignore testes elegíveis com trilha de auditoria"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "A human can enable skipping for a specific check recipe classified as a test. Each skip requires a reason and affected criteria, and records the actor, time, recipe fingerprint and source snapshot. A skipped criterion remains explicitly waived. Current evidence can accompany the waiver for context, but does not count as a pass. Documentation, security, integrity, migration, release and storage checks remain mandatory.",
+                "pt-BR": "Uma pessoa pode habilitar a opção de ignorar uma receita de verificação específica, classificada como teste. Cada skip exige um motivo e os critérios afetados, e registra o autor, o horário, o fingerprint da receita e o snapshot da fonte. O critério ignorado continua explicitamente dispensado. Evidências atuais podem acompanhar a dispensa como contexto, mas não contam como aprovação. Verificações de documentação, segurança, integridade, migração, release e armazenamento continuam obrigatórias."
+              }
+            }
+          ]
+        },
+        {
+          "id": "release-history",
+          "title": {
+            "en": "Read release history with clear timestamps",
+            "pt-BR": "Consulte o histórico com horários claros"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Version details retain exact Git commit membership and audit metadata. The Versions & Releases view separates the annotated tag time from the time the exact remote tag is verified. Release notes describe user-visible outcomes in natural language; commit and branch identifiers stay in structured metadata.",
+                "pt-BR": "Os detalhes das versões mantêm a relação exata de commits Git e os metadados de auditoria. A visualização Versões e releases separa o horário da tag anotada do momento em que a tag remota exata é verificada. As notas descrevem resultados visíveis ao usuário em linguagem natural; identificadores de commits e branches ficam nos metadados estruturados."
+              }
+            }
+          ]
+        },
+        {
+          "id": "release-and-cleanup-guidance",
+          "title": {
+            "en": "Keep release and cleanup work recoverable",
+            "pt-BR": "Mantenha releases e limpezas recuperáveis"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Release instructions now keep current-version download links and Lattix documentation aligned with each release. Cleanup guidance distinguishes read-only disk reports, normal write permissions and Contextory review gates, and directs agents to an isolated checkout when an editor or shared ledger must remain open. The Lattix reference covers optional project context and the UI design guidance; this release changes neither Lattix behavior nor configuration.",
+                "pt-BR": "As instruções de release mantêm os links de download da versão atual e a documentação Lattix alinhados a cada versão. As orientações de limpeza distinguem relatórios de disco somente para leitura, permissões normais de gravação e gates de revisão do Contextory, e orientam os agentes a usar um checkout isolado quando o editor ou ledger compartilhado precisa permanecer aberto. A referência Lattix cobre o contexto opcional do projeto e as orientações visuais da interface; esta versão não altera o comportamento nem a configuração do Lattix."
+              }
+            }
+          ]
+        },
+        {
+          "id": "install",
+          "title": {
+            "en": "Install and verify",
+            "pt-BR": "Instale e verifique"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Download contextory-workspace-0.19.3.vsix and its .sha256 file from the GitHub release, then verify the SHA-256 checksum.",
+                  "pt-BR": "Baixe contextory-workspace-0.19.3.vsix e o arquivo .sha256 da release no GitHub e confira o checksum SHA-256."
+                },
+                {
+                  "en": "In VS Code, choose Extensions: Install from VSIX, select the package and reload the editor.",
+                  "pt-BR": "No VS Code, escolha Extensões: Instalar do VSIX, selecione o pacote e recarregue o editor."
+                }
+              ]
+            },
+            {
+              "type": "link",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.19.3",
+              "text": {
+                "en": "Download the 0.19.3 release",
+                "pt-BR": "Baixe a release 0.19.3"
               }
             }
           ]
