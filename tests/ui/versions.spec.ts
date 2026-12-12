@@ -24,6 +24,11 @@ test("project versions require explicit plan, apply and publish actions with rev
     .selectOption("minor");
   expect(await mutations()).toHaveLength(0);
   await page
+    .getByRole("textbox", { name: "Natural-language release notes" })
+    .fill(
+      "This release improves editor navigation and gives maintainers a clearer, verifiable version history.",
+    );
+  await page
     .getByRole("button", { name: "Prepare release plan", exact: true })
     .click();
   await expect(

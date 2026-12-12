@@ -14,6 +14,7 @@ import { fileText, releasePath, releaseConfig } from "../../src/releases/config"
 async function repository(t: TestContext) {
   const f = await application(t),
     git = new ReleaseGit(f.root);
+  await mkdir(join(f.root, "docs", "releases"), { recursive: true });
   await git.run(["init", "-b", "main"]);
   await git.run(["config", "user.email", "fixture@example.invalid"]);
   await git.run(["config", "user.name", "Release fixture"]);
@@ -41,6 +42,8 @@ async function repository(t: TestContext) {
   const prepare = async (extra = {}) =>
     (await f.call("contextory_release_prepare", {
       operationId: operationId(),
+      releaseNotes:
+        "This release improves the project workflow and keeps version history accurate for users and maintainers.",
       ...extra,
     })) as Entity;
   const change = async (e: Entity, action: string, op = operationId()) =>
@@ -458,7 +461,9 @@ test("global releases capture exact commits, cross-request definitions, preserve
   await f.git.run(["remote", "add", "origin", remote]);
   const before = await f.git.head(),
     manifest = await readFile(join(f.root, "package.json"), "utf8");
-  const plan = await f.prepare();
+  const notes =
+    "This release adds clearer editor navigation and keeps project version history accurate.";
+  const plan = await f.prepare({ releaseNotes: notes });
   assert.equal(plan.parentId, undefined);
   assert.equal(plan.data.version, "1.1.0");
   assert.deepEqual(
@@ -513,16 +518,17 @@ test("global releases capture exact commits, cross-request definitions, preserve
   assert.ok(refs.includes("refs/tags/v1.1.0"));
   assert.ok(!refs.includes("refs/heads/"));
   const changelog = await readFile(join(f.root, "CHANGELOG.md"), "utf8");
-  assert.ok(changelog.includes(second));
-  assert.ok(changelog.includes("recording interval"));
+  assert.ok(changelog.includes(notes));
+  assert.ok(!changelog.includes(second));
   const view = (await f.call("contextory_version_get", {
     releaseId: tagged.id,
     limit: 1,
   })) as any;
   assert.equal(view.commits.nextOffset, 1);
   assert.equal(view.commits.items[0].hash, second);
-  assert.equal(view.notes.path, "CHANGELOG.md");
-  assert.ok(view.notes.markdown.includes(second));
+  assert.equal(view.notes.path, "docs/releases/v1.1.0.md");
+  assert.ok(view.notes.markdown.includes(notes));
+  assert.ok(!view.notes.markdown.includes(second));
   assert.equal(
     (
       (await f.call("contextory_project_export", {
@@ -580,6 +586,33 @@ test("release notes come from the recorded tag commit, with a version-scoped cha
     [second],
   );
   assert.equal((await get("1.0.0")).notes, undefined);
+});
+
+test("release planning preserves a matching version page and rejects mismatched notes", async (t) => {
+  const f = await repository(t);
+  const notes =
+    "This release preserves version history while improving the workflow for project maintainers.";
+  const path = "docs/releases/v1.1.0.md";
+  const page = `# Release v1.1.0\n\n${notes}\n\n## Install\n\nUse the verified package.\n`;
+  await writeFile(join(f.root, path), page);
+  await f.git.run(["add", path]);
+  await f.git.run(["commit", "-m", "docs: prepare release page"]);
+
+  await assert.rejects(
+    f.prepare({
+      version: "1.1.0",
+      releaseNotes:
+        "This release describes another feature that is not in the prepared version page.",
+    }),
+    { code: "RELEASE_NOTES_MISMATCH" },
+  );
+  const plan = await f.prepare({ version: "1.1.0", releaseNotes: notes });
+  const notesFile = (plan.data.files as {
+    path: string;
+    before: string | null;
+    after: string;
+  }[]).find((file) => file.path === path);
+  assert.deepEqual(notesFile, { path, before: page, after: page });
 });
 
 test("release plans reject dirty work, stale heads, staging conflicts and moved historical tags", async (t) => {

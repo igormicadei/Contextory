@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "6bb60e1a435431e876cba5bd21a2d9fd9e9122911e8f34ecd01d197c129fff67"
+    "reviewedSourceFingerprint": "dd20fe1e6aac0b4e7ec795f599e1ff341f1c863aebfbd7f162f72b96495412a0"
   },
   "features": [
     {
@@ -628,8 +628,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Este guia descreve o Contextory 0.19.1. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
-                "en": "This guide covers Contextory 0.19.1. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
+                "pt-BR": "Este guia descreve o Contextory 0.19.3. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
+                "en": "This guide covers Contextory 0.19.3. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
               }
             },
             {
@@ -3479,6 +3479,10 @@
                   "pt-BR": "Escreva notas em linguagem natural a partir dos commits exatos entre a base verificada da release e o alvo da tag. Comece pelo resultado visível ao usuário, agrupe adições, melhorias e correções relevantes e descreva mudanças incompatíveis, etapas de migração e limitações pertinentes. Inclua apenas resultados sustentados por esses commits. Omita trabalho interno, a menos que afete os usuários. Mantenha nomes de branches, listas de commits, hashes completos, IDs do ledger e horários nos metadados da release, não nas notas."
                 },
                 {
+                  "en": "If docs/releases/<tag>.md already exists, preserve it only when it contains the supplied release notes; the plan pins the page unchanged. If the summary does not match, reconcile the page before preparing. The planner never overwrites an existing release page.",
+                  "pt-BR": "Se docs/releases/<tag>.md já existir, preserve-a somente quando ela contiver as notas informadas; o plano mantém a página sem alterações. Se o resumo não corresponder, reconcilie a página antes de preparar. O planejador nunca sobrescreve uma página de release existente."
+                },
+                {
                   "en": "Retain the branch, exact commit membership and parent hashes, base/head commits, annotated tag object, tagger timestamp and verified publication timestamp as release metadata. Show tag time separately from publication time; set the publication time only after verifying the exact remote tag. Never substitute a commit date or invent an unknown historical time.",
                   "pt-BR": "Mantenha como metadados da release o branch, a relação exata de commits e hashes dos pais, os commits de base/HEAD, o objeto da tag anotada, o horário do anotador da tag e o horário de publicação verificada. Mostre o horário da tag separado do horário de publicação; só registre a publicação após verificar a tag remota exata. Nunca substitua pelo horário de um commit nem invente um horário histórico desconhecido."
                 },
@@ -5979,15 +5983,15 @@
         {
           "id": "current-version",
           "title": {
-            "en": "Contextory 0.19.1",
-            "pt-BR": "Contextory 0.19.1"
+            "en": "Contextory 0.19.3",
+            "pt-BR": "Contextory 0.19.3"
           },
           "blocks": [
             {
               "type": "paragraph",
               "text": {
-                "en": "Version 0.19.1 publishes the current Contextory line with independent queued request intake, direct `$priority` steering, optional Lattix context, dot-folder storage audits, and verified release retention. Release planning also keeps the reviewed documentation audit current across version changes.",
-                "pt-BR": "A versão 0.19.1 publica a linha atual do Contextory com entrada independente de solicitações na fila, direcionamento direto com `$priority`, contexto opcional do Lattix, auditorias de armazenamento que incluem pastas ocultas por ponto e retenção verificada de releases. O planejamento também mantém a auditoria revisada da documentação atualizada durante mudanças de versão."
+                "en": "Version 0.19.3 adds audited test-only skips, clearer release timestamps and natural-language notes, safer recovery of completed milestone merges, and updated release and cleanup guidance. The current release notes describe the user-visible changes.",
+                "pt-BR": "A versão 0.19.3 adiciona dispensas auditadas apenas para testes, horários de release e notas em linguagem natural mais claros, recuperação mais segura de merges de marcos concluídos e orientações atualizadas de release e limpeza. As notas atuais descrevem as mudanças visíveis para usuários."
               }
             },
             {
@@ -6029,17 +6033,17 @@
               "type": "link",
               "href": "install",
               "text": {
-                "en": "Install the 0.19.1 package",
-                "pt-BR": "Instalar o pacote 0.19.1"
+                "en": "Install the 0.19.3 package",
+                "pt-BR": "Instalar o pacote 0.19.3"
               }
             },
             {
               "type": "link",
               "text": {
-                "en": "Read the 0.19.1 release notes",
-                "pt-BR": "Leia as notas da versão 0.19.1"
+                "en": "Read the 0.19.3 release notes",
+                "pt-BR": "Leia as notas da versão 0.19.3"
               },
-              "href": "release-v0-19-1"
+              "href": "release-v0-19-3"
             },
             {
               "type": "link",
@@ -6204,8 +6208,8 @@
         {
          "type": "paragraph",
          "text": {
-          "pt-BR": "O Contextory 0.19.1 define 46 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.",
-          "en": "Contextory currently defines 47 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
+          "pt-BR": "O Contextory 0.19.3 define 48 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.",
+          "en": "Contextory 0.19.3 currently defines 48 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible."
          }
         },
         {
@@ -7558,8 +7562,8 @@
             {
               "type": "paragraph",
               "text": {
-                "en": "Use contextory_disk_usage_get to inspect generated output for a project, or the disk-audit CLI to rank a directory of projects. After publishing a Contextory release, npm run release:finish verifies the tag, downloads and documentation, keeps the latest stable VSIX and checksum locally, and cleans the build output.",
-                "pt-BR": "Use contextory_disk_usage_get para inspecionar os arquivos gerados de um projeto ou a CLI disk-audit para comparar os projetos de uma pasta. Após publicar uma versão do Contextory, npm run release:finish verifica a tag, os downloads e a documentação, mantém localmente o VSIX estável mais recente e seu checksum, e limpa os arquivos do build."
+                "en": "Use contextory_disk_usage_get to inspect generated output for a project, or the disk-audit CLI to rank a directory of projects. These reports never delete files. After publishing a Contextory release, npm run release:finish verifies the tag, downloads and documentation, keeps the latest stable VSIX and checksum locally, and cleans the build output. With the user-authorized release verified and no pending Contextory review, this documented command needs no extra Contextory approval; native client permissions still apply.",
+                "pt-BR": "Use contextory_disk_usage_get para inspecionar os arquivos gerados de um projeto ou a CLI disk-audit para comparar os projetos de uma pasta. Esses relatórios nunca excluem arquivos. Após publicar uma versão do Contextory, npm run release:finish verifica a tag, os downloads e a documentação, mantém localmente o VSIX estável mais recente e seu checksum, e limpa os arquivos do build. Com a release autorizada pelo usuário verificada e sem revisões pendentes no Contextory, esse comando documentado não exige aprovação adicional do Contextory; as permissões do cliente nativo continuam valendo."
               }
             },
             {
@@ -10094,10 +10098,10 @@
             },
             {
               "type": "link",
-              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.19.2",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.19.3",
               "text": {
-                "en": "Download the 0.19.2 release",
-                "pt-BR": "Baixe a release 0.19.2"
+                "en": "Download the 0.19.3 release",
+                "pt-BR": "Baixe a release 0.19.3"
               }
             }
           ]
@@ -10116,6 +10120,12 @@
         },
         {
           "path": "src/core/workflow.ts"
+        },
+        {
+          "path": "src/git/request-workflow.ts"
+        },
+        {
+          "path": "tests/integration/request-git.test.ts"
         },
         {
           "path": "src/webview/catalog.ts"
@@ -10156,8 +10166,8 @@
             {
               "type": "paragraph",
               "text": {
-                "en": "Contextory adds audited test-only skips and clearer release history, while improving the guidance for current downloads, Lattix documentation and safe cleanup.",
-                "pt-BR": "O Contextory adiciona skips auditados apenas para testes e um histórico de versões mais claro, além de melhorar as orientações para downloads atuais, documentação Lattix e limpeza segura."
+                "en": "Contextory adds audited test-only skips, clarifies release history, and preserves branch history when recovering completed milestone merges. It also updates release and cleanup guidance for current downloads and Lattix documentation.",
+                "pt-BR": "O Contextory adiciona skips auditados apenas para testes, esclarece o histórico de releases e preserva o histórico das branches ao recuperar merges concluídos de milestones. Também atualiza as orientações de release e limpeza para downloads atuais e documentação Lattix."
               }
             }
           ]
@@ -10195,6 +10205,22 @@
           ]
         },
         {
+          "id": "milestone-recovery",
+          "title": {
+            "en": "Recover completed milestone merges without moving refs",
+            "pt-BR": "Recupere merges concluídos de milestones sem mover refs"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Sync now checks for an exact existing milestone merge before attempting generic fast-forward recovery. When prior ledger metadata is missing, it restores that metadata while keeping both the milestone and request branch refs unchanged.",
+                "pt-BR": "A sincronização agora procura um merge existente e exato da milestone antes de tentar uma recuperação genérica por fast-forward. Quando faltam metadados anteriores no ledger, ela os restaura sem alterar as refs da milestone nem da branch da solicitação."
+              }
+            }
+          ]
+        },
+        {
           "id": "release-and-cleanup-guidance",
           "title": {
             "en": "Keep release and cleanup work recoverable",
@@ -10204,8 +10230,8 @@
             {
               "type": "paragraph",
               "text": {
-                "en": "Release instructions now keep current-version download links and Lattix documentation aligned with each release. Cleanup guidance distinguishes read-only disk reports, normal write permissions and Contextory review gates, and directs agents to an isolated checkout when an editor or shared ledger must remain open. The Lattix reference covers optional project context and the UI design guidance; this release changes neither Lattix behavior nor configuration.",
-                "pt-BR": "As instruções de release mantêm os links de download da versão atual e a documentação Lattix alinhados a cada versão. As orientações de limpeza distinguem relatórios de disco somente para leitura, permissões normais de gravação e gates de revisão do Contextory, e orientam os agentes a usar um checkout isolado quando o editor ou ledger compartilhado precisa permanecer aberto. A referência Lattix cobre o contexto opcional do projeto e as orientações visuais da interface; esta versão não altera o comportamento nem a configuração do Lattix."
+                "en": "Release instructions now keep current-version download links and Lattix documentation aligned with each release. The planner preserves an existing version page when its supplied summary matches and stops before overwriting mismatched notes. Cleanup guidance distinguishes read-only disk reports, normal write permissions and Contextory review gates; after publication is verified and no review is pending, the documented cleanup command needs no extra Contextory approval. It directs agents to an isolated checkout when an editor or shared ledger must remain open. The Lattix reference covers optional project context and the UI design guidance; this release changes neither Lattix behavior nor configuration.",
+                "pt-BR": "As instruções de release mantêm os links de download da versão atual e a documentação Lattix alinhados a cada release. O planejador preserva uma página de versão existente quando o resumo informado corresponde e para antes de sobrescrever notas divergentes. As orientações de limpeza distinguem relatórios de disco somente para leitura, permissões normais de gravação e gates de revisão do Contextory; após verificar a publicação e sem revisões pendentes, o comando documentado de limpeza não exige aprovação adicional do Contextory. Elas orientam os agentes a usar um checkout isolado quando o editor ou ledger compartilhado precisa permanecer aberto. A referência Lattix cobre o contexto opcional do projeto e as orientações visuais da interface; esta release não altera o comportamento nem a configuração do Lattix."
               }
             }
           ]

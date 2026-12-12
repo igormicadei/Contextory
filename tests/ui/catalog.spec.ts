@@ -6,7 +6,7 @@ test("delegated auto-approval is visibly off by default and changes through the 
 }) => {
   await page.goto("/sidebar.html");
   await page.getByRole("button", { name: "Approvals", exact: true }).click();
-  const policy = page.locator(".approval-policy");
+  const policy = page.getByRole("region", { name: "Agent approval policy" });
   const toggle = page.getByRole("switch", {
     name: "Let the agent decide on proposals",
   });
