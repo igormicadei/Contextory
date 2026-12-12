@@ -1117,9 +1117,12 @@ export class ReleaseManager {
       .split("\0")
       .filter(Boolean)
       .sort();
+    const expectedChanged = d.files!
+      .filter((file) => file.before !== file.after)
+      .map((file) => file.path.replaceAll("\\", "/"))
+      .sort();
     if (
-      JSON.stringify(changed) !==
-      JSON.stringify(d.files!.map((f) => f.path.replaceAll("\\", "/")).sort())
+      JSON.stringify(changed) !== JSON.stringify(expectedChanged)
     )
       fail(
         "RELEASE_COMMIT_CHANGED",
@@ -1235,7 +1238,11 @@ export class ReleaseManager {
         .split("\0")
         .filter(Boolean)
         .sort();
-      if (JSON.stringify(staged) !== JSON.stringify([...allowed].sort()))
+      const expectedStaged = d.files!
+        .filter((file) => file.before !== file.after)
+        .map((file) => file.path.replaceAll("\\", "/"))
+        .sort();
+      if (JSON.stringify(staged) !== JSON.stringify(expectedStaged))
         fail(
           "DIRTY_INDEX",
           "Unexpected staged paths block the release commit.",
