@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "6746aa2648ee31ef76fb33be37f84f90e6578218e1fcb71228b202b4b0f23459"
+    "reviewedSourceFingerprint": "00c0eaee555f3a6050e9eab2f6d5b903454da6920aaf7c0f4b0dc93d755d1da0"
   },
   "features": [
     {
@@ -919,8 +919,8 @@
               "type": "steps",
               "items": [
                 {
-                  "en": "Download contextory-workspace-0.19.3.vsix and its .sha256 from the v0.19.3 GitHub release.",
-                  "pt-BR": "Baixe contextory-workspace-0.19.3.vsix e seu .sha256 na release v0.19.3 do GitHub."
+                  "en": "Download the VSIX and matching .sha256 file from the latest stable GitHub release.",
+                  "pt-BR": "Baixe o VSIX e o arquivo .sha256 correspondente na release estável mais recente do GitHub."
                 },
                 {
                   "en": "Compare the package SHA-256 with the accompanying checksum.",
@@ -938,10 +938,10 @@
             },
             {
               "type": "link",
-              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.19.3",
+              "href": "https://github.com/igormicadei/Contextory/releases/latest",
               "text": {
-                "en": "Download version 0.19.3",
-                "pt-BR": "Baixar a versão 0.19.3"
+                "en": "Download the latest stable release",
+                "pt-BR": "Baixar a release estável mais recente"
               }
             },
             {
@@ -951,7 +951,7 @@
                 "en": "Verify and install the release package",
                 "pt-BR": "Verificar e instalar o pacote da release"
               },
-              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.19.3.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.19.3.sha256\ncode --install-extension .\\contextory-workspace-0.19.3.vsix"
+              "code": "$vsix = Get-ChildItem .\\contextory-workspace-*.vsix | Sort-Object LastWriteTime -Descending | Select-Object -First 1\n$checksumFile = $vsix.FullName -replace '\\.vsix$', '.sha256'\n$expected = (Get-Content $checksumFile).Trim().Split()[0]\n$actual = (Get-FileHash -Algorithm SHA256 $vsix.FullName).Hash\nif ($actual -ne $expected) { throw 'Checksum mismatch.' }\ncode --install-extension $vsix.FullName"
             },
             {
               "type": "paragraph",
@@ -10105,10 +10105,10 @@
             },
             {
               "type": "link",
-              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.19.3",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.19.2",
               "text": {
-                "en": "Download the 0.19.3 release",
-                "pt-BR": "Baixe a release 0.19.3"
+                "en": "Download the 0.19.2 release",
+                "pt-BR": "Baixe a release 0.19.2"
               }
             }
           ]
