@@ -4,6 +4,7 @@ dist/
 /.validation/
 /.artifact/
 /.artifacts/
+/.worktrees/
 /coverage/
 docs-site/.vitepress/.temp/
 .documentation/site/
@@ -14,6 +15,7 @@ __pycache__/
 *.[Ee][Xx][Ee]
 *.[Vv][Ss][Ii][Xx]
 /artifacts/contextory-workspace-*.sha256
+/artifacts/releases/
 artifacts/probe*.json
 artifacts/host-smoke.json
 test-results/
