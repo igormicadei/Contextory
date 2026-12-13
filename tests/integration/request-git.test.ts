@@ -214,6 +214,21 @@ test("requests and milestones get exact refs, completed specs get pushed commits
   );
   assert.equal(f.ledger.get(work.milestone.id).state, "completed");
 
+  const duplicate = (await f.call("contextory_spec_change", {
+    operationId: operationId(),
+    action: "milestone",
+    parentId: work.request.id,
+    title: "Cancelled empty duplicate",
+  })) as Entity;
+  const cancelledDuplicate = (await f.call("contextory_spec_change", {
+    operationId: operationId(),
+    action: "cancel",
+    id: duplicate.id,
+    expectedRevision: duplicate.revision,
+    reason: "The completed milestone already covers this scope.",
+  })) as Entity;
+  assert.equal(cancelledDuplicate.state, "cancelled");
+
   const requestHead = await f.git.run([
     "rev-parse",
     `refs/heads/${requestBranch}`,
@@ -244,6 +259,114 @@ test("requests and milestones get exact refs, completed specs get pushed commits
     requestMerge.mergeSha,
   );
   assert.equal(f.ledger.get(work.request.id).state, "completed");
+  assert.equal(f.ledger.get(duplicate.id).state, "cancelled");
+});
+
+test("a cancelled milestone with a spec still blocks request readiness", async (t) => {
+  const f = await gitProject(t);
+  const work = await completeSingleSpec(f);
+  const milestoneBranch = (work.milestone.data.git as { branch: string }).branch;
+  const milestoneHead = await f.git.run([
+    "rev-parse",
+    `refs/heads/${milestoneBranch}`,
+  ]);
+  const milestoneReady = (await f.call("contextory_git_change", {
+    operationId: operationId(),
+    action: "ready",
+    targetId: work.milestone.id,
+    expectedRevision: f.ledger.get(work.milestone.id).revision,
+    headSha: milestoneHead,
+    ready: true,
+    summary: "The completed milestone is ready for its verified merge.",
+  })) as Entity;
+  await f.call("contextory_git_change", {
+    operationId: operationId(),
+    action: "merge",
+    targetId: work.milestone.id,
+    expectedRevision: milestoneReady.revision,
+    headSha: milestoneHead,
+  });
+
+  const cancelledMilestone = (await f.call("contextory_spec_change", {
+    operationId: operationId(),
+    action: "milestone",
+    parentId: work.request.id,
+    title: "Cancelled milestone with recorded work",
+  })) as Entity;
+  const childSpec = (await f.call("contextory_spec_change", {
+    operationId: operationId(),
+    action: "create",
+    parentId: cancelledMilestone.id,
+    title: "Previously scoped work",
+    criteria: ["The original scope is retained in history"],
+    paths: ["main.ts"],
+  })) as Entity;
+  const cancelled = (await f.call("contextory_spec_change", {
+    operationId: operationId(),
+    action: "cancel",
+    id: cancelledMilestone.id,
+    expectedRevision: cancelledMilestone.revision,
+    reason: "The scope was superseded after recording its specification.",
+  })) as Entity;
+  assert.equal(cancelled.state, "cancelled");
+  assert.equal(f.ledger.get(childSpec.id).state, "cancelled");
+
+  const requestBranch = (work.request.data.git as { branch: string }).branch;
+  const requestHead = await f.git.run([
+    "rev-parse",
+    `refs/heads/${requestBranch}`,
+  ]);
+  await assert.rejects(
+    f.call("contextory_git_change", {
+      operationId: operationId(),
+      action: "ready",
+      targetId: work.request.id,
+      expectedRevision: f.ledger.get(work.request.id).revision,
+      headSha: requestHead,
+      ready: true,
+      summary: "Check that cancelled work with a spec remains a blocker.",
+    }),
+    { code: "GIT_CHILDREN_OPEN" },
+  );
+});
+
+test("a request with only empty cancelled milestones still cannot merge", async (t) => {
+  const f = await gitProject(t);
+  const request = (await f.call("contextory_request_change", {
+    operationId: operationId(),
+    action: "create",
+    title: "Cancelled-only request",
+    description: "Keep the completed-milestone requirement intact.",
+  })) as Entity;
+  const milestone = (await f.call("contextory_spec_change", {
+    operationId: operationId(),
+    action: "milestone",
+    parentId: request.id,
+    title: "Empty cancelled milestone",
+  })) as Entity;
+  const cancelled = (await f.call("contextory_spec_change", {
+    operationId: operationId(),
+    action: "cancel",
+    id: milestone.id,
+    expectedRevision: milestone.revision,
+    reason: "No implementation work was created for this milestone.",
+  })) as Entity;
+  assert.equal(cancelled.state, "cancelled");
+
+  const branch = (request.data.git as { branch: string }).branch;
+  const head = await f.git.run(["rev-parse", `refs/heads/${branch}`]);
+  await assert.rejects(
+    f.call("contextory_git_change", {
+      operationId: operationId(),
+      action: "ready",
+      targetId: request.id,
+      expectedRevision: f.ledger.get(request.id).revision,
+      headSha: head,
+      ready: true,
+      summary: "Check that a completed, merged milestone remains required.",
+    }),
+    { code: "GIT_CHILDREN_OPEN" },
+  );
 });
 
 test("a changed milestone head invalidates readiness and cannot be merged", async (t) => {
