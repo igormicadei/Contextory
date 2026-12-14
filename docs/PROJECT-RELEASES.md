@@ -46,6 +46,10 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 
 > Implementing software or rewriting documentation does not authorize releasing the repository. Release publication and a live editor installation remain separate user actions.
 
+[Read the 0.19.5 release notes](https://igormicadei.github.io/Contextory/en/release-v0-19-5.html)
+
+[Read the 0.19.4 release notes](https://igormicadei.github.io/Contextory/en/release-v0-19-4.html)
+
 [Read the 0.19.3 release notes](releases/v0.19.3.md)
 
 <a id="configuration"></a>
