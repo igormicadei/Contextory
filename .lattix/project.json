@@ -131,6 +131,11 @@
       "format": "markdown",
       "locale": "en",
       "path": "docs/releases/v0.19.5.md"
+    },
+    {
+      "label": "Current release notes",
+      "format": "markdown",
+      "path": "docs/releases/v0.20.0.md"
     }
   ],
   "links": [
