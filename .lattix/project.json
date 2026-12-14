@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "projectId": "69d2880e-5014-4fd5-9ee3-b8c107334caf",
+  "slug": "contextory",
+  "title": "Contextory",
+  "description": "A workspace extension for VS Code and IBM Bob that links requests, specifications, source code, decisions, and verification evidence in a local project ledger so coding agents can recover context across sessions.",
+  "translations": {
+    "en": {
+      "title": "Contextory",
+      "description": "A workspace extension for VS Code and IBM Bob that links requests, specifications, source code, decisions, and verification evidence in a local project ledger so coding agents can recover context across sessions."
+    },
+    "pt-BR": {
+      "title": "Contextory",
+      "description": "Extensão para VS Code e IBM Bob que vincula solicitações, especificações, código-fonte, decisões e evidências de verificação em um registro local do projeto para que agentes de programação possam recuperar o contexto entre sessões."
+    }
+  },
+  "version": "0.19.5",
+  "tags": [],
+  "repository": {
+    "url": "https://github.com/igormicadei/Contextory.git"
+  },
+  "documentation": [
+    {
+      "label": "Documentation",
+      "format": "text",
+      "url": "https://github.com/igormicadei/Contextory#readme"
+    },
+    {
+      "label": "README",
+      "format": "markdown",
+      "path": "README.md"
+    },
+    {
+      "label": "Documentation",
+      "format": "text",
+      "locale": "en",
+      "url": "https://github.com/igormicadei/Contextory#readme"
+    },
+    {
+      "label": "README",
+      "format": "markdown",
+      "locale": "en",
+      "path": "README.md"
+    },
+    {
+      "label": "Documentation site",
+      "format": "text",
+      "locale": "en",
+      "url": "https://igormicadei.github.io/Contextory/"
+    },
+    {
+      "label": "Daily user guide",
+      "format": "markdown",
+      "locale": "en",
+      "path": "docs/USER-GUIDE.md"
+    },
+    {
+      "label": "Project versions and releases",
+      "format": "markdown",
+      "locale": "en",
+      "path": "docs/PROJECT-RELEASES.md"
+    },
+    {
+      "label": "Build, document and contribute",
+      "format": "markdown",
+      "locale": "en",
+      "path": "docs/DEVELOPMENT.md"
+    },
+    {
+      "label": "Project documentation workflow",
+      "format": "markdown",
+      "locale": "en",
+      "path": "docs/PROJECT-DOCUMENTATION.md"
+    },
+    {
+      "label": "Runtime architecture",
+      "format": "markdown",
+      "locale": "en",
+      "path": "docs/NATIVE-AGENT-ARCHITECTURE.md"
+    },
+    {
+      "label": "MCP API reference",
+      "format": "markdown",
+      "locale": "en",
+      "path": "docs/MCP-TOOLS.md"
+    },
+    {
+      "label": "Lattix integration and UI reference",
+      "format": "markdown",
+      "locale": "en",
+      "path": "docs/lattix.md"
+    },
+    {
+      "label": "Latest stable release notes",
+      "format": "markdown",
+      "locale": "en",
+      "url": "https://github.com/igormicadei/Contextory/releases/latest"
+    },
+    {
+      "label": "Governed project knowledge",
+      "format": "markdown",
+      "locale": "en",
+      "path": "docs/PROJECT-KNOWLEDGE.md"
+    },
+    {
+      "label": "Validation and evidence boundaries",
+      "format": "markdown",
+      "locale": "en",
+      "path": "docs/VALIDATION.md"
+    },
+    {
+      "label": "Implementation outcome template",
+      "format": "markdown",
+      "locale": "en",
+      "path": "docs/SPEC-OUTCOME-TEMPLATE.md"
+    },
+    {
+      "label": "Changelog",
+      "format": "markdown",
+      "locale": "en",
+      "path": "CHANGELOG.md"
+    },
+    {
+      "label": "Code intelligence",
+      "format": "markdown",
+      "locale": "en",
+      "path": "docs/CODEBASE-INTELLIGENCE.md"
+    },
+    {
+      "label": "Current release notes",
+      "format": "markdown",
+      "locale": "en",
+      "path": "docs/releases/v0.19.5.md"
+    }
+  ],
+  "links": [
+    {
+      "label": "Issues",
+      "url": "https://github.com/igormicadei/Contextory/issues"
+    },
+    {
+      "label": "Latest stable VSIX and checksum",
+      "url": "https://github.com/igormicadei/Contextory/releases/latest"
+    }
+  ],
+  "changelog": "CHANGELOG.md"
+}
