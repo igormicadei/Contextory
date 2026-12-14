@@ -4,7 +4,7 @@
   "slug": "contextory",
   "kind": "plugin",
   "hasUserInterface": true,
-  "version": "0.19.3",
+  "version": "0.19.4",
   "sourceRoots": [
     "scripts/documentation"
   ],
@@ -17,7 +17,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "00c0eaee555f3a6050e9eab2f6d5b903454da6920aaf7c0f4b0dc93d755d1da0"
+    "reviewedSourceFingerprint": "708860e3fbf6208f147cd800b5b96ee92b71be036b9a89f028b50258cea550b3"
   },
   "features": [
     {

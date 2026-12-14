@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.4 (2026-12-14)
+
+Contextory now gives projects clearer defaults for disposable run output, stable packages, and linked worktrees while preserving established layouts. When an already-authorized cleanup is blocked by the native executor, agents can provide a dry-run-first script with exact-path and protected-data checks for the user to run. Requests with an empty cancelled milestone can reach merge readiness; cancelled milestones that still contain work continue to block. The README installation links follow the latest stable release, historical release pages point to their own tags, and Lattix context remains optional enrichment that does not block Lattix metadata workflows. No breaking changes or migration steps are required.
+
+
 ## 0.19.3 (2026-12-12)
 
 Contextory adds audited test-only skips, clarifies release history, and preserves branch history when recovering completed milestone merges. It also updates release and cleanup guidance for current downloads and Lattix documentation.
