@@ -1,8 +1,8 @@
 # Histórico de releases e documentos preservados
 
-## Contextory 0.19.5
+## Contextory 0.20.0
 
-A versão 0.19.5 melhora as verificações de links localizados para downloads recentes e histórico por versão. A versão 0.19.4 adicionou padrões mais claros para saídas e worktrees, orientações seguras para scripts de limpeza e enriquecimento opcional do Lattix.
+O Contextory 0.20.0 adiciona uma auditoria portátil e somente de leitura do layout de projetos e um fluxo de limpeza para projetos Python, Rust, web e outras tecnologias. Ele informa documentação, testes, saídas geradas e retidas, configuração de implantação e worktrees sem mover arquivos. As operações Git gerenciadas preservam arquivos não rastreados e só reconciliam um merge externo quando a origem, os pais e a árvore resultante podem ser verificados. As orientações de limpeza reutilizam o checkout atual, reconciliam nele alterações e evidências de worktrees destacados e aposentam worktrees inativos seguros pelo Git. O script de limpeza verifica processos usando a saída gerada antes de percorrê-la e só encerra processos que o sistema operacional confirmar após a confirmação explícita do PID, protegendo editores, serviços e proprietários do ledger. A página bilíngue da versão 0.19.5 e os redirecionamentos foram restaurados. Os caminhos existentes dos projetos não são migrados automaticamente.
 
 A versão 0.17.0 adiciona uma aba Agentes por projeto para Codex, Claude Code e IBM Bob, além de uma mensagem de preparação em Versões e lançamentos.
 
@@ -15,6 +15,8 @@ A versão 0.14.0 abre as seis ferramentas do workspace em abas próprias e respo
 A versão 0.13.0 adiciona validação de receitas de verificação com diagnósticos e correção segura iniciada pelo usuário, sincronização Git de pedidos e marcos com confirmação de prontidão antes da integração, dispensas auditáveis de critérios e relatórios que distinguem o cancelamento da conclusão. A continuação após aprovação mantém as proteções por sessão e a interface de Aprovações como alternativa. As páginas das releases anteriores estão preservadas abaixo.
 
 [Instale o pacote estável mais recente](install.md)
+
+[Leia as notas da versão 0.20.0](release-v0-20-0.md)
 
 [Leia as notas da versão 0.19.5](release-v0-19-5.md)
 

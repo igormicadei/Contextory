@@ -36,6 +36,8 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 
 > Implementar software ou reescrever documentação não autoriza lançar o repositório. Publicação de release e instalação em um editor ativo continuam sendo ações separadas do usuário.
 
+[Leia as notas da versão 0.20.0](release-v0-20-0.md)
+
 [Leia as notas da versão 0.19.5](release-v0-19-5.md)
 
 [Leia as notas da versão 0.19.4](release-v0-19-4.md)

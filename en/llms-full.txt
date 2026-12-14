@@ -1,8 +1,8 @@
 # Contextory (en)
 
-Version: 0.19.5
-Source revision: c7657fae79cbb45d2404947c4b5154fb074687e6
-Source fingerprint: b20b4e04525e4b15db6abd12a61f25d55d8b8a905ea3c3386d4b0c1ab310c8be
+Version: 0.20.0
+Source revision: 002d8a75fd5e48d62bac9c7a95efe48685f45811
+Source fingerprint: 8ca8f0e479425c01984084b5c7ca030782757db670bdeaf89f0d7b0b03b9cec1
 
 # Contextory
 
@@ -10,7 +10,7 @@ Source fingerprint: b20b4e04525e4b15db6abd12a61f25d55d8b8a905ea3c3386d4b0c1ab310
 
 Contextory connects requests, specifications, source code, decisions and verification evidence in a local project ledger. Work in the native Codex, Claude Code or IBM Bob chat, then use Contextory to recover what was requested, what changed and why.
 
-This guide covers Contextory 0.19.5. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation.
+This guide covers Contextory 0.20.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation.
 
 [Install Contextory](install.md)
 
@@ -904,6 +904,8 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 
 > Implementing software or rewriting documentation does not authorize releasing the repository. Release publication and a live editor installation remain separate user actions.
 
+[Read the 0.20.0 release notes](release-v0-20-0.md)
+
 [Read the 0.19.5 release notes](release-v0-19-5.md)
 
 [Read the 0.19.4 release notes](release-v0-19-4.md)
@@ -980,6 +982,17 @@ Use Node.js 24+ with the packaged dist directory. For stdio MCP configure node w
 
 > Standalone records default to <root>/.contextory-local/service and form a separate ledger. To share editor records, use --descriptor with the generic descriptor exported by the running editor and the matching --root. Back up whichever ledger you actually use.
 
+## Audit another project's layout
+
+Run the read-only layout audit
+
+```powershell
+node dist/contextory.mjs project-layout --root C:/Projects/Repository
+node <project-hygiene-skill>/scripts/project-layout.mjs --root C:/Projects/Repository
+```
+
+The audit reports detected toolchains, command manifests and recognized tasks, documentation and test locations, generated and retained outputs, deployment configuration, ignore/tracking status, and linked worktrees. For each worktree it reports the HEAD, commits unique to that checkout, ancestry to the audited checkout, and tracked/untracked/ignored status. It recognizes package scripts and common Make, just, Task, Cargo alias and Python task definitions, and lists source files for commands it cannot parse. It is read-only and works when the target repository does not use Contextory. Check each path's contents, ownership, active users and retained evidence before cleanup; a folder name alone does not make its contents disposable. Keep an established layout unless an intentional migration is authorized.
+
 ## Install optional documentation guidance
 
 The generated .documentation/integrations/contextory bundle contains this bilingual documentation snapshot, use/develop guidance and a read-only query MCP. It is separate from Contextory’s operational MCP and its codebase/workflow/migration skills.
@@ -1006,6 +1019,10 @@ Remove --dry-run only for the explicitly selected consumer project. Supported cl
 - src/knowledge/catalog.ts
 - src/core/workflow.ts
 - tests/integration/approval-policy.test.ts
+- src/cli-commands.ts
+- skills/project-hygiene/SKILL.md
+- skills/project-hygiene/scripts/audit-layout.mjs
+- tests/integration/project-hygiene.test.ts
 
 
 ---
@@ -1461,7 +1478,7 @@ Build the local distributable
 npm run package:vsix
 ```
 
-Packaging stages its runtime separately and leaves one versioned qualification VSIX and checksum under .contextory-local/package/. Use Extensions > Install from VSIX to test that package. Development uses the runtime under dist/. Close the development host and headless tools before running npm run build:clean. If the active VS Code window or shared ledger must remain open, use an isolated release checkout with no active consumers and run cleanup there with normal user-level write access. Resolve any pending Contextory review gate before mutating generated output; it is separate from the host filesystem prompt. Preserve protected data, and report denials without changing ACLs or terminating processes. Host smoke runs keep a JSON report and remove their temporary profiles on exit.
+Packaging stages its runtime separately and leaves one versioned qualification VSIX and checksum under .contextory-local/package/. Use Extensions > Install from VSIX to test that package. Development uses the runtime under dist/. Close the development host and headless tools before running npm run build:clean. If the active VS Code window or shared ledger must remain open, use an isolated release checkout with no active consumers and run cleanup there with normal user-level write access. Resolve any pending Contextory review gate before mutating generated output; it is separate from the host filesystem prompt. If the OS denies access, preserve the output and report the exact path; do not change ACLs or stop a process unless the user authorized an exact, positively identified dedicated preview/build consumer. Never stop VS Code, the Contextory service/shared-ledger owner, the project application or an unknown process. Host smoke runs keep a JSON report and remove their temporary profiles on exit.
 
 [Review qualification evidence](validation.md)
 
@@ -1475,9 +1492,14 @@ npm run storage:audit -- --record
 npm run storage:audit -- --projects C:/Projetos --full
 npm run release:retain
 npm run release:finish
+node <project-hygiene-skill>/scripts/project-layout.mjs --root <project-root>
 ```
 
-Keep reusable tests and small deterministic fixtures with the test sources. For new disposable run output, use ignored .artifacts/runs/<run-id>/{results,fixtures,scratch}/ in the owning worktree. Keep each ecosystem's disposable build output in its tool-required dist/, build/, target/, out/ or similar path; do not create duplicate aliases. For new projects, retain the latest verified local package in ignored artifacts/releases/<version>/ and use ignored .worktrees/<purpose>/ for new linked worktrees. Keep authored documentation with its established sources and regenerate checked-in docs from those sources. Keep a concise check or deployment result in the run's results/ or approved evidence store before cleaning the run.
+Keep reusable tests and small deterministic fixtures with the test sources. For new disposable run output, use ignored .artifacts/runs/<run-id>/{results,fixtures,scratch}/ in the owning worktree. Keep each ecosystem's disposable build output in its tool-required dist/, build/, target/, out/ or similar path; do not create duplicate aliases. For new projects, retain the latest verified local package in ignored artifacts/releases/<version>/ and use ignored .worktrees/<purpose>/ for new linked worktrees. Keep authored documentation with its established sources and regenerate checked-in docs from those sources. Keep a concise check or deployment result in the run's results/ or approved evidence store before cleaning the run. For a project outside Contextory, use the portable project-hygiene skill and its read-only layout audit to inventory toolchains, documentation, tests, build and retained outputs, deployment configuration and worktrees. Keep existing layouts until an intentional migration is authorized; only clean exact generated paths after checking ownership, users and evidence.
+
+Before cleaning generated output, inspect exact process holders separately from permissions, before traversal and again before removal. If the user authorizes stopping a consumer, stop only the operating-system-verified PID using the exact target after checking its executable, command line and start time. Request a graceful exit first; force-stop only after exact-PID confirmation. After confirmation, repeat the process identity and exact-target holder checks immediately before terminating the original process object; never act on a reused PID. If Windows cannot verify the holder, do not stop it. Never stop the active editor, project application/service, Contextory shared-ledger owner, shell, system process or unidentified process. Access denied alone is not proof of a process lock and cannot authorize termination; failed holder inspection blocks cleanup.
+
+Whenever project cleanup is authorized, inspect every linked checkout; inactive detached task worktrees are included by default, even when the request targets generated output. Verify each HEAD/ref, commits, complete tracked/untracked/ignored status, consumers, evidence and local-only data. Skip commits already reachable and integrate each unique commit and necessary file change into the current authorized checkout through Contextory's workflow or the repository's documented Git workflow. Record an explicit disposition for every changed path and preserve any checkout with unknown, conflicting or unretained content. After reconciliation, retire every inactive detached checkout once its required content, evidence and data are retained. Retire other inactive checkouts when their branch/ref and data remain preserved and no consumer remains; keep live service/deployment branches separate from source branches. Remove clean retired worktrees with Git without --force and verify their registration and folder are gone.
 
 A read-only survey of 66 immediate C:/Projetos child folders on 2026-12-13 found 43 distinct Git repositories, 9 linked worktree directories and 14 non-Git folders. At their roots, .artifacts appeared in 7 folders, artifacts in 14, dist in 21 and build in 9; none used .worktrees. This supports defaults for new work, not forced migrations. Include dot-prefixed folders in native searches with rg --hidden. For cleanup, inspect ignored output paths such as .artifact/ explicitly. The audit discovers dot-prefixed folders and projects, skips Git metadata and links, and reports .contextory-local/ as one location. Pass a narrower workspace-relative path to inspect that location in detail. Keep authored documentation, private workspace state and files that still serve a project or test.
 
@@ -1539,6 +1561,9 @@ Add the matching Portuguese message to src/i18n/pt-BR.json and preserve numbered
 - skills/contextory-storage/SKILL.md
 - .gitignore
 - scripts/verify-release.mjs
+- skills/project-hygiene/SKILL.md
+- skills/project-hygiene/scripts/audit-layout.mjs
+- tests/integration/project-hygiene.test.ts
 - AGENTS.md
 
 
@@ -1619,9 +1644,9 @@ Checks cover locale normalization/fallback, static message and manifest coverage
 
 # Release history and preserved documents
 
-## Contextory 0.19.5
+## Contextory 0.20.0
 
-Version 0.19.5 improves release guidance checks for localized latest-download and version-specific history links. Version 0.19.4 added clearer output and worktree defaults, safe cleanup handoff guidance, and optional Lattix enrichment.
+Contextory 0.20.0 adds a portable, read-only project layout audit and cleanup workflow for Python, Rust, web and other projects. It reports documentation, tests, generated and retained outputs, deployment configuration and worktrees without moving files. Managed Git operations preserve unrelated untracked files and reconcile an external merge only when its source, parents and resulting tree can be verified. Cleanup guidance reuses the current checkout, reconciles detached changes and evidence into it, and retires safe inactive worktrees through Git. The cleanup script checks for consumers before traversing generated output and stops only operating-system-verified processes after explicit PID confirmation, while protecting editors, services and ledger owners. The v0.19.5 bilingual release page and redirects are restored. Existing project paths are not migrated automatically.
 
 Version 0.17.0 adds a project-scoped Agents tab for Codex, Claude Code and IBM Bob, plus a release preparation prompt in Versions & Releases.
 
@@ -1634,6 +1659,8 @@ Version 0.14.0 gives the six workspace tools dedicated, responsive editor tabs a
 Version 0.13.0 adds actionable check-recipe validation and a user-invoked safe repair command, request/milestone Git synchronization with readiness-gated merges, audited criterion waivers and truthful cancellation reporting. Approval continuation retains exact-session safeguards and the Approvals UI fallback. Earlier release pages remain preserved below.
 
 [Install the latest stable package](install.md)
+
+[Read the 0.20.0 release notes](release-v0-20-0.md)
 
 [Read the 0.19.5 release notes](release-v0-19-5.md)
 
@@ -3486,6 +3513,26 @@ Contextory product identity, request-focused UI, themes, relationships, source f
 ## Sources
 
 - .documentation/legacy/docs/releases/v0.2.3.md
+
+
+---
+
+# Release v0.20.0
+
+## Release summary
+
+Contextory 0.20.0 adds a portable, read-only project layout audit and cleanup workflow for Python, Rust, web and other projects. It reports documentation, tests, generated and retained outputs, deployment configuration and worktrees without moving files. Managed Git operations preserve unrelated untracked files and reconcile an external merge only when its source, parents and resulting tree can be verified. Cleanup guidance reuses the current checkout, reconciles detached changes and evidence into it, and retires safe inactive worktrees through Git. The cleanup script checks for consumers before traversing generated output and stops only operating-system-verified processes after explicit PID confirmation, while protecting editors, services and ledger owners. The v0.19.5 bilingual release page and redirects are restored. Existing project paths are not migrated automatically.
+
+## Install and verify
+
+1. Download the v0.20.0 VSIX and matching .sha256 checksum from GitHub.
+2. Verify the VSIX SHA-256 against the checksum, then install it through Extensions > Install from VSIX.
+
+[Download the v0.20.0 release](https://github.com/igormicadei/Contextory/releases/tag/v0.20.0)
+
+## Sources
+
+- docs/releases/v0.20.0.md
 
 
 ---

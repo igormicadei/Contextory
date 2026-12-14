@@ -1,6 +1,6 @@
 # Contextory
 
-> plugin · 0.19.5
+> plugin · 0.20.0
 
 ## pt-BR
 
@@ -48,6 +48,7 @@
 - [Release v0.2.5](pt-BR/release-v0-2-5.md)
 - [Release v0.2.4](pt-BR/release-v0-2-4.md)
 - [Release v0.2.3](pt-BR/release-v0-2-3.md)
+- [Lançamento v0.20.0](pt-BR/release-v0-20-0.md)
 - [Lançamento v0.19.5](pt-BR/release-v0-19-5.md)
 - [Lançamento v0.19.4](pt-BR/release-v0-19-4.md)
 - [Skill de recuperação de código](pt-BR/skill-contextory-codebase-skill.md)
@@ -104,6 +105,7 @@
 - [Release v0.2.5](en/release-v0-2-5.md)
 - [Release v0.2.4](en/release-v0-2-4.md)
 - [Release v0.2.3](en/release-v0-2-3.md)
+- [Release v0.20.0](en/release-v0-20-0.md)
 - [Release v0.19.5](en/release-v0-19-5.md)
 - [Release v0.19.4](en/release-v0-19-4.md)
 - [Source retrieval skill](en/skill-contextory-codebase-skill.md)

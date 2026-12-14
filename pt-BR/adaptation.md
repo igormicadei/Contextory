@@ -38,6 +38,17 @@ Use Node.js 24+ com a pasta dist do pacote. Para MCP stdio configure node com os
 
 > Registros independentes usam <root>/.contextory-local/service por padrão e formam um registro separado. Para compartilhar registros do editor, use --descriptor com o descritor genérico exportado pelo editor ativo e --root correspondente. Faça backup do registro efetivamente usado.
 
+## Audite o layout de outro projeto
+
+Execute a auditoria de layout somente de leitura
+
+```powershell
+node dist/contextory.mjs project-layout --root C:/Projects/Repository
+node <project-hygiene-skill>/scripts/project-layout.mjs --root C:/Projects/Repository
+```
+
+A auditoria informa toolchains detectados, manifestos de comandos e tarefas reconhecidas, locais de documentação e testes, saídas geradas e retidas, configuração de implantação, estado de ignorados/rastreados e worktrees vinculados. Para cada worktree, informa o HEAD, os commits exclusivos daquele checkout, a ancestralidade em relação ao checkout auditado e o estado dos arquivos rastreados, não rastreados e ignorados. Ela reconhece scripts de pacotes e definições comuns de tarefas em Make, just, Task, aliases do Cargo e Python, além de listar os arquivos de origem dos comandos que não consegue interpretar. É somente de leitura e funciona mesmo quando o repositório analisado não usa Contextory. Antes de limpar, verifique o conteúdo, a propriedade, os usuários ativos e as evidências retidas de cada caminho; o nome de uma pasta não torna seu conteúdo descartável. Preserve o layout estabelecido, salvo quando uma migração intencional for autorizada.
+
 ## Instale orientação opcional de documentação
 
 O bundle gerado .documentation/integrations/contextory contém esta versão da documentação bilíngue, orientações de uso/desenvolvimento e um MCP de consulta somente leitura. Ele é separado do MCP operacional do Contextory e das skills de código/fluxo de trabalho/migração.
@@ -64,4 +75,8 @@ Remova --dry-run apenas para o projeto consumidor explicitamente escolhido. Clie
 - src/knowledge/catalog.ts
 - src/core/workflow.ts
 - tests/integration/approval-policy.test.ts
+- src/cli-commands.ts
+- skills/project-hygiene/SKILL.md
+- skills/project-hygiene/scripts/audit-layout.mjs
+- tests/integration/project-hygiene.test.ts
 

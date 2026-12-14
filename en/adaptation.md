@@ -38,6 +38,17 @@ Use Node.js 24+ with the packaged dist directory. For stdio MCP configure node w
 
 > Standalone records default to <root>/.contextory-local/service and form a separate ledger. To share editor records, use --descriptor with the generic descriptor exported by the running editor and the matching --root. Back up whichever ledger you actually use.
 
+## Audit another project's layout
+
+Run the read-only layout audit
+
+```powershell
+node dist/contextory.mjs project-layout --root C:/Projects/Repository
+node <project-hygiene-skill>/scripts/project-layout.mjs --root C:/Projects/Repository
+```
+
+The audit reports detected toolchains, command manifests and recognized tasks, documentation and test locations, generated and retained outputs, deployment configuration, ignore/tracking status, and linked worktrees. For each worktree it reports the HEAD, commits unique to that checkout, ancestry to the audited checkout, and tracked/untracked/ignored status. It recognizes package scripts and common Make, just, Task, Cargo alias and Python task definitions, and lists source files for commands it cannot parse. It is read-only and works when the target repository does not use Contextory. Check each path's contents, ownership, active users and retained evidence before cleanup; a folder name alone does not make its contents disposable. Keep an established layout unless an intentional migration is authorized.
+
 ## Install optional documentation guidance
 
 The generated .documentation/integrations/contextory bundle contains this bilingual documentation snapshot, use/develop guidance and a read-only query MCP. It is separate from Contextory’s operational MCP and its codebase/workflow/migration skills.
@@ -64,4 +75,8 @@ Remove --dry-run only for the explicitly selected consumer project. Supported cl
 - src/knowledge/catalog.ts
 - src/core/workflow.ts
 - tests/integration/approval-policy.test.ts
+- src/cli-commands.ts
+- skills/project-hygiene/SKILL.md
+- skills/project-hygiene/scripts/audit-layout.mjs
+- tests/integration/project-hygiene.test.ts
 

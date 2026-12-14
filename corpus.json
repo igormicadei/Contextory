@@ -3,7 +3,7 @@
   "name": "Contextory",
   "slug": "contextory",
   "kind": "plugin",
-  "version": "0.19.5",
+  "version": "0.20.0",
   "pages": [
     {
       "id": "overview",
@@ -61,8 +61,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Este guia descreve o Contextory 0.19.5. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
-                "en": "This guide covers Contextory 0.19.5. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
+                "pt-BR": "Este guia descreve o Contextory 0.20.0. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
+                "en": "This guide covers Contextory 0.20.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
               }
             },
             {
@@ -2966,6 +2966,14 @@
             },
             {
               "type": "link",
+              "href": "release-v0-20-0",
+              "text": {
+                "en": "Read the 0.20.0 release notes",
+                "pt-BR": "Leia as notas da versão 0.20.0"
+              }
+            },
+            {
+              "type": "link",
               "href": "release-v0-19-5",
               "text": {
                 "en": "Read the 0.19.5 release notes",
@@ -3057,6 +3065,18 @@
         },
         {
           "path": "tests/integration/approval-policy.test.ts"
+        },
+        {
+          "path": "src/cli-commands.ts"
+        },
+        {
+          "path": "skills/project-hygiene/SKILL.md"
+        },
+        {
+          "path": "skills/project-hygiene/scripts/audit-layout.mjs"
+        },
+        {
+          "path": "tests/integration/project-hygiene.test.ts"
         }
       ],
       "sections": [
@@ -3224,6 +3244,31 @@
               "text": {
                 "pt-BR": "Registros independentes usam <root>/.contextory-local/service por padrão e formam um registro separado. Para compartilhar registros do editor, use --descriptor com o descritor genérico exportado pelo editor ativo e --root correspondente. Faça backup do registro efetivamente usado.",
                 "en": "Standalone records default to <root>/.contextory-local/service and form a separate ledger. To share editor records, use --descriptor with the generic descriptor exported by the running editor and the matching --root. Back up whichever ledger you actually use."
+              }
+            }
+          ]
+        },
+        {
+          "id": "project-layout-audit",
+          "title": {
+            "en": "Audit another project's layout",
+            "pt-BR": "Audite o layout de outro projeto"
+          },
+          "blocks": [
+            {
+              "type": "code",
+              "language": "powershell",
+              "caption": {
+                "en": "Run the read-only layout audit",
+                "pt-BR": "Execute a auditoria de layout somente de leitura"
+              },
+              "code": "node dist/contextory.mjs project-layout --root C:/Projects/Repository\nnode <project-hygiene-skill>/scripts/project-layout.mjs --root C:/Projects/Repository"
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "The audit reports detected toolchains, command manifests and recognized tasks, documentation and test locations, generated and retained outputs, deployment configuration, ignore/tracking status, and linked worktrees. For each worktree it reports the HEAD, commits unique to that checkout, ancestry to the audited checkout, and tracked/untracked/ignored status. It recognizes package scripts and common Make, just, Task, Cargo alias and Python task definitions, and lists source files for commands it cannot parse. It is read-only and works when the target repository does not use Contextory. Check each path's contents, ownership, active users and retained evidence before cleanup; a folder name alone does not make its contents disposable. Keep an established layout unless an intentional migration is authorized.",
+                "pt-BR": "A auditoria informa toolchains detectados, manifestos de comandos e tarefas reconhecidas, locais de documentação e testes, saídas geradas e retidas, configuração de implantação, estado de ignorados/rastreados e worktrees vinculados. Para cada worktree, informa o HEAD, os commits exclusivos daquele checkout, a ancestralidade em relação ao checkout auditado e o estado dos arquivos rastreados, não rastreados e ignorados. Ela reconhece scripts de pacotes e definições comuns de tarefas em Make, just, Task, aliases do Cargo e Python, além de listar os arquivos de origem dos comandos que não consegue interpretar. É somente de leitura e funciona mesmo quando o repositório analisado não usa Contextory. Antes de limpar, verifique o conteúdo, a propriedade, os usuários ativos e as evidências retidas de cada caminho; o nome de uma pasta não torna seu conteúdo descartável. Preserve o layout estabelecido, salvo quando uma migração intencional for autorizada."
               }
             }
           ]
@@ -4841,6 +4886,15 @@
           "path": "scripts/verify-release.mjs"
         },
         {
+          "path": "skills/project-hygiene/SKILL.md"
+        },
+        {
+          "path": "skills/project-hygiene/scripts/audit-layout.mjs"
+        },
+        {
+          "path": "tests/integration/project-hygiene.test.ts"
+        },
+        {
           "path": "AGENTS.md"
         }
       ],
@@ -5040,8 +5094,8 @@
             {
               "type": "paragraph",
               "text": {
-                "en": "Packaging stages its runtime separately and leaves one versioned qualification VSIX and checksum under .contextory-local/package/. Use Extensions > Install from VSIX to test that package. Development uses the runtime under dist/. Close the development host and headless tools before running npm run build:clean. If the active VS Code window or shared ledger must remain open, use an isolated release checkout with no active consumers and run cleanup there with normal user-level write access. Resolve any pending Contextory review gate before mutating generated output; it is separate from the host filesystem prompt. Preserve protected data, and report denials without changing ACLs or terminating processes. Host smoke runs keep a JSON report and remove their temporary profiles on exit.",
-                "pt-BR": "O empacotamento prepara o runtime em uma área temporária e deixa um VSIX versionado de qualificação e seu checksum em .contextory-local/package/. Use Extensions > Install from VSIX para testar esse pacote. O desenvolvimento usa o runtime em dist/. Feche o host de desenvolvimento e as ferramentas headless antes de executar npm run build:clean. Se a janela ativa do VS Code ou o ledger compartilhado precisar permanecer aberto, use um checkout de release isolado e sem consumidores ativos, com acesso normal de gravação do usuário para a limpeza. Resolva qualquer gate de revisão pendente do Contextory antes de alterar saídas geradas; ele é separado do prompt do host para permissão no sistema de arquivos. Preserve dados protegidos e informe recusas sem alterar ACLs nem encerrar processos. Os testes de host guardam um relatório JSON e removem seus perfis temporários ao terminar."
+                "en": "Packaging stages its runtime separately and leaves one versioned qualification VSIX and checksum under .contextory-local/package/. Use Extensions > Install from VSIX to test that package. Development uses the runtime under dist/. Close the development host and headless tools before running npm run build:clean. If the active VS Code window or shared ledger must remain open, use an isolated release checkout with no active consumers and run cleanup there with normal user-level write access. Resolve any pending Contextory review gate before mutating generated output; it is separate from the host filesystem prompt. If the OS denies access, preserve the output and report the exact path; do not change ACLs or stop a process unless the user authorized an exact, positively identified dedicated preview/build consumer. Never stop VS Code, the Contextory service/shared-ledger owner, the project application or an unknown process. Host smoke runs keep a JSON report and remove their temporary profiles on exit.",
+                "pt-BR": "O empacotamento prepara o runtime em uma área temporária e deixa um VSIX versionado de qualificação e seu checksum em .contextory-local/package/. Use Extensions > Install from VSIX para testar esse pacote. O desenvolvimento usa o runtime em dist/. Feche o host de desenvolvimento e as ferramentas headless antes de executar npm run build:clean. Se a janela ativa do VS Code ou o ledger compartilhado precisar permanecer aberto, use um checkout de release isolado e sem consumidores ativos, com acesso normal de gravação do usuário para a limpeza. Resolva qualquer gate de revisão pendente do Contextory antes de alterar saídas geradas; ele é separado do prompt do host para permissão no sistema de arquivos. Se o sistema negar acesso, preserve a sa?da e informe o caminho exato; n?o altere ACLs nem encerre um processo, exceto um consumidor dedicado de pr?via/build, identificado pelo PID e com interrup??o autorizada pelo usu?rio. Nunca encerre o VS Code, o servi?o do Contextory/propriet?rio do ledger compartilhado, o aplicativo do projeto ou um processo desconhecido. Os testes de host guardam um relatório JSON e removem seus perfis temporários ao terminar."
               }
             },
             {
@@ -5068,13 +5122,27 @@
                 "en": "Audit locally and across projects",
                 "pt-BR": "Auditar o projeto local e um conjunto de projetos"
               },
-              "code": "npm run storage:audit\nnpm run storage:audit -- --record\nnpm run storage:audit -- --projects C:/Projetos --full\nnpm run release:retain\nnpm run release:finish"
+              "code": "npm run storage:audit\nnpm run storage:audit -- --record\nnpm run storage:audit -- --projects C:/Projetos --full\nnpm run release:retain\nnpm run release:finish\nnode <project-hygiene-skill>/scripts/project-layout.mjs --root <project-root>"
             },
             {
               "type": "paragraph",
               "text": {
-                "en": "Keep reusable tests and small deterministic fixtures with the test sources. For new disposable run output, use ignored .artifacts/runs/<run-id>/{results,fixtures,scratch}/ in the owning worktree. Keep each ecosystem's disposable build output in its tool-required dist/, build/, target/, out/ or similar path; do not create duplicate aliases. For new projects, retain the latest verified local package in ignored artifacts/releases/<version>/ and use ignored .worktrees/<purpose>/ for new linked worktrees. Keep authored documentation with its established sources and regenerate checked-in docs from those sources. Keep a concise check or deployment result in the run's results/ or approved evidence store before cleaning the run.",
-                "pt-BR": "Mantenha testes reutilizáveis e fixtures pequenas e determinísticas junto ao código dos testes. Para novas saídas descartáveis de execução, use .artifacts/runs/<run-id>/{results,fixtures,scratch}/ ignorado pelo Git no worktree responsável. Mantenha as saídas descartáveis de build de cada ecossistema no caminho exigido pela ferramenta, como dist/, build/, target/, out/ ou equivalente; não crie aliases duplicados. Em projetos novos, mantenha o pacote local mais recente e verificado em artifacts/releases/<version>/ ignorado pelo Git e use .worktrees/<purpose>/ ignorado para novos worktrees vinculados. Mantenha a documentação autoral junto às fontes estabelecidas e regenere os documentos versionados a partir delas. Antes de limpar a execução, preserve uma verificação ou resultado de implantação conciso em results/ ou no armazenamento de evidências aprovado."
+                "en": "Keep reusable tests and small deterministic fixtures with the test sources. For new disposable run output, use ignored .artifacts/runs/<run-id>/{results,fixtures,scratch}/ in the owning worktree. Keep each ecosystem's disposable build output in its tool-required dist/, build/, target/, out/ or similar path; do not create duplicate aliases. For new projects, retain the latest verified local package in ignored artifacts/releases/<version>/ and use ignored .worktrees/<purpose>/ for new linked worktrees. Keep authored documentation with its established sources and regenerate checked-in docs from those sources. Keep a concise check or deployment result in the run's results/ or approved evidence store before cleaning the run. For a project outside Contextory, use the portable project-hygiene skill and its read-only layout audit to inventory toolchains, documentation, tests, build and retained outputs, deployment configuration and worktrees. Keep existing layouts until an intentional migration is authorized; only clean exact generated paths after checking ownership, users and evidence.",
+                "pt-BR": "Mantenha testes reutilizáveis e fixtures pequenas e determinísticas junto ao código dos testes. Para novas saídas descartáveis de execução, use .artifacts/runs/<run-id>/{results,fixtures,scratch}/ ignorado pelo Git no worktree responsável. Mantenha as saídas descartáveis de build de cada ecossistema no caminho exigido pela ferramenta, como dist/, build/, target/, out/ ou equivalente; não crie aliases duplicados. Em projetos novos, mantenha o pacote local mais recente e verificado em artifacts/releases/<version>/ ignorado pelo Git e use .worktrees/<purpose>/ ignorado para novos worktrees vinculados. Mantenha a documentação autoral junto às fontes estabelecidas e regenere os documentos versionados a partir delas. Antes de limpar a execução, preserve uma verificação ou resultado de implantação conciso em results/ ou no armazenamento de evidências aprovado. Para um projeto sem Contextory, use a skill portátil project-hygiene e sua auditoria de layout somente de leitura para inventariar toolchains, documentação, testes, saídas de build e distribuição, configuração de implantação e worktrees. Preserve o layout existente até que uma migração intencional seja autorizada; limpe apenas caminhos gerados e exatos depois de verificar propriedade, uso e evidências."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Before cleaning generated output, inspect exact process holders separately from permissions, before traversal and again before removal. If the user authorizes stopping a consumer, stop only the operating-system-verified PID using the exact target after checking its executable, command line and start time. Request a graceful exit first; force-stop only after exact-PID confirmation. After confirmation, repeat the process identity and exact-target holder checks immediately before terminating the original process object; never act on a reused PID. If Windows cannot verify the holder, do not stop it. Never stop the active editor, project application/service, Contextory shared-ledger owner, shell, system process or unidentified process. Access denied alone is not proof of a process lock and cannot authorize termination; failed holder inspection blocks cleanup.",
+                "pt-BR": "Antes de limpar saídas geradas, verifique os processos que usam o caminho exato separadamente das permissões, antes de percorrer o diretório e novamente antes da remoção. Se o usuário autorizar interromper um consumidor, encerre somente o PID que o sistema operacional confirmar como usuário daquele caminho, depois de conferir executável, linha de comando e horário de início. Solicite uma saída normal primeiro; force o encerramento somente após uma confirmação com o PID exato. Após a confirmação, confira novamente a identidade do processo e o vínculo com o destino exato imediatamente antes de encerrar o objeto original do processo; nunca atue sobre um PID reutilizado. Se o Windows não confirmar o processo como usuário do destino, não o interrompa. Nunca encerre o editor ativo, o aplicativo/serviço do projeto, o proprietário do ledger compartilhado do Contextory, o shell, processos do sistema ou processos sem identificação. Acesso negado, por si só, não comprova bloqueio por processo nem autoriza encerrá-lo; uma falha ao verificar consumidores bloqueia a limpeza."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Whenever project cleanup is authorized, inspect every linked checkout; inactive detached task worktrees are included by default, even when the request targets generated output. Verify each HEAD/ref, commits, complete tracked/untracked/ignored status, consumers, evidence and local-only data. Skip commits already reachable and integrate each unique commit and necessary file change into the current authorized checkout through Contextory's workflow or the repository's documented Git workflow. Record an explicit disposition for every changed path and preserve any checkout with unknown, conflicting or unretained content. After reconciliation, retire every inactive detached checkout once its required content, evidence and data are retained. Retire other inactive checkouts when their branch/ref and data remain preserved and no consumer remains; keep live service/deployment branches separate from source branches. Remove clean retired worktrees with Git without --force and verify their registration and folder are gone.",
+                "pt-BR": "Sempre que a limpeza do projeto for autorizada, inspecione todos os checkouts vinculados; worktrees destacados de tarefas inativas entram no escopo por padrão, mesmo quando o pedido trata de arquivos gerados. Verifique o HEAD/ref, os commits, o estado completo dos arquivos rastreados, não rastreados e ignorados, os consumidores, as evidências e os dados locais. Ignore commits já alcançáveis e integre cada commit exclusivo e alteração de arquivo necessária ao checkout autorizado atual pelo fluxo do Contextory ou pelo fluxo Git documentado do repositório. Registre a destinação de cada caminho alterado e preserve qualquer checkout com conteúdo desconhecido, conflitante ou não retido. Após a reconciliação, aposente cada checkout detached inativo quando o conteúdo, as evidências e os dados necessários estiverem preservados. Remova outros checkouts inativos quando as branches/refs e os dados locais permanecerem preservados e nenhum consumidor estiver ativo; mantenha branches de serviço/implantação separadas da branch de origem. Remova pelo Git os worktrees aposentados e limpos, sem --force, e confirme que o registro e a pasta desapareceram."
               }
             },
             {
@@ -5439,15 +5507,15 @@
         {
           "id": "current-version",
           "title": {
-            "en": "Contextory 0.19.5",
-            "pt-BR": "Contextory 0.19.5"
+            "en": "Contextory 0.20.0",
+            "pt-BR": "Contextory 0.20.0"
           },
           "blocks": [
             {
               "type": "paragraph",
               "text": {
-                "en": "Version 0.19.5 improves release guidance checks for localized latest-download and version-specific history links. Version 0.19.4 added clearer output and worktree defaults, safe cleanup handoff guidance, and optional Lattix enrichment.",
-                "pt-BR": "A versão 0.19.5 melhora as verificações de links localizados para downloads recentes e histórico por versão. A versão 0.19.4 adicionou padrões mais claros para saídas e worktrees, orientações seguras para scripts de limpeza e enriquecimento opcional do Lattix."
+                "en": "Contextory 0.20.0 adds a portable, read-only project layout audit and cleanup workflow for Python, Rust, web and other projects. It reports documentation, tests, generated and retained outputs, deployment configuration and worktrees without moving files. Managed Git operations preserve unrelated untracked files and reconcile an external merge only when its source, parents and resulting tree can be verified. Cleanup guidance reuses the current checkout, reconciles detached changes and evidence into it, and retires safe inactive worktrees through Git. The cleanup script checks for consumers before traversing generated output and stops only operating-system-verified processes after explicit PID confirmation, while protecting editors, services and ledger owners. The v0.19.5 bilingual release page and redirects are restored. Existing project paths are not migrated automatically.",
+                "pt-BR": "O Contextory 0.20.0 adiciona uma auditoria portátil e somente de leitura do layout de projetos e um fluxo de limpeza para projetos Python, Rust, web e outras tecnologias. Ele informa documentação, testes, saídas geradas e retidas, configuração de implantação e worktrees sem mover arquivos. As operações Git gerenciadas preservam arquivos não rastreados e só reconciliam um merge externo quando a origem, os pais e a árvore resultante podem ser verificados. As orientações de limpeza reutilizam o checkout atual, reconciliam nele alterações e evidências de worktrees destacados e aposentam worktrees inativos seguros pelo Git. O script de limpeza verifica processos usando a saída gerada antes de percorrê-la e só encerra processos que o sistema operacional confirmar após a confirmação explícita do PID, protegendo editores, serviços e proprietários do ledger. A página bilíngue da versão 0.19.5 e os redirecionamentos foram restaurados. Os caminhos existentes dos projetos não são migrados automaticamente."
               }
             },
             {
@@ -5492,6 +5560,14 @@
                 "en": "Install the latest stable package",
                 "pt-BR": "Instale o pacote estável mais recente"
               }
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "Read the 0.20.0 release notes",
+                "pt-BR": "Leia as notas da versão 0.20.0"
+              },
+              "href": "release-v0-20-0"
             },
             {
               "type": "link",
@@ -9344,6 +9420,66 @@
       ]
     },
     {
+      "id": "release-v0-20-0",
+      "title": {
+        "en": "Release v0.20.0",
+        "pt-BR": "Lançamento v0.20.0"
+      },
+      "sources": [
+        {
+          "path": "docs/releases/v0.20.0.md"
+        }
+      ],
+      "sections": [
+        {
+          "id": "summary",
+          "title": {
+            "en": "Release summary",
+            "pt-BR": "Resumo da versão"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Contextory 0.20.0 adds a portable, read-only project layout audit and cleanup workflow for Python, Rust, web and other projects. It reports documentation, tests, generated and retained outputs, deployment configuration and worktrees without moving files. Managed Git operations preserve unrelated untracked files and reconcile an external merge only when its source, parents and resulting tree can be verified. Cleanup guidance reuses the current checkout, reconciles detached changes and evidence into it, and retires safe inactive worktrees through Git. The cleanup script checks for consumers before traversing generated output and stops only operating-system-verified processes after explicit PID confirmation, while protecting editors, services and ledger owners. The v0.19.5 bilingual release page and redirects are restored. Existing project paths are not migrated automatically.",
+                "pt-BR": "O Contextory 0.20.0 adiciona uma auditoria portátil e somente de leitura do layout de projetos e um fluxo de limpeza para projetos Python, Rust, web e outras tecnologias. Ele informa documentação, testes, saídas geradas e retidas, configuração de implantação e worktrees sem mover arquivos. As operações Git gerenciadas preservam arquivos não rastreados e só reconciliam um merge externo quando a origem, os pais e a árvore resultante podem ser verificados. As orientações de limpeza reutilizam o checkout atual, reconciliam nele alterações e evidências de worktrees destacados e aposentam worktrees inativos seguros pelo Git. O script de limpeza verifica processos usando a saída gerada antes de percorrê-la e só encerra processos que o sistema operacional confirmar após a confirmação explícita do PID, protegendo editores, serviços e proprietários do ledger. A página bilíngue da versão 0.19.5 e os redirecionamentos foram restaurados. Os caminhos existentes dos projetos não são migrados automaticamente."
+              }
+            }
+          ]
+        },
+        {
+          "id": "install",
+          "title": {
+            "en": "Install and verify",
+            "pt-BR": "Instale e verifique"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Download the v0.20.0 VSIX and matching .sha256 checksum from GitHub.",
+                  "pt-BR": "Baixe no GitHub o VSIX v0.20.0 e o checksum .sha256 correspondente."
+                },
+                {
+                  "en": "Verify the VSIX SHA-256 against the checksum, then install it through Extensions > Install from VSIX.",
+                  "pt-BR": "Confira o SHA-256 do VSIX com o checksum e instale em Extensões > Instalar do VSIX."
+                }
+              ]
+            },
+            {
+              "type": "link",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.20.0",
+              "text": {
+                "en": "Download the v0.20.0 release",
+                "pt-BR": "Baixe a release v0.20.0"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "release-v0-19-5",
       "title": {
         "en": "Release v0.19.5",
@@ -10383,6 +10519,40 @@
       ]
     },
     {
+      "id": "project-hygiene",
+      "name": {
+        "en": "Audit project layouts and plan safe cleanup",
+        "pt-BR": "Auditar layouts de projetos e planejar limpezas seguras"
+      },
+      "sources": [
+        {
+          "path": "skills/project-hygiene/SKILL.md"
+        },
+        {
+          "path": "skills/project-hygiene/scripts/audit-layout.mjs"
+        },
+        {
+          "path": "skills/project-hygiene/scripts/project-layout.mjs"
+        },
+        {
+          "path": "src/cli.ts"
+        },
+        {
+          "path": "src/cli-commands.ts"
+        },
+        {
+          "path": "src/agents/instructions.ts"
+        },
+        {
+          "path": "tests/integration/project-hygiene.test.ts"
+        }
+      ],
+      "pages": [
+        "adaptation",
+        "contributing"
+      ]
+    },
+    {
       "id": "search",
       "name": {
         "pt-BR": "Recuperar memória do projeto e código atual",
@@ -10708,8 +10878,8 @@
     }
   ],
   "hasUserInterface": true,
-  "sourceRevision": "c7657fae79cbb45d2404947c4b5154fb074687e6",
-  "sourceFingerprint": "b20b4e04525e4b15db6abd12a61f25d55d8b8a905ea3c3386d4b0c1ab310c8be",
+  "sourceRevision": "002d8a75fd5e48d62bac9c7a95efe48685f45811",
+  "sourceFingerprint": "8ca8f0e479425c01984084b5c7ca030782757db670bdeaf89f0d7b0b03b9cec1",
   "sources": [
     {
       "path": "scripts/documentation/build.py",
@@ -11050,8 +11220,8 @@
       },
       {
         "path": ".documentation/redirects.json",
-        "sha256": "713041d8a63be8d98974ebbd3333a49edbd33e0ec6f38ff726a4d623481fe2c3",
-        "bytes": 2363,
+        "sha256": "ba3396c108801a4941e577b4cd2280c253f32cf19153660e7699b9672a698f65",
+        "bytes": 2414,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11092,8 +11262,8 @@
       },
       {
         "path": "AGENTS.md",
-        "sha256": "2b07e62a2401a20f70b057e86a1107bf077504758b3f663462e17ab0e0c5352a",
-        "bytes": 8576,
+        "sha256": "386ea8ecc6c67b28761d6519fa6c3065ad18156be1ebe32c42a5d6bd4e651c43",
+        "bytes": 12337,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11176,14 +11346,14 @@
       },
       {
         "path": "contextory.release.json",
-        "sha256": "22b43dbfc0fd89c9b30da38cc4b52026fd141d62a69ba59200e0f0ba7810919f",
-        "bytes": 525,
+        "sha256": "dba45324dbda2552056a437cb83ba8a6b3657f4ab07591f97968d8519c07de8e",
+        "bytes": 606,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "docs/PROJECT-RELEASES.md",
-        "sha256": "e3a53cba13f6f7084b8ea46a580183837e8f7506ebb421a7846cd4fdaa3a91c8",
-        "bytes": 6587,
+        "sha256": "e901642fff0be4817f6416b590a268d704782e8be32202f4ebe4c9dbfcbc79b2",
+        "bytes": 6686,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11208,6 +11378,12 @@
         "path": "docs/releases/v0.19.5.md",
         "sha256": "f277e090682f0f7f7d0906b13306bab4ea63de0c38d133c1a3c7a45de25eb511",
         "bytes": 329,
+        "reason": "cited outside source ownership roots"
+      },
+      {
+        "path": "docs/releases/v0.20.0.md",
+        "sha256": "c33dfff1dfccc1e63403056f03f344c2e6f69c3b5b90db456f9204816c848a76",
+        "bytes": 1964,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11236,13 +11412,13 @@
       },
       {
         "path": "package-lock.json",
-        "sha256": "7bbea99ff8c47344aee236012c2980934f6e2ca2238d85d60a1fd381a71fa13e",
+        "sha256": "d70ef913c3628ff50aad8c3be89816096cd97ebea7374456cf87cec95d72d517",
         "bytes": 152304,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "package.json",
-        "sha256": "7f0c609243033b6bf937e49bcaa5a86bad12e0b584de87fa7a02d0b75a7108f2",
+        "sha256": "99d8fbacde201a467894c5c3871373db7c1f6fa8375826e07c33f7e22a1d8e85",
         "bytes": 11548,
         "reason": "cited outside source ownership roots"
       },
@@ -11404,14 +11580,14 @@
       },
       {
         "path": "skills/contextory-storage/SKILL.md",
-        "sha256": "02efebb2a4ceead5e7268b1033d07198728ab98657dff41eb5e1ad76bc6a569c",
-        "bytes": 12893,
+        "sha256": "9103d7a6565db1a1def6dc30e1451d7177a71c90bca6526fb28df63bf6fbb10c",
+        "bytes": 24962,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "skills/contextory-workflow/SKILL.md",
-        "sha256": "d7e0071529fa3c3858f2aa7ae65df236f7275e5c18eafc4c4fc58fc584bdebd5",
-        "bytes": 19652,
+        "sha256": "4c659aa1fe1aeb0db0e7539f78a96e73e96db872962091976bc9ca1503f3261c",
+        "bytes": 23309,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11427,9 +11603,27 @@
         "reason": "cited outside source ownership roots"
       },
       {
+        "path": "skills/project-hygiene/SKILL.md",
+        "sha256": "06c75966360edd802eb6b4a6e5630a47971878123e1db44793103df9e970ce6c",
+        "bytes": 9024,
+        "reason": "cited outside source ownership roots"
+      },
+      {
+        "path": "skills/project-hygiene/scripts/audit-layout.mjs",
+        "sha256": "1207c32e420a0ee631a030a49b9fe49a42f0b7e9b47501b88baff847ce73f0c2",
+        "bytes": 21182,
+        "reason": "cited outside source ownership roots"
+      },
+      {
+        "path": "skills/project-hygiene/scripts/project-layout.mjs",
+        "sha256": "157fcd7cf17883e84dc40b93f41a08be58e0222a042e0a78b1112f9506c55403",
+        "bytes": 336,
+        "reason": "cited outside source ownership roots"
+      },
+      {
         "path": "src/agents/instructions.ts",
-        "sha256": "51fd45f8fe10842146f0293a2038a49920f110b69256617256c12122e339afb0",
-        "bytes": 25683,
+        "sha256": "c1862701e5d2e5c2f2b2d1ddccc7440fb1b1255680e6dedd9e5f270ee2312383",
+        "bytes": 29028,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11464,14 +11658,14 @@
       },
       {
         "path": "src/cli-commands.ts",
-        "sha256": "634febcf1df465606471503029fe9a77ab7f500290ac099eddfc29c93a327310",
-        "bytes": 1723,
+        "sha256": "bbfe7b137eab562258ecc8b6c76ccb8645e24cf8ab1bcf3ff7f4d37142e8b7d8",
+        "bytes": 1851,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/cli.ts",
-        "sha256": "3cc8863d29232c245eb456ece49bfc8599c5ec049bcc40bcd0d67a01b67f52f1",
-        "bytes": 12664,
+        "sha256": "e7ff9da8efb2a992d02db777380d0a3fdf073118896ec079b306a81f450b570d",
+        "bytes": 13141,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11536,14 +11730,14 @@
       },
       {
         "path": "src/contracts/model.ts",
-        "sha256": "355225fcbadf21d4dcbaf9bc0b11d013008c30cf11d57bac1e547c2dd1e04b57",
+        "sha256": "1532a8ca5ea3e5cbec2e625b86366dc4fd63872c65a81b7b78c7bf3d5dfcd03f",
         "bytes": 6502,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/contracts/tools.ts",
-        "sha256": "5d6ed57ef1ea0c7cba02ec7ea76a10f3e49012b36025eaf3317d6720f592973f",
-        "bytes": 43431,
+        "sha256": "4f76d934a107758cad687b47b08682f9359ae2a736bc4dc5b708ffd8be744cfe",
+        "bytes": 43852,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11632,8 +11826,8 @@
       },
       {
         "path": "src/git/request-workflow.ts",
-        "sha256": "f262c67a1f8359ae31757dc8661370837b582ccb3a1e6b084ebd192364e0ca38",
-        "bytes": 44835,
+        "sha256": "e672312bb10f74b9aa51e13c09c79ae3f364c3c754caf88cbeca9291da6e7fb0",
+        "bytes": 52416,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11788,8 +11982,8 @@
       },
       {
         "path": "src/providers/skill-content.ts",
-        "sha256": "801a0917895a51ecc7c9a786224a2a762de2dc79cab19c66c7020c2599fc2277",
-        "bytes": 85988,
+        "sha256": "9a1b256da5c2f679bb78b8876f993462bf262a8701754e1e4cda579e2e843ba0",
+        "bytes": 110838,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11818,8 +12012,8 @@
       },
       {
         "path": "src/releases/git.ts",
-        "sha256": "b6a343d70b1cf0fbfcba59a86cb577bcb7c83505715b10416a554ae49ec4bb90",
-        "bytes": 3936,
+        "sha256": "ec338eadf70899829e65d6bba32dd5bf0c568ecc1e6e623a3e93625a82f198b4",
+        "bytes": 4040,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11830,8 +12024,8 @@
       },
       {
         "path": "src/releases/manager.ts",
-        "sha256": "162159103a3095e2ae3f151aa131f27a9e85c943afd2becfecf28a1c3b922cb5",
-        "bytes": 46348,
+        "sha256": "3a94a444db5a56184412d84a10a31ee0de6cd6d5f1d8e5c610409f41f9029ac7",
+        "bytes": 46484,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -12153,6 +12347,12 @@
         "reason": "cited outside source ownership roots"
       },
       {
+        "path": "tests/integration/project-hygiene.test.ts",
+        "sha256": "aa3069e8d32814b9adac567da4c57715faaab37b4c8071e447b6b1e63000821b",
+        "bytes": 14586,
+        "reason": "cited outside source ownership roots"
+      },
+      {
         "path": "tests/integration/recipe-configuration.test.ts",
         "sha256": "6ac8664c215f2200b2313fdd1b113c55d95887d412ddbde9656a9b4df895dd83",
         "bytes": 1843,
@@ -12178,14 +12378,14 @@
       },
       {
         "path": "tests/integration/releases.test.ts",
-        "sha256": "61d23977ff1665924ae2cda0938878a7a595da52bfb37db0d9eb95c10aa9d764",
-        "bytes": 33602,
+        "sha256": "c0b1e5a043c90b0fcda23f1a841dbc1c0fbdba5539937bdab17392cbc4371c6c",
+        "bytes": 34309,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "tests/integration/request-git.test.ts",
-        "sha256": "abadb584071e8e6525ec5f54680d81c9134e6d1eb8f6ed388a8b6e06b65115b2",
-        "bytes": 19969,
+        "sha256": "425e8565b6c54032083b4f3e91855fbb61e26baa3ef61d15c89194cb22c95761",
+        "bytes": 29874,
         "reason": "cited outside source ownership roots"
       },
       {
