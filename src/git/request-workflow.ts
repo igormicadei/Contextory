@@ -882,12 +882,53 @@ export class RequestGitWorkflow {
       );
   }
 
-  private assertChildrenComplete(target: Entity) {
-    const children = this.descendants(target);
+  private async cancelledMilestoneIsNoWork(
+    request: Entity,
+    milestone: Entity,
+    requestHead: string,
+  ) {
+    if (
+      milestone.kind !== "milestone" ||
+      milestone.state !== "cancelled" ||
+      this.descendants(milestone).length !== 0
+    )
+      return false;
+
+    const requestGit = request.data.git as GitState | undefined;
+    const milestoneGit = milestone.data.git as GitState | undefined;
+    const branch = milestoneGit?.branch ?? branchFor(milestone);
+    const localHead = await this.ref("refs/heads/" + branch);
+    const remote = milestoneGit?.remote ?? requestGit?.remote;
+    const remoteHead = remote
+      ? await this.remoteHead(remote, branch)
+      : undefined;
+
+    // A cancelled empty milestone is only a no-work placeholder if its branch
+    // has no unique commit outside the request branch.
+    if (remoteHead && remoteHead !== localHead) return false;
+    const milestoneHead = localHead ?? remoteHead;
+    return !milestoneHead || (await this.git.ancestor(milestoneHead, requestHead));
+  }
+
+  private async assertChildrenComplete(target: Entity) {
+    let children = this.descendants(target);
+    if (target.kind === "request") {
+      const requestGit = target.data.git as GitState | undefined;
+      const requestHead = requestGit?.branch
+        ? await this.branchHead(requestGit.branch)
+        : undefined;
+      if (requestHead) {
+        const noWork = new Set<string>();
+        for (const child of children)
+          if (await this.cancelledMilestoneIsNoWork(target, child, requestHead))
+            noWork.add(child.id);
+        children = children.filter((child) => !noWork.has(child.id));
+      }
+    }
     if (!children.length || children.some((child) => !completed(child.state)))
       throw new ContextoryError(
         "GIT_CHILDREN_OPEN",
-        "Complete every child specification and merge every child milestone before merging this ref.",
+        "Complete every child specification and merge every child milestone before merging this ref. Empty cancelled milestones with no unique branch work do not block a request.",
       );
     if (
       target.kind === "request" &&
@@ -964,7 +1005,7 @@ export class RequestGitWorkflow {
         "The branch moved; inspect current work before confirming readiness.",
       );
     if (input.ready) {
-      this.assertChildrenComplete(target);
+      await this.assertChildrenComplete(target);
       if (await this.git.dirty())
         throw new ContextoryError(
           "GIT_DIRTY",
@@ -1141,7 +1182,7 @@ export class RequestGitWorkflow {
             "GIT_READINESS_REQUIRED",
             "Record a fresh ready=true confirmation for this exact branch head before merging.",
           );
-        this.assertChildrenComplete(target);
+        await this.assertChildrenComplete(target);
         if (await this.git.dirty())
           throw new ContextoryError(
             "GIT_DIRTY",

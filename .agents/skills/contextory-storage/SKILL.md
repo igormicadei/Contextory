@@ -2,7 +2,7 @@
 name: contextory-storage
 description: Measure project disk use and prevent build, validation and release artifacts from accumulating. Use before large builds, when investigating disk growth, or when finishing tests, packaging or authorized GitHub releases.
 metadata:
-  version: "4"
+  version: "6"
 ---
 
 <!-- contextory-managed-storage -->
@@ -13,13 +13,21 @@ Use the project's documented paths for existing tooling. Apply these defaults wh
 
 | Purpose | Default location and retention |
 | --- | --- |
-| Project sources and documentation | Track implementation, build and check configuration, and authored Contextory documentation such as `docs/` and `.documentation/` sources. Track shared Contextory configuration, instructions and portable skills. |
+| Project sources and documentation | Track implementation, build and check configuration, and authored documentation in the project's established docs location, such as `docs/` and `.documentation/` sources. When docs are generated, edit their authored input and run the documented generator. Keep shared Contextory configuration, instructions and portable skills with the source. |
 | Reusable tests and fixtures | Track test code in `tests/` and small, deterministic fixtures, mocks and expected results in `tests/fixtures/` or the test framework's established source directory. |
-| Per-run artifacts | Use ignored `.artifacts/runs/<run-id>/` inside the owning worktree. Put logs, traces, coverage and screenshots in `results/`, generated or copied fixture data in `fixtures/`, and transient work files in `scratch/`. Add the output path to `.gitignore` before running the job. |
+| Disposable per-run output | Use ignored `.artifacts/runs/<run-id>/` inside the owning worktree. Put logs, traces, coverage and screenshots in `results/`, generated or copied fixture data in `fixtures/`, and transient work files in `scratch/`. Add the output path to `.gitignore` before running the job. |
+| Tool-native build output | Keep each ecosystem's conventional disposable output, such as `dist/`, `build/`, `target/`, `out/` or `.next/`, where its tooling expects it. Do not create duplicate build-output aliases. Treat a path as disposable only after checking project instructions and tool configuration. |
+| Retained stable distributions | For a new project, keep the latest verified local release package and checksum in ignored `artifacts/releases/<version>/`, outside disposable build output. Preserve an established project retention path unless the project intentionally migrates. Historical official releases belong on the matching release page. |
+| New linked Git worktrees | Use ignored `.worktrees/<purpose>/` under the owning repository, and add `/.worktrees/` to `.gitignore`. Existing projects can keep their documented worktree location. Create, list, remove and prune linked worktrees through Git after checking their refs, status, untracked files, active consumers and pinned evidence. |
+| Deployment | Track deployment configuration and infrastructure definitions with the source. Leave hosted deployment state and credentials in their provider. Keep a concise deployment verification record in the run's `results/` or approved evidence store; do not retain provider-managed output as local scratch. |
 | Retained evidence | Keep the check command, commit, input identifiers and result in the Contextory outcome or a concise approved report. Link pinned evidence in its approved storage. Keep sensitive or production data and private ledgers in their existing access-controlled locations. |
-| Build and release outputs | Use the project's ignored build output. Publish qualified versioned distributables and checksums as release assets. Keep the latest verified stable pair in the project's documented local location. |
+| Existing project layouts | Keep established paths such as `artifacts/`, `.artifacts/`, project-specific `results/`, release folders and deployment outputs in place. Apply these defaults to new workflows; migrate existing paths only as an intentional, verified project change. |
 
 Give simultaneous runs distinct directories. Reuse lockfile-pinned tooling and immutable fixtures. Record the output scope and evidence before a large or repeated job. Once its processes finish, keep the required evidence and clean its owned disposable output. Review inactive unpinned scratch older than 14 days under the project's retention policy.
+
+The leading dot distinguishes disposable run data from retained distributions: `.artifacts/runs/<run-id>/` is temporary; `artifacts/releases/<version>/` is stable local output. Do not put scratchpads in the repository root or a documentation folder. Keep authored documentation in the project's established docs location and reusable tests with their source.
+
+The 2026-12-13 read-only survey of 66 immediate `C:/Projetos` child folders found 43 distinct Git repositories, 9 linked worktree directories and 14 non-Git folders. Their top-level names were inconsistent: `.artifacts` appeared in 7 folders, `artifacts` in 14, `dist` in 21 and `build` in 9; no repository used `.worktrees`. These counts motivate defaults for new work only. They do not identify safe cleanup targets or require existing repositories to move files.
 
 ## Reuse downloads across projects
 
@@ -39,6 +47,8 @@ Use `npm run storage:audit -- --projects C:/Projetos` or `node <installation>/di
 The Contextory disk MCP tool and disk-audit commands only measure and report; they do not delete. Run cleanup through the repository's documented command in the native client, using ordinary user-level write access to the named generated-output directories. Contextory's `release:verify` is read-only, `release:retain` previews by default, and `release:finish` applies release retention only after it verifies the published tag and assets. After the user-authorized release is verified, no separate Contextory approval is needed when there are no pending reviews; a native client permission prompt still applies. No administrator access is needed for normal project-owned output.
 
 If the active VS Code workspace or another process must stay open, use a separate authorized release checkout with its own build output and no active consumers. Do not close or terminate a process that owns the shared ledger. Resolve any pending Contextory review gate through its required approval flow before running a native shell cleanup; this review gate is separate from an operating-system or client permission prompt. If the host asks for permission, use its native approval flow for the documented command and exact paths. If the host or operating system denies access, preserve the affected files and report the exact command, path and error; do not change ACLs, elevate, disable hooks, or switch tools to evade either gate. Report cleanup as partial or blocked unless the command and re-audit confirm it completed.
+
+If an already-authorized cleanup with an exact reviewed scope cannot run because of a native executor, host/client policy, ordinary permissions, tool availability or an active consumer, leave the files intact and prepare a reviewable user-run script. Put it in the project's existing scripts directory, or a clearly named root-level script if none exists, and keep it outside every target path. Limit it to exact resolved paths inside the authorized project; refuse tracked files, private Contextory state, active Git worktrees, pinned evidence and user data. Default to a dry run and require an explicit `-Apply`/`--apply` switch for deletion. Print the exact paths and expected effect. If a live consumer blocks safe cleanup, make the script refuse to apply until the user closes it; never terminate it. Give the user the script path and exact command to run with the project's normal tools. Do not add execution-policy bypasses or invoke another tool to get around a block. If script-file creation is also blocked, provide the complete script and save/run steps in chat. A script handoff is not completed cleanup: wait for the user to run it and confirm with a fresh audit. If authorization or exact target identification is missing, provide only a non-destructive inventory/dry-run script and state what remains unresolved.
 
 For a thorough collection scan, append `--full` to the npm command or `full` to the packaged CLI command. This traverses all accessible files in the audited locations. It can take several minutes.
 
