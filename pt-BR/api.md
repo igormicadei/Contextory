@@ -132,7 +132,7 @@ z.object({
 
 Prepara um plano de release sem editar fontes; dispensa lease de especificação.
 
-Antes de preparar, atualize a documentação Lattix relevante, as instruções da versão atual para instalação e download e todos os arquivos de versão, release, pacote e documentação gerada afetados. Se não existir uma página Lattix no repositório, crie docs/lattix.md e inclua um link mesmo sem a integração instalada. releaseNotes é obrigatório: escreva notas em linguagem natural a partir dos commits exatos incluídos e mantenha hashes, branches e inventários de commits nos metadados.
+Antes de preparar, revise a documentação Lattix do repositório somente se o projeto tiver código-fonte, configuração ou comportamento específico do Lattix. Atualize-a para mudanças relevantes da release e mantenha os idiomas obrigatórios pareados. Se esse projeto não tiver uma página Lattix canônica, adicione uma ao corpus existente ou crie docs/lattix.md e inclua um link; não crie um espaço reservado em projetos sem relação com Lattix. Atualize as instruções da versão atual para instalação/download e cada arquivo de versão, release, pacote e documentação gerada afetado. releaseNotes é obrigatório: escreva notas em linguagem natural a partir dos commits exatos incluídos e mantenha hashes, branches e inventários de commits nos metadados.
 
 Schema de entrada ? src/contracts/tools.ts:159
 

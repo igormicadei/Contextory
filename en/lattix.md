@@ -6,13 +6,15 @@ Contextory can read catalog metadata and up to 40 dependency observations from L
 
 Unavailable, unsupported or partial Lattix results are reported as such. Requests, source analysis, documentation and releases continue to work without Lattix. Treat metadata as reference information and confirm it against repository sources before changing code or release documentation.
 
+Contextory documentation and indexed source observations can enrich a Lattix draft only when the canonical project roots match. Verify claims against current project files and ignore missing, stale or partial entries. Lattix continues drafting from repository files when Contextory is unavailable; Contextory approvals do not gate Lattix's own metadata preview or user-confirmed save.
+
 ## Use the Lattix visual reference
 
 Contextory uses Lattix layout and visual design as a reference for Work, Requests, Approvals and editor tool tabs while retaining its project selector, request intake, review governance and progress behavior. Shared styles use the current VS Code theme tokens for sidebar, panel and editor surfaces.
 
 ## Keep Lattix documentation current
 
-During each authorized release, review the repository-owned Lattix documentation against current integration behavior, settings and shared styles. Update it for behavior, configuration or supported-version changes and keep required locale pairs together. If no Lattix page exists, create docs/lattix.md and link it from the documentation index whether or not the Lattix extension, MCP or service is installed. If there are no Lattix changes, confirm the current page remains accurate without adding duplicate content.
+During an authorized release, review repository-owned Lattix documentation only when the project has Lattix-specific source, configuration or behavior. Update it for release-relevant changes and keep required locale pairs together. If that project has no canonical Lattix page, add one to its existing documentation corpus or create and link docs/lattix.md. Do not add Lattix documentation to unrelated projects, whether or not the Lattix extension or MCP is installed. When no Lattix behavior or configuration changes, leave the accurate page alone instead of adding duplicate content.
 
 ## Sources
 

@@ -1,8 +1,8 @@
 # Contextory (en)
 
-Version: 0.19.3
-Source revision: 67e6015a31bc2afea4ead1ffe897c2c09cdd4c45
-Source fingerprint: beb1d82c7a371293bbce4fce4359e976959e140f25456e941b1d9ee3f5f4e09b
+Version: 0.19.5
+Source revision: c7657fae79cbb45d2404947c4b5154fb074687e6
+Source fingerprint: 01bdf3130059b389a5af2ce05e5583f029d81c5ea8c94a930362fa87f5dcbb31
 
 # Contextory
 
@@ -82,19 +82,22 @@ python --version
 
 ## Install the VSIX
 
-1. Download contextory-workspace-0.19.3.vsix and its .sha256 from the v0.19.3 GitHub release.
+1. Download the VSIX and matching .sha256 file from the latest stable GitHub release.
 2. Compare the package SHA-256 with the accompanying checksum.
 3. In Extensions, open the … menu, select Install from VSIX… and choose the downloaded file. Reload if prompted.
 4. Open a trusted local project. The service and configured startup agents prepare in the background; open Contextory whenever you want to inspect work. The initial project has no requests.
 
-[Download version 0.19.3](https://github.com/igormicadei/Contextory/releases/tag/v0.19.3)
+[Download the latest stable release](https://github.com/igormicadei/Contextory/releases/latest)
 
 Verify and install the release package
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.19.3.vsix).Hash.ToLowerInvariant()
-Get-Content .\contextory-workspace-0.19.3.sha256
-code --install-extension .\contextory-workspace-0.19.3.vsix
+$vsix = Get-ChildItem .\contextory-workspace-*.vsix | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+$checksumFile = $vsix.FullName -replace '\.vsix$', '.sha256'
+$expected = (Get-Content $checksumFile).Trim().Split()[0]
+$actual = (Get-FileHash -Algorithm SHA256 $vsix.FullName).Hash
+if ($actual -ne $expected) { throw 'Checksum mismatch.' }
+code --install-extension $vsix.FullName
 ```
 
 End users do not need npm, Rust, a database server or an embedding model. Install and sign in to the native agent through its own interface. Restart the editor after installing Node if its PATH has not refreshed.
@@ -843,13 +846,15 @@ Contextory can read catalog metadata and up to 40 dependency observations from L
 
 Unavailable, unsupported or partial Lattix results are reported as such. Requests, source analysis, documentation and releases continue to work without Lattix. Treat metadata as reference information and confirm it against repository sources before changing code or release documentation.
 
+Contextory documentation and indexed source observations can enrich a Lattix draft only when the canonical project roots match. Verify claims against current project files and ignore missing, stale or partial entries. Lattix continues drafting from repository files when Contextory is unavailable; Contextory approvals do not gate Lattix's own metadata preview or user-confirmed save.
+
 ## Use the Lattix visual reference
 
 Contextory uses Lattix layout and visual design as a reference for Work, Requests, Approvals and editor tool tabs while retaining its project selector, request intake, review governance and progress behavior. Shared styles use the current VS Code theme tokens for sidebar, panel and editor surfaces.
 
 ## Keep Lattix documentation current
 
-During each authorized release, review the repository-owned Lattix documentation against current integration behavior, settings and shared styles. Update it for behavior, configuration or supported-version changes and keep required locale pairs together. If no Lattix page exists, create docs/lattix.md and link it from the documentation index whether or not the Lattix extension, MCP or service is installed. If there are no Lattix changes, confirm the current page remains accurate without adding duplicate content.
+During an authorized release, review repository-owned Lattix documentation only when the project has Lattix-specific source, configuration or behavior. Update it for release-relevant changes and keep required locale pairs together. If that project has no canonical Lattix page, add one to its existing documentation corpus or create and link docs/lattix.md. Do not add Lattix documentation to unrelated projects, whether or not the Lattix extension or MCP is installed. When no Lattix behavior or configuration changes, leave the accurate page alone instead of adding duplicate content.
 
 ## Sources
 
@@ -878,7 +883,7 @@ Versions captured from the application.
 ## Prepare, apply and publish separately
 
 1. Check out the configured release branch before preparing a plan: inspect proposed version, HEAD, changed version files and changelog. Preparation does not edit source.
-2. Review the canonical Lattix documentation and update it for Lattix behavior, configuration or version changes in this release, keeping required locale pairs. If no repository-owned Lattix page exists, create docs/lattix.md and link it from the documentation index whether or not the Lattix extension or MCP is installed. Align configured version files and lockfiles, release notes, changelog, package/release metadata, generated docs and current-version install/download links with the proposed version. Verify the final artifact against the exact release commit.
+2. Review repository-owned Lattix documentation only if this project has Lattix-specific source, configuration or behavior affected by this release. Update it for relevant changes and keep required locale pairs together. If that project has no canonical Lattix page, add one to its existing corpus or create docs/lattix.md and link it. Do not add Lattix documentation to unrelated projects. Align configured version files and lockfiles, release notes, changelog, package/release metadata, generated docs and current-version install/download links with the proposed version. Verify the final artifact against the exact release commit.
 3. Write natural-language release notes from the exact commits between the verified release base and tag target. Lead with the user-visible result, group meaningful additions, improvements and fixes, and state breaking changes, migration steps and relevant limitations. Include only outcomes supported by those commits. Omit internal work unless it affects users. Keep branch names, commit lists, full hashes, ledger IDs and timestamps in release metadata, not in the notes.
 4. If docs/releases/<tag>.md already exists, preserve it only when it contains the supplied release notes; the plan pins the page unchanged. If the summary does not match, reconcile the page before preparing. The planner never overwrites an existing release page.
 5. Retain the branch, exact commit membership and parent hashes, base/head commits, annotated tag object, tagger timestamp and verified publication timestamp as release metadata. Show tag time separately from publication time; set the publication time only after verifying the exact remote tag. Never substitute a commit date or invent an unknown historical time.
@@ -1468,9 +1473,9 @@ npm run release:retain
 npm run release:finish
 ```
 
-Keep reusable tests and small deterministic fixtures with the test sources. For new per-run output, use the ignored .artifacts/runs/<run-id>/ directory in the owning worktree. Use results/ for logs and reports, fixtures/ for generated inputs and scratch/ for temporary files. Keep a concise check result or approved evidence link in Contextory before cleaning the run.
+Keep reusable tests and small deterministic fixtures with the test sources. For new disposable run output, use ignored .artifacts/runs/<run-id>/{results,fixtures,scratch}/ in the owning worktree. Keep each ecosystem's disposable build output in its tool-required dist/, build/, target/, out/ or similar path; do not create duplicate aliases. For new projects, retain the latest verified local package in ignored artifacts/releases/<version>/ and use ignored .worktrees/<purpose>/ for new linked worktrees. Keep authored documentation with its established sources and regenerate checked-in docs from those sources. Keep a concise check or deployment result in the run's results/ or approved evidence store before cleaning the run.
 
-Include dot-prefixed folders in native searches with rg --hidden. For cleanup, inspect ignored output paths such as .artifact/ explicitly. The audit discovers dot-prefixed folders and projects, skips Git metadata and links, and reports .contextory-local/ as one location. Pass a narrower workspace-relative path to inspect that location in detail. Keep authored documentation, private workspace state and files that still serve a project or test.
+A read-only survey of 66 immediate C:/Projetos child folders on 2026-12-13 found 43 distinct Git repositories, 9 linked worktree directories and 14 non-Git folders. At their roots, .artifacts appeared in 7 folders, artifacts in 14, dist in 21 and build in 9; none used .worktrees. This supports defaults for new work, not forced migrations. Include dot-prefixed folders in native searches with rg --hidden. For cleanup, inspect ignored output paths such as .artifact/ explicitly. The audit discovers dot-prefixed folders and projects, skips Git metadata and links, and reports .contextory-local/ as one location. Pass a narrower workspace-relative path to inspect that location in detail. Keep authored documentation, private workspace state and files that still serve a project or test.
 
 Reuse tool-managed download caches across projects. For new projects, use uv for Python or pnpm for Node where supported. Keep each checkout’s installed dependencies and build outputs scoped to its lockfile. Reuse Playwright browser downloads, Cargo registry downloads and compatible model files in their shared caches. Verify an existing project’s locked environment before retiring a previous installation.
 
@@ -1792,7 +1797,7 @@ z.object({
 
 Prepare a concrete release plan without source edits; no spec lease is needed.
 
-Before preparing, update relevant Lattix documentation, current-version install/download instructions and every affected version, release, package and generated-documentation file. If no repository-owned Lattix page exists, create docs/lattix.md and link it even when the integration is not installed. releaseNotes is required: write natural-language notes from the exact included commits and keep hashes, branches and commit inventories in metadata.
+Before preparing, review repository-owned Lattix documentation only when the project has Lattix-specific source, configuration or behavior. Update it for release-relevant changes and keep required locale pairs together. If that project has no canonical Lattix page, add one to its existing corpus or create docs/lattix.md and link it. Do not add Lattix documentation to unrelated projects. Update current-version install/download instructions and each affected version, release, package and generated-documentation file. releaseNotes is required: write natural-language notes from the exact included commits and keep hashes, branches and commit inventories in metadata.
 
 Input schema ? src/contracts/tools.ts:159
 
@@ -3849,7 +3854,7 @@ Updated the cross-spawn and minimatch dependency locks; full and production depe
 1. Compare the VSIX SHA-256 with the accompanying checksum file.
 2. In VS Code, choose Extensions: Install from VSIX, select the package and reload the window.
 
-[Download the 0.19.3 release](https://github.com/igormicadei/Contextory/releases/tag/v0.19.3)
+[Download the 0.19.2 release](https://github.com/igormicadei/Contextory/releases/tag/v0.19.2)
 
 ## Sources
 

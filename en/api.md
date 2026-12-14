@@ -132,7 +132,7 @@ z.object({
 
 Prepare a concrete release plan without source edits; no spec lease is needed.
 
-Before preparing, update relevant Lattix documentation, current-version install/download instructions and every affected version, release, package and generated-documentation file. If no repository-owned Lattix page exists, create docs/lattix.md and link it even when the integration is not installed. releaseNotes is required: write natural-language notes from the exact included commits and keep hashes, branches and commit inventories in metadata.
+Before preparing, review repository-owned Lattix documentation only when the project has Lattix-specific source, configuration or behavior. Update it for release-relevant changes and keep required locale pairs together. If that project has no canonical Lattix page, add one to its existing corpus or create docs/lattix.md and link it. Do not add Lattix documentation to unrelated projects. Update current-version install/download instructions and each affected version, release, package and generated-documentation file. releaseNotes is required: write natural-language notes from the exact included commits and keep hashes, branches and commit inventories in metadata.
 
 Input schema ? src/contracts/tools.ts:159
 

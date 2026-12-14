@@ -19,19 +19,22 @@ python --version
 
 ## Instale o VSIX
 
-1. Baixe contextory-workspace-0.19.3.vsix e seu .sha256 na release v0.19.3 do GitHub.
+1. Baixe o VSIX e o arquivo .sha256 correspondente na release estável mais recente do GitHub.
 2. Compare o SHA-256 do pacote com o checksum que o acompanha.
 3. Em Extensions, abra o menu …, selecione Install from VSIX… e escolha o arquivo baixado. Recarregue se solicitado.
 4. Abra um projeto local confiável. O serviço e os agentes configurados iniciam em segundo plano; abra o Contextory quando quiser inspecionar o trabalho. O projeto inicial não contém pedidos.
 
-[Baixar a versão 0.19.3](https://github.com/igormicadei/Contextory/releases/tag/v0.19.3)
+[Baixar a release estável mais recente](https://github.com/igormicadei/Contextory/releases/latest)
 
 Verificar e instalar o pacote da release
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.19.3.vsix).Hash.ToLowerInvariant()
-Get-Content .\contextory-workspace-0.19.3.sha256
-code --install-extension .\contextory-workspace-0.19.3.vsix
+$vsix = Get-ChildItem .\contextory-workspace-*.vsix | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+$checksumFile = $vsix.FullName -replace '\.vsix$', '.sha256'
+$expected = (Get-Content $checksumFile).Trim().Split()[0]
+$actual = (Get-FileHash -Algorithm SHA256 $vsix.FullName).Hash
+if ($actual -ne $expected) { throw 'Checksum mismatch.' }
+code --install-extension $vsix.FullName
 ```
 
 Usuários finais não precisam de npm, Rust, servidor de banco de dados ou modelo de embeddings. Instale e autentique o agente nativo pela interface dele. Reinicie o editor após instalar o Node se o PATH ainda não tiver sido atualizado.

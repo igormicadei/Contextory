@@ -244,8 +244,8 @@
       },
       {
         "path": ".gitignore",
-        "sha256": "a7a35deff4d100c56caae51af9d74ff1d3799f018fd3baa627f411e9ad419a6b",
-        "bytes": 640,
+        "sha256": "5298458522e3283962a009ed095570a551a5a1e4fb133fc0692ea5bea0cce250",
+        "bytes": 674,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -262,8 +262,8 @@
       },
       {
         "path": "AGENTS.md",
-        "sha256": "af008e77d2280989870321a7ba736a092d446775959b020a61f237eb73446309",
-        "bytes": 7256,
+        "sha256": "2b07e62a2401a20f70b057e86a1107bf077504758b3f663462e17ab0e0c5352a",
+        "bytes": 8576,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -352,8 +352,8 @@
       },
       {
         "path": "docs/PROJECT-RELEASES.md",
-        "sha256": "2c37e6fd776baefe159dd2a34607e04ab74b9671aa16d2021872c89122d4353b",
-        "bytes": 6322,
+        "sha256": "2b096d4975dfc86223b9d4273675485a614e51957218c5416a0f26bd9236a6b5",
+        "bytes": 6389,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -364,8 +364,8 @@
       },
       {
         "path": "docs/lattix.md",
-        "sha256": "8c8dfaba50cb56851decb2800b2794685e1cf8942436b05c4aff3fb8c6ee9af7",
-        "bytes": 1974,
+        "sha256": "33e03d79377f45981c0c23475f0a47ee0a7fb7dbe0dd58a521a0bf70778e6fc8",
+        "bytes": 2429,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -394,13 +394,13 @@
       },
       {
         "path": "package-lock.json",
-        "sha256": "7272028a08aa1f2314afae21e85b7c7a2ee95f18714f3dfbaa722d3a7aecf20b",
+        "sha256": "7bbea99ff8c47344aee236012c2980934f6e2ca2238d85d60a1fd381a71fa13e",
         "bytes": 152304,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "package.json",
-        "sha256": "a8fcc193c3e5110fe4601cb3a6d75e18c3bc62290e47b9e8f580cc34414857b2",
+        "sha256": "4a9001db76479a982e9eb4a5653a31bcc7ac46a06037cb6e8fd649df4d5b0f4d",
         "bytes": 11500,
         "reason": "cited outside source ownership roots"
       },
@@ -526,8 +526,8 @@
       },
       {
         "path": "skills/contextory-codebase/SKILL.md",
-        "sha256": "fa39166fd55ca9eb0bc5053c7dfb88343134215cd874d6a37cbe7dd493fdceb7",
-        "bytes": 8254,
+        "sha256": "cca6f1ae33b0904be6fdc0449067eeec743506c817ac22ff43417bdaf2b8e838",
+        "bytes": 8806,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -562,14 +562,14 @@
       },
       {
         "path": "skills/contextory-storage/SKILL.md",
-        "sha256": "639d90ee2ab204318bd8e7204c19f93f466c4c8376dd20eb612f2c7a97984ed0",
-        "bytes": 9222,
+        "sha256": "02efebb2a4ceead5e7268b1033d07198728ab98657dff41eb5e1ad76bc6a569c",
+        "bytes": 12893,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "skills/contextory-workflow/SKILL.md",
-        "sha256": "4b6263d198fba39d08870dda5feae08d9027c7811ec89c197ee97190fa45cd7d",
-        "bytes": 18428,
+        "sha256": "d7e0071529fa3c3858f2aa7ae65df236f7275e5c18eafc4c4fc58fc584bdebd5",
+        "bytes": 19652,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -586,8 +586,8 @@
       },
       {
         "path": "src/agents/instructions.ts",
-        "sha256": "fd90e2fe32ca3a734e7d35308e35a22a2900f2c2accb9e8753eeb83659640ef1",
-        "bytes": 24567,
+        "sha256": "51fd45f8fe10842146f0293a2038a49920f110b69256617256c12122e339afb0",
+        "bytes": 25683,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -694,14 +694,14 @@
       },
       {
         "path": "src/contracts/model.ts",
-        "sha256": "7db4988c483341538c7b29406f1cd7e818dc9a66c7e76718177ebbe1b2899199",
+        "sha256": "355225fcbadf21d4dcbaf9bc0b11d013008c30cf11d57bac1e547c2dd1e04b57",
         "bytes": 6502,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/contracts/tools.ts",
-        "sha256": "46f7beadfb8ca758ef48620bfa54c0119077a738b16dca2a7e26da3338bffd34",
-        "bytes": 43237,
+        "sha256": "5d6ed57ef1ea0c7cba02ec7ea76a10f3e49012b36025eaf3317d6720f592973f",
+        "bytes": 43431,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -784,14 +784,14 @@
       },
       {
         "path": "src/extension.ts",
-        "sha256": "0b17d8f9ed041679c28d0e9300abb8262f9558956d5c2060a878f2e11ef60fc1",
-        "bytes": 78936,
+        "sha256": "58777080686e1df9f7be3daa14e8fd41f0bf57707acad8757f42bd5a0de58ce5",
+        "bytes": 79053,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/git/request-workflow.ts",
-        "sha256": "ab5fdca8dfb042d7a4aa7a4c034a82e59d44c7b101b581e53c4c6b8c41406430",
-        "bytes": 43177,
+        "sha256": "f262c67a1f8359ae31757dc8661370837b582ccb3a1e6b084ebd192364e0ca38",
+        "bytes": 44835,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -832,8 +832,8 @@
       },
       {
         "path": "src/i18n/pt-BR.json",
-        "sha256": "7695f7d25a292b61b5d9b21e5d5eae785878bdd4308629c768d47f952f10bab1",
-        "bytes": 70770,
+        "sha256": "093d90107ae2c6005bb142d9f93d6b58c438ec91bc4e6fe234180052a15e12c5",
+        "bytes": 71069,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -946,8 +946,8 @@
       },
       {
         "path": "src/providers/skill-content.ts",
-        "sha256": "b825aad5127c6864098b633f4e2f02822a1b0473841d45ff27f79e36b863f8df",
-        "bytes": 80525,
+        "sha256": "801a0917895a51ecc7c9a786224a2a762de2dc79cab19c66c7020c2599fc2277",
+        "bytes": 85988,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1342,8 +1342,8 @@
       },
       {
         "path": "tests/integration/request-git.test.ts",
-        "sha256": "cfc09c6281aec2a218d130dbbfd1628f8caa8c4fe07e1af9bd0fd41e1a6f57c8",
-        "bytes": 15582,
+        "sha256": "abadb584071e8e6525ec5f54680d81c9134e6d1eb8f6ed388a8b6e06b65115b2",
+        "bytes": 19969,
         "reason": "cited outside source ownership roots"
       },
       {

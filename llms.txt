@@ -1,6 +1,6 @@
 # Contextory
 
-> plugin · 0.19.3
+> plugin · 0.19.5
 
 ## pt-BR
 

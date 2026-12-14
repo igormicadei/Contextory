@@ -3,7 +3,7 @@
   "name": "Contextory",
   "slug": "contextory",
   "kind": "plugin",
-  "version": "0.19.3",
+  "version": "0.19.5",
   "pages": [
     {
       "id": "overview",
@@ -352,8 +352,8 @@
               "type": "steps",
               "items": [
                 {
-                  "en": "Download contextory-workspace-0.19.3.vsix and its .sha256 from the v0.19.3 GitHub release.",
-                  "pt-BR": "Baixe contextory-workspace-0.19.3.vsix e seu .sha256 na release v0.19.3 do GitHub."
+                  "en": "Download the VSIX and matching .sha256 file from the latest stable GitHub release.",
+                  "pt-BR": "Baixe o VSIX e o arquivo .sha256 correspondente na release estável mais recente do GitHub."
                 },
                 {
                   "en": "Compare the package SHA-256 with the accompanying checksum.",
@@ -371,10 +371,10 @@
             },
             {
               "type": "link",
-              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.19.3",
+              "href": "https://github.com/igormicadei/Contextory/releases/latest",
               "text": {
-                "en": "Download version 0.19.3",
-                "pt-BR": "Baixar a versão 0.19.3"
+                "en": "Download the latest stable release",
+                "pt-BR": "Baixar a release estável mais recente"
               }
             },
             {
@@ -384,7 +384,7 @@
                 "en": "Verify and install the release package",
                 "pt-BR": "Verificar e instalar o pacote da release"
               },
-              "code": "(Get-FileHash -Algorithm SHA256 .\\contextory-workspace-0.19.3.vsix).Hash.ToLowerInvariant()\nGet-Content .\\contextory-workspace-0.19.3.sha256\ncode --install-extension .\\contextory-workspace-0.19.3.vsix"
+              "code": "$vsix = Get-ChildItem .\\contextory-workspace-*.vsix | Sort-Object LastWriteTime -Descending | Select-Object -First 1\n$checksumFile = $vsix.FullName -replace '\\.vsix$', '.sha256'\n$expected = (Get-Content $checksumFile).Trim().Split()[0]\n$actual = (Get-FileHash -Algorithm SHA256 $vsix.FullName).Hash\nif ($actual -ne $expected) { throw 'Checksum mismatch.' }\ncode --install-extension $vsix.FullName"
             },
             {
               "type": "paragraph",
@@ -2747,6 +2747,13 @@
                 "en": "Unavailable, unsupported or partial Lattix results are reported as such. Requests, source analysis, documentation and releases continue to work without Lattix. Treat metadata as reference information and confirm it against repository sources before changing code or release documentation.",
                 "pt-BR": "Resultados indisponíveis, sem suporte ou parciais do Lattix são identificados como tal. Solicitações, análise de código, documentação e releases continuam funcionando sem o Lattix. Trate os metadados como informação de referência e confirme-os nas fontes do repositório antes de alterar o código ou a documentação da release."
               }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Contextory documentation and indexed source observations can enrich a Lattix draft only when the canonical project roots match. Verify claims against current project files and ignore missing, stale or partial entries. Lattix continues drafting from repository files when Contextory is unavailable; Contextory approvals do not gate Lattix's own metadata preview or user-confirmed save.",
+                "pt-BR": "A documentação e as observações de código indexadas pelo Contextory podem complementar um rascunho do Lattix somente quando as raízes canônicas dos projetos coincidem. Confirme as afirmações nos arquivos atuais do projeto e ignore entradas ausentes, desatualizadas ou parciais. O Lattix continua gerando rascunhos a partir dos arquivos do repositório quando o Contextory está indisponível; as aprovações do Contextory não bloqueiam a prévia de metadados nem a gravação confirmada pelo usuário no Lattix."
+              }
             }
           ]
         },
@@ -2776,8 +2783,8 @@
             {
               "type": "paragraph",
               "text": {
-                "en": "During each authorized release, review the repository-owned Lattix documentation against current integration behavior, settings and shared styles. Update it for behavior, configuration or supported-version changes and keep required locale pairs together. If no Lattix page exists, create docs/lattix.md and link it from the documentation index whether or not the Lattix extension, MCP or service is installed. If there are no Lattix changes, confirm the current page remains accurate without adding duplicate content.",
-                "pt-BR": "Durante cada release autorizada, revise a documentação Lattix do repositório com base no comportamento atual da integração, nas configurações e nos estilos compartilhados. Atualize-a para mudanças de comportamento, configuração ou versões suportadas e mantenha os idiomas obrigatórios pareados. Se não houver uma página Lattix, crie docs/lattix.md e adicione um link no índice da documentação, esteja a extensão, o MCP ou o serviço Lattix instalado ou não. Se não houver mudanças no Lattix, confirme que a página atual continua correta sem adicionar conteúdo duplicado."
+                "en": "During an authorized release, review repository-owned Lattix documentation only when the project has Lattix-specific source, configuration or behavior. Update it for release-relevant changes and keep required locale pairs together. If that project has no canonical Lattix page, add one to its existing documentation corpus or create and link docs/lattix.md. Do not add Lattix documentation to unrelated projects, whether or not the Lattix extension or MCP is installed. When no Lattix behavior or configuration changes, leave the accurate page alone instead of adding duplicate content.",
+                "pt-BR": "Durante uma release autorizada, revise a documentação Lattix do repositório somente quando o projeto tiver código-fonte, configuração ou comportamento específico do Lattix. Atualize-a para mudanças relevantes da release e mantenha os idiomas obrigatórios pareados. Se esse projeto não tiver uma página Lattix canônica, adicione uma ao corpus de documentação existente ou crie e vincule docs/lattix.md. Não crie um espaço reservado para um projeto sem relação com Lattix, esteja a extensão ou o MCP instalado ou não. Se não houver mudanças no comportamento ou na configuração do Lattix, mantenha a página correta sem adicionar conteúdo duplicado."
               }
             }
           ]
@@ -2904,8 +2911,8 @@
                   "en": "Check out the configured release branch before preparing a plan: inspect proposed version, HEAD, changed version files and changelog. Preparation does not edit source."
                 },
                 {
-                  "pt-BR": "Revise a documentação Lattix canônica e atualize-a para mudanças de comportamento, configuração ou versão do Lattix incluídas nesta release, mantendo os idiomas pareados. Se não houver uma página Lattix pertencente ao repositório, crie docs/lattix.md e adicione um link no índice da documentação, esteja a extensão ou o MCP do Lattix instalado ou não. Alinhe arquivos de versão e lockfiles configurados, notas da release, changelog, metadados do pacote/release, documentação gerada e links atuais de instalação/download com a versão proposta. Confira o artefato final no commit exato da release.",
-                  "en": "Review the canonical Lattix documentation and update it for Lattix behavior, configuration or version changes in this release, keeping required locale pairs. If no repository-owned Lattix page exists, create docs/lattix.md and link it from the documentation index whether or not the Lattix extension or MCP is installed. Align configured version files and lockfiles, release notes, changelog, package/release metadata, generated docs and current-version install/download links with the proposed version. Verify the final artifact against the exact release commit."
+                  "pt-BR": "Revise a documentação Lattix do repositório somente se o projeto tiver código-fonte, configuração ou comportamento específico do Lattix afetado por esta release. Atualize-a para as mudanças relevantes e mantenha os idiomas obrigatórios pareados. Se esse projeto não tiver uma página Lattix canônica, adicione uma ao corpus existente ou crie docs/lattix.md e inclua um link; não crie um espaço reservado em projetos sem relação com Lattix. Alinhe arquivos de versão e lockfiles configurados, notas da release, changelog, metadados do pacote/release, documentação gerada e links atuais de instalação/download com a versão proposta. Confira o artefato final no commit exato da release.",
+                  "en": "Review repository-owned Lattix documentation only if this project has Lattix-specific source, configuration or behavior affected by this release. Update it for relevant changes and keep required locale pairs together. If that project has no canonical Lattix page, add one to its existing corpus or create docs/lattix.md and link it. Do not add Lattix documentation to unrelated projects. Align configured version files and lockfiles, release notes, changelog, package/release metadata, generated docs and current-version install/download links with the proposed version. Verify the final artifact against the exact release commit."
                 },
                 {
                   "en": "Write natural-language release notes from the exact commits between the verified release base and tag target. Lead with the user-visible result, group meaningful additions, improvements and fixes, and state breaking changes, migration steps and relevant limitations. Include only outcomes supported by those commits. Omit internal work unless it affects users. Keep branch names, commit lists, full hashes, ledger IDs and timestamps in release metadata, not in the notes.",
@@ -5050,15 +5057,15 @@
             {
               "type": "paragraph",
               "text": {
-                "en": "Keep reusable tests and small deterministic fixtures with the test sources. For new per-run output, use the ignored .artifacts/runs/<run-id>/ directory in the owning worktree. Use results/ for logs and reports, fixtures/ for generated inputs and scratch/ for temporary files. Keep a concise check result or approved evidence link in Contextory before cleaning the run.",
-                "pt-BR": "Mantenha testes reutilizáveis e fixtures pequenas e determinísticas junto ao código dos testes. Para novas saídas de execução, use o diretório ignorado .artifacts/runs/<run-id>/ no worktree responsável. Use results/ para logs e relatórios, fixtures/ para entradas geradas e scratch/ para arquivos temporários. Registre no Contextory um resultado conciso ou link para a evidência aprovada antes de limpar a execução."
+                "en": "Keep reusable tests and small deterministic fixtures with the test sources. For new disposable run output, use ignored .artifacts/runs/<run-id>/{results,fixtures,scratch}/ in the owning worktree. Keep each ecosystem's disposable build output in its tool-required dist/, build/, target/, out/ or similar path; do not create duplicate aliases. For new projects, retain the latest verified local package in ignored artifacts/releases/<version>/ and use ignored .worktrees/<purpose>/ for new linked worktrees. Keep authored documentation with its established sources and regenerate checked-in docs from those sources. Keep a concise check or deployment result in the run's results/ or approved evidence store before cleaning the run.",
+                "pt-BR": "Mantenha testes reutilizáveis e fixtures pequenas e determinísticas junto ao código dos testes. Para novas saídas descartáveis de execução, use .artifacts/runs/<run-id>/{results,fixtures,scratch}/ ignorado pelo Git no worktree responsável. Mantenha as saídas descartáveis de build de cada ecossistema no caminho exigido pela ferramenta, como dist/, build/, target/, out/ ou equivalente; não crie aliases duplicados. Em projetos novos, mantenha o pacote local mais recente e verificado em artifacts/releases/<version>/ ignorado pelo Git e use .worktrees/<purpose>/ ignorado para novos worktrees vinculados. Mantenha a documentação autoral junto às fontes estabelecidas e regenere os documentos versionados a partir delas. Antes de limpar a execução, preserve uma verificação ou resultado de implantação conciso em results/ ou no armazenamento de evidências aprovado."
               }
             },
             {
               "type": "paragraph",
               "text": {
-                "en": "Include dot-prefixed folders in native searches with rg --hidden. For cleanup, inspect ignored output paths such as .artifact/ explicitly. The audit discovers dot-prefixed folders and projects, skips Git metadata and links, and reports .contextory-local/ as one location. Pass a narrower workspace-relative path to inspect that location in detail. Keep authored documentation, private workspace state and files that still serve a project or test.",
-                "pt-BR": "Inclua pastas com prefixo de ponto nas buscas locais com rg --hidden. Para a limpeza, inspecione explicitamente saídas ignoradas como .artifact/. A auditoria encontra pastas e projetos com prefixo de ponto, ignora metadados do Git e links e apresenta .contextory-local/ como um único local. Informe um caminho relativo ao workspace para examinar uma parte dele. Preserve a documentação mantida pela equipe, o estado privado do workspace e arquivos ainda usados pelo projeto ou por testes."
+                "en": "A read-only survey of 66 immediate C:/Projetos child folders on 2026-12-13 found 43 distinct Git repositories, 9 linked worktree directories and 14 non-Git folders. At their roots, .artifacts appeared in 7 folders, artifacts in 14, dist in 21 and build in 9; none used .worktrees. This supports defaults for new work, not forced migrations. Include dot-prefixed folders in native searches with rg --hidden. For cleanup, inspect ignored output paths such as .artifact/ explicitly. The audit discovers dot-prefixed folders and projects, skips Git metadata and links, and reports .contextory-local/ as one location. Pass a narrower workspace-relative path to inspect that location in detail. Keep authored documentation, private workspace state and files that still serve a project or test.",
+                "pt-BR": "Uma auditoria somente de leitura de 66 pastas imediatamente abaixo de C:/Projetos em 2026-12-13 encontrou 43 repositórios Git distintos, 9 diretórios de worktrees vinculados e 14 pastas sem Git. Nas raízes, .artifacts apareceu em 7 pastas, artifacts em 14, dist em 21 e build em 9; nenhuma usava .worktrees. Isso orienta padrões para novos trabalhos, sem migrações forçadas. Inclua pastas com prefixo de ponto nas buscas locais com rg --hidden. Para a limpeza, inspecione explicitamente saídas ignoradas como .artifact/. A auditoria encontra pastas e projetos com prefixo de ponto, ignora metadados do Git e links e apresenta .contextory-local/ como um único local. Informe um caminho relativo ao workspace para examinar essa localização em detalhe. Preserve a documentação autoral, o estado privado do workspace e os arquivos ainda usados pelo projeto ou por testes."
               }
             },
             {
@@ -5811,8 +5818,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Antes de preparar, atualize a documentação Lattix relevante, as instruções da versão atual para instalação e download e todos os arquivos de versão, release, pacote e documentação gerada afetados. Se não existir uma página Lattix no repositório, crie docs/lattix.md e inclua um link mesmo sem a integração instalada. releaseNotes é obrigatório: escreva notas em linguagem natural a partir dos commits exatos incluídos e mantenha hashes, branches e inventários de commits nos metadados.",
-                "en": "Before preparing, update relevant Lattix documentation, current-version install/download instructions and every affected version, release, package and generated-documentation file. If no repository-owned Lattix page exists, create docs/lattix.md and link it even when the integration is not installed. releaseNotes is required: write natural-language notes from the exact included commits and keep hashes, branches and commit inventories in metadata."
+                "pt-BR": "Antes de preparar, revise a documentação Lattix do repositório somente se o projeto tiver código-fonte, configuração ou comportamento específico do Lattix. Atualize-a para mudanças relevantes da release e mantenha os idiomas obrigatórios pareados. Se esse projeto não tiver uma página Lattix canônica, adicione uma ao corpus existente ou crie docs/lattix.md e inclua um link; não crie um espaço reservado em projetos sem relação com Lattix. Atualize as instruções da versão atual para instalação/download e cada arquivo de versão, release, pacote e documentação gerada afetado. releaseNotes é obrigatório: escreva notas em linguagem natural a partir dos commits exatos incluídos e mantenha hashes, branches e inventários de commits nos metadados.",
+                "en": "Before preparing, review repository-owned Lattix documentation only when the project has Lattix-specific source, configuration or behavior. Update it for release-relevant changes and keep required locale pairs together. If that project has no canonical Lattix page, add one to its existing corpus or create docs/lattix.md and link it. Do not add Lattix documentation to unrelated projects. Update current-version install/download instructions and each affected version, release, package and generated-documentation file. releaseNotes is required: write natural-language notes from the exact included commits and keep hashes, branches and commit inventories in metadata."
               }
             },
             {
@@ -9839,10 +9846,10 @@
             },
             {
               "type": "link",
-              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.19.3",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.19.2",
               "text": {
-                "en": "Download the 0.19.3 release",
-                "pt-BR": "Baixe a release 0.19.3"
+                "en": "Download the 0.19.2 release",
+                "pt-BR": "Baixe a release 0.19.2"
               }
             }
           ]
@@ -10562,8 +10569,8 @@
     }
   ],
   "hasUserInterface": true,
-  "sourceRevision": "67e6015a31bc2afea4ead1ffe897c2c09cdd4c45",
-  "sourceFingerprint": "beb1d82c7a371293bbce4fce4359e976959e140f25456e941b1d9ee3f5f4e09b",
+  "sourceRevision": "c7657fae79cbb45d2404947c4b5154fb074687e6",
+  "sourceFingerprint": "01bdf3130059b389a5af2ce05e5583f029d81c5ea8c94a930362fa87f5dcbb31",
   "sources": [
     {
       "path": "scripts/documentation/build.py",
@@ -10928,8 +10935,8 @@
       },
       {
         "path": ".gitignore",
-        "sha256": "a7a35deff4d100c56caae51af9d74ff1d3799f018fd3baa627f411e9ad419a6b",
-        "bytes": 640,
+        "sha256": "5298458522e3283962a009ed095570a551a5a1e4fb133fc0692ea5bea0cce250",
+        "bytes": 674,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -10946,8 +10953,8 @@
       },
       {
         "path": "AGENTS.md",
-        "sha256": "af008e77d2280989870321a7ba736a092d446775959b020a61f237eb73446309",
-        "bytes": 7256,
+        "sha256": "2b07e62a2401a20f70b057e86a1107bf077504758b3f663462e17ab0e0c5352a",
+        "bytes": 8576,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11036,8 +11043,8 @@
       },
       {
         "path": "docs/PROJECT-RELEASES.md",
-        "sha256": "2c37e6fd776baefe159dd2a34607e04ab74b9671aa16d2021872c89122d4353b",
-        "bytes": 6322,
+        "sha256": "2b096d4975dfc86223b9d4273675485a614e51957218c5416a0f26bd9236a6b5",
+        "bytes": 6389,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11048,8 +11055,8 @@
       },
       {
         "path": "docs/lattix.md",
-        "sha256": "8c8dfaba50cb56851decb2800b2794685e1cf8942436b05c4aff3fb8c6ee9af7",
-        "bytes": 1974,
+        "sha256": "33e03d79377f45981c0c23475f0a47ee0a7fb7dbe0dd58a521a0bf70778e6fc8",
+        "bytes": 2429,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11078,13 +11085,13 @@
       },
       {
         "path": "package-lock.json",
-        "sha256": "7272028a08aa1f2314afae21e85b7c7a2ee95f18714f3dfbaa722d3a7aecf20b",
+        "sha256": "7bbea99ff8c47344aee236012c2980934f6e2ca2238d85d60a1fd381a71fa13e",
         "bytes": 152304,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "package.json",
-        "sha256": "a8fcc193c3e5110fe4601cb3a6d75e18c3bc62290e47b9e8f580cc34414857b2",
+        "sha256": "4a9001db76479a982e9eb4a5653a31bcc7ac46a06037cb6e8fd649df4d5b0f4d",
         "bytes": 11500,
         "reason": "cited outside source ownership roots"
       },
@@ -11210,8 +11217,8 @@
       },
       {
         "path": "skills/contextory-codebase/SKILL.md",
-        "sha256": "fa39166fd55ca9eb0bc5053c7dfb88343134215cd874d6a37cbe7dd493fdceb7",
-        "bytes": 8254,
+        "sha256": "cca6f1ae33b0904be6fdc0449067eeec743506c817ac22ff43417bdaf2b8e838",
+        "bytes": 8806,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11246,14 +11253,14 @@
       },
       {
         "path": "skills/contextory-storage/SKILL.md",
-        "sha256": "639d90ee2ab204318bd8e7204c19f93f466c4c8376dd20eb612f2c7a97984ed0",
-        "bytes": 9222,
+        "sha256": "02efebb2a4ceead5e7268b1033d07198728ab98657dff41eb5e1ad76bc6a569c",
+        "bytes": 12893,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "skills/contextory-workflow/SKILL.md",
-        "sha256": "4b6263d198fba39d08870dda5feae08d9027c7811ec89c197ee97190fa45cd7d",
-        "bytes": 18428,
+        "sha256": "d7e0071529fa3c3858f2aa7ae65df236f7275e5c18eafc4c4fc58fc584bdebd5",
+        "bytes": 19652,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11270,8 +11277,8 @@
       },
       {
         "path": "src/agents/instructions.ts",
-        "sha256": "fd90e2fe32ca3a734e7d35308e35a22a2900f2c2accb9e8753eeb83659640ef1",
-        "bytes": 24567,
+        "sha256": "51fd45f8fe10842146f0293a2038a49920f110b69256617256c12122e339afb0",
+        "bytes": 25683,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11378,14 +11385,14 @@
       },
       {
         "path": "src/contracts/model.ts",
-        "sha256": "7db4988c483341538c7b29406f1cd7e818dc9a66c7e76718177ebbe1b2899199",
+        "sha256": "355225fcbadf21d4dcbaf9bc0b11d013008c30cf11d57bac1e547c2dd1e04b57",
         "bytes": 6502,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/contracts/tools.ts",
-        "sha256": "46f7beadfb8ca758ef48620bfa54c0119077a738b16dca2a7e26da3338bffd34",
-        "bytes": 43237,
+        "sha256": "5d6ed57ef1ea0c7cba02ec7ea76a10f3e49012b36025eaf3317d6720f592973f",
+        "bytes": 43431,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11468,14 +11475,14 @@
       },
       {
         "path": "src/extension.ts",
-        "sha256": "0b17d8f9ed041679c28d0e9300abb8262f9558956d5c2060a878f2e11ef60fc1",
-        "bytes": 78936,
+        "sha256": "58777080686e1df9f7be3daa14e8fd41f0bf57707acad8757f42bd5a0de58ce5",
+        "bytes": 79053,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/git/request-workflow.ts",
-        "sha256": "ab5fdca8dfb042d7a4aa7a4c034a82e59d44c7b101b581e53c4c6b8c41406430",
-        "bytes": 43177,
+        "sha256": "f262c67a1f8359ae31757dc8661370837b582ccb3a1e6b084ebd192364e0ca38",
+        "bytes": 44835,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11516,8 +11523,8 @@
       },
       {
         "path": "src/i18n/pt-BR.json",
-        "sha256": "7695f7d25a292b61b5d9b21e5d5eae785878bdd4308629c768d47f952f10bab1",
-        "bytes": 70770,
+        "sha256": "093d90107ae2c6005bb142d9f93d6b58c438ec91bc4e6fe234180052a15e12c5",
+        "bytes": 71069,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -11630,8 +11637,8 @@
       },
       {
         "path": "src/providers/skill-content.ts",
-        "sha256": "b825aad5127c6864098b633f4e2f02822a1b0473841d45ff27f79e36b863f8df",
-        "bytes": 80525,
+        "sha256": "801a0917895a51ecc7c9a786224a2a762de2dc79cab19c66c7020c2599fc2277",
+        "bytes": 85988,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -12026,8 +12033,8 @@
       },
       {
         "path": "tests/integration/request-git.test.ts",
-        "sha256": "cfc09c6281aec2a218d130dbbfd1628f8caa8c4fe07e1af9bd0fd41e1a6f57c8",
-        "bytes": 15582,
+        "sha256": "abadb584071e8e6525ec5f54680d81c9134e6d1eb8f6ed388a8b6e06b65115b2",
+        "bytes": 19969,
         "reason": "cited outside source ownership roots"
       },
       {

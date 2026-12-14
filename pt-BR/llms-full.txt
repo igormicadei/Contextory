@@ -1,8 +1,8 @@
 # Contextory (pt-BR)
 
-Version: 0.19.3
-Source revision: 67e6015a31bc2afea4ead1ffe897c2c09cdd4c45
-Source fingerprint: beb1d82c7a371293bbce4fce4359e976959e140f25456e941b1d9ee3f5f4e09b
+Version: 0.19.5
+Source revision: c7657fae79cbb45d2404947c4b5154fb074687e6
+Source fingerprint: 01bdf3130059b389a5af2ce05e5583f029d81c5ea8c94a930362fa87f5dcbb31
 
 # Contextory
 
@@ -82,19 +82,22 @@ python --version
 
 ## Instale o VSIX
 
-1. Baixe contextory-workspace-0.19.3.vsix e seu .sha256 na release v0.19.3 do GitHub.
+1. Baixe o VSIX e o arquivo .sha256 correspondente na release estável mais recente do GitHub.
 2. Compare o SHA-256 do pacote com o checksum que o acompanha.
 3. Em Extensions, abra o menu …, selecione Install from VSIX… e escolha o arquivo baixado. Recarregue se solicitado.
 4. Abra um projeto local confiável. O serviço e os agentes configurados iniciam em segundo plano; abra o Contextory quando quiser inspecionar o trabalho. O projeto inicial não contém pedidos.
 
-[Baixar a versão 0.19.3](https://github.com/igormicadei/Contextory/releases/tag/v0.19.3)
+[Baixar a release estável mais recente](https://github.com/igormicadei/Contextory/releases/latest)
 
 Verificar e instalar o pacote da release
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 .\contextory-workspace-0.19.3.vsix).Hash.ToLowerInvariant()
-Get-Content .\contextory-workspace-0.19.3.sha256
-code --install-extension .\contextory-workspace-0.19.3.vsix
+$vsix = Get-ChildItem .\contextory-workspace-*.vsix | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+$checksumFile = $vsix.FullName -replace '\.vsix$', '.sha256'
+$expected = (Get-Content $checksumFile).Trim().Split()[0]
+$actual = (Get-FileHash -Algorithm SHA256 $vsix.FullName).Hash
+if ($actual -ne $expected) { throw 'Checksum mismatch.' }
+code --install-extension $vsix.FullName
 ```
 
 Usuários finais não precisam de npm, Rust, servidor de banco de dados ou modelo de embeddings. Instale e autentique o agente nativo pela interface dele. Reinicie o editor após instalar o Node se o PATH ainda não tiver sido atualizado.
@@ -843,13 +846,15 @@ O Contextory pode ler metadados do catálogo e até 40 observações de dependê
 
 Resultados indisponíveis, sem suporte ou parciais do Lattix são identificados como tal. Solicitações, análise de código, documentação e releases continuam funcionando sem o Lattix. Trate os metadados como informação de referência e confirme-os nas fontes do repositório antes de alterar o código ou a documentação da release.
 
+A documentação e as observações de código indexadas pelo Contextory podem complementar um rascunho do Lattix somente quando as raízes canônicas dos projetos coincidem. Confirme as afirmações nos arquivos atuais do projeto e ignore entradas ausentes, desatualizadas ou parciais. O Lattix continua gerando rascunhos a partir dos arquivos do repositório quando o Contextory está indisponível; as aprovações do Contextory não bloqueiam a prévia de metadados nem a gravação confirmada pelo usuário no Lattix.
+
 ## Use a referência visual do Lattix
 
 O Contextory usa o layout e o design visual do Lattix como referência para Trabalho, Solicitações, Aprovações e abas de ferramentas do editor, mantendo o seletor de projetos, a entrada de solicitações, a governança de revisão e o comportamento do progresso. Os estilos compartilhados usam os tokens atuais do tema do VS Code para as superfícies da barra lateral, do painel e do editor.
 
 ## Mantenha a documentação Lattix atualizada
 
-Durante cada release autorizada, revise a documentação Lattix do repositório com base no comportamento atual da integração, nas configurações e nos estilos compartilhados. Atualize-a para mudanças de comportamento, configuração ou versões suportadas e mantenha os idiomas obrigatórios pareados. Se não houver uma página Lattix, crie docs/lattix.md e adicione um link no índice da documentação, esteja a extensão, o MCP ou o serviço Lattix instalado ou não. Se não houver mudanças no Lattix, confirme que a página atual continua correta sem adicionar conteúdo duplicado.
+Durante uma release autorizada, revise a documentação Lattix do repositório somente quando o projeto tiver código-fonte, configuração ou comportamento específico do Lattix. Atualize-a para mudanças relevantes da release e mantenha os idiomas obrigatórios pareados. Se esse projeto não tiver uma página Lattix canônica, adicione uma ao corpus de documentação existente ou crie e vincule docs/lattix.md. Não crie um espaço reservado para um projeto sem relação com Lattix, esteja a extensão ou o MCP instalado ou não. Se não houver mudanças no comportamento ou na configuração do Lattix, mantenha a página correta sem adicionar conteúdo duplicado.
 
 ## Fontes
 
@@ -878,7 +883,7 @@ Versions capturado da aplicação.
 ## Prepare, aplique e publique separadamente
 
 1. Faça checkout do branch de release configurado antes de preparar um plano: inspecione a versão proposta, HEAD, arquivos de versão e changelog. A preparação não edita o código.
-2. Revise a documentação Lattix canônica e atualize-a para mudanças de comportamento, configuração ou versão do Lattix incluídas nesta release, mantendo os idiomas pareados. Se não houver uma página Lattix pertencente ao repositório, crie docs/lattix.md e adicione um link no índice da documentação, esteja a extensão ou o MCP do Lattix instalado ou não. Alinhe arquivos de versão e lockfiles configurados, notas da release, changelog, metadados do pacote/release, documentação gerada e links atuais de instalação/download com a versão proposta. Confira o artefato final no commit exato da release.
+2. Revise a documentação Lattix do repositório somente se o projeto tiver código-fonte, configuração ou comportamento específico do Lattix afetado por esta release. Atualize-a para as mudanças relevantes e mantenha os idiomas obrigatórios pareados. Se esse projeto não tiver uma página Lattix canônica, adicione uma ao corpus existente ou crie docs/lattix.md e inclua um link; não crie um espaço reservado em projetos sem relação com Lattix. Alinhe arquivos de versão e lockfiles configurados, notas da release, changelog, metadados do pacote/release, documentação gerada e links atuais de instalação/download com a versão proposta. Confira o artefato final no commit exato da release.
 3. Escreva notas em linguagem natural a partir dos commits exatos entre a base verificada da release e o alvo da tag. Comece pelo resultado visível ao usuário, agrupe adições, melhorias e correções relevantes e descreva mudanças incompatíveis, etapas de migração e limitações pertinentes. Inclua apenas resultados sustentados por esses commits. Omita trabalho interno, a menos que afete os usuários. Mantenha nomes de branches, listas de commits, hashes completos, IDs do ledger e horários nos metadados da release, não nas notas.
 4. Se docs/releases/<tag>.md já existir, preserve-a somente quando ela contiver as notas informadas; o plano mantém a página sem alterações. Se o resumo não corresponder, reconcilie a página antes de preparar. O planejador nunca sobrescreve uma página de release existente.
 5. Mantenha como metadados da release o branch, a relação exata de commits e hashes dos pais, os commits de base/HEAD, o objeto da tag anotada, o horário do anotador da tag e o horário de publicação verificada. Mostre o horário da tag separado do horário de publicação; só registre a publicação após verificar a tag remota exata. Nunca substitua pelo horário de um commit nem invente um horário histórico desconhecido.
@@ -1468,9 +1473,9 @@ npm run release:retain
 npm run release:finish
 ```
 
-Mantenha testes reutilizáveis e fixtures pequenas e determinísticas junto ao código dos testes. Para novas saídas de execução, use o diretório ignorado .artifacts/runs/<run-id>/ no worktree responsável. Use results/ para logs e relatórios, fixtures/ para entradas geradas e scratch/ para arquivos temporários. Registre no Contextory um resultado conciso ou link para a evidência aprovada antes de limpar a execução.
+Mantenha testes reutilizáveis e fixtures pequenas e determinísticas junto ao código dos testes. Para novas saídas descartáveis de execução, use .artifacts/runs/<run-id>/{results,fixtures,scratch}/ ignorado pelo Git no worktree responsável. Mantenha as saídas descartáveis de build de cada ecossistema no caminho exigido pela ferramenta, como dist/, build/, target/, out/ ou equivalente; não crie aliases duplicados. Em projetos novos, mantenha o pacote local mais recente e verificado em artifacts/releases/<version>/ ignorado pelo Git e use .worktrees/<purpose>/ ignorado para novos worktrees vinculados. Mantenha a documentação autoral junto às fontes estabelecidas e regenere os documentos versionados a partir delas. Antes de limpar a execução, preserve uma verificação ou resultado de implantação conciso em results/ ou no armazenamento de evidências aprovado.
 
-Inclua pastas com prefixo de ponto nas buscas locais com rg --hidden. Para a limpeza, inspecione explicitamente saídas ignoradas como .artifact/. A auditoria encontra pastas e projetos com prefixo de ponto, ignora metadados do Git e links e apresenta .contextory-local/ como um único local. Informe um caminho relativo ao workspace para examinar uma parte dele. Preserve a documentação mantida pela equipe, o estado privado do workspace e arquivos ainda usados pelo projeto ou por testes.
+Uma auditoria somente de leitura de 66 pastas imediatamente abaixo de C:/Projetos em 2026-12-13 encontrou 43 repositórios Git distintos, 9 diretórios de worktrees vinculados e 14 pastas sem Git. Nas raízes, .artifacts apareceu em 7 pastas, artifacts em 14, dist em 21 e build em 9; nenhuma usava .worktrees. Isso orienta padrões para novos trabalhos, sem migrações forçadas. Inclua pastas com prefixo de ponto nas buscas locais com rg --hidden. Para a limpeza, inspecione explicitamente saídas ignoradas como .artifact/. A auditoria encontra pastas e projetos com prefixo de ponto, ignora metadados do Git e links e apresenta .contextory-local/ como um único local. Informe um caminho relativo ao workspace para examinar essa localização em detalhe. Preserve a documentação autoral, o estado privado do workspace e os arquivos ainda usados pelo projeto ou por testes.
 
 Reutilize caches de download gerenciados pelas ferramentas entre projetos. Para novos projetos, use uv para Python ou pnpm para Node quando houver suporte. Mantenha as dependências instaladas e os arquivos de build de cada checkout vinculados ao seu lockfile. Reutilize os downloads de navegadores do Playwright, os downloads do registro Cargo e modelos compatíveis em seus caches compartilhados. Verifique o ambiente de um projeto existente com seu lockfile antes de descartar uma instalação anterior.
 
@@ -1792,7 +1797,7 @@ z.object({
 
 Prepara um plano de release sem editar fontes; dispensa lease de especificação.
 
-Antes de preparar, atualize a documentação Lattix relevante, as instruções da versão atual para instalação e download e todos os arquivos de versão, release, pacote e documentação gerada afetados. Se não existir uma página Lattix no repositório, crie docs/lattix.md e inclua um link mesmo sem a integração instalada. releaseNotes é obrigatório: escreva notas em linguagem natural a partir dos commits exatos incluídos e mantenha hashes, branches e inventários de commits nos metadados.
+Antes de preparar, revise a documentação Lattix do repositório somente se o projeto tiver código-fonte, configuração ou comportamento específico do Lattix. Atualize-a para mudanças relevantes da release e mantenha os idiomas obrigatórios pareados. Se esse projeto não tiver uma página Lattix canônica, adicione uma ao corpus existente ou crie docs/lattix.md e inclua um link; não crie um espaço reservado em projetos sem relação com Lattix. Atualize as instruções da versão atual para instalação/download e cada arquivo de versão, release, pacote e documentação gerada afetado. releaseNotes é obrigatório: escreva notas em linguagem natural a partir dos commits exatos incluídos e mantenha hashes, branches e inventários de commits nos metadados.
 
 Schema de entrada ? src/contracts/tools.ts:159
 
@@ -3849,7 +3854,7 @@ Os lockfiles das dependências cross-spawn e minimatch foram atualizados; as aud
 1. Compare o SHA-256 do VSIX com o arquivo de checksum correspondente.
 2. No VS Code, escolha Extensões: Instalar do VSIX, selecione o pacote e recarregue a janela.
 
-[Baixe a release 0.19.3](https://github.com/igormicadei/Contextory/releases/tag/v0.19.3)
+[Baixe a release 0.19.2](https://github.com/igormicadei/Contextory/releases/tag/v0.19.2)
 
 ## Fontes
 
