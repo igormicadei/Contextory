@@ -2,12 +2,25 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
-const readSources = () =>
-  Promise.all([
+type LocalizedText = { en: string; "pt-BR": string };
+type DocumentationBlock = {
+  type: string;
+  href?: string;
+  text?: LocalizedText;
+  code?: string;
+};
+type DocumentationSection = { id: string; blocks: DocumentationBlock[] };
+type DocumentationPage = { id: string; sections: DocumentationSection[] };
+type DocumentationCorpus = { pages: DocumentationPage[] };
+
+const readSources = async (): Promise<[string, DocumentationCorpus, string]> => {
+  const [readme, rawCorpus, releaseGuide] = await Promise.all([
     readFile("README.md", "utf8"),
-    readFile(".documentation/project.json", "utf8").then(JSON.parse),
+    readFile(".documentation/project.json", "utf8"),
     readFile("docs/PROJECT-RELEASES.md", "utf8"),
   ]);
+  return [readme, JSON.parse(rawCorpus) as DocumentationCorpus, releaseGuide];
+};
 
 const latestReleaseUrl =
   "https://github.com/igormicadei/Contextory/releases/latest";
@@ -38,8 +51,10 @@ test("bilingual installation source uses a version-neutral VSIX example", async 
     (block) => block.type === "link" && block.href === latestReleaseUrl,
   );
   assert.ok(latestLink, "installation section links to the latest release");
-  assert.match(latestLink.text.en, /latest stable release/i);
-  assert.match(latestLink.text["pt-BR"], /estável mais recente/i);
+  const latestLinkText = latestLink.text;
+  assert.ok(latestLinkText, "installation link has localized labels");
+  assert.match(latestLinkText.en, /latest stable release/i);
+  assert.match(latestLinkText["pt-BR"], /estável mais recente/i);
 
   const code = section.blocks.find((block) => block.type === "code")?.code;
   assert.ok(code, "installation example exists");
