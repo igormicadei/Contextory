@@ -14,3 +14,4 @@ Os testes de regressão das orientações de release agora interpretam o corpus 
 ## Fontes
 
 - docs/releases/v0.19.5.md
+

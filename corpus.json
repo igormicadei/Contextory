@@ -10709,7 +10709,7 @@
   ],
   "hasUserInterface": true,
   "sourceRevision": "c7657fae79cbb45d2404947c4b5154fb074687e6",
-  "sourceFingerprint": "02e7aa658d4c5c9569df3c39c5f03173456b1cf3cce39e2eea40ab6dfdee38ed",
+  "sourceFingerprint": "b20b4e04525e4b15db6abd12a61f25d55d8b8a905ea3c3386d4b0c1ab310c8be",
   "sources": [
     {
       "path": "scripts/documentation/build.py",
@@ -11182,8 +11182,8 @@
       },
       {
         "path": "docs/PROJECT-RELEASES.md",
-        "sha256": "2b096d4975dfc86223b9d4273675485a614e51957218c5416a0f26bd9236a6b5",
-        "bytes": 6389,
+        "sha256": "e3a53cba13f6f7084b8ea46a580183837e8f7506ebb421a7846cd4fdaa3a91c8",
+        "bytes": 6587,
         "reason": "cited outside source ownership roots"
       },
       {

@@ -352,8 +352,8 @@
       },
       {
         "path": "docs/PROJECT-RELEASES.md",
-        "sha256": "2b096d4975dfc86223b9d4273675485a614e51957218c5416a0f26bd9236a6b5",
-        "bytes": 6389,
+        "sha256": "e3a53cba13f6f7084b8ea46a580183837e8f7506ebb421a7846cd4fdaa3a91c8",
+        "bytes": 6587,
         "reason": "cited outside source ownership roots"
       },
       {

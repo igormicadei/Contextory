@@ -11,3 +11,4 @@ O Contextory agora oferece padrões mais claros para saídas temporárias, pacot
 ## Fontes
 
 - docs/releases/v0.19.4.md
+

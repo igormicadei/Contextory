@@ -11,3 +11,4 @@ Contextory now gives projects clearer defaults for disposable run output, stable
 ## Sources
 
 - docs/releases/v0.19.4.md
+
