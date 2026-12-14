@@ -3,8 +3,21 @@
  */
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { validateReleaseDocumentation } from "./release-docs-check.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
+const documentationCommand = process.argv[2] ?? "build";
+if (["validate", "build"].includes(documentationCommand)) {
+  const errors = await validateReleaseDocumentation(root);
+  if (errors.length) {
+    process.stderr.write(
+      "Release documentation consistency check failed:\n" +
+        errors.map((error) => `- ${error}`).join("\n") +
+        "\n",
+    );
+    process.exit(1);
+  }
+}
 const result = spawnSync(
   process.env.DOCUMENTATION_PYTHON || "python",
   [

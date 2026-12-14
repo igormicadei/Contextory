@@ -738,10 +738,10 @@ export class ReleaseManager {
       return this.lock(async () => {
         const status = await this.sync();
         if (!status.available) fail("GIT_UNAVAILABLE", status.reason!);
-        if (status.dirty)
+        if (await this.git.trackedDirty())
           fail(
             "DIRTY_WORKTREE",
-            "Commit or stash existing work before preparing a release.",
+            "Commit or stash staged or tracked edits before preparing a release. Untracked files are preserved and do not block the plan unless a planned path conflicts.",
           );
         if (!status.branch)
           fail(
@@ -953,7 +953,7 @@ export class ReleaseManager {
             !["prepared", "failed"].includes(current.state) ||
             (d.localStarted &&
               ((await this.git.head()) !== d.head ||
-                (await this.git.dirty()) ||
+                (await this.git.trackedDirty()) ||
                 (await this.tagObject(d.tag))))
           )
             fail(
@@ -1156,7 +1156,7 @@ export class ReleaseManager {
     const d = data(record);
     await this.validateConfig(d);
     let head = await this.git.head();
-    if (initial && (head !== d.head || (await this.git.dirty())))
+    if (initial && (head !== d.head || (await this.git.trackedDirty())))
       fail(
         "STALE_RELEASE",
         "HEAD or worktree changed after preparation. No release files were written.",
@@ -1174,7 +1174,7 @@ export class ReleaseManager {
           "status",
           "--porcelain=v1",
           "-z",
-          "--untracked-files=all",
+          "--untracked-files=no",
         ])
       )
         .split("\0")
@@ -1265,7 +1265,7 @@ export class ReleaseManager {
         );
     }
     await this.validateCommit(head, d);
-    if (await this.git.dirty())
+    if (await this.git.trackedDirty())
       fail(
         "DIRTY_WORKTREE",
         "Git hooks or concurrent work changed files; inspect before tagging.",

@@ -303,7 +303,7 @@
     "docs:map": "node scripts/docs.mjs map",
     "docs:migrate": "node scripts/docs.mjs migrate",
     "docs:validate": "node scripts/docs.mjs validate",
-    "docs:check": "npm run docs:validate && npm run docs:build && node --test tests/documentation/site.test.mjs",
+    "docs:check": "npm run docs:validate && npm run docs:build && node --test tests/documentation/site.test.mjs tests/documentation/release-docs-check.test.mjs",
     "docs:integrations": "node scripts/docs.mjs integrations",
     "release:verify": "node scripts/verify-release.mjs",
     "release:finish": "node scripts/verify-release.mjs --finish && npm run build:clean",

@@ -4,6 +4,7 @@
   "remote": "origin",
   "versionFiles": [
     { "path": ".documentation/project.json", "format": "json", "keys": [["version"]] },
+    { "path": ".lattix/project.json", "format": "json", "keys": [["version"]] },
     { "path": "package.json", "format": "json", "keys": [["version"]] },
     {
       "path": "package-lock.json",

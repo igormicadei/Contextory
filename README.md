@@ -11,6 +11,8 @@ Contextory connects requests, specifications, source code, decisions and verific
 3. Open a trusted local project and select **Contextory** in the activity bar. Automatic setup prepares detected supported agents; review MCP/hooks through the native client's own trust controls.
 4. Configure a meaningful project check recipe. If settings are invalid, use **Auto-fix safe issues** in the sidebar or **Contextory: Auto-fix Check Settings**; ambiguous command fields stay available for manual review. Then ask your agent to track an authorized change with acceptance criteria, decisions and test evidence.
 
+Maintainers: [prepare and publish a release](docs/PROJECT-RELEASES.md#prepare-apply-publish).
+
 Python **3.10+** is needed for Python source analysis and **3.11+** for on-demand documentation generation. Reading project explanations needs no Python or separately installed plugin. Lexical/source retrieval works without an embedding model download. Remote/virtual workspaces, other operating systems, arbitrary large repositories and authenticated conversations in every native agent remain outside the qualified scope.
 
 ## What you can do
@@ -68,6 +70,8 @@ Documentation tooling requires **Python 3.11+**. Preview opens at `http://127.0.
 O Contextory conecta pedidos, especificações, código, decisões e evidências em um registro local do projeto. Continue no chat nativo do **Codex**, **Claude Code** ou **IBM Bob** e recupere o contexto nas próximas sessões.
 
 Baixe a [versão estável mais recente do VSIX e seu checksum](https://github.com/igormicadei/Contextory/releases/latest) e confira o SHA-256 antes de instalar. Instale **Node.js 24+**, VS Code **1.96+** ou IBM Bob. Abra um projeto local confiável, revise a configuração MCP/hooks pelo cliente nativo e configure uma verificação útil do projeto. Se a configuração for inválida, use **Auto-fix safe issues** na barra lateral ou **Contextory: Corrigir configurações de verificações**. Campos de comando ambíguos continuam disponíveis para revisão manual. Python **3.10+** é necessário para análise Python e **3.11+** para geração de documentação sob demanda. A consulta de explicações dispensa Python e instalação de outro plugin. A prévia é qualificada no Windows. Permissões e autenticação continuam no cliente nativo.
+
+Mantenedores: [preparem e publiquem uma release](PROJECT-RELEASES.md#prepare-apply-publish).
 
 A interface segue o idioma do VS Code em inglês ou português brasileiro, e agentes devem escrever novas entradas no mesmo idioma. Conflitos de processo/resultado aguardam revisão humana; manutenção compatível e conflitos de implementação podem receber autoaprovação auditada.
 

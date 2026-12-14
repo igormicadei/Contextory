@@ -264,12 +264,60 @@ export class RequestGitWorkflow {
   private async switchClean(branch: string) {
     const current = await this.git.branch().catch(() => "");
     if (current === branch) return;
-    if (await this.git.dirty())
+    if (await this.trackedChanges())
       throw new ContextoryError(
         "GIT_DIRTY",
-        "Commit or move the current worktree changes before Contextory switches branches.",
+        "Commit or move tracked worktree changes before Contextory switches branches. Untracked files are preserved; Git will refuse a switch if one conflicts with a target path.",
       );
     await this.git.run(["switch", "--no-guess", branch]);
+  }
+
+  private async trackedChanges() {
+    try {
+      await this.git.run(["diff", "--quiet", "HEAD", "--"]);
+      return false;
+    } catch (error) {
+      if ((error as { exitCode?: number }).exitCode === 1) return true;
+      throw error;
+    }
+  }
+
+  private async branchCheckedOut(branch: string) {
+    const worktrees = await this.git.run(["worktree", "list", "--porcelain"]);
+    return worktrees
+      .split(/\r?\n\r?\n/)
+      .some((worktree) =>
+        worktree.split(/\r?\n/).includes(`branch refs/heads/${branch}`),
+      );
+  }
+
+  private async fastForwardBranch(
+    branch: string,
+    from: string,
+    to: string,
+    remote: string,
+  ) {
+    if (from === to) return;
+    if (!(await this.git.ancestor(from, to)))
+      throw new ContextoryError(
+        "GIT_REMOTE_DIVERGED",
+        "The target branch cannot be fast-forwarded without overwriting commits.",
+      );
+    const current = await this.git.branch().catch(() => "");
+    if (current === branch) {
+      await this.git.run([
+        "merge",
+        "--ff-only",
+        "refs/remotes/" + remote + "/" + branch,
+      ]);
+      return;
+    }
+    if (await this.branchCheckedOut(branch))
+      throw new ContextoryError(
+        "GIT_BRANCH_IN_USE",
+        "The target branch is checked out in another worktree; synchronize it there before Contextory advances it.",
+      );
+    await this.git.run(["update-ref", `refs/heads/${branch}`, to, from]);
   }
 
   private async branchHead(branch: string) {
@@ -291,12 +339,7 @@ export class RequestGitWorkflow {
         // A normal fast-forward push is safe.
       } else if (await this.git.ancestor(head, remoteSha)) {
         await this.fetchRemoteBranch(remote, branch);
-        await this.switchClean(branch);
-        await this.git.run([
-          "merge",
-          "--ff-only",
-          "refs/remotes/" + remote + "/" + branch,
-        ]);
+        await this.fastForwardBranch(branch, head, remoteSha, remote);
         head = await this.branchHead(branch);
       } else {
         throw new ContextoryError(
@@ -453,19 +496,19 @@ export class RequestGitWorkflow {
     ) {
       const currentBranch = await this.git.branch().catch(() => "");
       if (currentBranch === branch) {
-        if (await this.git.dirty())
+        if (await this.trackedChanges())
           throw new ContextoryError(
             "GIT_DIRTY",
-            "The stale managed branch is checked out with worktree changes; commit or move them before safe fast-forward recovery.",
+            "The stale managed branch is checked out with tracked worktree changes; commit or move them before safe fast-forward recovery.",
           );
         await this.git.run(["merge", "--ff-only", baseSha]);
       } else {
-        const worktrees = await this.git.run(["worktree", "list", "--porcelain"]);
-        if (
-          worktrees
-            .split(/\r?\n/)
-            .includes(`branch refs/heads/${branch}`)
-        )
+        const worktrees = await this.git.run([
+          "worktree",
+          "list",
+          "--porcelain",
+        ]);
+        if (worktrees.split(/\r?\n/).includes(`branch refs/heads/${branch}`))
           throw new ContextoryError(
             "GIT_BRANCH_IN_USE",
             "The stale managed branch is checked out in another worktree; update it there before recovery.",
@@ -907,7 +950,9 @@ export class RequestGitWorkflow {
     // has no unique commit outside the request branch.
     if (remoteHead && remoteHead !== localHead) return false;
     const milestoneHead = localHead ?? remoteHead;
-    return !milestoneHead || (await this.git.ancestor(milestoneHead, requestHead));
+    return (
+      !milestoneHead || (await this.git.ancestor(milestoneHead, requestHead))
+    );
   }
 
   private async assertChildrenComplete(target: Entity) {
@@ -1006,10 +1051,10 @@ export class RequestGitWorkflow {
       );
     if (input.ready) {
       await this.assertChildrenComplete(target);
-      if (await this.git.dirty())
+      if (await this.trackedChanges())
         throw new ContextoryError(
           "GIT_DIRTY",
-          "Commit or move all worktree changes before confirming merge readiness.",
+          "Commit or move tracked worktree changes before confirming merge readiness. Untracked files do not affect the branch head and are preserved.",
         );
       if (
         git.remote &&
@@ -1065,12 +1110,7 @@ export class RequestGitWorkflow {
     await this.fetchRemoteBranch(remote, branch);
     if (remoteSha === local) return local;
     if (await this.git.ancestor(local, remoteSha)) {
-      await this.switchClean(branch);
-      await this.git.run([
-        "merge",
-        "--ff-only",
-        "refs/remotes/" + remote + "/" + branch,
-      ]);
+      await this.fastForwardBranch(branch, local, remoteSha, remote);
       return this.branchHead(branch);
     }
     if (await this.git.ancestor(remoteSha, local)) return local;
@@ -1085,22 +1125,66 @@ export class RequestGitWorkflow {
     sourceHead: string,
     subject: string,
   ) {
+    const merges = await this.findMerges(
+      "refs/heads/" + targetBranch,
+      sourceHead,
+    );
+    return merges.find(
+      (merge) => merge.subject.toLowerCase() === subject.toLowerCase(),
+    );
+  }
+
+  private async findMerges(targetRef: string, sourceHead: string) {
     const raw = await this.git.run([
       "log",
       "--merges",
       "--format=%H%x00%P%x00%s",
-      "refs/heads/" + targetBranch,
+      targetRef,
     ]);
+    const matches: Array<{ hash: string; parents: string[]; subject: string }> =
+      [];
     for (const line of raw.split(/\r?\n/).filter(Boolean)) {
       const parts = line.split("\0");
       const parents = parts[1]?.split(" ") ?? [];
-      if (
-        parts[2]?.toLowerCase() === subject.toLowerCase() &&
-        parents[1] === sourceHead
-      )
-        return { hash: parts[0], parents };
+      if (parents.length === 2 && parents[1] === sourceHead)
+        matches.push({ hash: parts[0], parents, subject: parts[2] ?? "" });
     }
-    return undefined;
+    return matches;
+  }
+
+  private async mergeTreeMatches(mergeHash: string, parents: string[]) {
+    if (parents.length !== 2) return false;
+    try {
+      const expectedTree = await this.git.run([
+        "merge-tree",
+        "--write-tree",
+        parents[0],
+        parents[1],
+      ]);
+      const actualTree = await this.git.run([
+        "rev-parse",
+        `${mergeHash}^{tree}`,
+      ]);
+      return expectedTree.split(/\s+/)[0] === actualTree;
+    } catch (error) {
+      if ((error as { exitCode?: number }).exitCode === 1) return false;
+      throw error;
+    }
+  }
+
+  private async hasPatchEquivalentCommits(
+    destinationBranch: string,
+    sourceHead: string,
+    baseSha: string | undefined,
+  ) {
+    if (!baseSha) return false;
+    const output = await this.git.run([
+      "cherry",
+      "refs/heads/" + destinationBranch,
+      sourceHead,
+      baseSha,
+    ]);
+    return output.split(/\r?\n/).some((line) => line.startsWith("- "));
   }
 
   private async journal(
@@ -1183,11 +1267,6 @@ export class RequestGitWorkflow {
             "Record a fresh ready=true confirmation for this exact branch head before merging.",
           );
         await this.assertChildrenComplete(target);
-        if (await this.git.dirty())
-          throw new ContextoryError(
-            "GIT_DIRTY",
-            "Commit or move all worktree changes before merging this ref.",
-          );
         await this.journal(operationId, signature, "running");
         const sourceBranch = sourceGit.branch!;
         const sourceHead = await this.branchHead(sourceBranch);
@@ -1220,25 +1299,129 @@ export class RequestGitWorkflow {
           destination = target;
           destinationBranch = sourceGit.baseBranch!;
         }
-        await this.fetchAndFastForward(remote, destinationBranch);
-        await this.switchClean(destinationBranch);
         const destinationBefore = await this.branchHead(destinationBranch);
+        let destinationRemoteHead: string | undefined;
+        if (remote) {
+          destinationRemoteHead = await this.remoteHead(
+            remote,
+            destinationBranch,
+          );
+          if (destinationRemoteHead) {
+            await this.fetchRemoteBranch(remote, destinationBranch);
+            if (
+              destinationBefore !== destinationRemoteHead &&
+              !(await this.git.ancestor(
+                destinationBefore,
+                destinationRemoteHead,
+              )) &&
+              !(await this.git.ancestor(
+                destinationRemoteHead,
+                destinationBefore,
+              ))
+            )
+              throw new ContextoryError(
+                "GIT_REMOTE_DIVERGED",
+                "The destination branch diverged from its remote; inspect both histories before reconciling the merge.",
+              );
+          }
+        }
         const subject =
           "Merge " +
           target.id +
           " into " +
           (target.kind === "milestone" ? destination.id : destinationBranch);
-        let merge = await this.findMerge(
-          destinationBranch,
-          sourceHead,
-          subject,
-        );
-        if (!merge && (await this.git.ancestor(sourceHead, destinationBefore)))
-          throw new ContextoryError(
-            "GIT_MERGE_UNTRACKED",
-            "The verified source is already included without its identifiable Contextory merge commit. Inspect the branch history before recording completion.",
+        const targetRefs = [
+          "refs/heads/" + destinationBranch,
+          ...(remote && destinationRemoteHead
+            ? [`refs/remotes/${remote}/${destinationBranch}`]
+            : []),
+        ];
+        const externalCandidates = new Map<
+          string,
+          { hash: string; parents: string[]; subject: string }
+        >();
+        for (const ref of targetRefs)
+          for (const candidate of await this.findMerges(ref, sourceHead))
+            externalCandidates.set(candidate.hash, candidate);
+        const verifiedCandidates = [];
+        for (const candidate of externalCandidates.values()) {
+          if (
+            sourceGit.baseSha &&
+            !(await this.git.ancestor(sourceGit.baseSha, candidate.parents[0]))
+          )
+            continue;
+          if (!(await this.mergeTreeMatches(candidate.hash, candidate.parents)))
+            continue;
+          const reachableLocally = await this.git.ancestor(
+            candidate.hash,
+            destinationBefore,
           );
-        if (!merge) {
+          const reachableRemotely = Boolean(
+            destinationRemoteHead &&
+              (await this.git.ancestor(candidate.hash, destinationRemoteHead)),
+          );
+          if (reachableLocally || reachableRemotely)
+            verifiedCandidates.push(candidate);
+        }
+        if (verifiedCandidates.length > 1)
+          throw new ContextoryError(
+            "GIT_MERGE_AMBIGUOUS",
+            "More than one destination merge has the exact source head. Inspect the history before recording completion.",
+          );
+        let merge = verifiedCandidates[0];
+        let destinationHead: string;
+        let pushed: { status: string; remoteSha?: string };
+        if (merge && destinationRemoteHead) {
+          if (await this.git.ancestor(merge.hash, destinationRemoteHead)) {
+            destinationHead = destinationRemoteHead;
+            pushed = { status: "pushed", remoteSha: destinationRemoteHead };
+            const localHead = await this.branchHead(destinationBranch);
+            if (
+              localHead !== destinationRemoteHead &&
+              (await this.git.ancestor(localHead, destinationRemoteHead)) &&
+              !(await this.branchCheckedOut(destinationBranch))
+            ) {
+              await this.git.run([
+                "update-ref",
+                `refs/heads/${destinationBranch}`,
+                destinationRemoteHead,
+                localHead,
+              ]);
+            }
+          } else {
+            await this.fetchAndFastForward(remote, destinationBranch);
+            destinationHead = await this.branchHead(destinationBranch);
+            pushed = await this.pushBranch(remote, destinationBranch);
+          }
+        } else if (merge) {
+          pushed = await this.pushBranch(remote, destinationBranch);
+          destinationHead = await this.branchHead(destinationBranch);
+        } else {
+          if (await this.trackedChanges())
+            throw new ContextoryError(
+              "GIT_DIRTY",
+              "No verifiable merge exists yet. Commit or move tracked worktree changes before Contextory creates or switches to a merge. Untracked files are preserved unless one conflicts with a target path.",
+            );
+          await this.fetchAndFastForward(remote, destinationBranch);
+          const currentDestinationHead =
+            await this.branchHead(destinationBranch);
+          if (await this.git.ancestor(sourceHead, currentDestinationHead))
+            throw new ContextoryError(
+              "GIT_MERGE_UNTRACKED",
+              "The verified source is already included without an exact two-parent merge whose tree matches Git's merge result. Squash, rebase and ambiguous merges need manual inspection before completion.",
+            );
+          if (
+            await this.hasPatchEquivalentCommits(
+              destinationBranch,
+              sourceHead,
+              sourceGit.baseSha,
+            )
+          )
+            throw new ContextoryError(
+              "GIT_MERGE_UNTRACKED",
+              "The destination contains patch-equivalent source commits, which may indicate a squash or rebase. Inspect the history before recording completion.",
+            );
+          await this.switchClean(destinationBranch);
           try {
             await this.git.run([
               "merge",
@@ -1265,15 +1448,25 @@ export class RequestGitWorkflow {
               "GIT_MERGE_MISMATCH",
               "The merge commit does not contain the verified source head.",
             );
-          merge = { hash, parents };
+          merge = {
+            hash,
+            parents,
+            subject: await this.git.run(["show", "-s", "--format=%s", hash]),
+          };
+          if (!(await this.mergeTreeMatches(merge.hash, merge.parents)))
+            throw new ContextoryError(
+              "GIT_MERGE_MISMATCH",
+              "The merge tree differs from Git's deterministic merge result; inspect the conflict resolution before recording completion.",
+            );
+          pushed = await this.pushBranch(remote, destinationBranch);
+          destinationHead = await this.branchHead(destinationBranch);
         }
-        const pushed = await this.pushBranch(remote, destinationBranch);
-        const destinationHead = await this.branchHead(destinationBranch);
         if (!(await this.git.ancestor(merge.hash, destinationHead)))
           throw new ContextoryError(
             "GIT_MERGE_MISMATCH",
             "The recorded merge commit is not an ancestor of the destination head.",
           );
+        const destinationLocalHead = await this.branchHead(destinationBranch);
         const mergedState =
           target.kind === "milestone"
             ? this.ledger
@@ -1329,7 +1522,7 @@ export class RequestGitWorkflow {
             {
               ...destinationGit,
               status: pushed.status,
-              headSha: destinationHead,
+              headSha: destinationLocalHead,
               remoteSha: pushed.remoteSha,
               updatedAt: new Date().toISOString(),
             },

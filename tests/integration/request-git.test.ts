@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdir, unlink, writeFile } from "node:fs/promises";
+import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { application, operationId, waitJob, human } from "../helpers";
 import { ReleaseGit } from "../../src/releases/git";
@@ -105,6 +105,31 @@ async function completeSingleSpec(f: Awaited<ReturnType<typeof gitProject>>) {
   return { request, milestone, spec: completed };
 }
 
+async function mergeCompletedMilestone(
+  f: Awaited<ReturnType<typeof gitProject>>,
+  milestoneId: string,
+) {
+  const milestone = f.ledger.get(milestoneId);
+  const branch = (milestone.data.git as { branch: string }).branch;
+  const headSha = await f.git.run(["rev-parse", `refs/heads/${branch}`]);
+  const ready = (await f.call("contextory_git_change", {
+    operationId: operationId(),
+    action: "ready",
+    targetId: milestone.id,
+    expectedRevision: milestone.revision,
+    headSha,
+    ready: true,
+    summary: "The completed milestone is ready for its request branch.",
+  })) as Entity;
+  await f.call("contextory_git_change", {
+    operationId: operationId(),
+    action: "merge",
+    targetId: milestone.id,
+    expectedRevision: ready.revision,
+    headSha,
+  });
+}
+
 test("requests and milestones get exact refs, completed specs get pushed commits, and both merges require agent readiness", async (t) => {
   const f = await gitProject(t);
   const work = await completeSingleSpec(f);
@@ -148,20 +173,7 @@ test("requests and milestones get exact refs, completed specs get pushed commits
     `refs/heads/${milestoneBranch}`,
   ]);
   const scratch = join(f.root, "uncommitted.txt");
-  await writeFile(scratch, "must not enter a merge\n");
-  await assert.rejects(
-    f.call("contextory_git_change", {
-      operationId: operationId(),
-      action: "ready",
-      targetId: work.milestone.id,
-      expectedRevision: f.ledger.get(work.milestone.id).revision,
-      headSha: milestoneHead,
-      ready: true,
-      summary: "All criteria and checks are complete.",
-    }),
-    { code: "GIT_DIRTY" },
-  );
-  await unlink(scratch);
+  await writeFile(scratch, "keep this unrelated untracked file\n");
   await assert.rejects(
     f.call(
       "contextory_git_change",
@@ -195,6 +207,10 @@ test("requests and milestones get exact refs, completed specs get pushed commits
   assert.equal(
     (milestoneReady.data.git as any).readiness.headSha,
     milestoneHead,
+  );
+  assert.equal(
+    await readFile(scratch, "utf8"),
+    "keep this unrelated untracked file\n",
   );
   const milestoneMerge = (await f.call("contextory_git_change", {
     operationId: operationId(),
@@ -260,12 +276,299 @@ test("requests and milestones get exact refs, completed specs get pushed commits
   );
   assert.equal(f.ledger.get(work.request.id).state, "completed");
   assert.equal(f.ledger.get(duplicate.id).state, "cancelled");
+  assert.equal(
+    await readFile(scratch, "utf8"),
+    "keep this unrelated untracked file\n",
+  );
+});
+
+test("request branch creation preserves unrelated untracked root files", async (t) => {
+  const f = await gitProject(t);
+  const scratch = join(f.root, "cleanup-orphan-checkout.ps1");
+  await writeFile(scratch, "user-run cleanup script\n");
+  const request = (await f.call("contextory_request_change", {
+    operationId: operationId(),
+    action: "create",
+    title: "Preserve untracked files",
+    description:
+      "Create the managed request branch without relocating user files.",
+  })) as Entity;
+  assert.equal(
+    await f.git.branch(),
+    (request.data.git as { branch: string }).branch,
+  );
+  assert.equal(await readFile(scratch, "utf8"), "user-run cleanup script\n");
+  assert.equal(
+    await f.git.run(["ls-files", "--", "cleanup-orphan-checkout.ps1"]),
+    "",
+  );
+});
+
+test("branch switching refuses an untracked path conflict without changing its contents", async (t) => {
+  const f = await gitProject(t);
+  const request = (await f.call("contextory_request_change", {
+    operationId: operationId(),
+    action: "create",
+    title: "Preserve conflicting untracked data",
+    description:
+      "Git must protect a file that exists only on the destination branch.",
+  })) as Entity;
+  const branch = (request.data.git as { branch: string }).branch;
+  const destinationFile = join(f.root, "branch-only.txt");
+  await writeFile(destinationFile, "committed destination content\n");
+  await f.git.run(["add", "branch-only.txt"]);
+  await f.git.run(["commit", "-m", "Add destination-only file"]);
+  await f.git.run([
+    "push",
+    "origin",
+    `refs/heads/${branch}:refs/heads/${branch}`,
+  ]);
+  await f.git.run(["switch", "main"]);
+  await writeFile(destinationFile, "preserve this untracked user content\n");
+
+  await assert.rejects(
+    f.call("contextory_git_change", {
+      operationId: operationId(),
+      action: "sync",
+      targetId: request.id,
+    }),
+    { code: "GIT_FAILED" },
+  );
+  assert.equal(await f.git.branch(), "main");
+  assert.equal(
+    await readFile(destinationFile, "utf8"),
+    "preserve this untracked user content\n",
+  );
+});
+
+test("reconciles an exact external PR merge despite tracked edits and a root cleanup script", async (t) => {
+  const f = await gitProject(t);
+  const work = await completeSingleSpec(f);
+  await mergeCompletedMilestone(f, work.milestone.id);
+  const cleanupScript = join(f.root, "cleanup-release-docs-site.ps1");
+  await writeFile(cleanupScript, "user-run cleanup script\n");
+  const requestGit = f.ledger.get(work.request.id).data.git as {
+    branch: string;
+    headSha: string;
+  };
+  const requestHead = await f.git.run([
+    "rev-parse",
+    `refs/heads/${requestGit.branch}`,
+  ]);
+  const ready = (await f.call("contextory_git_change", {
+    operationId: operationId(),
+    action: "ready",
+    targetId: work.request.id,
+    expectedRevision: f.ledger.get(work.request.id).revision,
+    headSha: requestHead,
+    ready: true,
+    summary:
+      "All milestones are merged and the request is ready for its pull request.",
+  })) as Entity;
+  const base = await f.git.run(["rev-parse", "refs/heads/main"]);
+  const tree = await f.git.run([
+    "merge-tree",
+    "--write-tree",
+    base,
+    requestHead,
+  ]);
+  const pullRequestMerge = await f.git.run([
+    "commit-tree",
+    tree,
+    "-p",
+    base,
+    "-p",
+    requestHead,
+    "-m",
+    "Merge pull request #32 from example/fix",
+  ]);
+  await f.git.run(["update-ref", "refs/heads/main", pullRequestMerge, base]);
+  await f.git.run(["push", "origin", "refs/heads/main:refs/heads/main"]);
+  await unlink(join(f.root, "main.ts"));
+
+  const merged = (await f.call("contextory_git_change", {
+    operationId: operationId(),
+    action: "merge",
+    targetId: work.request.id,
+    expectedRevision: ready.revision,
+    headSha: requestHead,
+  })) as { mergeSha: string; remoteSha: string; status: string };
+  assert.equal(merged.mergeSha, pullRequestMerge);
+  assert.equal(merged.remoteSha, pullRequestMerge);
+  assert.equal(merged.status, "pushed");
+  assert.equal(f.ledger.get(work.request.id).state, "completed");
+  assert.equal(
+    await f.git.run(["rev-parse", "refs/heads/main^{tree}"]),
+    await f.git.run([`rev-parse`, `${requestHead}^{tree}`]),
+  );
+  assert.equal(await f.git.branch(), requestGit.branch);
+  assert.match(await f.git.dirty(), /main\.ts/);
+  assert.equal(
+    await readFile(cleanupScript, "utf8"),
+    "user-run cleanup script\n",
+  );
+});
+
+test("does not classify a squash merge as the exact request merge", async (t) => {
+  const f = await gitProject(t);
+  const work = await completeSingleSpec(f);
+  await mergeCompletedMilestone(f, work.milestone.id);
+  const branch = (f.ledger.get(work.request.id).data.git as { branch: string })
+    .branch;
+  const sourceHead = await f.git.run(["rev-parse", `refs/heads/${branch}`]);
+  const ready = (await f.call("contextory_git_change", {
+    operationId: operationId(),
+    action: "ready",
+    targetId: work.request.id,
+    expectedRevision: f.ledger.get(work.request.id).revision,
+    headSha: sourceHead,
+    ready: true,
+    summary: "The request is ready for the configured merge check.",
+  })) as Entity;
+  const base = await f.git.run(["rev-parse", "refs/heads/main"]);
+  const sourceTree = await f.git.run(["rev-parse", `${sourceHead}^{tree}`]);
+  const squash = await f.git.run([
+    "commit-tree",
+    sourceTree,
+    "-p",
+    base,
+    "-m",
+    "Squash pull request #32",
+  ]);
+  await f.git.run(["update-ref", "refs/heads/main", squash, base]);
+  await f.git.run(["push", "origin", "refs/heads/main:refs/heads/main"]);
+
+  await assert.rejects(
+    f.call("contextory_git_change", {
+      operationId: operationId(),
+      action: "merge",
+      targetId: work.request.id,
+      expectedRevision: ready.revision,
+      headSha: sourceHead,
+    }),
+    { code: "GIT_MERGE_UNTRACKED" },
+  );
+  assert.equal(f.ledger.get(work.request.id).state, "active");
+});
+
+test("does not reconcile an external merge whose tree differs from Git's merge result", async (t) => {
+  const f = await gitProject(t);
+  const work = await completeSingleSpec(f);
+  await mergeCompletedMilestone(f, work.milestone.id);
+  const request = f.ledger.get(work.request.id);
+  const branch = (request.data.git as { branch: string }).branch;
+  const sourceHead = await f.git.run(["rev-parse", `refs/heads/${branch}`]);
+  const ready = (await f.call("contextory_git_change", {
+    operationId: operationId(),
+    action: "ready",
+    targetId: request.id,
+    expectedRevision: request.revision,
+    headSha: sourceHead,
+    ready: true,
+    summary: "The request is ready for exact merge verification.",
+  })) as Entity;
+  const base = await f.git.run(["rev-parse", "refs/heads/main"]);
+  const baseTree = await f.git.run(["rev-parse", `${base}^{tree}`]);
+  const alteredMerge = await f.git.run([
+    "commit-tree",
+    baseTree,
+    "-p",
+    base,
+    "-p",
+    sourceHead,
+    "-m",
+    "External merge with an altered tree",
+  ]);
+  await f.git.run(["update-ref", "refs/heads/main", alteredMerge, base]);
+  await f.git.run(["push", "origin", "refs/heads/main:refs/heads/main"]);
+
+  await assert.rejects(
+    f.call("contextory_git_change", {
+      operationId: operationId(),
+      action: "merge",
+      targetId: request.id,
+      expectedRevision: ready.revision,
+      headSha: sourceHead,
+    }),
+    { code: "GIT_MERGE_UNTRACKED" },
+  );
+  assert.equal(f.ledger.get(request.id).state, "active");
+});
+
+test("blocks ambiguous external merges with the exact same source head", async (t) => {
+  const f = await gitProject(t);
+  const work = await completeSingleSpec(f);
+  await mergeCompletedMilestone(f, work.milestone.id);
+  const request = f.ledger.get(work.request.id);
+  const branch = (request.data.git as { branch: string }).branch;
+  const sourceHead = await f.git.run(["rev-parse", `refs/heads/${branch}`]);
+  const ready = (await f.call("contextory_git_change", {
+    operationId: operationId(),
+    action: "ready",
+    targetId: request.id,
+    expectedRevision: request.revision,
+    headSha: sourceHead,
+    ready: true,
+    summary: "The request is ready for exact merge verification.",
+  })) as Entity;
+  const base = await f.git.run(["rev-parse", "refs/heads/main"]);
+  const tree = await f.git.run([
+    "merge-tree",
+    "--write-tree",
+    base,
+    sourceHead,
+  ]);
+  const firstMerge = await f.git.run([
+    "commit-tree",
+    tree,
+    "-p",
+    base,
+    "-p",
+    sourceHead,
+    "-m",
+    "External merge candidate one",
+  ]);
+  const secondMerge = await f.git.run([
+    "commit-tree",
+    tree,
+    "-p",
+    base,
+    "-p",
+    sourceHead,
+    "-m",
+    "External merge candidate two",
+  ]);
+  const destination = await f.git.run([
+    "commit-tree",
+    tree,
+    "-p",
+    firstMerge,
+    "-p",
+    secondMerge,
+    "-m",
+    "Combine both external merge histories",
+  ]);
+  await f.git.run(["update-ref", "refs/heads/main", destination, base]);
+  await f.git.run(["push", "origin", "refs/heads/main:refs/heads/main"]);
+
+  await assert.rejects(
+    f.call("contextory_git_change", {
+      operationId: operationId(),
+      action: "merge",
+      targetId: request.id,
+      expectedRevision: ready.revision,
+      headSha: sourceHead,
+    }),
+    { code: "GIT_MERGE_AMBIGUOUS" },
+  );
+  assert.equal(f.ledger.get(request.id).state, "active");
 });
 
 test("a cancelled milestone with a spec still blocks request readiness", async (t) => {
   const f = await gitProject(t);
   const work = await completeSingleSpec(f);
-  const milestoneBranch = (work.milestone.data.git as { branch: string }).branch;
+  const milestoneBranch = (work.milestone.data.git as { branch: string })
+    .branch;
   const milestoneHead = await f.git.run([
     "rev-parse",
     `refs/heads/${milestoneBranch}`,
