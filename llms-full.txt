@@ -2,7 +2,7 @@
 
 Version: 0.19.5
 Source revision: c7657fae79cbb45d2404947c4b5154fb074687e6
-Source fingerprint: 01bdf3130059b389a5af2ce05e5583f029d81c5ea8c94a930362fa87f5dcbb31
+Source fingerprint: 02e7aa658d4c5c9569df3c39c5f03173456b1cf3cce39e2eea40ab6dfdee38ed
 
 # Contextory
 
@@ -10,7 +10,7 @@ Source fingerprint: 01bdf3130059b389a5af2ce05e5583f029d81c5ea8c94a930362fa87f5dc
 
 O Contextory conecta pedidos, especificações, código, decisões e evidências de verificação em um registro local do projeto. Trabalhe no chat nativo do Codex, Claude Code ou IBM Bob e use o Contextory para recuperar o que foi pedido, o que mudou e por quê.
 
-Este guia descreve o Contextory 0.19.3. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.
+Este guia descreve o Contextory 0.19.5. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.
 
 [Instalar o Contextory](install.md)
 
@@ -904,6 +904,10 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 
 > Implementar software ou reescrever documentação não autoriza lançar o repositório. Publicação de release e instalação em um editor ativo continuam sendo ações separadas do usuário.
 
+[Leia as notas da versão 0.19.5](release-v0-19-5.md)
+
+[Leia as notas da versão 0.19.4](release-v0-19-4.md)
+
 [Leia as notas da versão 0.19.3](release-v0-19-3.md)
 
 ## Configure adaptadores de versão
@@ -1615,9 +1619,9 @@ As verificações cobrem normalização/fallback de idioma, cobertura de mensage
 
 # Histórico de releases e documentos preservados
 
-## Contextory 0.19.3
+## Contextory 0.19.5
 
-A versão 0.19.3 adiciona dispensas auditadas apenas para testes, horários de release e notas em linguagem natural mais claros, recuperação mais segura de merges de marcos concluídos e orientações atualizadas de release e limpeza. As notas atuais descrevem as mudanças visíveis para usuários.
+A versão 0.19.5 melhora as verificações de links localizados para downloads recentes e histórico por versão. A versão 0.19.4 adicionou padrões mais claros para saídas e worktrees, orientações seguras para scripts de limpeza e enriquecimento opcional do Lattix.
 
 A versão 0.17.0 adiciona uma aba Agentes por projeto para Codex, Claude Code e IBM Bob, além de uma mensagem de preparação em Versões e lançamentos.
 
@@ -1629,7 +1633,11 @@ A versão 0.14.0 abre as seis ferramentas do workspace em abas próprias e respo
 
 A versão 0.13.0 adiciona validação de receitas de verificação com diagnósticos e correção segura iniciada pelo usuário, sincronização Git de pedidos e marcos com confirmação de prontidão antes da integração, dispensas auditáveis de critérios e relatórios que distinguem o cancelamento da conclusão. A continuação após aprovação mantém as proteções por sessão e a interface de Aprovações como alternativa. As páginas das releases anteriores estão preservadas abaixo.
 
-[Instalar o pacote 0.19.3](install.md)
+[Instale o pacote estável mais recente](install.md)
+
+[Leia as notas da versão 0.19.5](release-v0-19-5.md)
+
+[Leia as notas da versão 0.19.4](release-v0-19-4.md)
 
 [Leia as notas da versão 0.19.3](release-v0-19-3.md)
 
@@ -1667,7 +1675,7 @@ O changelog original, notas de release, planos, registros de validação e vers�
 
 ## Leia o contrato anunciado
 
-O Contextory 0.19.3 define 48 ferramentas. Os exemplos de schemas Zod abaixo foram extraídos do código-fonte salvo pelo analisador TypeScript sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta de tools/list do MCP em execução é a referência para a versão instalada. A execução de contextory_catalog_review é reservada à interface humana, mesmo quando seu contrato está visível.
+Os schemas das ferramentas MCP do Contextory abaixo foram extraídos do TypeScript salvo sem executar a aplicação. Eles preservam campos obrigatórios e opcionais, valores padrão e intervalos. A resposta tools/list do MCP em execução é a referência para a versão instalada. contextory_catalog_review continua reservada à interface humana, mesmo quando seu contrato está visível.
 
 Toda ferramenta também aceita projectId e workspaceId opcionais. O escopo omitido/current permanece no projeto do servidor. Ferramentas de código também aceitam codebaseId opcional onde o schema/contrato anunciado permitir. Linhas/caracteres nas referências das ferramentas do produto começam em zero; linhas das citações da documentação começam em um.
 
@@ -3482,6 +3490,43 @@ Identidade Contextory, interface centrada em pedidos, temas, relações, fluxo d
 
 ---
 
+# Lançamento v0.19.5
+
+## Resumo da versão
+
+Os testes de regressão das orientações de release agora interpretam o corpus bilíngue com tipos explícitos. Eles verificam links localizados para o download estável mais recente e o histórico de cada versão, além de manter o exemplo de instalação sem versão fixa. O comportamento da extensão não muda e não é necessária migração.
+
+## Instale e verifique
+
+1. Baixe no GitHub o VSIX v0.19.5 e o checksum .sha256 correspondente.
+2. Confira o SHA-256 do VSIX com o checksum e instale em Extensões > Instalar do VSIX.
+
+[Baixe a release v0.19.5](https://github.com/igormicadei/Contextory/releases/tag/v0.19.5)
+
+## Fontes
+
+- docs/releases/v0.19.5.md
+
+
+---
+
+# Lançamento v0.19.4
+
+## Resumo da versão
+
+O Contextory agora oferece padrões mais claros para saídas temporárias, pacotes estáveis e worktrees vinculados, preservando os layouts existentes. Se uma limpeza já autorizada for bloqueada, os agentes podem fornecer um script com simulação inicial, caminhos exatos e proteção de dados. Marcos cancelados e vazios não impedem mais a prontidão do pedido. O Lattix continua como enriquecimento opcional e não bloqueia seus próprios fluxos de metadados. Não é necessária migração.
+
+## Registro da versão
+
+[Leia as notas da versão 0.19.4](https://github.com/igormicadei/Contextory/blob/v0.19.4/docs/releases/v0.19.4.md)
+
+## Fontes
+
+- docs/releases/v0.19.4.md
+
+
+---
+
 # Skill de recuperação de código
 
 ## Skill de recuperação de código
@@ -4037,7 +4082,7 @@ Static mapping does not prove runtime feature coverage. Review routes, commands,
 
 Version: 0.19.5
 Source revision: c7657fae79cbb45d2404947c4b5154fb074687e6
-Source fingerprint: 01bdf3130059b389a5af2ce05e5583f029d81c5ea8c94a930362fa87f5dcbb31
+Source fingerprint: 02e7aa658d4c5c9569df3c39c5f03173456b1cf3cce39e2eea40ab6dfdee38ed
 
 # Contextory
 
@@ -4045,7 +4090,7 @@ Source fingerprint: 01bdf3130059b389a5af2ce05e5583f029d81c5ea8c94a930362fa87f5dc
 
 Contextory connects requests, specifications, source code, decisions and verification evidence in a local project ledger. Work in the native Codex, Claude Code or IBM Bob chat, then use Contextory to recover what was requested, what changed and why.
 
-This guide covers Contextory 0.19.3. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation.
+This guide covers Contextory 0.19.5. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation.
 
 [Install Contextory](install.md)
 
@@ -4939,6 +4984,10 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 
 > Implementing software or rewriting documentation does not authorize releasing the repository. Release publication and a live editor installation remain separate user actions.
 
+[Read the 0.19.5 release notes](release-v0-19-5.md)
+
+[Read the 0.19.4 release notes](release-v0-19-4.md)
+
 [Read the 0.19.3 release notes](release-v0-19-3.md)
 
 ## Configure version adapters
@@ -5650,9 +5699,9 @@ Checks cover locale normalization/fallback, static message and manifest coverage
 
 # Release history and preserved documents
 
-## Contextory 0.19.3
+## Contextory 0.19.5
 
-Version 0.19.3 adds audited test-only skips, clearer release timestamps and natural-language notes, safer recovery of completed milestone merges, and updated release and cleanup guidance. The current release notes describe the user-visible changes.
+Version 0.19.5 improves release guidance checks for localized latest-download and version-specific history links. Version 0.19.4 added clearer output and worktree defaults, safe cleanup handoff guidance, and optional Lattix enrichment.
 
 Version 0.17.0 adds a project-scoped Agents tab for Codex, Claude Code and IBM Bob, plus a release preparation prompt in Versions & Releases.
 
@@ -5664,7 +5713,11 @@ Version 0.14.0 gives the six workspace tools dedicated, responsive editor tabs a
 
 Version 0.13.0 adds actionable check-recipe validation and a user-invoked safe repair command, request/milestone Git synchronization with readiness-gated merges, audited criterion waivers and truthful cancellation reporting. Approval continuation retains exact-session safeguards and the Approvals UI fallback. Earlier release pages remain preserved below.
 
-[Install the 0.19.3 package](install.md)
+[Install the latest stable package](install.md)
+
+[Read the 0.19.5 release notes](release-v0-19-5.md)
+
+[Read the 0.19.4 release notes](release-v0-19-4.md)
 
 [Read the 0.19.3 release notes](release-v0-19-3.md)
 
@@ -5702,7 +5755,7 @@ The original changelog, release notes, implementation plans, validation records 
 
 ## Read the advertised contract
 
-Contextory 0.19.3 currently defines 48 tools. The following Zod schema excerpts were extracted with the TypeScript parser from the saved source without executing application code. They preserve required/optional/default/range semantics. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review is human-UI-only even if its contract is visible.
+The following Contextory MCP tool schemas were extracted from saved TypeScript source without executing the application. They preserve required and optional fields, defaults and ranges. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review remains human-UI-only even when its contract is visible.
 
 Every tool additionally accepts optional projectId and workspaceId. Omitted/current project scope stays on that server’s project. Source tools additionally accept optional codebaseId where their schema/advertised contract permits it. Lines/characters in product tool source references are zero-based; documentation citation lines are one-based.
 
@@ -7513,6 +7566,43 @@ Contextory product identity, request-focused UI, themes, relationships, source f
 ## Sources
 
 - .documentation/legacy/docs/releases/v0.2.3.md
+
+
+---
+
+# Release v0.19.5
+
+## Release summary
+
+Release guidance regression tests now parse the bilingual documentation corpus with explicit types. They verify localized links for the latest stable download and version-specific release history, and keep the install example version-neutral. The extension behavior is unchanged; no migration is needed.
+
+## Install and verify
+
+1. Download the v0.19.5 VSIX and matching .sha256 checksum from GitHub.
+2. Verify the VSIX SHA-256 against the checksum, then install it through Extensions > Install from VSIX.
+
+[Download the v0.19.5 release](https://github.com/igormicadei/Contextory/releases/tag/v0.19.5)
+
+## Sources
+
+- docs/releases/v0.19.5.md
+
+
+---
+
+# Release v0.19.4
+
+## Release summary
+
+Contextory now gives projects clearer defaults for disposable run output, stable packages and linked worktrees while preserving established layouts. If an already-authorized cleanup is blocked, agents can provide a dry-run-first script limited to exact paths and protected data. Empty cancelled milestones no longer block request readiness. Lattix remains optional enrichment and does not block its own metadata workflows. No migration is required.
+
+## Release record
+
+[Read the v0.19.4 release notes](https://github.com/igormicadei/Contextory/blob/v0.19.4/docs/releases/v0.19.4.md)
+
+## Sources
+
+- docs/releases/v0.19.4.md
 
 
 ---

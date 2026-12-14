@@ -220,8 +220,8 @@
       },
       {
         "path": ".documentation/redirects.json",
-        "sha256": "d48ada4754ef90595355c086d0d96032346b1ef1c857af2dfd8b57d44af7bcc9",
-        "bytes": 2261,
+        "sha256": "713041d8a63be8d98974ebbd3333a49edbd33e0ec6f38ff726a4d623481fe2c3",
+        "bytes": 2363,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -369,6 +369,18 @@
         "reason": "cited outside source ownership roots"
       },
       {
+        "path": "docs/releases/v0.19.4.md",
+        "sha256": "36cbfa7551b240382609bdee3289ce6a6ae2eca7c3fa08a1fafe647f4dc6afd5",
+        "bytes": 744,
+        "reason": "cited outside source ownership roots"
+      },
+      {
+        "path": "docs/releases/v0.19.5.md",
+        "sha256": "f277e090682f0f7f7d0906b13306bab4ea63de0c38d133c1a3c7a45de25eb511",
+        "bytes": 329,
+        "reason": "cited outside source ownership roots"
+      },
+      {
         "path": "media/contextory-icon.png",
         "sha256": "5087019f159f18e1f7b4678cffc94f594a09df8465a31d2803cb872d5c8ca243",
         "bytes": 9079,
@@ -400,8 +412,8 @@
       },
       {
         "path": "package.json",
-        "sha256": "4a9001db76479a982e9eb4a5653a31bcc7ac46a06037cb6e8fd649df4d5b0f4d",
-        "bytes": 11500,
+        "sha256": "7f0c609243033b6bf937e49bcaa5a86bad12e0b584de87fa7a02d0b75a7108f2",
+        "bytes": 11548,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -454,8 +466,8 @@
       },
       {
         "path": "scripts/docs.mjs",
-        "sha256": "5447c9cebfa61adb3fcfb39c72a57916ed4d16d7a7a51a6bc9c6fb7da6ab4dd5",
-        "bytes": 616,
+        "sha256": "564b3f6404907763c4cc77723cc85a058405c2e59c2a840e994fc17c2af4edef",
+        "bytes": 1079,
         "reason": "cited outside source ownership roots"
       },
       {

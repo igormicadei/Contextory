@@ -25,6 +25,8 @@
     "docs/releases/v0.19.1.html",
     "docs/releases/v0.19.2.html",
     "docs/releases/v0.19.3.html",
+    "docs/releases/v0.19.4.html",
+    "docs/releases/v0.19.5.html",
     "docs/releases/v0.2.3.html",
     "docs/releases/v0.2.4.html",
     "docs/releases/v0.2.5.html",
@@ -67,6 +69,8 @@
     "en/release-v0-19-1.html",
     "en/release-v0-19-2.html",
     "en/release-v0-19-3.html",
+    "en/release-v0-19-4.html",
+    "en/release-v0-19-5.html",
     "en/release-v0-2-3.html",
     "en/release-v0-2-4.html",
     "en/release-v0-2-5.html",
@@ -121,6 +125,8 @@
     "pt-BR/release-v0-19-1.html",
     "pt-BR/release-v0-19-2.html",
     "pt-BR/release-v0-19-3.html",
+    "pt-BR/release-v0-19-4.html",
+    "pt-BR/release-v0-19-5.html",
     "pt-BR/release-v0-2-3.html",
     "pt-BR/release-v0-2-4.html",
     "pt-BR/release-v0-2-5.html",
@@ -198,6 +204,8 @@
     "docs/releases/v0.18.0.html": "release-v0-18-0",
     "docs/releases/v0.19.1.html": "release-v0-19-1",
     "docs/releases/v0.19.2.html": "release-v0-19-2",
-    "docs/releases/v0.19.3.html": "release-v0-19-3"
+    "docs/releases/v0.19.3.html": "release-v0-19-3",
+    "docs/releases/v0.19.4.html": "release-v0-19-4",
+    "docs/releases/v0.19.5.html": "release-v0-19-5"
   }
 }

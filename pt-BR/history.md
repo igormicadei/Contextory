@@ -1,8 +1,8 @@
 # Histórico de releases e documentos preservados
 
-## Contextory 0.19.3
+## Contextory 0.19.5
 
-A versão 0.19.3 adiciona dispensas auditadas apenas para testes, horários de release e notas em linguagem natural mais claros, recuperação mais segura de merges de marcos concluídos e orientações atualizadas de release e limpeza. As notas atuais descrevem as mudanças visíveis para usuários.
+A versão 0.19.5 melhora as verificações de links localizados para downloads recentes e histórico por versão. A versão 0.19.4 adicionou padrões mais claros para saídas e worktrees, orientações seguras para scripts de limpeza e enriquecimento opcional do Lattix.
 
 A versão 0.17.0 adiciona uma aba Agentes por projeto para Codex, Claude Code e IBM Bob, além de uma mensagem de preparação em Versões e lançamentos.
 
@@ -14,7 +14,11 @@ A versão 0.14.0 abre as seis ferramentas do workspace em abas próprias e respo
 
 A versão 0.13.0 adiciona validação de receitas de verificação com diagnósticos e correção segura iniciada pelo usuário, sincronização Git de pedidos e marcos com confirmação de prontidão antes da integração, dispensas auditáveis de critérios e relatórios que distinguem o cancelamento da conclusão. A continuação após aprovação mantém as proteções por sessão e a interface de Aprovações como alternativa. As páginas das releases anteriores estão preservadas abaixo.
 
-[Instalar o pacote 0.19.3](install.md)
+[Instale o pacote estável mais recente](install.md)
+
+[Leia as notas da versão 0.19.5](release-v0-19-5.md)
+
+[Leia as notas da versão 0.19.4](release-v0-19-4.md)
 
 [Leia as notas da versão 0.19.3](release-v0-19-3.md)
 

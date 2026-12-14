@@ -1,8 +1,8 @@
 # Release history and preserved documents
 
-## Contextory 0.19.3
+## Contextory 0.19.5
 
-Version 0.19.3 adds audited test-only skips, clearer release timestamps and natural-language notes, safer recovery of completed milestone merges, and updated release and cleanup guidance. The current release notes describe the user-visible changes.
+Version 0.19.5 improves release guidance checks for localized latest-download and version-specific history links. Version 0.19.4 added clearer output and worktree defaults, safe cleanup handoff guidance, and optional Lattix enrichment.
 
 Version 0.17.0 adds a project-scoped Agents tab for Codex, Claude Code and IBM Bob, plus a release preparation prompt in Versions & Releases.
 
@@ -14,7 +14,11 @@ Version 0.14.0 gives the six workspace tools dedicated, responsive editor tabs a
 
 Version 0.13.0 adds actionable check-recipe validation and a user-invoked safe repair command, request/milestone Git synchronization with readiness-gated merges, audited criterion waivers and truthful cancellation reporting. Approval continuation retains exact-session safeguards and the Approvals UI fallback. Earlier release pages remain preserved below.
 
-[Install the 0.19.3 package](install.md)
+[Install the latest stable package](install.md)
+
+[Read the 0.19.5 release notes](release-v0-19-5.md)
+
+[Read the 0.19.4 release notes](release-v0-19-4.md)
 
 [Read the 0.19.3 release notes](release-v0-19-3.md)
 
