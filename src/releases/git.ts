@@ -55,6 +55,9 @@ export class ReleaseGit {
   async dirty() {
     return this.run(["status", "--porcelain=v1", "--untracked-files=normal"]);
   }
+  async trackedDirty() {
+    return this.run(["status", "--porcelain=v1", "--untracked-files=no"]);
+  }
   async textAt(commit: string, path: string) {
     if (!/^[a-f0-9]{40,64}$/.test(commit)) return;
     const object = `${commit}:${path}`;

@@ -20,6 +20,7 @@ import { ContextoryError, version } from "./contracts/model";
 import { agentInstructions } from "./agents/instructions";
 import { cliCommands } from "./cli-commands";
 import { auditProjects, diskUsage } from "./storage/disk-usage.mjs";
+import { inspectProjectLayout } from "../skills/project-hygiene/scripts/audit-layout.mjs";
 
 const help = `Contextory ${version} (Node.js 24+)
 Usage: node dist/contextory.mjs <command> [arguments] [options]
@@ -27,6 +28,7 @@ ${cliCommands.map(([usage, description]) => `  ${usage.padEnd(28)}${description}
 Options: --root <workspace> --storage <directory> --descriptor <generic.json>
          --budget <512..6000> --depth <1..10> --python <executable>
          --codebase <reference-id> --name <reference-name>
+         --full (thorough project-layout scan)
          --project <project-id> --workspace <workspace-id> (editor membership)
          --offset <n> --limit <1..50> --operation <id> (durable release retries)
          --notes <text> or --notes-file <path> (required by release-prepare)
@@ -55,6 +57,7 @@ const allowed = new Set([
   "operation",
   "notes",
   "notes-file",
+  "full",
 ]);
 for (let i = 2; i < process.argv.length; i++) {
   const arg = process.argv[i];
@@ -64,7 +67,7 @@ for (let i = 2; i < process.argv.length; i++) {
       break;
     }
     const key = arg.slice(2),
-      value = process.argv[++i];
+      value = key === "full" ? "true" : process.argv[++i];
     if (!allowed.has(key) || !value || value.startsWith("--"))
       throw new Error(`Invalid option ${arg}. Use --help.`);
     options.set(key, value);
@@ -261,6 +264,14 @@ async function main() {
         if (args.length > 2 || (args[1] && args[1] !== "full"))
           throw new Error("Usage: disk-audit <directory> [full]");
         result = await auditProjects(resolve(required(0)), args[1] === "full");
+        break;
+      case "project-layout":
+        if (args.length)
+          throw new Error("Usage: project-layout --root <directory> [--full]");
+        result = await inspectProjectLayout(
+          resolve(options.get("root") ?? process.cwd()),
+          { full: options.has("full") },
+        );
         break;
       case "versions":
         result = await call("contextory_version_get", {

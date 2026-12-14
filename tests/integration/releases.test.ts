@@ -626,10 +626,11 @@ test("release planning preserves a matching version page and rejects mismatched 
 test("release plans reject dirty work, stale heads, staging conflicts and moved historical tags", async (t) => {
   const f = await repository(t);
   await f.commit("fix: change");
-  await writeFile(join(f.root, "notes.txt"), "unrelated");
+  const packagePath = join(f.root, "package.json");
+  const originalPackage = await readFile(packagePath, "utf8");
+  await writeFile(packagePath, `${originalPackage}\n`);
   await assert.rejects(f.prepare(), { code: "DIRTY_WORKTREE" });
-  await f.git.run(["add", "notes.txt"]);
-  await f.git.run(["commit", "-m", "docs: notes"]);
+  await writeFile(packagePath, originalPackage);
   const plan = await f.prepare();
   const changed = await f.commit("fix: another change");
   await assert.rejects(f.change(plan, "apply"), { code: "STALE_RELEASE" });
@@ -647,6 +648,21 @@ test("release plans reject dirty work, stale heads, staging conflicts and moved 
   assert.ok(status.gaps.some((g) => g.includes("moved")));
   const retained = f.ledger.all("release").find((e) => e.state === "observed")!;
   assert.equal(retained.data.head, f.first);
+});
+
+test("release planning and tagging preserve an unrelated root cleanup script", async (t) => {
+  const f = await repository(t);
+  await f.commit("fix: preserve user cleanup file");
+  const cleanupScript = join(f.root, "cleanup-release-docs-site.ps1");
+  const contents = "user-run cleanup script\n";
+  await writeFile(cleanupScript, contents);
+
+  const plan = await f.prepare();
+  assert.equal(plan.state, "prepared");
+  const tagged = await f.change(plan, "apply");
+  assert.equal(tagged.state, "tagged");
+  assert.equal(await readFile(cleanupScript, "utf8"), contents);
+  assert.equal(await f.git.head(), tagged.data.releaseCommit);
 });
 
 test("failed local application survives restart and recovers owned edits without duplicate commits or tags", async (t) => {
