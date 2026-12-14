@@ -14,7 +14,7 @@
       "description": "Extensão para VS Code e IBM Bob que vincula solicitações, especificações, código-fonte, decisões e evidências de verificação em um registro local do projeto para que agentes de programação possam recuperar o contexto entre sessões."
     }
   },
-  "version": "0.19.5",
+  "version": "0.20.0",
   "tags": [],
   "repository": {
     "url": "https://github.com/igormicadei/Contextory.git"

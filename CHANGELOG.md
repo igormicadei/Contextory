@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.20.0 (2026-12-14)
+
+Contextory 0.20.0 adds a portable, read-only project layout audit and cleanup workflow for Python, Rust, web and other projects. It reports documentation, tests, generated and retained outputs, deployment configuration and worktrees without moving files. Managed Git operations preserve unrelated untracked files and reconcile an external merge only when its source, parents and resulting tree can be verified. Cleanup guidance reuses the current checkout, reconciles detached changes and evidence into it, and retires safe inactive worktrees through Git. The cleanup script checks for consumers before traversing generated output and stops only operating-system-verified processes after explicit PID confirmation, while protecting editors, services and ledger owners. The v0.19.5 bilingual release page and redirects are restored. Existing project paths are not migrated automatically.
+
+
 ## 0.19.5 (2026-12-14)
 
 Release guidance checks now use explicit types for the bilingual documentation corpus. The latest stable and version-specific historical release links remain covered by passing assertions. This update does not change application behavior or require a migration.
