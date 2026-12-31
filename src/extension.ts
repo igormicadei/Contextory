@@ -16,6 +16,7 @@ import { repairCheckRecipes } from "./verification/recipe-validation";
 import { ReconnectLoop } from "./service/reconnect";
 import { configureProvider } from "./providers/registration";
 import { VisibleQueue, type VisibleQueueStarter } from "./editor/visible-queue";
+import { workspaceFolderForRoot } from "./editor/workspace-folders";
 import { draftRequest } from "./editor/intake";
 import { queuePickup, type IntakeNotice } from "./contracts/intake";
 import type { Entity } from "./contracts/model";
@@ -243,15 +244,17 @@ export async function activate(context: vscode.ExtensionContext) {
         ),
       );
     return (
-      folders.find((folder) => folder.uri.fsPath === selectedRoot)?.uri
-        .fsPath ?? folders[0].uri.fsPath
+      folders.find(
+        (folder) =>
+          selectedRoot && sameProjectPath(folder.uri.fsPath, selectedRoot),
+      )?.uri.fsPath ?? folders[0].uri.fsPath
     );
   };
   const selectedClient = (client: ServiceClient) =>
     clientFolders.get(client)?.uri.fsPath ===
     (
       vscode.workspace.workspaceFolders?.find(
-        (f) => f.uri.fsPath === selectedRoot,
+        (f) => selectedRoot && sameProjectPath(f.uri.fsPath, selectedRoot),
       ) ?? vscode.workspace.workspaceFolders?.[0]
     )?.uri.fsPath;
   const postProject = (client: ServiceClient, message: object) => {
@@ -551,24 +554,27 @@ export async function activate(context: vscode.ExtensionContext) {
       );
     }
   };
-  const service = (folderRoot = root()): Promise<ServiceClient> => {
+  const service = async (folderRoot = root()): Promise<ServiceClient> => {
     root();
-    const folder = vscode.workspace.workspaceFolders?.find(
-      (folder) => folder.uri.fsPath === folderRoot,
+    const folder = await workspaceFolderForRoot(
+      vscode.workspace.workspaceFolders,
+      folderRoot,
     );
-    if (!folder)
-      return Promise.reject(
-        new Error(tx("The selected project is no longer in this workspace.")),
+    if (!folder || !vscode.workspace.workspaceFolders?.includes(folder))
+      throw new Error(
+        tx("The selected project is no longer in this workspace."),
       );
-    const existing = projectClients.get(folderRoot);
+    // Cache every alias under the actual opened folder, including concurrent calls.
+    const key = folder.uri.fsPath;
+    const existing = projectClients.get(key);
     if (existing)
       return existing.then((client) => {
-        if (folderRoot === root()) active = client;
+        if (key === root()) active = client;
         return client;
       });
     let openingClient: ServiceClient | undefined;
     const opening = (async () => {
-      const path = await realpath(folderRoot);
+      const path = await realpath(key);
       const storage = await resolveEditorProjectStorage(
         path,
         join(context.globalStorageUri.fsPath, "projects"),
@@ -588,7 +594,7 @@ export async function activate(context: vscode.ExtensionContext) {
       openingClient = client;
       clientFolders.set(client, folder);
       running.add(client);
-      if (folderRoot === root()) active = client;
+      if (key === root()) active = client;
       await client.start();
       for (const key of [agentKey, disabledKey]) {
         const stableKey = editorPreferenceKey(key, client);
@@ -613,7 +619,7 @@ export async function activate(context: vscode.ExtensionContext) {
       }
       return client;
     })().catch(async (error) => {
-      projectClients.delete(folderRoot);
+      projectClients.delete(key);
       if (openingClient) {
         clientFolders.delete(openingClient);
         running.delete(openingClient);
@@ -621,7 +627,7 @@ export async function activate(context: vscode.ExtensionContext) {
       }
       throw error;
     });
-    projectClients.set(folderRoot, opening);
+    projectClients.set(key, opening);
     return opening;
   };
   const synchronizeProjects = (): Promise<void> =>
@@ -1293,15 +1299,16 @@ export async function activate(context: vscode.ExtensionContext) {
     await vscode.commands.executeCommand("contextory.tasks.focus");
     await deliverSidebarNavigation(view?.webview);
   };
-  const selectProjectRoot = async (path: string, recordId?: string) => {
-    if (
-      !vscode.workspace.workspaceFolders?.some(
-        (folder) => folder.uri.fsPath === path,
-      )
-    )
+  const selectProjectRoot = async (folderRoot: string, recordId?: string) => {
+    const folder = await workspaceFolderForRoot(
+      vscode.workspace.workspaceFolders,
+      folderRoot,
+    );
+    if (!folder || !vscode.workspace.workspaceFolders?.includes(folder))
       throw new Error(
         tx("The selected project is no longer in this workspace."),
       );
+    const path = folder.uri.fsPath;
     selectedRoot = path;
     lastGraph = undefined;
     lastRelationships = undefined;
@@ -2235,9 +2242,10 @@ export async function activate(context: vscode.ExtensionContext) {
   portfolio = activatePortfolio(context, {
     openWorkspace: async (folderRoot, section) => {
       if (
-        !vscode.workspace.workspaceFolders?.some((folder) =>
-          sameProjectPath(folder.uri.fsPath, folderRoot),
-        )
+        !(await workspaceFolderForRoot(
+          vscode.workspace.workspaceFolders,
+          folderRoot,
+        ))
       ) {
         if (
           !vscode.workspace.updateWorkspaceFolders(
@@ -2251,9 +2259,10 @@ export async function activate(context: vscode.ExtensionContext) {
           );
         const deadline = Date.now() + 10000;
         while (
-          !vscode.workspace.workspaceFolders?.some((folder) =>
-            sameProjectPath(folder.uri.fsPath, folderRoot),
-          ) &&
+          !(await workspaceFolderForRoot(
+            vscode.workspace.workspaceFolders,
+            folderRoot,
+          )) &&
           Date.now() < deadline
         )
           await new Promise((resolve) => setTimeout(resolve, 100));

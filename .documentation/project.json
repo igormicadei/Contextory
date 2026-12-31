@@ -18,7 +18,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "74f2dcaf3d22edd57661859da0d079c839bf58690ddce3e51b79fd87d4cebf62"
+    "reviewedSourceFingerprint": "6f9629668e703f727690a200ddc9297def65523e587470b12d5e3cbf2fe442f3"
   },
   "features": [
     {
@@ -646,6 +646,18 @@
         },
         {
           "path": "tests/ui/projects.spec.ts"
+        },
+        {
+          "path": "src/editor/workspace-folders.ts"
+        },
+        {
+          "path": "src/projects/lattix/intake-view.ts"
+        },
+        {
+          "path": "tests/integration/workspace-folders.test.ts"
+        },
+        {
+          "path": "tests/ui/portfolio-storage.spec.ts"
         }
       ],
       "pages": [
@@ -2605,6 +2617,13 @@
             {
               "type": "paragraph",
               "text": {
+                "en": "Project Details > Folder storage offers sortable Folder, Size and Share headers for the first-level and nested-folder tables. Activate a header twice to switch ascending/descending order, using a mouse or Enter/Space. Sizes and shares compare bytes rather than formatted text. Analyze cleanup routes to the opened workspace folder even when Windows path casing differs; distinct worktrees remain separate.",
+                "pt-BR": "Detalhes do projeto > Armazenamento da pasta oferece cabeçalhos Pasta, Tamanho e Proporção ordenáveis nas tabelas de primeiro nível e de pastas aninhadas. Ative o mesmo cabeçalho duas vezes para alternar entre crescente e decrescente, usando o mouse ou Enter/Espaço. Tamanhos e proporções comparam bytes, e não o texto formatado. Analisar limpeza usa a pasta aberta na área de trabalho mesmo quando a capitalização do caminho do Windows é diferente; worktrees distintos permanecem separados."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
                 "en": "In Storage, choose the checkout and optionally a project-relative folder, then Analyze cleanup. A folder tree separates generated, reinstallable, protected and unknown content. Only verified eligible candidate IDs can be selected; parent selections count descendants once. Review selected shows exact removal units before Clean selected. Agents use the same contextory_cleanup_plan and contextory_cleanup_change executor with explicit user authorization, plan revision and operation ID. The older disk-usage/audit commands remain read-only.",
                 "pt-BR": "Em Armazenamento, escolha o checkout e uma pasta relativa opcional e clique em Analisar limpeza. A árvore separa conteúdo gerado, reinstalável, protegido e desconhecido. Só candidatos elegíveis verificados podem ser selecionados; a pasta pai conta descendentes uma vez. Revisar seleção mostra as unidades exatas antes de Limpar seleção. Agentes usam contextory_cleanup_plan e contextory_cleanup_change com autorização explícita, revisão do plano e ID da operação. Os comandos anteriores de medição e auditoria continuam somente leitura."
               }
@@ -3648,6 +3667,21 @@
         },
         {
           "path": "tests/ui/projects.spec.ts"
+        },
+        {
+          "path": "src/editor/workspace-folders.ts"
+        },
+        {
+          "path": "src/extension.ts"
+        },
+        {
+          "path": "src/projects/lattix/intake-view.ts"
+        },
+        {
+          "path": "tests/integration/workspace-folders.test.ts"
+        },
+        {
+          "path": "tests/ui/portfolio-storage.spec.ts"
         }
       ],
       "sections": [
@@ -3888,6 +3922,48 @@
               "alt": {
                 "en": "Project Details with an unsaved local title and a persistent notice offering Reload project.",
                 "pt-BR": "Detalhes do Projeto com um título local não salvo e um aviso persistente que oferece Recarregar projeto."
+              }
+            }
+          ]
+        },
+        {
+          "id": "folder-storage",
+          "title": {
+            "en": "Sort project storage and open cleanup",
+            "pt-BR": "Ordenar o armazenamento do projeto e abrir a limpeza"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "In Projects, open Project Details and choose Folder storage. Click Folder, Size or Share in either table to sort ascending; click the same header again to reverse the order. Tab to a header and press Enter or Space to use the keyboard. The arrow and screen-reader sort state identify the selected order.",
+                "pt-BR": "Em Projetos, abra os Detalhes do projeto e escolha Armazenamento da pasta. Clique em Pasta, Tamanho ou Proporção em qualquer tabela para ordenar de forma crescente; clique novamente no mesmo cabeçalho para inverter a ordem. Use Tab para focar um cabeçalho e Enter ou Espaço para ativá-lo. A seta e o estado de ordenação para leitores de tela indicam a ordem selecionada."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Folder names use natural ordering, such as cache2 before cache10. Sizes and shares use the original byte values, so MiB and GiB sort correctly; equal values keep their previous scan order. Each linked folder and table keeps its own choice when results refresh or you return to the project while this details view remains open. Sorting applies to the displayed rows; the omitted-folder count still describes the scan limits.",
+                "pt-BR": "Os nomes usam ordem natural, como cache2 antes de cache10. Tamanhos e proporções usam os bytes originais, ordenando MiB e GiB corretamente; valores iguais preservam a ordem da leitura. Cada pasta vinculada e tabela mantém sua escolha ao atualizar os resultados ou voltar ao projeto enquanto esta tela permanece aberta. A ordenação abrange as linhas exibidas; a contagem de pastas omitidas continua indicando os limites da leitura."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Choose Analyze cleanup to open the project’s reviewed storage routine. Contextory recognizes the workspace folder despite Windows drive-letter casing or a canonical folder alias. Distinct projects and worktrees stay separate. An unknown folder is never redirected to another project. Sorting does not select files or run cleanup.",
+                "pt-BR": "Escolha Analisar limpeza para abrir a rotina de armazenamento com revisão do projeto. O Contextory reconhece a pasta da área de trabalho mesmo com diferenças entre maiúsculas e minúsculas na unidade do Windows ou um alias canônico. Projetos e worktrees distintos permanecem separados. Uma pasta desconhecida nunca é redirecionada para outro projeto. Ordenar não seleciona arquivos nem executa a limpeza."
+              }
+            },
+            {
+              "type": "image",
+              "src": "assets/project-storage-sort.png",
+              "alt": {
+                "en": "Project Details storage tables with Share sorted descending",
+                "pt-BR": "Tabelas de armazenamento dos Detalhes do projeto com Proporção em ordem decrescente"
+              },
+              "caption": {
+                "en": "Rendered sample data: the first table keeps descending numeric share order after refresh; the nested and linked-folder tables keep independent orders.",
+                "pt-BR": "Dados de exemplo renderizados: a primeira tabela mantém a proporção numérica em ordem decrescente após a atualização; as tabelas de pastas aninhadas e vinculadas preservam ordens independentes."
               }
             }
           ]

@@ -181,6 +181,8 @@ Contextory keeps its extension identity. There is one service, native-agent runt
 
 ## Classify and select project cleanup
 
+Project Details > Folder storage offers sortable Folder, Size and Share headers for the first-level and nested-folder tables. Activate a header twice to switch ascending/descending order, using a mouse or Enter/Space. Sizes and shares compare bytes rather than formatted text. Analyze cleanup routes to the opened workspace folder even when Windows path casing differs; distinct worktrees remain separate.
+
 In Storage, choose the checkout and optionally a project-relative folder, then Analyze cleanup. A folder tree separates generated, reinstallable, protected and unknown content. Only verified eligible candidate IDs can be selected; parent selections count descendants once. Review selected shows exact removal units before Clean selected. Agents use the same contextory_cleanup_plan and contextory_cleanup_change executor with explicit user authorization, plan revision and operation ID. The older disk-usage/audit commands remain read-only.
 
 contextory.storage.json schemaVersion 1 declares generated entries with path, kind (generated or reinstallable), reason and recreate command. A familiar folder name alone never authorizes removal. Tracked files, pinned evidence, private state, retained releases, nested repositories, junctions, symlinks, changed contents and unknown consumers remain protected. Windows requires a locally usable Sysinternals Handle executable configured in contextory.cleanup.handleExecutable; Unix uses lsof. Contextory never accepts tool licenses, elevates, changes ACLs or stops processes.

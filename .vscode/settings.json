@@ -10,6 +10,45 @@
   },
   "contextory.checks": [
     {
+      "id": "storage-routing",
+      "name": "Canonical workspace routing and reviewed cleanup boundaries",
+      "executable": "node",
+      "args": [
+        "--import",
+        "tsx",
+        "--test",
+        "--test-concurrency=2",
+        "tests/integration/workspace-folders.test.ts",
+        "tests/integration/workspace.test.ts",
+        "tests/integration/unification.test.ts"
+      ],
+      "category": "test",
+      "timeoutMs": 180000
+    },
+    {
+      "id": "storage-details-ui",
+      "name": "Project Details storage sorting and existing project UI behavior",
+      "executable": "node",
+      "args": [
+        "node_modules/@playwright/test/cli.js",
+        "test",
+        "tests/ui/portfolio-storage.spec.ts",
+        "tests/ui/portfolio-sync.spec.ts",
+        "tests/ui/projects.spec.ts",
+        "tests/ui/workspace.spec.ts"
+      ],
+      "category": "test",
+      "timeoutMs": 120000
+    },
+    {
+      "id": "workspace-routing-host",
+      "name": "Isolated multi-folder extension-host navigation and service routing",
+      "executable": "powershell",
+      "args": ["-NoProfile", "-File", "scripts/host-smoke.ps1", "-MultiRoot"],
+      "category": "integrity",
+      "timeoutMs": 240000
+    },
+    {
       "id": "multiwindow-sync",
       "name": "Cross-process project ownership, catalog notifications and refresh recovery",
       "executable": "node",
