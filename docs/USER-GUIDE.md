@@ -173,7 +173,7 @@ Ask your agent to use contextory-plan for a substantial request. It traces the c
 
 ## One collection and project workspace
 
-The Projects activity view combines the project collection with Current work. Open project details for metadata, locations, documentation, dependencies, artifacts and activity; use the shared navigation for Development, Documentation, Dependencies, Storage, Releases and Worktrees. Existing request, specification, approval and release screens retain their workflows.
+The Contextory activity view combines the project collection with Current work. Open project details for metadata, locations, documentation, dependencies, artifacts and activity; use the shared navigation for Development, Documentation, Dependencies, Storage, Releases and Worktrees. Existing request, specification, approval and release screens retain their workflows.
 
 Contextory keeps its extension identity. There is one service, native-agent runtime, documentation pipeline and setup. The imported Lattix modules retain their source provenance and compatibility names. The standalone Lattix broker, MCP server and skill installer are not included.
 

@@ -2,7 +2,7 @@
   "contextory.lattixEnabled.description": "Connect to Lattix when installed in a trusted workspace and expose project-scoped read-only catalog context to agents.",
   "extension.displayName": "Contextory - Requests & Agent Context",
   "extension.description": "Organize projects, manage dependency relationships, and install project artifacts from VS Code.",
-  "contributes.viewsContainers.activitybar.0.title": "Projects",
+  "contributes.viewsContainers.activitybar.0.title": "Contextory",
   "contributes.views.contextory.0.name": "Current work",
   "contributes.views.contextory.0.contextualTitle": "Contextory",
   "contributes.configuration.title": "Contextory Companion",
