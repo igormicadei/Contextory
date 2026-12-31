@@ -18,7 +18,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "3e553c9f90160a4916ac6edc2894efd03c850a2eee6767c685f7ce0527fb1e1b"
+    "reviewedSourceFingerprint": "41d4bc30ce5aa1cd2616215bf9415a155e801a24d98562a0e9e2a8eaca648105"
   },
   "features": [
     {
@@ -3698,6 +3698,20 @@
                 "en": "Contextory keeps its extension identity. There is one service, native-agent runtime, documentation pipeline and setup. The imported Lattix modules retain their source provenance and compatibility names. The standalone Lattix broker, MCP server and skill installer are not included.",
                 "pt-BR": "O Contextory mantém a identidade da extensão. Há um serviço, runtime de agentes nativos, pipeline de documentação e configuração. Os módulos importados do Lattix preservam proveniência e nomes de compatibilidade; o broker, servidor MCP e instalador de skills independentes não são incluídos."
               }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Find the mapped-project collection in the Projects view beneath the Contextory activity icon, alongside Current work. If hidden, use View: Open View and select Projects. Existing Lattix entries appear after running Contextory Projects: Import Legacy Lattix Collection and confirming its preview; an empty collection before import does not mean the legacy projects were lost.",
+                "pt-BR": "Encontre a coleção de projetos mapeados na visualização Projetos, no ícone de atividade do Contextory, ao lado do trabalho atual. Se estiver oculta, use Exibir: Abrir Exibição e selecione Projetos. As entradas existentes do Lattix aparecem após executar Contextory Projects: Import Legacy Lattix Collection e confirmar a prévia; uma coleção vazia antes da importação não indica perda dos projetos legados."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Lattix agent support includes native Codex, Claude Code and IBM Bob metadata drafts, VS Code language models, provider priority and model/effort preferences, source-backed bilingual metadata and automatic documentation refresh. Shared native discovery and JSON-lines transport live in Contextory. The canonical contextory-projects skill covers the unified lifecycle, lattix-projects preserves compatible project/dependency guidance, and contextory-project-metadata incorporates the legacy lattix-documetation rules. These adapters and skills use native client conversations; they do not create a separate coding agent.",
+                "pt-BR": "O suporte de agentes do Lattix inclui rascunhos de metadados com Codex, Claude Code e IBM Bob nativos, modelos de linguagem do VS Code, prioridade de provedores e preferências de modelo/esforço, metadados bilíngues baseados em fontes e atualização automática da documentação. A descoberta nativa e o transporte JSON-lines compartilhados pertencem ao Contextory. A skill canônica contextory-projects cobre o ciclo unificado, lattix-projects preserva orientações compatíveis de projetos/dependências e contextory-project-metadata incorpora as regras legadas de lattix-documetation. Esses adaptadores e skills usam as conversas dos clientes nativos; não criam um agente de programação separado."
+              }
             }
           ]
         },
@@ -5591,6 +5605,13 @@
               "text": {
                 "pt-BR": "O editor verifica o serviço a cada 20 segundos, com limite de cinco segundos. Perda do fluxo, inclusive encerramento normal, dispara reconexão após 1, 2, 4, 8, 16 e no máximo 30 segundos. A interface identifica dados retidos e oferece Retry now. A recuperação não repete mutações com falha.",
                 "en": "The editor probes service health every 20 seconds with a five-second timeout. Lost streams, including clean closure, trigger reconnection after 1, 2, 4, 8, 16 and at most 30 seconds. The view labels retained data and offers Retry now. Recovery never replays failed mutations."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "The service sends an SSE keepalive comment every 15 seconds so an idle editor stream stays active without changing the ledger or refreshing the interface. The request timeout covers both response headers and body: an interrupted body reports SERVICE_UNAVAILABLE, while a stalled body reports REQUEST_TIMEOUT. An application error keeps its original code. After a disconnect, use Retry now or Contextory: Refresh Workspace; Output > Contextory records connection diagnostics. Contextory: Check Native Connections checks native MCP and hook observations separately. If a warning mentions a retry limit, retain its exact text and originating output channel before attributing it to the service or a model provider.",
+                "pt-BR": "O serviço envia um comentário de keepalive SSE a cada 15 segundos para manter o fluxo do editor ativo durante a ociosidade, sem alterar o registro nem atualizar a interface. O limite da requisição cobre cabeçalhos e corpo da resposta: um corpo interrompido informa SERVICE_UNAVAILABLE, enquanto um corpo paralisado informa REQUEST_TIMEOUT. Erros da aplicação preservam o código original. Após uma desconexão, use Retry now ou Contextory: Atualizar workspace; Saída > Contextory registra os diagnósticos. Contextory: Verificar conexões nativas consulta separadamente as observações de MCP e hooks. Se um aviso mencionar limite de tentativas, preserve o texto exato e o canal de saída de origem antes de atribuí-lo ao serviço ou a um provedor de modelos."
               }
             },
             {

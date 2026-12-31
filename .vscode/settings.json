@@ -10,6 +10,24 @@
   },
   "contextory.checks": [
     {
+      "id": "service-connection",
+      "name": "Idle service streams, complete RPC responses and native recovery",
+      "executable": "node",
+      "args": [
+        "--import",
+        "tsx",
+        "--test",
+        "--test-concurrency=2",
+        "tests/core/reconnect.test.ts",
+        "tests/integration/rpc-timeout.test.ts",
+        "tests/integration/service.test.ts",
+        "tests/integration/headless.test.ts",
+        "tests/integration/registration.test.ts"
+      ],
+      "category": "test",
+      "timeoutMs": 180000
+    },
+    {
       "id": "unification-design",
       "name": "Contextory and Lattix design links and interactive preview",
       "executable": "node",

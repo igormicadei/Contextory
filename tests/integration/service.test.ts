@@ -29,6 +29,56 @@ import {
 import { hookCommand } from "../../src/providers/registration";
 import { hookEvents } from "../../src/providers/clients";
 
+test("idle editor event streams receive keepalives without ledger changes and close on shutdown", async (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  const f = await fixture(t);
+  const service = await startService({ ...f, headless: true });
+  f.cleanups.push(() => service.close());
+  // Let initial source/release observations finish before exercising an idle stream.
+  await delay(1000);
+  const descriptor = service.descriptors.get("ui")!;
+  const controller = new AbortController();
+  f.cleanups.push(async () => controller.abort());
+  const response = await fetch(descriptor.url.replace("/rpc", "/events"), {
+    headers: { authorization: `Bearer ${descriptor.token}` },
+    signal: controller.signal,
+  });
+  assert.equal(response.status, 200);
+  const reader = response.body!.getReader();
+  assert.match(
+    new TextDecoder().decode((await reader.read()).value),
+    /"type":"connected"/,
+  );
+  const sequence = service.app.ledger.sequence();
+  for (let i = 0; i < 3; i++) {
+    t.mock.timers.tick(15_000);
+    const packet = await Promise.race([
+      reader.read(),
+      delay(1500, undefined, { ref: false }).then(() => {
+        throw new Error("Idle editor event stream received no keepalive");
+      }),
+    ]);
+    assert.match(new TextDecoder().decode(packet.value), /^: keep-alive\n\n$/);
+    assert.equal(service.app.ledger.sequence(), sequence);
+  }
+  await rpc(join(f.storage, "codex.json"), "tools/call", {
+    name: "contextory_request_change",
+    arguments: {
+      action: "create",
+      operationId: operationId(),
+      title: "Observe a live event",
+      description: "Normal changes still reach an idle connected editor.",
+    },
+  });
+  const change = await reader.read();
+  assert.match(new TextDecoder().decode(change.value), /"type":"changed"/);
+  assert.ok(service.app.ledger.sequence() > sequence);
+  await service.close();
+  assert.equal((await reader.read()).done, true);
+  reader.releaseLock();
+  t.mock.timers.tick(60_000);
+});
+
 test("a legacy editor ledger, project knowledge and source mapping survive a rename and a copied-directory move", async (t) => {
   const f = await fixture(t);
   const projects = join(f.storage, "projects");
