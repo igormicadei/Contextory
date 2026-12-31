@@ -225,6 +225,8 @@ In Releases, Review finished work previews exact worktree heads and blockers. In
 
 Cleanup inspects every linked checkout, including inactive detached tasks. A checkout is retired only after unique commits and every required tracked, untracked and ignored path are integrated, already present or safely retained, and OS consumers are absent. Unknown or dirty content remains blocked with its inventory. Git retains a named source branch, removes only a clean retired worktree without force and verifies that its registration is gone. Active source and live service/deployment checkouts stay separate.
 
+Request readiness can exclude a fully canceled archived milestone when every spec remains canceled and inactive, its source branch is not checked out, all required refs agree and are already preserved in the request, and recorded commits remain reachable. Its original criteria and findings stay in history with their original states; they are not reported as passed or resolved. Required production work still needs completed verified milestones and resolved blockers. Missing, divergent, unique or active work and requests containing only canceled work remain blocked. The readiness checks run again before a merge.
+
 ## Sources
 
 - src/webview/versions.ts

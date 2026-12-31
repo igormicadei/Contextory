@@ -18,7 +18,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "5892b7e6c6065acb66d97d5e464362acc3e7060f53cfea41eac7f4b0dd1d5a49"
+    "reviewedSourceFingerprint": "9321e8fe65b5210d33081a83ad43eb0537633535dad37f18407030baebaed219"
   },
   "features": [
     {
@@ -2789,6 +2789,13 @@
               "text": {
                 "en": "Cleanup inspects every linked checkout, including inactive detached tasks. A checkout is retired only after unique commits and every required tracked, untracked and ignored path are integrated, already present or safely retained, and OS consumers are absent. Unknown or dirty content remains blocked with its inventory. Git retains a named source branch, removes only a clean retired worktree without force and verifies that its registration is gone. Active source and live service/deployment checkouts stay separate.",
                 "pt-BR": "A limpeza examina todos os checkouts vinculados, incluindo tarefas destacadas inativas. Um checkout só é aposentado após seus commits únicos e todos os caminhos necessários rastreados, não rastreados e ignorados estarem integrados, já presentes ou preservados com segurança, sem consumidores. Conteúdo desconhecido ou alterado permanece bloqueado com inventário. O Git mantém uma branch da fonte, remove somente um worktree limpo sem força e verifica a remoção do registro. Checkouts ativos e de serviço ou implantação permanecem separados."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Request readiness can exclude a fully canceled archived milestone when every spec remains canceled and inactive, its source branch is not checked out, all required refs agree and are already preserved in the request, and recorded commits remain reachable. Its original criteria and findings stay in history with their original states; they are not reported as passed or resolved. Required production work still needs completed verified milestones and resolved blockers. Missing, divergent, unique or active work and requests containing only canceled work remain blocked. The readiness checks run again before a merge.",
+                "pt-BR": "A verificação para integrar um pedido pode excluir um marco arquivado totalmente cancelado quando todas as especificações permanecem canceladas e inativas, seu branch não está em uso em um checkout, as referências exigidas concordam e estão preservadas no pedido e os commits registrados continuam alcançáveis. Critérios e ocorrências originais ficam no histórico com seus estados originais; não são apresentados como aprovados ou resolvidos. O trabalho de produção exigido continua dependendo de marcos concluídos e verificados e bloqueios resolvidos. Trabalho ausente, divergente, exclusivo ou ativo e pedidos contendo apenas cancelamentos permanecem bloqueados. As verificações são repetidas antes da integração."
               }
             }
           ]
@@ -6461,8 +6468,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "A saída gerada é .documentation/site/. O manifesto gerenciado detecta entradas obsoletas e protege arquivos alheios. URLs existentes são mantidas por .documentation/redirects.json; fragmentos antigos continuam utilizáveis nas páginas de compatibilidade. Guias, planos, skills e registros de release originais em inglês ficam preservados em .documentation/legacy e são publicados como arquivos históricos para download. Os guias atuais em docs/ são exportações gerenciadas em inglês do mesmo corpus.",
-                "en": "Generated output is .documentation/site/. The managed manifest detects stale inputs and protects unrelated output files. Existing URLs are kept by .documentation/redirects.json; old fragments remain usable on compatibility pages. Original English guides, plans, skills and release records are preserved under .documentation/legacy and published as archive downloads. Current guides under docs/ are managed English exports of the same corpus."
+                "pt-BR": "A saída gerada segue siteOutput na configuração autoral do projeto; este checkout usa .artifacts/runs/documentation/site/. O manifesto gerenciado detecta entradas desatualizadas e protege arquivos não relacionados. As URLs existentes são mantidas por .documentation/redirects.json, e fragmentos antigos continuam disponíveis nas páginas de compatibilidade. Guias, planos, skills e registros originais em inglês são preservados em .documentation/legacy e publicados como arquivos para download. Os guias atuais em docs/ são exportações gerenciadas em inglês do mesmo corpus.",
+                "en": "Generated output follows siteOutput in the authored project configuration; this checkout uses .artifacts/runs/documentation/site/. The managed manifest detects stale inputs and protects unrelated output files. Existing URLs are kept by .documentation/redirects.json; old fragments remain usable on compatibility pages. Original English guides, plans, skills and release records are preserved under .documentation/legacy and published as archive downloads. Current guides under docs/ are managed English exports of the same corpus."
               }
             },
             {
@@ -6503,6 +6510,13 @@
               "text": {
                 "pt-BR": "Consultar evidências de qualificação",
                 "en": "Review qualification evidence"
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "For request merges, required production milestones must be verified, merged and free of blocking findings. A nonempty canceled milestone is an archival exception only when every child remains canceled with no active lease or job, its branch is not checked out, local/remote refs agree and are already reachable from the request, and every recorded spec or failed-push commit is preserved. The original canceled criteria and findings remain unchanged in history and do not count as verified work. At least one completed merged milestone is still required, and the conditions are checked again during the merge.",
+                "pt-BR": "Para integrar pedidos, os marcos de produção exigidos precisam estar verificados, integrados e sem ocorrências bloqueadoras. Um marco cancelado com especificações só pode ser tratado como arquivo histórico quando todas permanecem canceladas e sem lease ou trabalho ativo, seu branch não está em um checkout, as referências locais e remotas concordam e são alcançáveis pelo pedido e todos os commits registrados, inclusive de pushes que falharam, estão preservados. Critérios e ocorrências cancelados permanecem inalterados no histórico e não contam como trabalho verificado. Continua obrigatório haver ao menos um marco concluído e integrado, e as condições são verificadas novamente durante a integração."
               }
             }
           ]

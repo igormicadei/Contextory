@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { application, operationId, waitJob, human } from "../helpers";
+import { application, operationId, waitJob, human, agent } from "../helpers";
 import { ReleaseGit } from "../../src/releases/git";
 import type { Entity } from "../../src/contracts/model";
 
@@ -14,7 +14,8 @@ async function gitProject(t: Parameters<typeof application>[0], remote = true) {
   await git.run(["config", "user.name", "Request workflow fixture"]);
   await git.run(["config", "commit.gpgsign", "false"]);
   await git.run(["add", "main.ts"]);
-  await git.run(["commit", "-m", "Initial commit"]);
+  // Allow cold Windows repository initialization before exercising workflow commands.
+  await git.run(["commit", "-m", "Initial commit"], 120_000);
   const baseSha = await git.head();
   let bare: ReleaseGit | undefined;
   if (remote) {
@@ -576,7 +577,7 @@ test("blocks ambiguous external merges with the exact same source head", async (
   assert.equal(f.ledger.get(request.id).state, "active");
 });
 
-test("a cancelled milestone with a spec still blocks request readiness", async (t) => {
+test("archived cancelled scopes permit a verified merge only when inactive and all Git history is preserved", async (t) => {
   const f = await gitProject(t);
   const work = await completeSingleSpec(f);
   const milestoneBranch = (work.milestone.data.git as { branch: string })
@@ -631,7 +632,10 @@ test("a cancelled milestone with a spec still blocks request readiness", async (
     "rev-parse",
     `refs/heads/${requestBranch}`,
   ]);
-  await assert.rejects(
+  const sourceBranch = (cancelled.data.git as any).branch;
+  const sourceRef = `refs/heads/${sourceBranch}`;
+  const sourceHead = await f.git.run(["rev-parse", sourceRef]);
+  const readiness = () =>
     f.call("contextory_git_change", {
       operationId: operationId(),
       action: "ready",
@@ -639,50 +643,218 @@ test("a cancelled milestone with a spec still blocks request readiness", async (
       expectedRevision: f.ledger.get(work.request.id).revision,
       headSha: requestHead,
       ready: true,
-      summary: "Check that cancelled work with a spec remains a blocker.",
-    }),
-    { code: "GIT_CHILDREN_OPEN" },
-  );
-});
-
-test("a request with only empty cancelled milestones still cannot merge", async (t) => {
-  const f = await gitProject(t);
-  const request = (await f.call("contextory_request_change", {
-    operationId: operationId(),
-    action: "create",
-    title: "Cancelled-only request",
-    description: "Keep the completed-milestone requirement intact.",
-  })) as Entity;
-  const milestone = (await f.call("contextory_spec_change", {
-    operationId: operationId(),
-    action: "milestone",
-    parentId: request.id,
-    title: "Empty cancelled milestone",
-  })) as Entity;
-  const cancelled = (await f.call("contextory_spec_change", {
-    operationId: operationId(),
-    action: "cancel",
-    id: milestone.id,
-    expectedRevision: milestone.revision,
-    reason: "No implementation work was created for this milestone.",
-  })) as Entity;
-  assert.equal(cancelled.state, "cancelled");
-
-  const branch = (request.data.git as { branch: string }).branch;
-  const head = await f.git.run(["rev-parse", `refs/heads/${branch}`]);
+      summary:
+        "Production work is verified; the canceled archived design remains unchanged with its history preserved.",
+    });
   await assert.rejects(
-    f.call("contextory_git_change", {
-      operationId: operationId(),
-      action: "ready",
-      targetId: request.id,
-      expectedRevision: f.ledger.get(request.id).revision,
-      headSha: head,
-      ready: true,
-      summary: "Check that a completed, merged milestone remains required.",
-    }),
+    readiness(),
     { code: "GIT_CHILDREN_OPEN" },
+    "checked-out canceled scopes stay protected",
   );
+  await f.git.run(["switch", requestBranch]);
+  const historical = f.ledger.create(
+    "finding",
+    "Archived design documentation blocker",
+    { blocking: true },
+    childSpec.id,
+    "open",
+  );
+  const counterfactual = async (
+    setup: () => void,
+    code = "GIT_CHILDREN_OPEN",
+  ) => {
+    f.ledger.db.exec("SAVEPOINT archived_scope_case");
+    try {
+      setup();
+      await assert.rejects(readiness(), { code });
+    } finally {
+      f.ledger.db.exec(
+        "ROLLBACK TO archived_scope_case; RELEASE archived_scope_case",
+      );
+    }
+  };
+  for (const state of ["ready", "implementing", "completed"])
+    await counterfactual(() =>
+      f.ledger.update(
+        f.ledger.get(childSpec.id),
+        f.ledger.get(childSpec.id).revision,
+        { state },
+      ),
+    );
+  await counterfactual(() =>
+    f.ledger.update(
+      f.ledger.get(childSpec.id),
+      f.ledger.get(childSpec.id).revision,
+      {
+        data: {
+          ...f.ledger.get(childSpec.id).data,
+          lease: { id: "active-lease" },
+        },
+      },
+    ),
+  );
+  for (const state of ["queued", "running", "cancelling"])
+    await counterfactual(() =>
+      f.ledger.db
+        .prepare("INSERT INTO jobs VALUES (?,?,?)")
+        .run("archived-job", state, JSON.stringify({ specId: childSpec.id })),
+    );
+  await counterfactual(() => {
+    f.ledger.create(
+      "finding",
+      "Required production blocker",
+      { blocking: true },
+      work.spec.id,
+      "open",
+    );
+  }, "OPEN_FINDINGS");
+
+  const unique = await f.git.run([
+    "commit-tree",
+    `${requestHead}^{tree}`,
+    "-p",
+    requestHead,
+    "-m",
+    "Unique archived fixture history",
+  ]);
+  await f.git.run([
+    "push",
+    "origin",
+    `${unique}:refs/heads/archived-history-fixture`,
+  ]);
+  await counterfactual(() =>
+    f.ledger.update(
+      f.ledger.get(childSpec.id),
+      f.ledger.get(childSpec.id).revision,
+      {
+        data: {
+          ...f.ledger.get(childSpec.id).data,
+          git: { commitSha: unique },
+        },
+      },
+    ),
+  );
+  await counterfactual(() => {
+    f.ledger.audit("git.spec_push_failed", childSpec.id, agent, {
+      commitSha: unique,
+      parentSha: requestHead,
+    });
+  });
+  for (const mode of [
+    "missing-local",
+    "missing-remote",
+    "divergent",
+    "unique",
+  ] as const) {
+    try {
+      if (mode === "missing-local")
+        await f.git.run(["update-ref", "-d", sourceRef, sourceHead]);
+      else if (mode === "missing-remote")
+        await f.bare!.run(["update-ref", "-d", sourceRef, sourceHead]);
+      else {
+        await f.bare!.run(["update-ref", sourceRef, unique, sourceHead]);
+        if (mode === "unique")
+          await f.git.run(["update-ref", sourceRef, unique, sourceHead]);
+      }
+      await assert.rejects(readiness(), { code: "GIT_CHILDREN_OPEN" }, mode);
+    } finally {
+      await f.git.run(["update-ref", sourceRef, sourceHead]);
+      await f.bare!.run(["update-ref", sourceRef, sourceHead]);
+    }
+  }
+  const ready = (await readiness()) as Entity;
+  assert.equal((ready.data.git as any).readiness.ready, true);
+  f.ledger.db.exec("SAVEPOINT archived_merge_race");
+  try {
+    f.ledger.db
+      .prepare("INSERT INTO jobs VALUES (?,?,?)")
+      .run(
+        "late-archived-job",
+        "running",
+        JSON.stringify({ specId: childSpec.id }),
+      );
+    await assert.rejects(
+      f.call("contextory_git_change", {
+        operationId: operationId(),
+        action: "merge",
+        targetId: work.request.id,
+        expectedRevision: ready.revision,
+        headSha: requestHead,
+      }),
+      { code: "GIT_CHILDREN_OPEN" },
+    );
+  } finally {
+    f.ledger.db.exec(
+      "ROLLBACK TO archived_merge_race; RELEASE archived_merge_race",
+    );
+  }
+  await f.call("contextory_git_change", {
+    operationId: operationId(),
+    action: "merge",
+    targetId: work.request.id,
+    expectedRevision: ready.revision,
+    headSha: requestHead,
+  });
+  assert.equal(f.ledger.get(work.request.id).state, "completed");
+  assert.equal(f.ledger.get(cancelled.id).state, "cancelled");
+  assert.equal(f.ledger.get(childSpec.id).state, "cancelled");
+  assert.equal(
+    f.ledger.get(historical.id).state,
+    "open",
+    "archived findings are preserved, not relabeled resolved",
+  );
+  assert.equal(f.ledger.get(historical.id).data.blocking, true);
 });
+
+for (const withSpec of [false, true])
+  test(`a request with only ${withSpec ? "nonempty" : "empty"} cancelled milestones still cannot merge`, async (t) => {
+    const f = await gitProject(t);
+    const request = (await f.call("contextory_request_change", {
+      operationId: operationId(),
+      action: "create",
+      title: "Cancelled-only request",
+      description: "Keep the completed-milestone requirement intact.",
+    })) as Entity;
+    const milestone = (await f.call("contextory_spec_change", {
+      operationId: operationId(),
+      action: "milestone",
+      parentId: request.id,
+      title: "Empty cancelled milestone",
+    })) as Entity;
+    if (withSpec)
+      await f.call("contextory_spec_change", {
+        operationId: operationId(),
+        action: "create",
+        parentId: milestone.id,
+        title: "Canceled scope",
+        criteria: ["Keep cancellation distinct from verification"],
+        paths: ["main.ts"],
+      });
+    const cancelled = (await f.call("contextory_spec_change", {
+      operationId: operationId(),
+      action: "cancel",
+      id: milestone.id,
+      expectedRevision: milestone.revision,
+      reason: "No implementation work was created for this milestone.",
+    })) as Entity;
+    assert.equal(cancelled.state, "cancelled");
+
+    const branch = (request.data.git as { branch: string }).branch;
+    await f.git.run(["switch", branch]);
+    const head = await f.git.run(["rev-parse", `refs/heads/${branch}`]);
+    await assert.rejects(
+      f.call("contextory_git_change", {
+        operationId: operationId(),
+        action: "ready",
+        targetId: request.id,
+        expectedRevision: f.ledger.get(request.id).revision,
+        headSha: head,
+        ready: true,
+        summary: "Check that a completed, merged milestone remains required.",
+      }),
+      { code: "GIT_CHILDREN_OPEN" },
+    );
+  });
 
 test("a changed milestone head invalidates readiness and cannot be merged", async (t) => {
   const f = await gitProject(t, false);

@@ -931,11 +931,7 @@ export class RequestGitWorkflow {
 
   private specsUnder(entity: Entity): Entity[] {
     if (entity.kind === "spec") return [entity];
-    return this.ledger
-      .list(entity.id, Number.MAX_SAFE_INTEGER)
-      .flatMap((child) =>
-        child.kind === "milestone" ? this.specsUnder(child) : [],
-      );
+    return this.descendants(entity).flatMap((child) => this.specsUnder(child));
   }
 
   private async cancelledMilestoneIsNoWork(
@@ -943,29 +939,64 @@ export class RequestGitWorkflow {
     milestone: Entity,
     requestHead: string,
   ) {
-    if (
-      milestone.kind !== "milestone" ||
-      milestone.state !== "cancelled" ||
-      this.descendants(milestone).length !== 0
-    )
+    if (milestone.kind !== "milestone" || milestone.state !== "cancelled")
       return false;
+    const specs = this.descendants(milestone);
+    if (specs.some((spec) => spec.state !== "cancelled" || spec.data.lease))
+      return false;
+    for (const spec of specs)
+      if (
+        this.ledger.db
+          .prepare(
+            "SELECT id FROM jobs WHERE state IN ('queued','running','cancelling') AND json_extract(data,'$.specId')=? LIMIT 1",
+          )
+          .get(spec.id)
+      )
+        return false;
 
     const requestGit = request.data.git as GitState | undefined;
     const milestoneGit = milestone.data.git as GitState | undefined;
     const branch = milestoneGit?.branch ?? branchFor(milestone);
+    if (specs.length && (await this.branchCheckedOut(branch))) return false;
     const localHead = await this.ref("refs/heads/" + branch);
     const remote = milestoneGit?.remote ?? requestGit?.remote;
     const remoteHead = remote
       ? await this.remoteHead(remote, branch)
       : undefined;
 
-    // A cancelled empty milestone is only a no-work placeholder if its branch
-    // has no unique commit outside the request branch.
+    // Nonempty canceled scopes require complete ref/commit preservation.
+    // Empty placeholders retain their existing no-unique-work behavior.
+    if (specs.length && (!localHead || (remote && !remoteHead))) return false;
     if (remoteHead && remoteHead !== localHead) return false;
     const milestoneHead = localHead ?? remoteHead;
-    return (
-      !milestoneHead || (await this.git.ancestor(milestoneHead, requestHead))
-    );
+    if (milestoneHead && !(await this.git.ancestor(milestoneHead, requestHead)))
+      return false;
+    if (specs.length) {
+      const commits = new Set<unknown>();
+      for (const record of [milestone, ...specs]) {
+        const git = record.data.git as GitState | undefined;
+        for (const commit of [git?.headSha, git?.commitSha, git?.commitParent])
+          if (commit !== undefined) commits.add(commit);
+      }
+      for (const spec of specs)
+        for (const row of this.ledger.db
+          .prepare(
+            "SELECT data FROM audit WHERE entity_id=? AND type IN ('git.spec_committed','git.spec_push_failed')",
+          )
+          .all(spec.id)) {
+          const data = JSON.parse(String(row.data)) as Record<string, unknown>;
+          for (const commit of [data.commitSha, data.parentSha])
+            if (commit !== undefined) commits.add(commit);
+        }
+      for (const commit of commits)
+        if (
+          typeof commit !== "string" ||
+          !/^[a-f0-9]{40,64}$/.test(commit) ||
+          !(await this.git.ancestor(commit, requestHead).catch(() => false))
+        )
+          return false;
+    }
+    return true;
   }
 
   private async assertChildrenComplete(target: Entity) {
@@ -986,7 +1017,7 @@ export class RequestGitWorkflow {
     if (!children.length || children.some((child) => !completed(child.state)))
       throw new ContextoryError(
         "GIT_CHILDREN_OPEN",
-        "Complete every child specification and merge every child milestone before merging this ref. Empty cancelled milestones with no unique branch work do not block a request.",
+        "Complete required specifications and merge completed milestones before merging this ref. Only inactive, fully cancelled scopes with preserved Git work can be excluded; at least one verified completed milestone is required.",
       );
     if (
       target.kind === "request" &&
@@ -999,7 +1030,9 @@ export class RequestGitWorkflow {
         "Merge each completed milestone into its request branch first.",
       );
     const specs =
-      target.kind === "milestone" ? children : this.specsUnder(target);
+      target.kind === "milestone"
+        ? children
+        : children.flatMap((child) => this.specsUnder(child));
     for (const spec of specs)
       if (
         this.ledger.db
