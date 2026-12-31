@@ -1028,5 +1028,8 @@
   "Current and upcoming milestones across open requests.": "Marcos atuais e futuros dos pedidos abertos.",
   "{0} active · {1} left": "{0} ativas · {1} restantes",
   "No remaining planned steps.": "Nenhuma etapa planejada restante.",
-  "Steps complete · milestone closure pending": "Etapas concluídas · encerramento do marco pendente"
+  "Steps complete · milestone closure pending": "Etapas concluídas · encerramento do marco pendente",
+  "Milestones ({0})": "Marcos ({0})",
+  "Milestone progress": "Progresso dos marcos",
+  "Current and upcoming milestones. Completed milestones hide after 10 minutes.": "Marcos atuais e futuros. Marcos concluídos são ocultados após 10 minutos."
 }

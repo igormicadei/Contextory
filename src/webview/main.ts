@@ -49,7 +49,7 @@ import {
   restoreMapViewports,
 } from "./explorer";
 import { clients, clientIds } from "../providers/clients";
-import { specProgress, requestWorkProgress } from "./progress";
+import { specProgress, requestWorkProgress, workMilestones } from "./progress";
 import { dailyWorkView } from "./work";
 import contextoryIcon from "../../media/contextory.svg";
 import type { UsageSummary } from "../contracts/usage";
@@ -166,6 +166,7 @@ let documentationJob: Parameters<typeof documentationView>[5];
 let documentationJobId = "";
 let documentationJobRequest = "";
 let documentationPoll: ReturnType<typeof setTimeout> | undefined;
+let milestoneRefresh: ReturnType<typeof setTimeout> | undefined;
 let catalogOffset = 0;
 let catalogRequestId = "";
 let catalogSequence = 0;
@@ -208,6 +209,7 @@ const drafts: Record<string, string> = {};
 let intakeSubmission = "";
 let intakeError = "";
 function resetProject() {
+  clearTimeout(milestoneRefresh);
   projectViews.reset();
   intakeSubmission = "";
   intakeError = "";
@@ -762,6 +764,7 @@ function workspaceContent() {
   }
 }
 function render() {
+  clearTimeout(milestoneRefresh);
   app.classList.toggle("editor-tool", Boolean(editorTool));
   if (editorTool === "help") {
     const guideScroll =
@@ -803,6 +806,7 @@ function render() {
       ? (document.querySelector("main")?.scrollTop ?? 0)
       : 0;
   const focused = document.activeElement as HTMLInputElement | null;
+  const focusedMilestone = focused?.closest(".daily-milestone");
   const focusId = focused?.id;
   const focusAction = focused?.getAttribute("data-action");
   const focusNode = focused?.getAttribute("data-id");
@@ -858,11 +862,27 @@ function render() {
     const selector = focusAction
       ? `[data-action="${CSS.escape(focusAction)}"]${focusNode !== null && focusNode !== undefined ? `[data-id="${CSS.escape(focusNode)}"]` : ""}${focusFileAction ? `[data-file-action="${CSS.escape(focusFileAction)}"]` : ""}`
       : `[name="${CSS.escape(focusName!)}"]`;
-    app.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
+    const replacement = app.querySelector<HTMLElement>(selector);
+    replacement?.focus({ preventScroll: true });
+    if (!replacement && focusedMilestone)
+      (
+        app.querySelector<HTMLElement>("#work-milestones-summary") ??
+        app.querySelector<HTMLElement>(".daily-summary")
+      )?.focus({ preventScroll: true });
   }
   restoreMapViewports(editorTool === "architecture" || editorTool === "map");
   projectViews.mount(app);
   renderedView = viewKey;
+  if (screen === "overview" && dashboard && !projectPending) {
+    const now = Date.now();
+    const expiry = Math.min(
+      ...workMilestones(dashboard.entities, dashboard.checks, now).flatMap(
+        (m) => (m.expiresAt === undefined ? [] : [m.expiresAt]),
+      ),
+    );
+    if (Number.isFinite(expiry))
+      milestoneRefresh = setTimeout(render, Math.max(1, expiry - now));
+  }
 }
 const send = (message: Record<string, unknown>) =>
   host.postMessage({
@@ -2345,6 +2365,9 @@ panelShape.addEventListener("change", () => {
   if (screen === "requests") preparePanelSelection();
   render();
   if (screen === "requests" && selected) revealSelection();
+});
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && screen === "overview") render();
 });
 render();
 if (editorTool === "help") loadHelp();

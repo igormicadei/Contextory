@@ -1,10 +1,87 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  completedMilestoneExpiry,
+  workMilestones,
   milestoneWorkProgress,
   specProgress,
   requestWorkProgress,
 } from "../../src/webview/progress";
+
+test("completed milestone visibility uses absolute ten-minute expiry and preserves closed-request context", () => {
+  const now = Date.parse("2026-12-31T18:00:00Z");
+  const make = (
+    id: string,
+    kind: Entity["kind"],
+    state: string,
+    parentId?: string,
+  ): Entity => ({
+    id,
+    kind,
+    state,
+    parentId,
+    title: id,
+    revision: 1,
+    data: {},
+    createdAt: new Date(now - 60_000).toISOString(),
+    updatedAt: new Date(now).toISOString(),
+  });
+  const request = make("r", "request", "completed");
+  const milestone = {
+    ...make("m", "milestone", "completed", "r"),
+    data: { completedAt: new Date(now).toISOString() },
+  };
+  const spec = make("s", "spec", "completed", "m");
+  assert.equal(completedMilestoneExpiry(milestone, now), now + 600_000);
+  assert.equal(
+    completedMilestoneExpiry(milestone, now + 599_999),
+    now + 600_000,
+  );
+  assert.equal(completedMilestoneExpiry(milestone, now + 600_000), undefined);
+  assert.equal(workMilestones([request, milestone, spec], [], now).length, 1);
+  assert.equal(
+    workMilestones([request, milestone, spec], [], now)[0].progress.phase,
+    "Completed",
+  );
+  assert.equal(
+    workMilestones([request, milestone, spec], [], now + 600_000).length,
+    0,
+  );
+  assert.equal(
+    completedMilestoneExpiry(
+      { ...milestone, updatedAt: new Date(now + 599_999).toISOString() },
+      now + 599_999,
+    ),
+    now + 600_000,
+  );
+  assert.equal(
+    completedMilestoneExpiry({ ...milestone, data: {} }, now),
+    now + 600_000,
+    "legacy records use their saved timestamp",
+  );
+  for (const completedAt of ["invalid", "", new Date(now + 1).toISOString()])
+    assert.equal(
+      completedMilestoneExpiry({ ...milestone, data: { completedAt } }, now),
+      undefined,
+    );
+  assert.equal(
+    completedMilestoneExpiry({ ...milestone, state: "cancelled" }, now),
+    undefined,
+  );
+  assert.equal(
+    workMilestones(
+      [{ ...request, state: "cancelled" }, milestone, spec],
+      [],
+      now,
+    ).length,
+    0,
+  );
+  assert.equal(
+    workMilestones([request, { ...milestone, state: "active" }, spec], [], now)
+      .length,
+    0,
+  );
+});
 
 test("milestone progress shares request rules and includes future steps without inventing a plan", () => {
   const make = (

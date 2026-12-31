@@ -1,7 +1,11 @@
 import type { Dashboard, Entity } from "../contracts/model";
 import { tx, ui } from "../i18n";
 import { button, escape } from "./html";
-import { milestoneWorkProgress, requestWorkProgress } from "./progress";
+import {
+  milestoneWorkProgress,
+  requestWorkProgress,
+  workMilestones,
+} from "./progress";
 
 export function dailyWorkView(options: {
   requests: Entity[];
@@ -35,36 +39,26 @@ export function dailyWorkView(options: {
   const attention = rows.flatMap((row) =>
     row.blocked.map((step) => ({ row, step })),
   );
-  const milestones = rows.flatMap(({ request }) =>
-    options.entities
-      .filter(
-        (e) =>
-          e.kind === "milestone" &&
-          e.parentId === request.id &&
-          !["completed", "completed_with_waivers", "cancelled"].includes(
-            e.state,
-          ),
-      )
-      .map((milestone) => ({
-        request,
-        milestone,
-        progress: milestoneWorkProgress(
-          milestone,
-          options.entities,
-          options.checks,
-        ),
-      })),
-  );
+  const milestones = workMilestones(options.entities, options.checks);
   const milestoneRank = (p: ReturnType<typeof milestoneWorkProgress>) =>
-    p.active ? 0 : p.blocked.length ? 1 : p.phase === "Finishing" ? 2 : 3;
+    p.active
+      ? 0
+      : p.blocked.length
+        ? 1
+        : p.phase === "Finishing"
+          ? 2
+          : p.phase.startsWith("Completed")
+            ? 4
+            : 3;
   milestones.sort(
     (a, b) => milestoneRank(a.progress) - milestoneRank(b.progress),
   );
   const unplannedMilestones = milestones.filter(
-    ({ progress: p }) => !p.steps.length && !p.cancelled,
+    ({ progress: p, completed }) =>
+      !completed && !p.steps.length && !p.cancelled,
   ).length;
   return ui`<div class="daily-work">
-    <section class="daily-summary" aria-label="Work overview">
+    <section class="daily-summary" aria-label="Work overview" tabindex="-1">
       <div class="section-heading"><div><h1>Your work</h1><p class="muted">Across ${rows.length} open requests</p></div><div class="daily-actions">${button("newRequest", tx("+ New request"), "", "primary")}${button("showProjects", tx("Projects"), "", "small")}</div></div>
       ${total ? ui`<p class="daily-completion"><strong>${done} / ${total}</strong> planned steps complete</p><progress class="daily-progress" max="${total}" value="${done}" aria-label="Planned steps complete"></progress><div class="daily-counts"><span><strong>${done}</strong> Done</span><span><strong>${active}</strong> In progress</span><span><strong>${remaining}</strong> Left</span></div>` : ui`<p>No planned steps yet.</p><p class="muted">Queue a request or ask your agent to plan the next steps.</p>`}
       ${unplanned ? ui`<p class="daily-note">${unplanned} requests still need a plan</p>` : ""}
@@ -72,9 +66,9 @@ export function dailyWorkView(options: {
       ${
         milestones.length
           ? ui`<details class="daily-milestones" ${options.milestonesExpanded ? "open" : ""}>
-        <summary id="work-milestones-summary">Open milestones (${milestones.length})</summary>
-        <p class="daily-note">Current and upcoming milestones across open requests.</p>
-        <div class="daily-milestone-list" role="list" tabindex="0" data-scroll="milestones" aria-label="Open milestones">${milestones
+        <summary id="work-milestones-summary">Milestones (${milestones.length})</summary>
+        <p class="daily-note">Current and upcoming milestones. Completed milestones hide after 10 minutes.</p>
+        <div class="daily-milestone-list" role="list" tabindex="0" data-scroll="milestones" aria-label="Milestone progress">${milestones
           .map(
             ({
               request,

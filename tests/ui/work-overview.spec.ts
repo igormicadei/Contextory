@@ -244,6 +244,9 @@ async function addMilestones(page: Page) {
     add("later", "milestone", "Later request milestone", "ready", "r8");
     add("later-a", "spec", "Later task", "ready", "later");
     add("closed", "milestone", "Closed milestone", "completed", "r1");
+    d.entities.find((e: any) => e.id === "closed").data.completedAt = new Date(
+      Date.now() - 11 * 60_000,
+    ).toISOString();
     add("closed-a", "spec", "Closed task", "completed", "closed");
     add("retired", "milestone", "Retired milestone", "cancelled", "r1");
     add("retired-a", "spec", "Retired task", "ready", "retired");
@@ -266,6 +269,110 @@ async function addMilestones(page: Page) {
   });
 }
 
+test("completed milestones stay visible for ten minutes and expire while the dashboard is idle", async ({
+  page,
+}) => {
+  const start = new Date("2026-12-31T18:00:00Z");
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(start);
+  await loadWork(page);
+  await page.evaluate(() => {
+    const d = (window as any).dailyDashboard;
+    const milestone = d.entities.find((e: any) => e.id === "m1");
+    milestone.state = "completed_with_waivers";
+    milestone.data.completedAt = new Date().toISOString();
+    for (const spec of d.entities.filter(
+      (e: any) => e.kind === "spec" && e.parentId === "m1",
+    ))
+      if (!["cancelled", "completed_with_waivers"].includes(spec.state))
+        spec.state = "completed";
+    d.entities.find((e: any) => e.id === "finding").state = "resolved";
+    window.postMessage(
+      { type: "restore", dashboard: { ...d, sequence: ++d.sequence } },
+      "*",
+    );
+  });
+  const card = page.locator(".daily-milestones");
+  await card.locator("summary").click();
+  const completed = card.locator('.daily-milestone[data-id="m1"]');
+  await expect(completed).toContainText("Completed with waivers");
+  await expect(completed).not.toContainText("closure pending");
+  await page
+    .getByRole("button", { name: "+ New request", exact: true })
+    .click();
+  await page
+    .getByLabel("What should change?")
+    .fill("Keep this draft while completed work leaves the overview");
+  await page.clock.fastForward(9 * 60_000);
+  await page.evaluate(() => {
+    const d = (window as any).dailyDashboard;
+    d.entities.find((e: any) => e.id === "m1").updatedAt =
+      new Date().toISOString();
+    window.postMessage(
+      { type: "restore", dashboard: { ...d, sequence: ++d.sequence } },
+      "*",
+    );
+  });
+  await expect(completed).toBeVisible();
+  await page.clock.fastForward(59_999);
+  await expect(completed).toBeVisible();
+  await completed.getByRole("button", { name: "Plan", exact: true }).focus();
+  await page.clock.fastForward(1);
+  await expect(completed).toHaveCount(0);
+  await expect(card).toHaveAttribute("open", "");
+  await expect(card.locator("summary")).toBeFocused();
+  await expect(page.getByLabel("What should change?")).toHaveValue(
+    "Keep this draft while completed work leaves the overview",
+  );
+  expect(
+    await page.evaluate(() => (window as any).dailyDashboard.sequence),
+  ).toBe(3);
+});
+
+test("recent completion remains visible after request closure and then leaves the overview", async ({
+  page,
+}) => {
+  const start = new Date("2026-12-31T18:00:00Z");
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(start);
+  await loadWork(page);
+  await page.evaluate(() => {
+    const d = (window as any).dailyDashboard;
+    for (const r of d.entities.filter(
+      (e: any) => e.kind === "request" && e.state !== "cancelled",
+    ))
+      r.state = "completed";
+    const m = d.entities.find((e: any) => e.id === "m1");
+    m.state = "completed";
+    m.data.completedAt = new Date(Date.now() - 9 * 60_000).toISOString();
+    for (const s of d.entities.filter(
+      (e: any) =>
+        e.kind === "spec" && e.parentId === "m1" && e.state !== "cancelled",
+    ))
+      s.state = "completed";
+    window.postMessage(
+      { type: "restore", dashboard: { ...d, sequence: ++d.sequence } },
+      "*",
+    );
+  });
+  const card = page.locator(".daily-milestones");
+  await card.locator("summary").click();
+  await expect(card.locator(".daily-milestone")).toHaveCount(1);
+  await expect(card.locator(".daily-phase")).toHaveText("Completed");
+  await expect(card.locator(".daily-milestone-request")).toHaveText(
+    "Ship the customer portal",
+  );
+  await page.clock.fastForward(60_000);
+  await expect(card).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      () =>
+        (window as any).dailyDashboard.entities.find((e: any) => e.id === "m1")
+          .state,
+    ),
+  ).toBe("completed");
+});
+
 test("milestone overview includes upcoming and unplanned work beyond the compact request list", async ({
   page,
 }, testInfo) => {
@@ -275,7 +382,7 @@ test("milestone overview includes upcoming and unplanned work beyond the compact
   const card = page.locator(".daily-milestones");
   await expect(card).not.toHaveAttribute("open");
   const summary = card.locator("summary");
-  await expect(summary).toHaveText("Open milestones (5)");
+  await expect(summary).toHaveText("Milestones (5)");
   await summary.focus();
   await summary.press("Enter");
   await expect(card).toHaveAttribute("open", "");
@@ -390,7 +497,7 @@ for (const [width, height, locale] of [
     const card = page.locator(".daily-milestones");
     await card.locator("summary").click();
     if (locale === "pt-BR")
-      await expect(card.locator("summary")).toHaveText("Marcos abertos (5)");
+      await expect(card.locator("summary")).toHaveText("Marcos (5)");
     await page.evaluate(() => {
       const d = (window as any).dailyDashboard;
       d.entities.find((e: any) => e.id === "future-a").state = "completed";

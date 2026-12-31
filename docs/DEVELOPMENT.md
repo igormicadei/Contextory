@@ -62,7 +62,7 @@ The published root opens the default English overview directly, without a langua
 
 After reviewing changed source, set audit.reviewedSourceFingerprint to the current docs:map value. Builds refuse stale reviews; the build never approves source changes automatically. Use docs:migrate to inspect source drift. It previews supported versioned migration and refuses unknown schemas.
 
-Generated output is .documentation/site/. The managed manifest detects stale inputs and protects unrelated output files. Existing URLs are kept by .documentation/redirects.json; old fragments remain usable on compatibility pages. Original English guides, plans, skills and release records are preserved under .documentation/legacy and published as archive downloads. Current guides under docs/ are managed English exports of the same corpus.
+Generated output follows siteOutput in the authored project configuration; this checkout uses .artifacts/runs/documentation/site/. The managed manifest detects stale inputs and protects unrelated output files. Existing URLs are kept by .documentation/redirects.json; old fragments remain usable on compatibility pages. Original English guides, plans, skills and release records are preserved under .documentation/legacy and published as archive downloads. Current guides under docs/ are managed English exports of the same corpus.
 
 The existing documentation workflow builds relevant main-branch changes and updates gh-pages. A local build does not publish it. Review current hashes and the orphan branch history before any authorized deployment, then verify the live artifact. README links describe the intended site URL until deployment is verified.
 
@@ -79,6 +79,8 @@ npm run package:vsix
 Packaging stages its runtime separately and leaves one versioned qualification VSIX and checksum under .contextory-local/package/. Use Extensions > Install from VSIX to test that package. Development uses the runtime under dist/. Close the development host and headless tools before running npm run build:clean. If the active VS Code window or shared ledger must remain open, use an isolated release checkout with no active consumers and run cleanup there with normal user-level write access. Resolve any pending Contextory review gate before mutating generated output; it is separate from the host filesystem prompt. If the OS denies access, preserve the output and report the exact path; do not change ACLs or stop a process unless the user authorized an exact, positively identified dedicated preview/build consumer. Never stop VS Code, the Contextory service/shared-ledger owner, the project application or an unknown process. Host smoke runs keep a JSON report and remove their temporary profiles on exit.
 
 [Review qualification evidence](VALIDATION.md)
+
+For request merges, required production milestones must be verified, merged and free of blocking findings. A nonempty canceled milestone is an archival exception only when every child remains canceled with no active lease or job, its branch is not checked out, local/remote refs agree and are already reachable from the request, and every recorded spec or failed-push commit is preserved. The original canceled criteria and findings remain unchanged in history and do not count as verified work. At least one completed merged milestone is still required, and the conditions are checked again during the merge.
 
 <a id="generated-storage"></a>
 
