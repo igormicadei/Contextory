@@ -18,7 +18,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "9321e8fe65b5210d33081a83ad43eb0537633535dad37f18407030baebaed219"
+    "reviewedSourceFingerprint": "6962c176cbdf2f95e438b913958d49211f4868000ccad200ba84a959c4370b5e"
   },
   "features": [
     {
@@ -863,8 +863,8 @@
             {
               "type": "paragraph",
               "text": {
-                "pt-BR": "Este guia descreve o Contextory 0.20.0. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
-                "en": "This guide covers Contextory 0.20.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
+                "pt-BR": "Este guia descreve o Contextory 0.21.0. A prévia é destinada a pastas locais confiáveis no Windows, no VS Code e no IBM Bob. A extensão precisa do Node.js 24+. Python 3.10+ é opcional para análise Python. Cada agente usa sua própria conta, modelo e conversa.",
+                "en": "This guide covers Contextory 0.21.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation."
               }
             },
             {
@@ -4271,10 +4271,10 @@
             },
             {
               "type": "link",
-              "href": "release-v0-20-0",
+              "href": "release-v0-21-0",
               "text": {
-                "en": "Read the 0.20.0 release notes",
-                "pt-BR": "Leia as notas da versão 0.20.0"
+                "en": "Read the 0.21.0 release notes",
+                "pt-BR": "Leia as notas da versão 0.21.0"
               }
             },
             {
@@ -6644,8 +6644,8 @@
             {
               "type": "paragraph",
               "text": {
-                "en": "npm run build produces dist runtime resources. npm run package:vsix builds the distributable and SHA-256 file in .contextory-local/package. To launch the built extension after explicit installation authorization, run code --install-extension <verified-vsix> and reopen VS Code. Development and host checks do not install into the live editor. This implementation keeps version 0.20.0 and does not publish a release.",
-                "pt-BR": "npm run build gera recursos em dist. npm run package:vsix produz o VSIX e SHA-256 em .contextory-local/package. Após autorização explícita para instalar, execute code --install-extension <vsix-verificado> e reabra o editor. Desenvolvimento e testes não instalam no editor em uso. Esta implementação mantém 0.20.0 e não publica uma versão."
+                "en": "npm run build produces dist runtime resources. npm run package:vsix builds the distributable and SHA-256 file in .contextory-local/package. To launch the built extension after explicit installation authorization, run code --install-extension <verified-vsix> and reopen VS Code. Development and host checks do not install into the live editor. Stable releases are published separately through the verified release workflow.",
+                "pt-BR": "npm run build gera recursos em dist. npm run package:vsix produz o VSIX e SHA-256 em .contextory-local/package. Após autorização explícita para instalar, execute code --install-extension <vsix-verificado> e reabra o editor. Desenvolvimento e testes não instalam no editor em uso. Versões estáveis são publicadas separadamente pelo fluxo de release verificado."
               }
             },
             {
@@ -6957,43 +6957,43 @@
             {
               "type": "paragraph",
               "text": {
-                "en": "Contextory 0.20.0 adds a portable, read-only project layout audit and cleanup workflow for Python, Rust, web and other projects. It reports documentation, tests, generated and retained outputs, deployment configuration and worktrees without moving files. Managed Git operations preserve unrelated untracked files and reconcile an external merge only when its source, parents and resulting tree can be verified. Cleanup guidance reuses the current checkout, reconciles detached changes and evidence into it, and retires safe inactive worktrees through Git. The cleanup script checks for consumers before traversing generated output and stops only operating-system-verified processes after explicit PID confirmation, while protecting editors, services and ledger owners. The v0.19.5 bilingual release page and redirects are restored. Existing project paths are not migrated automatically.",
-                "pt-BR": "O Contextory 0.20.0 adiciona uma auditoria portátil e somente de leitura do layout de projetos e um fluxo de limpeza para projetos Python, Rust, web e outras tecnologias. Ele informa documentação, testes, saídas geradas e retidas, configuração de implantação e worktrees sem mover arquivos. As operações Git gerenciadas preservam arquivos não rastreados e só reconciliam um merge externo quando a origem, os pais e a árvore resultante podem ser verificados. As orientações de limpeza reutilizam o checkout atual, reconciliam nele alterações e evidências de worktrees destacados e aposentam worktrees inativos seguros pelo Git. O script de limpeza verifica processos usando a saída gerada antes de percorrê-la e só encerra processos que o sistema operacional confirmar após a confirmação explícita do PID, protegendo editores, serviços e proprietários do ledger. A página bilíngue da versão 0.19.5 e os redirecionamentos foram restaurados. Os caminhos existentes dos projetos não são migrados automaticamente."
+                "en": "Contextory 0.21.0 brings the Lattix project collection and daily development workflow into one extension. Browse mapped projects, follow library dependencies, review project storage and keep track of work across requests, milestones and Git worktrees.",
+                "pt-BR": "O Contextory 0.21.0 reúne a coleção de projetos do Lattix e o fluxo diário de desenvolvimento em uma extensão. Consulte os projetos mapeados, acompanhe dependências de bibliotecas, revise o armazenamento e acompanhe pedidos, marcos e worktrees Git."
               }
             },
             {
               "type": "paragraph",
               "text": {
-                "en": "Version 0.17.0 adds a project-scoped Agents tab for Codex, Claude Code and IBM Bob, plus a release preparation prompt in Versions & Releases.",
-                "pt-BR": "A versão 0.17.0 adiciona uma aba Agentes por projeto para Codex, Claude Code e IBM Bob, além de uma mensagem de preparação em Versões e lançamentos."
+                "en": "Contextory 0.21.0 brings the Lattix project collection and daily development workflow into one extension. Browse mapped projects, follow library dependencies, review project storage and keep track of work across requests, milestones and Git worktrees.",
+                "pt-BR": "O Contextory 0.21.0 reúne a coleção de projetos do Lattix e o fluxo diário de desenvolvimento em uma extensão. Consulte os projetos mapeados, acompanhe dependências de bibliotecas, revise o armazenamento e acompanhe pedidos, marcos e worktrees Git."
               }
             },
             {
               "type": "paragraph",
               "text": {
-                "en": "Version 0.16.0 groups the Help guides by topic, improves the layouts of the Contextory editor tabs and combines version history with tagged release notes and local release files.",
-                "pt-BR": "A vers?o 0.16.0 agrupa os guias de ajuda por assunto, melhora os layouts das abas do Contextory no editor e re?ne o hist?rico de vers?es, as notas das tags e os arquivos locais de lan?amento."
+                "en": "Contextory 0.21.0 brings the Lattix project collection and daily development workflow into one extension. Browse mapped projects, follow library dependencies, review project storage and keep track of work across requests, milestones and Git worktrees.",
+                "pt-BR": "O Contextory 0.21.0 reúne a coleção de projetos do Lattix e o fluxo diário de desenvolvimento em uma extensão. Consulte os projetos mapeados, acompanhe dependências de bibliotecas, revise o armazenamento e acompanhe pedidos, marcos e worktrees Git."
               }
             },
             {
               "type": "paragraph",
               "text": {
-                "en": "Version 0.15.0 carries existing Codex folder trust across verified workspace moves, reconnects a selected saved chat at the new path, and adds a Releases tab for local packages and checksums.",
-                "pt-BR": "A versão 0.15.0 aplica a confiança já concedida no Codex ao novo caminho após uma mudança de pasta verificada, reconecta a conversa salva selecionada e adiciona a aba Releases para pacotes e checksums locais."
+                "en": "Contextory 0.21.0 brings the Lattix project collection and daily development workflow into one extension. Browse mapped projects, follow library dependencies, review project storage and keep track of work across requests, milestones and Git worktrees.",
+                "pt-BR": "O Contextory 0.21.0 reúne a coleção de projetos do Lattix e o fluxo diário de desenvolvimento em uma extensão. Consulte os projetos mapeados, acompanhe dependências de bibliotecas, revise o armazenamento e acompanhe pedidos, marcos e worktrees Git."
               }
             },
             {
               "type": "paragraph",
               "text": {
-                "en": "Version 0.14.0 gives the six workspace tools dedicated, responsive editor tabs and retains an existing project’s storage when its folder moves within the same editor profile. Native hook setup and repair remove stale managed entries.",
-                "pt-BR": "A versão 0.14.0 abre as seis ferramentas do workspace em abas próprias e responsivas do editor e preserva o armazenamento do projeto ao mover sua pasta dentro do mesmo perfil do editor. A configuração e o reparo de hooks nativos removem entradas gerenciadas obsoletas."
+                "en": "Contextory 0.21.0 brings the Lattix project collection and daily development workflow into one extension. Browse mapped projects, follow library dependencies, review project storage and keep track of work across requests, milestones and Git worktrees.",
+                "pt-BR": "O Contextory 0.21.0 reúne a coleção de projetos do Lattix e o fluxo diário de desenvolvimento em uma extensão. Consulte os projetos mapeados, acompanhe dependências de bibliotecas, revise o armazenamento e acompanhe pedidos, marcos e worktrees Git."
               }
             },
             {
               "type": "paragraph",
               "text": {
-                "en": "Version 0.13.0 adds actionable check-recipe validation and a user-invoked safe repair command, request/milestone Git synchronization with readiness-gated merges, audited criterion waivers and truthful cancellation reporting. Approval continuation retains exact-session safeguards and the Approvals UI fallback. Earlier release pages remain preserved below.",
-                "pt-BR": "A versão 0.13.0 adiciona validação de receitas de verificação com diagnósticos e correção segura iniciada pelo usuário, sincronização Git de pedidos e marcos com confirmação de prontidão antes da integração, dispensas auditáveis de critérios e relatórios que distinguem o cancelamento da conclusão. A continuação após aprovação mantém as proteções por sessão e a interface de Aprovações como alternativa. As páginas das releases anteriores estão preservadas abaixo."
+                "en": "Contextory 0.21.0 brings the Lattix project collection and daily development workflow into one extension. Browse mapped projects, follow library dependencies, review project storage and keep track of work across requests, milestones and Git worktrees.",
+                "pt-BR": "O Contextory 0.21.0 reúne a coleção de projetos do Lattix e o fluxo diário de desenvolvimento em uma extensão. Consulte os projetos mapeados, acompanhe dependências de bibliotecas, revise o armazenamento e acompanhe pedidos, marcos e worktrees Git."
               }
             },
             {
@@ -7007,10 +7007,10 @@
             {
               "type": "link",
               "text": {
-                "en": "Read the 0.20.0 release notes",
-                "pt-BR": "Leia as notas da versão 0.20.0"
+                "en": "Read the 0.21.0 release notes",
+                "pt-BR": "Leia as notas da versão 0.21.0"
               },
-              "href": "release-v0-20-0"
+              "href": "release-v0-21-0"
             },
             {
               "type": "link",
@@ -11830,6 +11830,160 @@
               "text": {
                 "en": "Download the 0.19.3 release",
                 "pt-BR": "Baixe a release 0.19.3"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "release-v0-21-0",
+      "title": {
+        "en": "Release v0.21.0",
+        "pt-BR": "Lançamento v0.21.0"
+      },
+      "sources": [
+        {
+          "path": "docs/releases/v0.21.0.md"
+        }
+      ],
+      "sections": [
+        {
+          "id": "summary",
+          "title": {
+            "en": "Release summary",
+            "pt-BR": "Resumo da versão"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Contextory 0.21.0 brings the Lattix project collection and daily development workflow into one extension. Browse mapped projects, follow library dependencies, review project storage and keep track of work across requests, milestones and Git worktrees.",
+                "pt-BR": "O Contextory 0.21.0 reúne a coleção de projetos do Lattix e o fluxo diário de desenvolvimento em uma extensão. Consulte os projetos mapeados, acompanhe dependências de bibliotecas, revise o armazenamento e acompanhe pedidos, marcos e worktrees Git."
+              }
+            }
+          ]
+        },
+        {
+          "id": "projects-and-development-together",
+          "title": {
+            "en": "Projects and development together",
+            "pt-BR": "Projetos e desenvolvimento juntos"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "en": "Find mapped projects in Projects beside Current work. Project Details editor tabs show the project name. Follow Uses and Used by to explore direct and transitive dependencies between mapped projects.",
+                  "pt-BR": "Encontre os projetos mapeados em Projects, ao lado de Current work. As abas de detalhes mostram o nome do projeto. Explore Uses e Used by para acompanhar dependências diretas e transitivas entre projetos mapeados."
+                },
+                {
+                  "en": "Associate requests, milestones, specifications and native chat sessions with verified worktrees. Review finished worktree integration before release and retire completed checkouts through cleanup once their content is preserved.",
+                  "pt-BR": "Associe pedidos, marcos, especificações e conversas nativas a worktrees verificados. Revise a integração de trabalho concluído antes do lançamento e aposente checkouts pela limpeza após preservar seu conteúdo."
+                },
+                {
+                  "en": "Analyze project garbage in Storage, review the classified folder tree, select eligible items and preview the exact cleanup. Agents use the same cleanup routine; unknown, retained and active content stays protected.",
+                  "pt-BR": "Analise resíduos em Storage, revise a árvore classificada, selecione itens elegíveis e confira a prévia exata da limpeza. Agentes usam a mesma rotina; conteúdo desconhecido, retido ou ativo continua protegido."
+                },
+                {
+                  "en": "Use one MCP setup, documentation pipeline and portable skill collection. The bundled Lattix metadata agents retain native provider preferences and source-backed bilingual drafts.",
+                  "pt-BR": "Use uma configuração MCP, um fluxo de documentação e um conjunto de skills portáteis. Os agentes de metadados do Lattix preservam as preferências de provedores nativos e os rascunhos bilíngues baseados nas fontes."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "clearer-daily-progress",
+          "title": {
+            "en": "Clearer daily progress",
+            "pt-BR": "Progresso diário mais claro"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "en": "Work shows completed, active and remaining planned steps, current work and actionable blockers. Expand Milestones for compact progress cards covering current and upcoming work; milestones needing a plan stay visible without an invented percentage.",
+                  "pt-BR": "Work mostra etapas planejadas concluídas, ativas e restantes, o trabalho atual e os bloqueios que exigem ação. Expanda Milestones para ver cartões compactos do trabalho atual e futuro; marcos sem planejamento aparecem sem uma porcentagem inventada."
+                },
+                {
+                  "en": "Completed milestones remain visible for ten minutes, then hide automatically. Their history stays available, and drafts, disclosure state and keyboard focus are preserved as cards expire.",
+                  "pt-BR": "Marcos concluídos continuam visíveis por dez minutos e depois são ocultados automaticamente. O histórico permanece disponível, e rascunhos, expansão dos cartões e foco do teclado são preservados."
+                },
+                {
+                  "en": "Run Contextory: Restore Shared Sidebar to bring Projects and Current work into one sidebar tab. A separated Projects view has a distinct Lattix title and icon.",
+                  "pt-BR": "Execute Contextory: Restore Shared Sidebar para reunir Projects e Current work na mesma aba lateral. A visualização Projects separada usa título e ícone próprios do Lattix."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reliability-and-usability",
+          "title": {
+            "en": "Reliability and usability",
+            "pt-BR": "Confiabilidade e uso"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "en": "Editor windows share saved project updates and background ownership so only one worker updates a project at a time.",
+                  "pt-BR": "Janelas do editor compartilham atualizações salvas e a posse das tarefas de fundo para que só um worker atualize cada projeto por vez."
+                },
+                {
+                  "en": "Idle service streams stay alive, interrupted responses report a recoverable connection error, and cleanup recognizes opened Windows folders despite path-casing differences.",
+                  "pt-BR": "Conexões ociosas do serviço permanecem abertas, respostas interrompidas indicam um erro recuperável e a limpeza reconhece as pastas abertas no Windows apesar de diferenças entre maiúsculas e minúsculas nos caminhos."
+                },
+                {
+                  "en": "Sort Project Details storage tables by folder, size or share using the mouse or keyboard.",
+                  "pt-BR": "Ordene as tabelas de armazenamento dos detalhes por pasta, tamanho ou proporção, usando o mouse ou o teclado."
+                },
+                {
+                  "en": "Release readiness preserves fully canceled, inactive design history when all its Git work is already retained. Required production blockers and verified merge requirements remain enforced.",
+                  "pt-BR": "A verificação de releases preserva o histórico de planejamento totalmente cancelado e inativo quando seus commits Git já estão preservados. Bloqueios do trabalho de produção e exigências de integração verificada continuam valendo."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "upgrading",
+          "title": {
+            "en": "Upgrading",
+            "pt-BR": "Atualização"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Download the VSIX and matching SHA-256 file from this release, verify the checksum and install through Extensions > Install from VSIX. Reload participating VS Code windows so they use the same coordination protocol. Node.js 24+ and VS Code 1.96+ or IBM Bob remain required; the qualified environment is Windows with trusted local folders.",
+                "pt-BR": "Baixe o VSIX e o arquivo SHA-256 desta versão, confira o checksum e instale em Extensões > Instalar do VSIX. Recarregue as janelas participantes do VS Code para que usem o mesmo protocolo de coordenação. Continuam necessários Node.js 24+ e VS Code 1.96+ ou IBM Bob; o ambiente qualificado é o Windows com pastas locais confiáveis."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Contextory keeps its extension identity. Import an existing collection with Contextory Projects: Import Legacy Lattix Collection and review the preview; the legacy catalog remains preserved. If the views were moved apart, run Contextory: Restore Shared Sidebar after updating.",
+                "pt-BR": "O Contextory mantém sua identidade de extensão. Importe uma coleção existente com Contextory Projects: Import Legacy Lattix Collection e revise a prévia; o catálogo anterior é preservado. Se as visualizações foram separadas, execute Contextory: Restore Shared Sidebar após atualizar."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Progress counts recorded planned specifications; it does not estimate time or work size. Dependency graphs show mapped projects and observed declarations, rather than proof of runtime use. No breaking changes are introduced.",
+                "pt-BR": "O progresso conta especificações planejadas registradas; ele não estima tempo nem tamanho do trabalho. Os grafos mostram projetos mapeados e declarações observadas, sem comprovar uso em execução. Não há mudanças incompatíveis."
+              }
+            },
+            {
+              "type": "link",
+              "href": "https://github.com/igormicadei/Contextory/releases/tag/v0.21.0",
+              "text": {
+                "en": "Download the v0.21.0 release",
+                "pt-BR": "Baixe a versão v0.21.0"
               }
             }
           ]
