@@ -3,7 +3,7 @@
   "command.contextory.reconnectMovedCodexChat.title": "Contextory: Reconectar conversa do Codex após mover o projeto",
   "extension.displayName": "Contextory - Pedidos e contexto para agentes",
   "extension.description": "Organize projetos, acompanhe rela??es de depend?ncia e instale pacotes do projeto no VS Code.",
-  "contributes.viewsContainers.activitybar.0.title": "Projetos",
+  "contributes.viewsContainers.activitybar.0.title": "Contextory",
   "contributes.views.contextory.0.name": "Trabalho atual",
   "contributes.views.contextory.0.contextualTitle": "Contextory",
   "contributes.configuration.title": "Assistente Contextory",

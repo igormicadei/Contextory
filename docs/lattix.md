@@ -30,13 +30,15 @@ During an authorized release, review repository-owned Lattix documentation only 
 
 ## One collection and project workspace
 
-The Projects activity view combines the project collection with Current work. Open project details for metadata, locations, documentation, dependencies, artifacts and activity; use the shared navigation for Development, Documentation, Dependencies, Storage, Releases and Worktrees. Existing request, specification, approval and release screens retain their workflows.
+The Contextory activity view combines the project collection with Current work. Open project details for metadata, locations, documentation, dependencies, artifacts and activity; use the shared navigation for Development, Documentation, Dependencies, Storage, Releases and Worktrees. Existing request, specification, approval and release screens retain their workflows.
 
 Contextory keeps its extension identity. There is one service, native-agent runtime, documentation pipeline and setup. The imported Lattix modules retain their source provenance and compatibility names. The standalone Lattix broker, MCP server and skill installer are not included.
 
 Find the mapped-project collection in the Projects view beneath the Contextory activity icon, alongside Current work. If hidden, use View: Open View and select Projects. Existing Lattix entries appear after running Contextory Projects: Import Legacy Lattix Collection and confirming its preview; an empty collection before import does not mean the legacy projects were lost.
 
 Lattix agent support includes native Codex, Claude Code and IBM Bob metadata drafts, VS Code language models, provider priority and model/effort preferences, source-backed bilingual metadata and automatic documentation refresh. Shared native discovery and JSON-lines transport live in Contextory. The canonical contextory-projects skill covers the unified lifecycle, lattix-projects preserves compatible project/dependency guidance, and contextory-project-metadata incorporates the legacy lattix-documetation rules. These adapters and skills use native client conversations; they do not create a separate coding agent.
+
+Projects and Current work share the same Contextory sidebar tab as two native views. Expand both headings to stack them, drag the divider to resize them, and collapse either view when you need more space. If a view was moved or hidden, use View: Open View to show it, then drag its heading into Contextory or use Move View from the heading menu. Reset Location restores an individual view; View: Reset View Locations resets all view placements. Contextory preserves your saved layout and does not move views automatically.
 
 <a id="migration"></a>
 

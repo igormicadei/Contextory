@@ -18,7 +18,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "41d4bc30ce5aa1cd2616215bf9415a155e801a24d98562a0e9e2a8eaca648105"
+    "reviewedSourceFingerprint": "aba96babaebf2a79cf3ce27c15cbd869f73a66bbf2c02f13951d8c5041fc9162"
   },
   "features": [
     {
@@ -2540,8 +2540,8 @@
             {
               "type": "paragraph",
               "text": {
-                "en": "The Projects activity view combines the project collection with Current work. Open project details for metadata, locations, documentation, dependencies, artifacts and activity; use the shared navigation for Development, Documentation, Dependencies, Storage, Releases and Worktrees. Existing request, specification, approval and release screens retain their workflows.",
-                "pt-BR": "A atividade Projects reúne a coleção de projetos e o trabalho atual. Abra os detalhes para consultar metadados, locais, documentação, dependências, artefatos e atividade. A navegação compartilhada oferece Desenvolvimento, Documentação, Dependências, Armazenamento, Versões e Worktrees, preservando os fluxos existentes de pedidos, especificações e aprovações."
+                "en": "The Contextory activity view combines the project collection with Current work. Open project details for metadata, locations, documentation, dependencies, artifacts and activity; use the shared navigation for Development, Documentation, Dependencies, Storage, Releases and Worktrees. Existing request, specification, approval and release screens retain their workflows.",
+                "pt-BR": "A atividade Contextory reúne a coleção de projetos e o trabalho atual. Abra os detalhes para consultar metadados, locais, documentação, dependências, artefatos e atividade. A navegação compartilhada oferece Desenvolvimento, Documentação, Dependências, Armazenamento, Versões e Worktrees, preservando os fluxos existentes de pedidos, especificações e aprovações."
               }
             },
             {
@@ -3688,8 +3688,8 @@
             {
               "type": "paragraph",
               "text": {
-                "en": "The Projects activity view combines the project collection with Current work. Open project details for metadata, locations, documentation, dependencies, artifacts and activity; use the shared navigation for Development, Documentation, Dependencies, Storage, Releases and Worktrees. Existing request, specification, approval and release screens retain their workflows.",
-                "pt-BR": "A atividade Projects reúne a coleção de projetos e o trabalho atual. Abra os detalhes para consultar metadados, locais, documentação, dependências, artefatos e atividade. A navegação compartilhada oferece Desenvolvimento, Documentação, Dependências, Armazenamento, Versões e Worktrees, preservando os fluxos existentes de pedidos, especificações e aprovações."
+                "en": "The Contextory activity view combines the project collection with Current work. Open project details for metadata, locations, documentation, dependencies, artifacts and activity; use the shared navigation for Development, Documentation, Dependencies, Storage, Releases and Worktrees. Existing request, specification, approval and release screens retain their workflows.",
+                "pt-BR": "A atividade Contextory reúne a coleção de projetos e o trabalho atual. Abra os detalhes para consultar metadados, locais, documentação, dependências, artefatos e atividade. A navegação compartilhada oferece Desenvolvimento, Documentação, Dependências, Armazenamento, Versões e Worktrees, preservando os fluxos existentes de pedidos, especificações e aprovações."
               }
             },
             {
@@ -3711,6 +3711,13 @@
               "text": {
                 "en": "Lattix agent support includes native Codex, Claude Code and IBM Bob metadata drafts, VS Code language models, provider priority and model/effort preferences, source-backed bilingual metadata and automatic documentation refresh. Shared native discovery and JSON-lines transport live in Contextory. The canonical contextory-projects skill covers the unified lifecycle, lattix-projects preserves compatible project/dependency guidance, and contextory-project-metadata incorporates the legacy lattix-documetation rules. These adapters and skills use native client conversations; they do not create a separate coding agent.",
                 "pt-BR": "O suporte de agentes do Lattix inclui rascunhos de metadados com Codex, Claude Code e IBM Bob nativos, modelos de linguagem do VS Code, prioridade de provedores e preferências de modelo/esforço, metadados bilíngues baseados em fontes e atualização automática da documentação. A descoberta nativa e o transporte JSON-lines compartilhados pertencem ao Contextory. A skill canônica contextory-projects cobre o ciclo unificado, lattix-projects preserva orientações compatíveis de projetos/dependências e contextory-project-metadata incorpora as regras legadas de lattix-documetation. Esses adaptadores e skills usam as conversas dos clientes nativos; não criam um agente de programação separado."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Projects and Current work share the same Contextory sidebar tab as two native views. Expand both headings to stack them, drag the divider to resize them, and collapse either view when you need more space. If a view was moved or hidden, use View: Open View to show it, then drag its heading into Contextory or use Move View from the heading menu. Reset Location restores an individual view; View: Reset View Locations resets all view placements. Contextory preserves your saved layout and does not move views automatically.",
+                "pt-BR": "Projetos e Trabalho atual compartilham a mesma aba Contextory na barra lateral como duas visualizações nativas. Expanda os dois títulos para empilhá-las, arraste a divisória para redimensioná-las e recolha uma delas quando precisar de mais espaço. Se uma visualização foi movida ou ocultada, use Exibir: Abrir Exibição para mostrá-la e arraste seu título para Contextory ou use Mover Exibição no menu do título. Redefinir Local restaura uma visualização; Exibir: Redefinir Locais de Exibição restaura todas as posições. O Contextory preserva seu layout salvo e não move visualizações automaticamente."
               }
             }
           ]
