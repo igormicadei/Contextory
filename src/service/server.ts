@@ -604,7 +604,16 @@ export async function startService(options: ServiceOptions) {
         });
         response.write(`data: {"type":"connected"}\n\n`);
         streams.add(response);
-        request.on("close", () => streams.delete(response));
+        // HTTP clients impose body inactivity limits even on a healthy SSE
+        // connection. Comments keep it alive without changing project state.
+        const keepalive = setInterval(() => {
+          response.write(": keep-alive\n\n");
+        }, 15000);
+        keepalive.unref();
+        response.on("close", () => {
+          clearInterval(keepalive);
+          streams.delete(response);
+        });
         return;
       }
       if (request.url !== "/rpc" || request.method !== "POST") {
