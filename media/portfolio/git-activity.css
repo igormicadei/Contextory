@@ -1,0 +1,507 @@
+:root {
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--vscode-editor-background);
+  color: var(--vscode-foreground);
+}
+button {
+  color: inherit;
+  font: inherit;
+}
+#app {
+  min-height: 100vh;
+}
+.git-page {
+  width: min(100%, 1760px);
+  margin: 0 auto;
+  padding: clamp(16px, 2.5vw, 30px);
+}
+.git-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--vscode-panel-border);
+}
+.git-header-title {
+  min-width: 0;
+}
+.git-eyebrow {
+  margin: 0 0 5px;
+  color: var(--vscode-descriptionForeground);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+}
+.git-header h1 {
+  margin: 0;
+  font-size: clamp(21px, 3vw, 28px);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.git-repository-path {
+  margin: 7px 0 0;
+  color: var(--vscode-descriptionForeground);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.git-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--vscode-button-border, var(--vscode-panel-border));
+  border-radius: 8px;
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  cursor: pointer;
+}
+.git-refresh:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+.git-refresh:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.git-status {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 9px;
+  color: var(--vscode-descriptionForeground);
+  background: color-mix(
+    in srgb,
+    var(--vscode-editorWidget-background) 70%,
+    transparent
+  );
+}
+.git-error {
+  border-color: var(
+    --vscode-inputValidation-errorBorder,
+    var(--vscode-errorForeground)
+  );
+  color: var(--vscode-errorForeground);
+}
+.git-empty-state,
+.git-empty {
+  padding: 20px;
+  border: 1px dashed var(--vscode-panel-border);
+  border-radius: 12px;
+  color: var(--vscode-descriptionForeground);
+  text-align: center;
+}
+.git-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.git-sidebar {
+  position: sticky;
+  top: 12px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  max-height: calc(100vh - 150px);
+  align-content: start;
+  overflow-y: auto;
+  scrollbar-color: var(--vscode-scrollbarSlider-background) transparent;
+}
+.git-sidebar-title {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.git-repository-picker,
+.git-ref-section,
+.git-graph-card {
+  min-width: 0;
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 12px;
+  background: color-mix(
+    in srgb,
+    var(--vscode-sideBar-background, var(--vscode-editorWidget-background)) 45%,
+    var(--vscode-editor-background)
+  );
+}
+.git-repository-picker {
+  padding: 12px;
+}
+.git-repository-option {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  margin-top: 5px;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+}
+.git-repository-option:hover,
+.git-repository-option.active {
+  border-color: var(--vscode-focusBorder);
+  background: color-mix(
+    in srgb,
+    var(--vscode-list-hoverBackground) 70%,
+    transparent
+  );
+}
+.git-ref-section {
+  overflow: hidden;
+}
+.git-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 11px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 650;
+}
+.git-section-heading::-webkit-details-marker {
+  display: none;
+}
+.git-section-heading::before {
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  content: "";
+  transform: rotate(-45deg);
+  transition: transform 0.14s ease;
+  opacity: 0.65;
+}
+details[open] > .git-section-heading::before {
+  transform: rotate(45deg);
+}
+.git-section-icon {
+  display: inline-grid;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  place-items: center;
+  color: var(--vscode-descriptionForeground);
+  font-size: 13px;
+}
+.git-section-count {
+  margin-inline-start: auto;
+  color: var(--vscode-descriptionForeground);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.git-ref-list,
+.git-worktree-list {
+  display: grid;
+  gap: 4px;
+  padding: 0 7px 8px;
+}
+.git-muted {
+  margin: 0;
+  padding: 9px 7px;
+  color: var(--vscode-descriptionForeground);
+  font-size: 12px;
+}
+.git-ref,
+.git-worktree {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background 0.12s ease,
+    border-color 0.12s ease,
+    transform 0.12s ease;
+}
+.git-ref:hover,
+.git-worktree:hover:not(:disabled) {
+  border-color: var(--vscode-panel-border);
+  background: var(--vscode-list-hoverBackground);
+}
+.git-ref.active,
+.git-worktree.selected {
+  border-color: var(--vscode-focusBorder);
+  background: color-mix(
+    in srgb,
+    var(--vscode-list-activeSelectionBackground) 45%,
+    transparent
+  );
+}
+.git-worktree:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.git-worktree.main-worktree {
+  border-inline-start: 3px solid
+    var(--vscode-testing-iconPassed, var(--vscode-charts-green, #4caf50));
+  background: color-mix(
+    in srgb,
+    var(--vscode-testing-iconPassed, var(--vscode-charts-green, #4caf50)) 9%,
+    transparent
+  );
+}
+.git-worktree.main-worktree.selected {
+  border-color: var(
+    --vscode-testing-iconPassed,
+    var(--vscode-charts-green, #4caf50)
+  );
+  background: color-mix(
+    in srgb,
+    var(--vscode-testing-iconPassed, var(--vscode-charts-green, #4caf50)) 14%,
+    transparent
+  );
+}
+.git-ref-main,
+.git-worktree-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.git-ref-name,
+.git-worktree-branch {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.git-hash,
+.git-commit-hash {
+  color: var(--vscode-descriptionForeground);
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 10px;
+}
+.git-ref-detail,
+.git-worktree-path {
+  display: block;
+  min-width: 0;
+  color: var(--vscode-descriptionForeground);
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.git-main-pin {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: color-mix(
+    in srgb,
+    var(--vscode-testing-iconPassed, #4caf50) 18%,
+    transparent
+  );
+  color: var(--vscode-testing-iconPassed, var(--vscode-charts-green, #4caf50));
+  font-size: 10px;
+  font-weight: 700;
+}
+.git-worktree-missing {
+  color: var(--vscode-errorForeground);
+  font-size: 10px;
+}
+.git-selection {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  justify-content: start;
+  gap: 5px 10px;
+  padding: 16px 17px;
+}
+.git-selection-label {
+  color: var(--vscode-descriptionForeground);
+  font-size: 11px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.git-selection-hash {
+  color: var(--vscode-textLink-foreground);
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 11px;
+}
+.git-selection-subject {
+  grid-column: 1 / -1;
+  font-size: 15px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.git-selection-meta {
+  grid-column: 1 / -1;
+  color: var(--vscode-descriptionForeground);
+  font-size: 11px;
+}
+.git-selection .git-muted {
+  grid-column: 1 / -1;
+  padding: 0;
+}
+.git-graph-frame {
+  max-height: calc(100vh - 235px);
+  min-height: 180px;
+  overflow: auto;
+  border-top: 1px solid var(--vscode-panel-border);
+  border-radius: 0 0 12px 12px;
+  scrollbar-color: var(--vscode-scrollbarSlider-background) transparent;
+}
+.git-commit-list {
+  position: relative;
+  min-width: max(100%, 640px);
+  padding: 4px 0;
+  isolation: isolate;
+}
+.git-commit-row {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto minmax(120px, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 36px;
+  min-width: 640px;
+  padding-block: 0;
+  padding-inline-end: 12px;
+  border: 0;
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--vscode-panel-border) 48%, transparent);
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+}
+.git-commit-row:hover {
+  background: color-mix(
+    in srgb,
+    var(--vscode-list-hoverBackground) 60%,
+    transparent
+  );
+}
+.git-commit-row.selected {
+  background: color-mix(
+    in srgb,
+    var(--vscode-list-activeSelectionBackground) 42%,
+    transparent
+  );
+}
+.git-commit-labels {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 105px;
+}
+.git-commit-dot {
+  display: none;
+}
+.git-commit-hash {
+  color: var(--vscode-textLink-foreground);
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 10px;
+}
+.git-commit-ref {
+  max-width: 110px;
+  padding: 2px 5px;
+  overflow: hidden;
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 5px;
+  color: var(--vscode-descriptionForeground);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.git-commit-subject {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.git-commit-date {
+  color: var(--vscode-descriptionForeground);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.git-graph-lines {
+  position: absolute;
+  z-index: 0;
+  inset-block-start: 4px;
+  inset-inline-start: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.git-edge {
+  fill: none;
+  stroke: var(--vscode-charts-blue, var(--vscode-textLink-foreground));
+  stroke-width: 1.7;
+  opacity: 0.72;
+}
+.git-edge.merge-edge {
+  stroke: var(--vscode-charts-purple, var(--vscode-charts-blue, #9b7ede));
+  stroke-width: 2;
+  opacity: 0.9;
+}
+.git-node {
+  fill: var(--vscode-editor-background);
+  stroke: var(--vscode-charts-blue, var(--vscode-textLink-foreground));
+  stroke-width: 2;
+}
+.git-node.selected {
+  fill: var(--vscode-focusBorder);
+  stroke: var(--vscode-editor-background);
+  stroke-width: 2.5;
+}
+:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
+}
+@media (max-width: 900px) {
+  .git-layout {
+    grid-template-columns: minmax(210px, 270px) minmax(0, 1fr);
+    gap: 10px;
+  }
+  .git-commit-row {
+    grid-template-columns: auto minmax(100px, 1fr);
+    gap: 8px;
+  }
+  .git-commit-date {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  .git-page {
+    padding: 14px;
+  }
+  .git-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .git-sidebar {
+    position: static;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    align-items: start;
+    max-height: none;
+    overflow: visible;
+  }
+  .git-worktree-section {
+    grid-column: 1 / -1;
+  }
+  .git-graph-frame {
+    max-height: 62vh;
+  }
+}

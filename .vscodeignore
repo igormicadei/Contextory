@@ -4,6 +4,7 @@ src/**
 resources/**
 tests/**
 docs-site/**
+docs/plans/**
 .documentation/site/**
 .documentation/legacy/**
 .documentation/REVIEW.md

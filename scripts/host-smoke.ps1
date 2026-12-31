@@ -5,7 +5,7 @@ if (-not $ExtensionPath) { $ExtensionPath = $taskRoot }
 if (-not $Executable) {
   & node (Join-Path $PSScriptRoot 'prepare-debug.mjs')
   if ($LASTEXITCODE -ne 0) { throw 'Could not prepare isolated VS Code.' }
-  $Executable = Join-Path $taskRoot '.contextory-local\debug-runtime\Code.exe'
+  $Executable = Join-Path $taskRoot '.contextory-local\debug-runtime-1.145.3\Code.exe'
 }
 if (-not (Test-Path -LiteralPath $Executable)) { throw "Host executable not found: $Executable" }
 $taskLocal = Join-Path $taskRoot '.contextory-local'

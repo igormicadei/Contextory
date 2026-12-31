@@ -66,6 +66,18 @@ const jobs = [
     platform: "browser",
     format: "iife",
   },
+  {
+    entryPoints: ["src/projects/lattix/view.ts"],
+    outfile: "portfolio-view.js",
+    platform: "browser",
+    format: "iife",
+  },
+  {
+    entryPoints: ["src/projects/lattix/intake-view.ts"],
+    outfile: "portfolio-intake.js",
+    platform: "browser",
+    format: "iife",
+  },
   ...[
     ["src/service/main.ts", "service"],
     ["src/analysis/worker.ts", "analysis-worker"],

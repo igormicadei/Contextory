@@ -127,6 +127,16 @@ return ui`<h1>Requests</h1><p>${escape(record.title)}</p>`;
 
 Add the matching Portuguese message to src/i18n/pt-BR.json and preserve numbered numbered substitution markers. npm run i18n:check extracts declared messages and checks Portuguese coverage, substitution marker parity and manifest catalogs; npm run check includes it. New UI-facing agent prose follows contextory_context_get.uiLanguage. English source keys and protocol/schema identifiers remain stable. Activity presentation separates the localized action from the untouched record subject.
 
+<a id="root-commands"></a>
+
+## Launch, debug and distribute from the repository root
+
+Use npm ci, then npm run dev to compile and launch an isolated Extension Development Host. npm run debug launches with extension-host inspection on localhost:9333; attach a Node debugger there. Both use the pinned portable editor and separate user/extension directories under .contextory-local. Add -- --dry-run to verify the launch command without opening a window. Existing F5 and npm run prepare:debug remain available.
+
+npm run build produces dist runtime resources. npm run package:vsix builds the distributable and SHA-256 file in .contextory-local/package. To launch the built extension after explicit installation authorization, run code --install-extension <verified-vsix> and reopen VS Code. Development and host checks do not install into the live editor. This implementation keeps version 0.20.0 and does not publish a release.
+
+The documentation corpus explicitly selects .artifacts/runs/documentation/site as an independent managed build output. The previous inaccessible .documentation/site is preserved. Generator, reader, preview and consumer-bundle checks use the selected output without changing vendored runtime bytes or filesystem permissions.
+
 ## Sources
 
 - package.json
@@ -167,3 +177,7 @@ Add the matching Portuguese message to src/i18n/pt-BR.json and preserve numbered
 - skills/project-hygiene/scripts/audit-layout.mjs
 - tests/integration/project-hygiene.test.ts
 - AGENTS.md
+- scripts/dev.mjs
+- scripts/documentation/build.py
+- contextory.storage.json
+- package.json

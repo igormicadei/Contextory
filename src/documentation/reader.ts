@@ -25,6 +25,7 @@ interface Corpus {
   schemaVersion: number;
   name: string;
   draft?: boolean;
+  siteOutput?: string;
   pages: Page[];
 }
 export interface DocumentationLink {
@@ -263,7 +264,8 @@ export class DocumentationReader {
     }
     let baseline: Record<string, string> = {};
     try {
-      const manifest = await this.json(".documentation/site/manifest.json");
+      const site = corpus.value.siteOutput ?? ".documentation/site";
+      const manifest = await this.json(site + "/manifest.json");
       if (manifest.configHash === corpus.fingerprint)
         baseline = manifest.sourceState ?? {};
     } catch {

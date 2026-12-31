@@ -14,6 +14,7 @@ import type {
 } from "../contracts/model";
 import { escape, button, badge, sourceButton } from "./html";
 import { isEditorTool, toolLabels } from "./tools";
+import { ProjectViews } from "./projects";
 import { maxRequestPrompt } from "../contracts/intake";
 import { requestQueueView } from "./intake";
 import { helpReferenceResults, helpView } from "./help";
@@ -132,7 +133,7 @@ const panelShape = window.matchMedia(
 const horizontalLayout = () => surface === "sidebar" && panelShape.matches;
 let relationships: RelationshipGraph | undefined;
 let screen =
-  editorTool ??
+  (editorTool === "development" ? "overview" : editorTool) ??
   (relationshipsOnly ? "relationships" : flowOnly ? "map" : "overview");
 let renderedView = "";
 let history: HistoryPage = { events: [], nextBefore: null };
@@ -206,6 +207,7 @@ const drafts: Record<string, string> = {};
 let intakeSubmission = "";
 let intakeError = "";
 function resetProject() {
+  projectViews.reset();
   intakeSubmission = "";
   intakeError = "";
   releaseFiles = undefined;
@@ -699,6 +701,14 @@ function workspaceContent() {
       button("refresh", tx("Retry now"), "", "primary"),
     );
   switch (screen) {
+    case "project":
+      return projectViews.overview();
+    case "storage":
+      return projectViews.storage();
+    case "worktrees":
+      return projectViews.worktreeView();
+    case "dependencies":
+      return projectViews.dependencyView();
     case "documentation":
       return documentationView(
         documentationPage,
@@ -709,18 +719,21 @@ function workspaceContent() {
         documentationJob,
       );
     case "versions":
-      return versionsView({
-        page: versionsPage,
-        detail: versionDetail,
-        detailError: versionDetailError,
-        plan: releasePlan,
-        drafts,
-        offset: versionsOffset,
-        selection: selectedVersion,
-        files: releaseFiles,
-        menuPath: releaseMenuPath,
-        windowsTerminal,
-      });
+      return (
+        projectViews.releaseView() +
+        versionsView({
+          page: versionsPage,
+          detail: versionDetail,
+          detailError: versionDetailError,
+          plan: releasePlan,
+          drafts,
+          offset: versionsOffset,
+          selection: selectedVersion,
+          files: releaseFiles,
+          menuPath: releaseMenuPath,
+          windowsTerminal,
+        })
+      );
     case "catalog":
       return catalogView(
         catalogPage,
@@ -820,7 +833,7 @@ function render() {
   const workspacePath =
     document.body.dataset.workspacePath || dashboard?.root || workspaceName;
   app.classList.toggle("workspace-console", surface === "sidebar");
-  app.innerHTML = ui`<header class="app-header"><div class="brand"><span class="brand-mark" aria-hidden="true">${contextoryIcon}</span><div class="brand-copy"><strong>Contextory</strong><span class="workspace-name" aria-label="Workspace" title="${escape(workspacePath)}">${escape(workspaceName)}</span></div></div>${button("refresh", "&#8635;", ui('aria-label="Refresh workspace" title="Refresh workspace"'), "icon-button")}</header>${projectSelector()}${surface === "sidebar" ? workspaceNavigation() + attentionStrip() : ""}${notice ? ui`<div class="notice" role="status"><span>${escape(notice)}</span>${button("dismiss", "?", ui('aria-label="Dismiss notification"'), "icon-button")}</div>` : ""}${busy ? ui('<div class="loading-line" role="progressbar" aria-label="Contextory is working"></div>') : ""}<main>${workspaceContent()}</main><footer>${surface === "sidebar" ? connections() : ""}<div class="workspace-status"><span class="status-dot ${serviceConnection.state === "connected" ? "online" : ""}"></span><span class="service-state" title="${escape(serviceConnection.checkedAt ? ui`Last connection check: ${new Date(serviceConnection.checkedAt).toLocaleString(language())}` : serviceConnection.text)}">${serviceConnection.state === "connected" ? tx("Service connected") : serviceConnection.state === "reconnecting" ? tx("Reconnecting?") : tx("Connecting?")}</span>${surface === "sidebar" ? rebuildHooksButton() + autoConnectSwitch() : ""}</div></footer>`;
+  app.innerHTML = ui`<header class="app-header"><div class="brand"><span class="brand-mark" aria-hidden="true">${contextoryIcon}</span><div class="brand-copy"><strong>Contextory</strong><span class="workspace-name" aria-label="Workspace" title="${escape(workspacePath)}">${escape(workspaceName)}</span></div></div>${button("refresh", "&#8635;", ui('aria-label="Refresh workspace" title="Refresh workspace"'), "icon-button")}</header>${projectSelector()}${["project", "development", "storage", "worktrees", "dependencies", "documentation", "versions"].includes(editorTool ?? "") ? projectViews.navigation() : ""}${surface === "sidebar" || editorTool === "development" ? workspaceNavigation() + attentionStrip() : ""}${notice ? ui`<div class="notice" role="status"><span>${escape(notice)}</span>${button("dismiss", "?", ui('aria-label="Dismiss notification"'), "icon-button")}</div>` : ""}${busy ? ui('<div class="loading-line" role="progressbar" aria-label="Contextory is working"></div>') : ""}<main>${workspaceContent()}</main><footer>${surface === "sidebar" ? connections() : ""}<div class="workspace-status"><span class="status-dot ${serviceConnection.state === "connected" ? "online" : ""}"></span><span class="service-state" title="${escape(serviceConnection.checkedAt ? ui`Last connection check: ${new Date(serviceConnection.checkedAt).toLocaleString(language())}` : serviceConnection.text)}">${serviceConnection.state === "connected" ? tx("Service connected") : serviceConnection.state === "reconnecting" ? tx("Reconnecting?") : tx("Connecting?")}</span>${surface === "sidebar" ? rebuildHooksButton() + autoConnectSwitch() : ""}</div></footer>`;
   document.querySelector<HTMLElement>("main")!.dataset.screen = screen;
   for (const scroll of scrollAreas) {
     const replacement = document.querySelector<HTMLElement>(
@@ -859,6 +872,7 @@ function render() {
     app.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
   }
   restoreMapViewports(editorTool === "architecture" || editorTool === "map");
+  projectViews.mount(app);
   renderedView = viewKey;
 }
 const send = (message: Record<string, unknown>) =>
@@ -866,6 +880,11 @@ const send = (message: Record<string, unknown>) =>
     ...message,
     ...(currentProjectId ? { projectId: currentProjectId } : {}),
   });
+const projectViews = new ProjectViews(
+  (message) => send(message),
+  () => render(),
+  () => dashboard,
+);
 function loadHelp(id = helpSelection, section = "") {
   helpSelection = id;
   helpExpandedGroup = undefined;
@@ -1121,6 +1140,7 @@ function selectRecord(id: string) {
 }
 function action(element: Element) {
   const data = (element as HTMLElement).dataset;
+  if (projectViews.action(data.action, element)) return;
   switch (data.action) {
     case "helpMode":
       helpReference = data.id === "reference";
@@ -1806,7 +1826,7 @@ app.addEventListener("submit", (event) => {
         operationId: crypto.randomUUID(),
         bump: drafts.releaseBump || "auto",
         version: drafts.releaseVersion?.trim() || undefined,
-          releaseNotes: drafts.releaseNotes?.trim(),
+        releaseNotes: drafts.releaseNotes?.trim(),
       },
     });
   }
@@ -1874,6 +1894,7 @@ window.addEventListener("message", (event) => {
     return;
   if (projectPending && message.type !== "restore" && message.type !== "notice")
     return;
+  projectViews.message(message);
   if (message.automation) automation = message.automation;
   if (message.type === "agentIntakeError") {
     intakeError = message.text;
@@ -1915,6 +1936,7 @@ window.addEventListener("message", (event) => {
     const previousVersions = JSON.stringify(dashboard?.versioning);
     const previousCatalog = JSON.stringify(dashboard?.catalog);
     indexDashboard(message.dashboard);
+    projectViews.activate(editorTool ?? screen);
     if (
       screen === "documentation" &&
       !documentationPage &&

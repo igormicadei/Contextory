@@ -1,242 +1,4326 @@
 {
-  "parser": "TypeScript 5.9",
+  "parser": "Shared Zod JSON Schema (draft-7)",
   "source": "src/contracts/tools.ts",
-  "shared": "const id = z.string().min(1).max(160);\nconst text = z.string().min(1).max(12000);\nconst operationId = z.string().min(8).max(160);\nconst expectedRevision = z.number().int().positive().optional();\nconst source = z.object({\n  path: z.string().min(1).max(2000),\n  line: z.number().int().nonnegative().optional(),\n  character: z.number().int().nonnegative().optional(),\n  symbol: z.string().max(500).optional(),\n});\nconst lease = { specId: id, leaseId: id };\nconst category = z.enum([\"file\", \"rule\", \"feature\", \"ui\"]);\nexport const catalogContent = z\n  .object({\n    category,\n    title: z.string().trim().min(1).max(300),\n    description: text,\n    sources: z.array(source).min(1).max(30),\n    tests: z.array(source).max(30).default([]),\n    testGap: z.string().trim().min(1).max(2000).optional(),\n    ui: z\n      .object({\n        location: text,\n        element: text,\n        trigger: text,\n        behavior: text,\n        states: text,\n      })\n      .optional(),\n  })\n  .superRefine((p, ctx) => {\n    if (p.category === \"file\" && p.sources.length !== 1)\n      ctx.addIssue({\n        code: \"custom\",\n        message: \"A file entry describes exactly one source file.\",\n      });\n    if (p.category === \"ui\" && !p.ui)\n      ctx.addIssue({\n        code: \"custom\",\n        message:\n          \"UI contracts need location, element, trigger, behavior and states.\",\n      });\n    if (p.category !== \"file\" && !p.tests.length && !p.testGap)\n      ctx.addIssue({\n        code: \"custom\",\n        message: \"Behavior needs test links or an explicit testGap.\",\n      });\n  });\nconst limits = z\n  .object({\n    callDepth: z.number().int().min(0).max(12).optional(),\n    nodes: z.number().int().min(5).max(500).optional(),\n    edges: z.number().int().min(5).max(1000).optional(),\n    targetsPerCall: z.number().int().min(1).max(30).optional(),\n    timeoutMs: z.number().int().min(100).max(10000).optional(),\n  })\n  .optional();\n// From src/contracts/intake.ts\nconst maxRequestPrompt = 6000;",
   "tools": [
     {
+      "name": "lattix_dependency_graph_get",
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "contextoryProjectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "contextory_worktree_get",
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "contextory_worktree_change",
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "associate",
+              "session",
+              "end-session",
+              "protect",
+              "retain"
+            ]
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "recordId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "sessionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "protected": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "action",
+          "worktreeId",
+          "operationId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "contextory_cleanup_plan",
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "paths": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "contextory_cleanup_change",
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "get",
+              "apply"
+            ]
+          },
+          "planId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "selected": {
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "authorization": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "action",
+          "planId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "contextory_release_integrations_get",
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "contextory_release_integrations_change",
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "fingerprint": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64
+          },
+          "expectedHead": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40,64}$"
+          },
+          "worktreeIds": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          "authorization": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "fingerprint",
+          "expectedHead",
+          "worktreeIds",
+          "authorization",
+          "operationId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lattix_projects_list",
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "contextoryProjectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lattix_project_get",
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "contextoryProjectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "projectId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lattix_metadata_preview",
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "metadata": {},
+          "evidence": {
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "contextoryProjectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "projectId",
+          "metadata"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lattix_dependencies_list",
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "contextoryProjectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lattix_change_context_get",
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "relationshipId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "contextoryProjectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "relationshipId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lattix_operation_plan",
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "edit",
+              "place",
+              "add",
+              "create",
+              "saveMetadata",
+              "dependency"
+            ]
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "providerId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "targetId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "groupId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "metadata": {},
+          "location": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "sourceIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "interpreter": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "destination": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "contextoryProjectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lattix_operation_apply",
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "contextoryProjectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "planId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lattix_operation_get",
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "contextoryProjectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "planId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "contextory_docs_get",
-      "schema": "z.object({\n      section: z\n        .enum([\"overview\", \"sections\", \"guidance\", \"job\"])\n        .default(\"overview\"),\n      query: z.string().max(4000).default(\"\"),\n      path: z.string().max(2000).optional(),\n      recordId: id.optional(),\n      pageId: id.optional(),\n      sectionId: id.optional(),\n      resource: z.string().max(2000).optional(),\n      jobId: id.optional(),\n      locale: z.enum([\"en\", \"pt-BR\"]).default(\"en\"),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(10),\n    })",
-      "line": 61
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "section": {
+            "default": "overview",
+            "type": "string",
+            "enum": [
+              "overview",
+              "sections",
+              "guidance",
+              "job"
+            ]
+          },
+          "query": {
+            "default": "",
+            "type": "string",
+            "maxLength": 4000
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "recordId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "pageId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "sectionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "resource": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "jobId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "locale": {
+            "default": "en",
+            "type": "string",
+            "enum": [
+              "en",
+              "pt-BR"
+            ]
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "default": 10,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "section",
+          "query",
+          "locale",
+          "offset",
+          "limit"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_docs_run",
-      "schema": "z.object({\n      operationId,\n      action: z.enum([\n        \"map\",\n        \"init\",\n        \"validate\",\n        \"build\",\n        \"integrations\",\n        \"migrate\",\n        \"readme\",\n        \"pages_plan\",\n        \"pages_publish\",\n        \"pages_status\",\n      ]),\n      specId: id.optional(),\n      leaseId: id.optional(),\n      name: z.string().trim().min(1).max(300).optional(),\n      kind: z.enum([\"application\", \"library\", \"plugin\"]).optional(),\n      sourceRoots: z\n        .array(z.string().min(1).max(2000))\n        .min(1)\n        .max(30)\n        .optional(),\n      apply: z.boolean().default(false),\n      siteUrl: z.string().max(2000).optional(),\n      remote: z.string().max(300).optional(),\n      publish: z.boolean().default(false),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(1000).default(100),\n    })",
-      "line": 80
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "map",
+              "init",
+              "validate",
+              "build",
+              "integrations",
+              "migrate",
+              "readme",
+              "pages_plan",
+              "pages_publish",
+              "pages_status"
+            ]
+          },
+          "specId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "leaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "application",
+              "library",
+              "plugin"
+            ]
+          },
+          "sourceRoots": {
+            "minItems": 1,
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          },
+          "apply": {
+            "default": false,
+            "type": "boolean"
+          },
+          "siteUrl": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "remote": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "publish": {
+            "default": false,
+            "type": "boolean"
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "default": 100,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "action",
+          "apply",
+          "publish",
+          "offset",
+          "limit"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_docs_link",
-      "schema": "z.object({\n      operationId,\n      ...lease,\n      pageId: id,\n      sectionId: id,\n      corpusFingerprint: z.string().length(64),\n      recordIds: z.array(id).max(30),\n      reason: text,\n    })",
-      "line": 114
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "specId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "leaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "pageId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "sectionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "corpusFingerprint": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64
+          },
+          "recordIds": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "specId",
+          "leaseId",
+          "pageId",
+          "sectionId",
+          "corpusFingerprint",
+          "recordIds",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_hooks_rebuild",
-      "schema": "z.object({\n      operationId,\n      provider: z.enum([\"codex\", \"claude\", \"bob\"]),\n    })",
-      "line": 127
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "codex",
+              "claude",
+              "bob"
+            ]
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "provider"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_workspace_get",
-      "schema": "z.object({ groupId: id.optional() })",
-      "line": 135
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_workspace_request_create",
-      "schema": "z.object({\n      operationId,\n      projectIds: z.array(id).min(2).max(16),\n      title: z.string().trim().min(1).max(300),\n      description: text,\n    })",
-      "line": 140
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "projectIds": {
+            "minItems": 2,
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "projectIds",
+          "title",
+          "description"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_version_get",
-      "schema": "z.object({\n      releaseId: id.optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })",
-      "line": 150
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "releaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "offset",
+          "limit"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_release_prepare",
-      "schema": "z.object({\n      operationId,\n      bump: z.enum([\"auto\", \"patch\", \"minor\", \"major\"]).default(\"auto\"),\n      releaseNotes: z.string().trim().min(40).max(12000),\n      version: z.string().max(100).optional(),\n    })",
-      "line": 159
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "bump": {
+            "default": "auto",
+            "type": "string",
+            "enum": [
+              "auto",
+              "patch",
+              "minor",
+              "major"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "releaseNotes": {
+            "type": "string",
+            "minLength": 40,
+            "maxLength": 12000
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "bump",
+          "releaseNotes"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_release_change",
-      "schema": "z.object({\n      operationId,\n      id,\n      expectedRevision: z.number().int().positive(),\n      action: z.enum([\"apply\", \"publish\", \"recover\", \"cancel\"]),\n    })",
-      "line": 168
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "apply",
+              "publish",
+              "recover",
+              "cancel"
+            ]
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "id",
+          "expectedRevision",
+          "action"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_release_reconcile",
-      "schema": "z.object({\n      operationId,\n      id,\n      expectedRevision: z.number().int().positive(),\n      expectedTagObject: z.string().regex(/^[a-f0-9]{40,64}$/),\n      expectedCommit: z.string().regex(/^[a-f0-9]{40,64}$/),\n      reason: text.trim().min(1),\n    })",
-      "line": 178
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "expectedTagObject": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40,64}$"
+          },
+          "expectedCommit": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40,64}$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "id",
+          "expectedRevision",
+          "expectedTagObject",
+          "expectedCommit",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_project_export",
-      "schema": "z.object({\n      section: z\n        .enum([\n          \"overview\",\n          \"records\",\n          \"revisions\",\n          \"history\",\n          \"relationships\",\n          \"code_files\",\n          \"code_nodes\",\n          \"code_edges\",\n          \"code_imports\",\n          \"jobs\",\n          \"usage\",\n          \"artifacts\",\n        ])\n        .default(\"overview\"),\n      entityId: id.optional(),\n      artifact: z.string().min(1).max(200).optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })",
-      "line": 178
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "section": {
+            "default": "overview",
+            "type": "string",
+            "enum": [
+              "overview",
+              "records",
+              "revisions",
+              "history",
+              "relationships",
+              "code_files",
+              "code_nodes",
+              "code_edges",
+              "code_imports",
+              "jobs",
+              "usage",
+              "artifacts"
+            ]
+          },
+          "entityId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "artifact": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "section",
+          "offset",
+          "limit"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_catalog_get",
-      "schema": "z.object({\n      category: category.optional(),\n      path: z.string().max(2000).optional(),\n      query: z.string().max(4000).optional(),\n      inventory: z.boolean().default(false),\n      pendingOnly: z.boolean().default(false),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })",
-      "line": 204
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "file",
+              "rule",
+              "feature",
+              "ui"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "inventory": {
+            "default": false,
+            "type": "boolean"
+          },
+          "pendingOnly": {
+            "default": false,
+            "type": "boolean"
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "inventory",
+          "pendingOnly",
+          "offset",
+          "limit"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_catalog_change",
-      "schema": "z.object({\n      operationId,\n      ...lease,\n      action: z.enum([\"create\", \"revise\", \"retire\"]),\n      id: id.optional(),\n      expectedRevision,\n      content: catalogContent.optional(),\n      reason: text.trim().min(1),\n      migrationId: id.optional(),\n      compatibility: z\n        .enum([\"preserved\", \"changed\", \"conflicting\", \"unknown\"])\n        .default(\"unknown\"),\n      impact: z\n        .enum([\"implementation\", \"process\", \"outcome\", \"unknown\"])\n        .default(\"unknown\"),\n      autoApprove: z.boolean().default(false),\n      decisionIds: z.array(id).max(30).default([]),\n      explanation: z\n        .object({\n          change: text.trim().min(1),\n          approvalReason: text.trim().min(1),\n          behavior: text.trim().min(1),\n        })\n        .optional(),\n    })",
-      "line": 217
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "specId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "leaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "revise",
+              "retire"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "content": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "type": "string",
+                "enum": [
+                  "file",
+                  "rule",
+                  "feature",
+                  "ui"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12000
+              },
+              "sources": {
+                "minItems": 1,
+                "maxItems": 30,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    },
+                    "line": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "character": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "symbol": {
+                      "type": "string",
+                      "maxLength": 500
+                    }
+                  },
+                  "required": [
+                    "path"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "tests": {
+                "default": [],
+                "maxItems": 30,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    },
+                    "line": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "character": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "symbol": {
+                      "type": "string",
+                      "maxLength": 500
+                    }
+                  },
+                  "required": [
+                    "path"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "testGap": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "ui": {
+                "type": "object",
+                "properties": {
+                  "location": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 12000
+                  },
+                  "element": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 12000
+                  },
+                  "trigger": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 12000
+                  },
+                  "behavior": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 12000
+                  },
+                  "states": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 12000
+                  }
+                },
+                "required": [
+                  "location",
+                  "element",
+                  "trigger",
+                  "behavior",
+                  "states"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "category",
+              "title",
+              "description",
+              "sources",
+              "tests"
+            ],
+            "additionalProperties": false
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "migrationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "compatibility": {
+            "default": "unknown",
+            "type": "string",
+            "enum": [
+              "preserved",
+              "changed",
+              "conflicting",
+              "unknown"
+            ]
+          },
+          "impact": {
+            "default": "unknown",
+            "type": "string",
+            "enum": [
+              "implementation",
+              "process",
+              "outcome",
+              "unknown"
+            ]
+          },
+          "autoApprove": {
+            "default": false,
+            "type": "boolean"
+          },
+          "decisionIds": {
+            "default": [],
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          "explanation": {
+            "type": "object",
+            "properties": {
+              "change": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12000
+              },
+              "approvalReason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12000
+              },
+              "behavior": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12000
+              }
+            },
+            "required": [
+              "change",
+              "approvalReason",
+              "behavior"
+            ],
+            "additionalProperties": false
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "specId",
+          "leaseId",
+          "action",
+          "reason",
+          "compatibility",
+          "impact",
+          "autoApprove",
+          "decisionIds"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_catalog_review",
-      "schema": "z\n      .object({\n        operationId,\n        id,\n        expectedRevision: z.number().int().positive(),\n        action: z.enum([\"approve\", \"reject\", \"feedback\", \"refresh\"]),\n        reason: z.string().max(12000).trim().default(\"\"),\n      })\n      .refine((p) => p.action !== \"feedback\" || p.reason.length > 0, {\n        message: \"Describe the update you want the agent to make.\",\n        path: [\"reason\"],\n      })",
-      "line": 246
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "reject",
+              "feedback",
+              "refresh"
+            ]
+          },
+          "reason": {
+            "default": "",
+            "type": "string",
+            "maxLength": 12000
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "id",
+          "expectedRevision",
+          "action",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_catalog_migrate",
-      "schema": "z.object({\n      operationId,\n      ...lease,\n      migrationId: id.optional(),\n      limit: z.number().int().min(1).max(50).default(20),\n    })",
-      "line": 262
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "specId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "leaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "migrationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "specId",
+          "leaseId",
+          "limit"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_context_get",
-      "schema": "z.object({ specId: id.optional() })",
-      "line": 272
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "specId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_entity_get",
-      "schema": "z.object({\n      id,\n      revision: z.number().int().positive().optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })",
-      "line": 277
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "id",
+          "offset",
+          "limit"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_history_get",
-      "schema": "z.object({\n      entityId: id.optional(),\n      before: z.number().int().positive().optional(),\n      limit: z.number().int().min(1).max(100).default(40),\n    })",
-      "line": 287
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "before": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "default": 40,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "limit"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_request_change",
-      "schema": "z\n      .object({\n        operationId,\n        action: z.enum([\"create\", \"revise\", \"cancel\"]),\n        id: id.optional(),\n        expectedRevision,\n        title: z.string().min(1).max(300).optional(),\n        description: text.optional(),\n        reason: text.optional(),\n      })\n      .superRefine((p, ctx) => {\n        if (p.action !== \"cancel\" && (!p.title || !p.description))\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Create and revise need a title and description.\",\n          });\n        if (p.action !== \"create\" && (!p.id || !p.expectedRevision))\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Revision and cancellation need id and expectedRevision.\",\n          });\n        if (p.action !== \"create\" && !p.reason)\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Revision and cancellation need an audit reason.\",\n          });\n      })",
-      "line": 296
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "revise",
+              "cancel"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "action"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_spec_change",
-      "schema": "z.object({\n      operationId,\n      action: z.enum([\n        \"milestone\",\n        \"create\",\n        \"revise\",\n        \"reopen\",\n        \"complete\",\n        \"block\",\n        \"cancel\",\n      ]),\n      id: id.optional(),\n      parentId: id.optional(),\n      expectedRevision,\n      title: z.string().min(1).max(300).optional(),\n      description: text.optional(),\n      criteria: z.array(z.string().min(1).max(2000)).min(1).max(50).optional(),\n      paths: z.array(z.string().max(2000)).max(100).optional(),\n      dependencies: z.array(id).max(50).optional(),\n      reason: text.optional(),\n    })",
-      "line": 327
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "milestone",
+              "create",
+              "revise",
+              "reopen",
+              "complete",
+              "block",
+              "cancel"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "parentId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "criteria": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          },
+          "paths": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          },
+          "dependencies": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "action"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_criterion_waive",
-      "schema": "z\n      .object({\n        operationId,\n        ...lease,\n        action: z.enum([\"waive\", \"revoke\"]).default(\"waive\"),\n        criterionId: id,\n        waiverId: id.optional(),\n        reason: text,\n        approvalId: id.optional(),\n      })\n      .superRefine((p, ctx) => {\n        if (p.action === \"revoke\" && !p.waiverId)\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Revoking a waiver needs its waiverId.\",\n            path: [\"waiverId\"],\n          });\n        if (p.action === \"waive\" && p.waiverId)\n          ctx.addIssue({\n            code: \"custom\",\n            message: \"Create a new waiver without waiverId.\",\n            path: [\"waiverId\"],\n          });\n      })",
-      "line": 352
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "specId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "leaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "action": {
+            "default": "waive",
+            "type": "string",
+            "enum": [
+              "waive",
+              "revoke"
+            ]
+          },
+          "criterionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "waiverId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "approvalId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "specId",
+          "leaseId",
+          "action",
+          "criterionId",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_git_change",
-      "schema": "z\n      .object({\n        operationId,\n        action: z.enum([\"status\", \"sync\", \"ready\", \"merge\"]),\n        targetId: id,\n        expectedRevision,\n        headSha: z\n          .string()\n          .regex(/^[a-f0-9]{40,64}$/)\n          .optional(),\n        ready: z.boolean().optional(),\n        summary: z.string().max(4000).trim().optional(),\n      })\n      .superRefine((p, ctx) => {\n        if (p.action === \"ready\") {\n          if (\n            !p.expectedRevision ||\n            !p.headSha ||\n            p.ready === undefined ||\n            !p.summary\n          )\n            ctx.addIssue({\n              code: \"custom\",\n              message:\n                \"Readiness needs expectedRevision, exact headSha, ready, and a summary.\",\n            });\n        }\n        if (p.action === \"merge\" && (!p.expectedRevision || !p.headSha))\n          ctx.addIssue({\n            code: \"custom\",\n            message:\n              \"Merge needs expectedRevision and the headSha that received readiness.\",\n          });\n      })",
-      "line": 380
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "status",
+              "sync",
+              "ready",
+              "merge"
+            ]
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "headSha": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40,64}$"
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "action",
+          "targetId"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_session_attach",
-      "schema": "z.object({ operationId, nativeSessionId: id.optional() })",
-      "line": 418
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "nativeSessionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_usage_get",
-      "schema": "z.object({\n      entityId: id.optional(),\n      provider: z.enum([\"codex\", \"claude\", \"bob\"]).optional(),\n      nativeSessionId: z.string().min(1).max(200).optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(20),\n    })",
-      "line": 423
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "codex",
+              "claude",
+              "bob"
+            ]
+          },
+          "nativeSessionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "offset",
+          "limit"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_spec_lease",
-      "schema": "z.object({\n      operationId,\n      specId: id,\n      expectedRevision,\n      action: z.enum([\"claim\", \"renew\", \"release\"]),\n      sessionId: id,\n      leaseId: id.optional(),\n    })",
-      "line": 434
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "specId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "claim",
+              "renew",
+              "release"
+            ]
+          },
+          "sessionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "leaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "specId",
+          "action",
+          "sessionId"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_finding_record",
-      "schema": "z.object({\n      operationId,\n      ...lease,\n      id: id.optional(),\n      expectedRevision,\n      title: z.string().min(1).max(300),\n      observation: text,\n      impact: text,\n      resolution: text.optional(),\n      status: z.enum([\"open\", \"resolved\", \"deferred\"]),\n      blocking: z.boolean().default(true),\n      sources: z.array(source).max(30).default([]),\n    })",
-      "line": 446
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "specId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "leaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "observation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "impact": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "resolution": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "resolved",
+              "deferred"
+            ]
+          },
+          "blocking": {
+            "default": true,
+            "type": "boolean"
+          },
+          "sources": {
+            "default": [],
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "character": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "symbol": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "path"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "specId",
+          "leaseId",
+          "title",
+          "observation",
+          "impact",
+          "status",
+          "blocking",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_decision_record",
-      "schema": "z.object({\n      operationId,\n      ...lease,\n      title: z.string().min(1).max(300),\n      choice: text,\n      rationale: text,\n      alternatives: z.string().max(12000).default(\"None material\"),\n      consequences: text,\n      supersedes: id.optional(),\n      impact: z\n        .enum([\"implementation\", \"process\", \"outcome\", \"unknown\"])\n        .default(\"unknown\"),\n      approvalId: id.optional(),\n      sources: z.array(source).max(30).default([]),\n    })",
-      "line": 463
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "specId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "leaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "choice": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "alternatives": {
+            "default": "None material",
+            "type": "string",
+            "maxLength": 12000
+          },
+          "consequences": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "supersedes": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "impact": {
+            "default": "unknown",
+            "type": "string",
+            "enum": [
+              "implementation",
+              "process",
+              "outcome",
+              "unknown"
+            ]
+          },
+          "approvalId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "sources": {
+            "default": [],
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "character": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "symbol": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "path"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "specId",
+          "leaseId",
+          "title",
+          "choice",
+          "rationale",
+          "alternatives",
+          "consequences",
+          "impact",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_evidence_record",
-      "schema": "z.object({\n      operationId,\n      ...lease,\n      title: z.string().min(1).max(300),\n      detail: text,\n      criteria: z.array(id).min(1).max(50),\n      result: z.enum([\"passed\", \"failed\", \"not_run\"]),\n      command: z.string().max(4000).optional(),\n    })",
-      "line": 482
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "specId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "leaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "criteria": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "passed",
+              "failed",
+              "not_run"
+            ]
+          },
+          "command": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "specId",
+          "leaseId",
+          "title",
+          "detail",
+          "criteria",
+          "result"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_check_run",
-      "schema": "z.object({\n      operationId,\n      ...lease,\n      recipeId: id,\n      criteria: z.array(id).min(1).max(50),\n    })",
-      "line": 495
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "specId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "leaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "recipeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "criteria": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "specId",
+          "leaseId",
+          "recipeId",
+          "criteria"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "contextory_check_skip",
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "specId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "leaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "recipeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "criteria": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "specId",
+          "leaseId",
+          "recipeId",
+          "criteria",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_outcome_submit",
-      "schema": "z.object({\n      operationId,\n      ...lease,\n      expectedRevision: z.number().int().positive(),\n      summary: text,\n      issuesSummary: text,\n      decisionsSummary: text,\n      limitations: text,\n      report: text,\n      changelog: z.string().min(1).max(2000),\n      catalog: z\n        .object({ recordIds: z.array(id).max(200), explanation: text })\n        .optional(),\n      criteria: z\n        .array(\n          z\n            .object({\n              criterionId: id,\n              evidenceIds: z.array(id).max(30).default([]),\n              waiverId: id.optional(),\n            })\n            .superRefine((p, ctx) => {\n              if (p.evidenceIds.length > 0 === Boolean(p.waiverId))\n                ctx.addIssue({\n                  code: \"custom\",\n                  message:\n                    \"Map a criterion to passing evidence or one waiver, exactly once.\",\n                });\n            }),\n        )\n        .min(1)\n        .max(50),\n      commits: z\n        .array(z.string().regex(/^[a-f0-9]{40,64}$/))\n        .max(100)\n        .default([]),\n    })",
-      "line": 505
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "specId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "leaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "issuesSummary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "decisionsSummary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "limitations": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "report": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "changelog": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "catalog": {
+            "type": "object",
+            "properties": {
+              "recordIds": {
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                }
+              },
+              "explanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12000
+              }
+            },
+            "required": [
+              "recordIds",
+              "explanation"
+            ],
+            "additionalProperties": false
+          },
+          "criteria": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "criterionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "evidenceIds": {
+                  "default": [],
+                  "maxItems": 30,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  }
+                },
+                "waiverId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                }
+              },
+              "required": [
+                "criterionId",
+                "evidenceIds"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "commits": {
+            "default": [],
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{40,64}$"
+            }
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "specId",
+          "leaseId",
+          "expectedRevision",
+          "summary",
+          "issuesSummary",
+          "decisionsSummary",
+          "limitations",
+          "report",
+          "changelog",
+          "criteria",
+          "commits"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_search",
-      "schema": "z.object({\n      codebaseId: id.optional(),\n      query: z.string().min(1).max(4000),\n      mode: z.enum([\"lexical\", \"semantic\", \"hybrid\"]).default(\"hybrid\"),\n      limit: z.number().int().min(1).max(20).default(5),\n    })",
-      "line": 546
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "codebaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "mode": {
+            "default": "hybrid",
+            "type": "string",
+            "enum": [
+              "lexical",
+              "semantic",
+              "hybrid"
+            ]
+          },
+          "limit": {
+            "default": 5,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "query",
+          "mode",
+          "limit"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_code_context_get",
-      "schema": "z.object({\n      codebaseId: id.optional(),\n      query: z.string().min(1).max(4000),\n      paths: z.array(z.string().max(2000)).max(20).default([]),\n      specId: id.optional(),\n      budgetTokens: z.number().int().min(512).max(6000).default(3000),\n    })",
-      "line": 556
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "codebaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "paths": {
+            "default": [],
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          },
+          "specId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "budgetTokens": {
+            "default": 3000,
+            "type": "integer",
+            "minimum": 512,
+            "maximum": 6000
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "query",
+          "paths",
+          "budgetTokens"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_code_architecture_get",
-      "schema": "z.object({\n      codebaseId: id.optional(),\n      refresh: z.boolean().default(true),\n    })",
-      "line": 567
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "codebaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "refresh": {
+            "default": true,
+            "type": "boolean"
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "refresh"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_code_path_get",
-      "schema": "z.object({\n      codebaseId: id.optional(),\n      from: z.string().min(1).max(2500),\n      to: z.string().min(1).max(2500),\n      direction: z.enum([\"forward\", \"both\"]).default(\"both\"),\n      maxDepth: z.number().int().min(1).max(10).default(6),\n    })",
-      "line": 575
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "codebaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2500
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2500
+          },
+          "direction": {
+            "default": "both",
+            "type": "string",
+            "enum": [
+              "forward",
+              "both"
+            ]
+          },
+          "maxDepth": {
+            "default": 6,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "direction",
+          "maxDepth"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_code_index_refresh",
-      "schema": "z.object({\n      codebaseId: id.optional(),\n      graphifyPath: z.string().min(1).max(2000).optional(),\n    })",
-      "line": 586
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "codebaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "graphifyPath": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_codebase_list",
-      "schema": "z.object({})",
-      "line": 594
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_codebase_change",
-      "schema": "z\n      .object({\n        operationId,\n        action: z.enum([\"add\", \"remove\"]),\n        root: z.string().min(1).max(2000).optional(),\n        name: z.string().trim().min(1).max(100).optional(),\n        codebaseId: id.optional(),\n      })\n      .refine(\n        (p) => (p.action === \"add\" ? Boolean(p.root) : Boolean(p.codebaseId)),\n        \"Add requires root; remove requires codebaseId.\",\n      )",
-      "line": 599
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "add",
+              "remove"
+            ]
+          },
+          "root": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "codebaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "action"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_relationship_change",
-      "schema": "z.object({\n      operationId,\n      from: id,\n      to: id.optional(),\n      source: source.optional(),\n      kind: z.enum([\"implements\", \"resolves\", \"validated_by\", \"related_to\"]),\n      rationale: text,\n    })",
-      "line": 615
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "character": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "symbol": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "implements",
+              "resolves",
+              "validated_by",
+              "related_to"
+            ]
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "from",
+          "kind",
+          "rationale"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_impact_get",
-      "schema": "z.object({\n      codebaseId: id.optional(),\n      id: z.string().min(1).max(2500),\n      direction: z.enum([\"forward\", \"reverse\", \"both\"]).default(\"reverse\"),\n      depth: z.number().int().min(1).max(10).default(5),\n      limit: z.number().int().min(1).max(200).default(50),\n    })",
-      "line": 627
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "codebaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2500
+          },
+          "direction": {
+            "default": "reverse",
+            "type": "string",
+            "enum": [
+              "forward",
+              "reverse",
+              "both"
+            ]
+          },
+          "depth": {
+            "default": 5,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "limit": {
+            "default": 50,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "id",
+          "direction",
+          "depth",
+          "limit"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_flow_trace",
-      "schema": "z.object({\n      codebaseId: id.optional(),\n      root: z.object({\n        path: z.string().min(1).max(2000),\n        position: z\n          .object({\n            line: z.number().int().nonnegative(),\n            character: z.number().int().nonnegative(),\n          })\n          .optional(),\n        symbol: z.string().max(500).optional(),\n        start: z.enum([\"cursor\", \"function\"]).optional(),\n      }),\n      view: z.enum([\"calls\", \"flow\"]).default(\"calls\"),\n      direction: z.enum([\"outgoing\", \"incoming\"]).default(\"outgoing\"),\n      limits,\n    })",
-      "line": 638
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "codebaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "root": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "position": {
+                "type": "object",
+                "properties": {
+                  "line": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "character": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "line",
+                  "character"
+                ],
+                "additionalProperties": false
+              },
+              "symbol": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "start": {
+                "type": "string",
+                "enum": [
+                  "cursor",
+                  "function"
+                ]
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "view": {
+            "default": "calls",
+            "type": "string",
+            "enum": [
+              "calls",
+              "flow"
+            ]
+          },
+          "direction": {
+            "default": "outgoing",
+            "type": "string",
+            "enum": [
+              "outgoing",
+              "incoming"
+            ]
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "callDepth": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 12
+              },
+              "nodes": {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 500
+              },
+              "edges": {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 1000
+              },
+              "targetsPerCall": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 30
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 10000
+              }
+            },
+            "additionalProperties": false
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "root",
+          "view",
+          "direction"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_flow_expand",
-      "schema": "z.object({\n      codebaseId: id.optional(),\n      graphId: id,\n      snapshotId: id,\n      nodeId: id.optional(),\n      offset: z.number().int().nonnegative().default(0),\n      limit: z.number().int().min(1).max(50).default(30),\n      limits,\n    })",
-      "line": 659
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "codebaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "graphId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "snapshotId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "nodeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "default": 30,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "callDepth": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 12
+              },
+              "nodes": {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 500
+              },
+              "edges": {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 1000
+              },
+              "targetsPerCall": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 30
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 10000
+              }
+            },
+            "additionalProperties": false
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "graphId",
+          "snapshotId",
+          "offset",
+          "limit"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_report_export",
-      "schema": "z.object({\n      format: z.enum([\"report\", \"changelog\", \"json\"]).default(\"report\"),\n      requestId: id,\n    })",
-      "line": 672
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "format": {
+            "default": "report",
+            "type": "string",
+            "enum": [
+              "report",
+              "changelog",
+              "json"
+            ]
+          },
+          "requestId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "format",
+          "requestId"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_disk_usage_get",
-      "schema": "z.object({\n      paths: z.array(z.string().min(1).max(240)).min(1).max(12).optional(),\n    })",
-      "line": 680
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "paths": {
+            "minItems": 1,
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_request_queue_get",
-      "schema": "z.object({})",
-      "line": 687
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_request_queue_take",
-      "schema": "z.object({ id })",
-      "line": 692
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_request_queue_add",
-      "schema": "z.object({\n      operationId,\n      ...lease,\n      prompt: z.string().trim().min(1).max(maxRequestPrompt),\n    })",
-      "line": 697
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "specId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "leaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 6000
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "required": [
+          "operationId",
+          "specId",
+          "leaseId",
+          "prompt"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "contextory_lattix_get",
-      "schema": "z.object({})",
-      "line": 706
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "worktreeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+          },
+          "__contextoryNativePermit": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+          }
+        },
+        "additionalProperties": false
+      }
     }
   ]
 }

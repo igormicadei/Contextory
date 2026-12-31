@@ -82,8 +82,11 @@ function oneLine(value: string) {
 export class RequestGitWorkflow {
   private readonly git: ReleaseGit;
 
-  constructor(private readonly ledger: Ledger) {
-    this.git = new ReleaseGit(ledger.root);
+  constructor(
+    private readonly ledger: Ledger,
+    root = ledger.root,
+  ) {
+    this.git = new ReleaseGit(root);
   }
 
   private entity(id: string) {
@@ -108,7 +111,7 @@ export class RequestGitWorkflow {
   }
 
   private async config(): Promise<WorkflowGitConfig> {
-    const path = join(this.ledger.root, "contextory.git.json");
+    const path = join(this.git.root, "contextory.git.json");
     try {
       const info = await lstat(path);
       if (info.isSymbolicLink() || !info.isFile())
@@ -696,7 +699,7 @@ export class RequestGitWorkflow {
 
   private async safePaths(paths: string[]) {
     const root = await import("node:fs/promises").then((fs) =>
-      fs.realpath(this.ledger.root),
+      fs.realpath(this.git.root),
     );
     const validated: string[] = [];
     for (const input of [...new Set(paths)]) {
@@ -1026,6 +1029,20 @@ export class RequestGitWorkflow {
   }
 
   async readiness(input: Input<"contextory_git_change">, actor: Actor) {
+    const previous = this.ledger.db
+      .prepare("SELECT signature,result FROM operations WHERE id=?")
+      .get(input.operationId);
+    if (previous) {
+      if (
+        previous.signature !==
+        digest({ actor: actor.id, method: "git.readiness", args: input })
+      )
+        throw new ContextoryError(
+          "OPERATION_CONFLICT",
+          "Readiness operation input or actor changed.",
+        );
+      return JSON.parse(String(previous.result)) as Entity;
+    }
     const target = this.entity(input.targetId!);
     if (!["request", "milestone"].includes(target.kind))
       throw new ContextoryError(
