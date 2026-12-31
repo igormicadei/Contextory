@@ -12,6 +12,7 @@ import {
 import {
   ContextoryError,
   type Actor,
+  type Entity,
   type Dashboard,
   type FlowGraph,
   type FlowInput,
@@ -24,6 +25,10 @@ import { Workflow } from "../core/workflow";
 import { RequestIntake } from "../core/intake";
 import { queueDirective, startIntake } from "../contracts/intake";
 import { LattixLink } from "./lattix";
+import { Worktrees } from "../worktrees/manager";
+import { CheckoutSources } from "../worktrees/sources";
+import { Cleanup } from "../storage/cleanup";
+import { ProjectPortfolio } from "../projects/service";
 import { renderReport } from "../core/report";
 import { historyPage } from "../core/history";
 import { recordUsage, usageSummary } from "../core/usage";
@@ -119,6 +124,10 @@ export class Application {
   readonly workflow: Workflow;
   readonly intake: RequestIntake;
   readonly lattix: LattixLink;
+  readonly worktrees: Worktrees;
+  readonly checkoutSources: CheckoutSources;
+  readonly cleanup: Cleanup;
+  readonly portfolio: ProjectPortfolio;
   readonly knowledge: Knowledge;
   readonly catalog: Catalog;
   readonly analysis: AnalysisManager;
@@ -142,6 +151,9 @@ export class Application {
     this.releases = new ReleaseManager(ledger);
     this.requestGit = new RequestGitWorkflow(ledger);
     this.workflow = new Workflow(ledger);
+    this.worktrees = new Worktrees(ledger);
+    this.cleanup = new Cleanup(ledger, this.worktrees);
+    this.portfolio = new ProjectPortfolio(storage, ledger);
     this.intake = new RequestIntake(ledger);
     this.lattix = new LattixLink(ledger.root);
     this.documentation = new DocumentationManager(
@@ -151,6 +163,12 @@ export class Application {
     );
     this.catalog = new Catalog(ledger, this.workflow);
     this.knowledge = new Knowledge(ledger, new Embeddings(embeddingDirectory));
+    this.checkoutSources = new CheckoutSources(
+      this.worktrees,
+      storage,
+      workerPath,
+      this.knowledge,
+    );
     this.analysis = new AnalysisManager(ledger.root, workerPath);
     this.codebase = new CodebaseIndex(ledger, workerPath);
     this.codeQueries = new CodeQueries(this.codebase, this.knowledge);
@@ -165,6 +183,16 @@ export class Application {
       join(storage, "artifacts"),
       [],
     );
+    this.checks.resolveExecution = (id) =>
+      this.worktrees.execution(undefined, id);
+    this.releases.beforePrepare = async () => {
+      const pending = await this.worktrees.integrations();
+      if (pending.worktrees.some((w) => w.eligible))
+        throw new ContextoryError(
+          "WORKTREE_INTEGRATION_PENDING",
+          "Review and integrate eligible completed worktrees before preparing the final release snapshot.",
+        );
+    };
   }
   async createRequestRecord(
     input: Input<"contextory_request_change">,
@@ -718,7 +746,21 @@ export class Application {
         "APPROVAL_REQUIRED",
         "The native hook permission is invalid or expired. Retry through the trusted Claude Code hook.",
       );
-    const scope = rawRecord as { projectId?: unknown; workspaceId?: unknown };
+    const scope = {
+      projectId: name.startsWith("lattix_")
+        ? rawRecord.contextoryProjectId
+        : rawRecord.projectId,
+      workspaceId: rawRecord.workspaceId,
+    };
+    const worktreeId =
+      typeof rawRecord.worktreeId === "string"
+        ? rawRecord.worktreeId
+        : undefined;
+    if (rawRecord.worktreeId !== undefined && !worktreeId)
+      throw new ContextoryError(
+        "INVALID_ARGUMENT",
+        "worktreeId must identify a verified checkout.",
+      );
     for (const value of [scope.projectId, scope.workspaceId])
       if (
         value !== undefined &&
@@ -755,6 +797,7 @@ export class Application {
     if (
       !actor.human &&
       !approvalSafeTool(key) &&
+      !key.startsWith("lattix_") &&
       !["contextory_catalog_review", "contextory_outcome_submit"].includes(
         key,
       ) &&
@@ -779,6 +822,113 @@ export class Application {
         "codebaseId scopes source analysis only; workflow records always belong to the current project.",
       );
     const codebaseId = (a as { codebaseId?: string }).codebaseId;
+    if (key.startsWith("lattix_"))
+      return this.portfolio.call(key, a as Record<string, unknown>);
+    if (
+      codebaseId &&
+      codebaseId !== "current" &&
+      (a as { specId?: string }).specId
+    )
+      throw new ContextoryError(
+        "INVALID_ARGUMENT",
+        "Reference source retrieval cannot use a current-project specification.",
+      );
+    const boundWorktree = this.worktrees.binding(
+      (a as { specId?: string }).specId,
+    );
+    if ((worktreeId || boundWorktree) && scopedCodeTools.includes(key)) {
+      if (codebaseId && codebaseId !== "current")
+        throw new ContextoryError(
+          "INVALID_ARGUMENT",
+          "Choose a worktree or a read-only reference, not both.",
+        );
+      if (boundWorktree && worktreeId && boundWorktree !== worktreeId)
+        throw new ContextoryError(
+          "WRONG_WORKTREE",
+          "Source retrieval must use the specification's checkout.",
+        );
+      return this.checkoutSources.use(
+        worktreeId ?? boundWorktree!,
+        this.codebase.pythonExecutable,
+        async (runtime, checkout) => {
+          let result: unknown;
+          const p = a as Record<string, any>;
+          switch (key) {
+            case "contextory_search":
+              result = await runtime.queries.search(p.query, p.mode, p.limit);
+              break;
+            case "contextory_code_context_get":
+              result = await runtime.queries.context(
+                p.query,
+                p.paths,
+                undefined,
+                p.budgetTokens,
+              );
+              break;
+            case "contextory_code_architecture_get":
+              if (p.refresh) await runtime.index.fresh();
+              result = runtime.queries.architecture();
+              break;
+            case "contextory_code_path_get":
+              result = await runtime.queries.path(
+                p.from,
+                p.to,
+                p.direction,
+                p.maxDepth,
+              );
+              break;
+            case "contextory_code_index_refresh":
+              result = p.graphifyPath
+                ? await importGraphify(runtime.index, p.graphifyPath)
+                : await runtime.index.refresh();
+              break;
+            case "contextory_impact_get":
+              result = await runtime.queries.impact(
+                p.id,
+                p.direction,
+                p.depth,
+                p.limit,
+              );
+              break;
+            case "contextory_flow_trace":
+              await workspacePath(checkout.root, p.root.path);
+              result = await runtime.analysis.trace(p as FlowInput);
+              break;
+            case "contextory_flow_expand":
+              result = await this.expand(
+                a as Input<"contextory_flow_expand">,
+                runtime.analysis,
+                async (input) => {
+                  await workspacePath(checkout.root, input.root.path);
+                  return runtime.analysis.trace(input);
+                },
+              );
+              break;
+          }
+          const scoped = (value: any): any =>
+            Array.isArray(value)
+              ? value.map(scoped)
+              : value && typeof value === "object"
+                ? {
+                    ...Object.fromEntries(
+                      Object.entries(value).map(([k, v]) => [k, scoped(v)]),
+                    ),
+                    ...(typeof value.path === "string"
+                      ? {
+                          worktreeId: checkout.id,
+                          projectId: this.ledger.projectId,
+                        }
+                      : {}),
+                  }
+                : value;
+          return {
+            ...scoped(result),
+            worktree: checkout,
+            projectId: this.ledger.projectId,
+          };
+        },
+      );
+    }
     if (
       codebaseId &&
       codebaseId !== "current" &&
@@ -868,6 +1018,40 @@ export class Application {
       );
     }
     switch (key) {
+      case "contextory_worktree_get":
+        return this.worktrees.inspect();
+      case "contextory_worktree_change":
+        return this.worktrees.change(a as Input<typeof key>, actor);
+      case "contextory_cleanup_plan":
+        return this.cleanup.plan(a as Input<typeof key>);
+      case "contextory_cleanup_change": {
+        const p = a as Input<typeof key>;
+        if (p.action === "get") return this.cleanup.get(p.planId);
+        if (
+          !p.expectedRevision ||
+          !p.selected ||
+          !p.operationId ||
+          !p.authorization
+        )
+          throw new ContextoryError(
+            "INVALID_ARGUMENT",
+            "Supply the current plan revision, selected candidate IDs, operationId and authorized scope.",
+          );
+        return this.cleanup.apply(
+          {
+            planId: p.planId,
+            expectedRevision: p.expectedRevision,
+            selected: p.selected,
+            operationId: p.operationId,
+            authorization: p.authorization,
+          },
+          actor,
+        );
+      }
+      case "contextory_release_integrations_get":
+        return this.worktrees.integrations();
+      case "contextory_release_integrations_change":
+        return this.integrateWorktrees(a as Input<typeof key>, actor);
       case "contextory_docs_get":
         return this.documentation.get(a as Input<typeof key>);
       case "contextory_docs_run":
@@ -905,7 +1089,7 @@ export class Application {
       case "contextory_disk_usage_get":
         return {
           ...(await diskUsage(
-            this.ledger.root,
+            (await this.worktrees.execution(undefined, worktreeId)).root,
             (a as Input<typeof key>).paths,
           )),
           projectId: this.ledger.projectId,
@@ -924,7 +1108,14 @@ export class Application {
         return this.catalog.get(a as Input<typeof key>);
       case "contextory_catalog_change":
         return this.catalogChangeResult(
-          await this.catalog.change(a as Input<typeof key>, actor),
+          await new Catalog(
+            this.ledger,
+            this.workflow,
+            await this.worktrees.execution(
+              (a as Input<typeof key>).specId,
+              worktreeId,
+            ),
+          ).change(a as Input<typeof key>, actor),
         );
       case "contextory_catalog_review":
         return this.catalog.review(a as Input<typeof key>, actor);
@@ -1036,8 +1227,23 @@ export class Application {
           actor,
         );
       }
-      case "contextory_lattix_get":
+      case "contextory_lattix_get": {
+        const project = await this.portfolio.match(this.ledger.root);
+        if (project)
+          return {
+            status: "connected",
+            project: {
+              id: project.id,
+              root: this.ledger.root,
+              metadata: project.metadata,
+            },
+            dependencies: (await this.portfolio.data()).dependencies.filter(
+              (d) => d.consumerId === project.id,
+            ),
+            source: "bundled-portfolio",
+          };
         return this.lattix.get();
+      }
       case "contextory_spec_change": {
         const p = a as Input<typeof key>;
         let snapshot: Awaited<ReturnType<typeof sourceSnapshot>> | undefined;
@@ -1047,18 +1253,21 @@ export class Application {
           const outcome = spec.data.latestOutcome
             ? this.ledger.get(String(spec.data.latestOutcome))
             : undefined;
-          await this.catalog.verify(
+          await new Catalog(
+            this.ledger,
+            this.workflow,
+            await this.worktrees.execution(p.id, worktreeId),
+          ).verify(
             p.id,
             outcome?.data
               .catalog as Input<"contextory_outcome_submit">["catalog"],
           );
-          snapshot = await sourceSnapshot(this.ledger.root);
+          snapshot = await this.worktrees.snapshot(p.id, worktreeId);
           this.workflow.assertCanComplete(p.id, p.expectedRevision!, snapshot);
-          gitCommit = await this.requestGit.commitSpec(
-            p.id,
-            actor,
-            p.operationId,
-          );
+          gitCommit = await new RequestGitWorkflow(
+            this.ledger,
+            (await this.worktrees.execution(p.id, worktreeId)).root,
+          ).commitSpec(p.id, actor, p.operationId);
         }
         const result = this.workflow.spec(p, actor, snapshot, gitCommit);
         if (p.action === "milestone")
@@ -1069,7 +1278,10 @@ export class Application {
         return this.workflow.waiver(
           a as Input<typeof key>,
           actor,
-          await sourceSnapshot(this.ledger.root),
+          await this.worktrees.snapshot(
+            (a as Input<typeof key>).specId,
+            worktreeId,
+          ),
         );
       case "contextory_git_change": {
         const p = a as Input<typeof key>;
@@ -1078,43 +1290,121 @@ export class Application {
         if (p.action === "ready") return this.requestGit.readiness(p, actor);
         return this.requestGit.merge(p, actor);
       }
-      case "contextory_session_attach":
-        return this.workflow.session(a as Input<typeof key>, actor);
-      case "contextory_spec_lease":
-        return this.workflow.lease(a as Input<typeof key>, actor);
+      case "contextory_session_attach": {
+        const session = this.workflow.session(a as Input<typeof key>, actor);
+        if (worktreeId && !session.data.worktreeId)
+          return this.worktrees.change(
+            {
+              action: "session",
+              worktreeId,
+              sessionId: session.id,
+              expectedRevision: session.revision,
+              operationId: (a as Input<typeof key>).operationId + ":checkout",
+            },
+            actor,
+          );
+        return session;
+      }
+      case "contextory_spec_lease": {
+        const p = a as Input<typeof key>;
+        if (p.action === "claim" && worktreeId) {
+          const assigned = (await this.worktrees.change(
+            {
+              action: "associate",
+              worktreeId,
+              recordId: p.specId,
+              expectedRevision: p.expectedRevision,
+              operationId: p.operationId + ":checkout",
+            },
+            actor,
+          )) as Entity;
+          const session = this.ledger.get(p.sessionId);
+          if (!session.data.worktreeId)
+            await this.worktrees.change(
+              {
+                action: "session",
+                worktreeId,
+                sessionId: session.id,
+                expectedRevision: session.revision,
+                operationId: p.operationId + ":session",
+              },
+              actor,
+            );
+          else if (session.data.worktreeId !== worktreeId)
+            throw new ContextoryError(
+              "WRONG_WORKTREE",
+              "This session is already associated with a different checkout.",
+            );
+          return this.workflow.lease(
+            { ...p, expectedRevision: assigned.revision },
+            actor,
+          );
+        }
+        return this.workflow.lease(p, actor);
+      }
       case "contextory_finding_record": {
         const p = a as Input<typeof key>;
+        const scope = await this.worktrees.execution(p.specId, worktreeId);
+        p.sources = p.sources.map((source) => ({
+          ...source,
+          ...(scope.worktreeId ? { worktreeId: scope.worktreeId } : {}),
+        }));
         for (const source of p.sources)
-          await workspacePath(this.ledger.root, source.path);
+          await workspacePath(scope.root, source.path);
         return this.workflow.finding(p, actor);
       }
       case "contextory_decision_record": {
         const p = a as Input<typeof key>;
+        const scope = await this.worktrees.execution(p.specId, worktreeId);
+        p.sources = p.sources.map((source) => ({
+          ...source,
+          ...(scope.worktreeId ? { worktreeId: scope.worktreeId } : {}),
+        }));
         for (const source of p.sources)
-          await workspacePath(this.ledger.root, source.path);
+          await workspacePath(scope.root, source.path);
         return this.workflow.decision(p, actor);
       }
       case "contextory_evidence_record":
         return this.workflow.evidence(
           a as Input<typeof key>,
           actor,
-          await sourceSnapshot(this.ledger.root),
+          await this.worktrees.snapshot(
+            (a as Input<typeof key>).specId,
+            worktreeId,
+          ),
         );
       case "contextory_check_run":
-        return this.checks.start(a as Input<typeof key>, actor);
+        return this.checks.start(
+          a as Input<typeof key>,
+          actor,
+          await this.worktrees.execution(
+            (a as Input<typeof key>).specId,
+            worktreeId,
+          ),
+        );
       case "contextory_check_skip":
         return this.checks.skip(
           a as Input<typeof key>,
           actor,
-          await sourceSnapshot(this.ledger.root),
+          await this.worktrees.snapshot(
+            (a as Input<typeof key>).specId,
+            worktreeId,
+          ),
         );
       case "contextory_outcome_submit": {
         const p = a as Input<typeof key>;
-        await this.catalog.verify(p.specId, p.catalog);
+        await new Catalog(
+          this.ledger,
+          this.workflow,
+          await this.worktrees.execution(p.specId, worktreeId),
+        ).verify(p.specId, p.catalog);
         const spec = this.workflow.outcome(
           a as Input<typeof key>,
           actor,
-          await sourceSnapshot(this.ledger.root),
+          await this.worktrees.snapshot(
+            (a as Input<typeof key>).specId,
+            worktreeId,
+          ),
         );
         return {
           ...spec,
@@ -1332,7 +1622,231 @@ export class Application {
     }
     return this.analysis.trace(input);
   }
-  async resolveSource(path: string, codebaseId?: string) {
+  private async integrateWorktrees(
+    p: Input<"contextory_release_integrations_change">,
+    actor: Actor,
+  ) {
+    const journalKey = "worktree.integration:" + p.operationId;
+    const signature = digest({ actor: actor.id, input: p });
+    let journal = JSON.parse(this.ledger.meta(journalKey) ?? "null") as null | {
+      signature: string;
+      completed: boolean;
+      lastHead: string;
+      entries: { id: string; head: string; milestones: string[] }[];
+      steps: Record<string, unknown>;
+      result?: unknown;
+    };
+    const save = () =>
+      this.ledger.db
+        .prepare(
+          "INSERT INTO meta VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+        )
+        .run(journalKey, JSON.stringify(journal));
+    if (journal) {
+      if (journal.signature !== signature)
+        throw new ContextoryError(
+          "OPERATION_CONFLICT",
+          "Reuse the exact integration operation input and actor.",
+        );
+      if (journal.completed) return journal.result;
+      if ((await this.worktrees.git.head()) !== journal.lastHead)
+        throw new ContextoryError(
+          "MOVED_REF",
+          "The primary checkout moved after interrupted integration. Review a fresh plan.",
+        );
+    } else {
+      const preview = await this.worktrees.integrations();
+      if (
+        preview.fingerprint !== p.fingerprint ||
+        preview.head !== p.expectedHead
+      )
+        throw new ContextoryError(
+          "STALE_PLAN",
+          "Worktree or primary source state changed after integration review.",
+        );
+      if (new Set(p.worktreeIds).size !== p.worktreeIds.length)
+        throw new ContextoryError(
+          "INVALID_SELECTION",
+          "Choose distinct worktrees.",
+        );
+      const entries = p.worktreeIds.map((id) => {
+        const wt = preview.worktrees.find((w) => w.id === id);
+        if (!wt?.eligible)
+          throw new ContextoryError(
+            "WORKTREE_BLOCKED",
+            wt?.integrationBlockers.join(" ") ?? "Unknown checkout.",
+          );
+        return {
+          id: wt.id,
+          head: wt.head,
+          milestones: [
+            ...new Set(
+              wt.records
+                .filter((r) => r.kind === "spec")
+                .map((r) => this.ledger.get(r.id).parentId!)
+                .filter(Boolean),
+            ),
+          ],
+        };
+      });
+      journal = {
+        signature,
+        completed: false,
+        lastHead: preview.head,
+        entries,
+        steps: {},
+      };
+      save();
+    }
+    const mergeTarget = async (id: string) => {
+      const step = journal!.steps[id] as
+        | {
+            head: string;
+            readyInput: Input<"contextory_git_change">;
+            readyRevision?: number;
+            merged?: boolean;
+          }
+        | undefined;
+      if (step?.merged) return;
+      let current = step;
+      if (!current) {
+        const target = this.ledger.get(id);
+        const git = target.data.git as
+          | {
+              branch?: string;
+              mergeSha?: string;
+              readiness?: { ready: boolean; headSha: string };
+            }
+          | undefined;
+        if (!git?.branch)
+          throw new ContextoryError(
+            "GIT_BRANCH_MISSING",
+            "Synchronize the tracked source branch before integration.",
+          );
+        const head = await this.worktrees.git.run([
+          "rev-parse",
+          "--verify",
+          "refs/heads/" + git.branch,
+        ]);
+        current = {
+          head,
+          readyInput: {
+            action: "ready",
+            targetId: id,
+            expectedRevision: target.revision,
+            headSha: head,
+            ready: true,
+            summary:
+              "All tracked children and required source checks are complete; no further work is needed for this release integration.",
+            operationId: p.operationId + ":ready:" + id,
+          },
+        };
+        if (actor.human) {
+          if (!git.readiness?.ready || git.readiness.headSha !== head)
+            throw new ContextoryError(
+              "AGENT_READINESS_REQUIRED",
+              "Ask the implementing agent to record readiness for the exact finished branch before merging it.",
+            );
+          current.readyRevision = target.revision;
+        }
+        journal!.steps[id] = current;
+        save();
+      }
+      if (!current.readyRevision) {
+        const ready = await this.requestGit.readiness(
+          current.readyInput,
+          actor,
+        );
+        current.readyRevision = ready.revision;
+        save();
+      }
+      await this.requestGit.merge(
+        {
+          action: "merge",
+          targetId: id,
+          expectedRevision: current.readyRevision,
+          headSha: current.head,
+          operationId: p.operationId + ":merge:" + id,
+        },
+        actor,
+      );
+      current.merged = true;
+      journal!.lastHead = await this.worktrees.git.head();
+      save();
+    };
+    for (const entry of journal.entries) {
+      const wt = await this.worktrees.resolve(entry.id);
+      if (wt.head !== entry.head)
+        throw new ContextoryError(
+          "MOVED_REF",
+          "A source checkout moved during release integration.",
+        );
+      await this.worktrees.change(
+        {
+          action: "retain",
+          worktreeId: entry.id,
+          operationId: p.operationId + ":retain:" + entry.id,
+        },
+        actor,
+      );
+      const requests = new Set<string>();
+      for (const id of entry.milestones) {
+        const ms = this.ledger.get(id);
+        const branch = (ms.data.git as { branch?: string })?.branch;
+        if (
+          !branch ||
+          !(await this.worktrees.git
+            .run([
+              "merge-base",
+              "--is-ancestor",
+              entry.head,
+              "refs/heads/" + branch,
+            ])
+            .then(
+              () => true,
+              () => false,
+            ))
+        )
+          throw new ContextoryError(
+            "SOURCE_NOT_ON_TRACKED_BRANCH",
+            "Preserve and reconcile the finished commits into their owning milestone branch through the normal specification workflow first.",
+          );
+        await mergeTarget(id);
+        if (ms.parentId) requests.add(ms.parentId);
+      }
+      for (const id of requests) await mergeTarget(id);
+    }
+    journal.completed = true;
+    journal.lastHead = await this.worktrees.git.head();
+    journal.result = {
+      head: journal.lastHead,
+      integrated: journal.entries.map((e) => ({
+        worktreeId: e.id,
+        head: e.head,
+      })),
+      authorization: p.authorization,
+    };
+    save();
+    this.ledger.audit(
+      "worktree.release_integrated",
+      this.ledger.projectId,
+      actor,
+      { operationId: p.operationId, ...(journal.result as object) },
+    );
+    return journal.result;
+  }
+  async resolveSource(path: string, codebaseId?: string, worktreeId?: string) {
+    if (worktreeId) {
+      if (codebaseId && codebaseId !== "current")
+        throw new ContextoryError(
+          "INVALID_ARGUMENT",
+          "Choose a worktree or a reference.",
+        );
+      return workspacePath(
+        (await this.worktrees.resolve(worktreeId)).root,
+        path,
+      );
+    }
     if (!codebaseId || codebaseId === "current")
       return workspacePath(this.ledger.root, path);
     return this.references.use(
@@ -1599,6 +2113,7 @@ export class Application {
     }
   }
   async close() {
+    await this.checkoutSources.close();
     await this.documentation.close();
     await this.releases.close();
     await this.references.close();

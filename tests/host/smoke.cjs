@@ -129,6 +129,7 @@ exports.run = async function () {
     const commands = await vscode.commands.getCommands(true);
     for (const command of [
       "contextory.refresh",
+      "contextory.restoreSidebar",
       "contextory.restartAgentExtensions",
       "contextory.checkConnections",
       "contextory.rebuildHooks",
@@ -138,11 +139,60 @@ exports.run = async function () {
       "contextory.connectNativeBob",
       "contextory.connectGenericMcp",
       "contextory.openArchitecture",
+      "contextory.projects.addProject",
+      "contextory.projects.importLegacyCatalog",
     ])
       assert.ok(commands.includes(command), command);
     const health = await api.health();
     assert.ok(Number(health.node.split(".")[0]) >= 24);
     result.checks.push("isolated Node 24 workspace service");
+    const portfolio = await api.tool("lattix_projects_list", {
+      offset: 0,
+      limit: 1,
+    });
+    assert.ok(Array.isArray(portfolio.projects));
+    const dependencyGraph = await api.tool("lattix_dependency_graph_get", {});
+    assert.ok(Array.isArray(dependencyGraph.nodes));
+    assert.ok(Array.isArray(dependencyGraph.edges));
+    const checkouts = await api.tool("contextory_worktree_get", {});
+    assert.equal(typeof checkouts.available, "boolean");
+    const cleanupPlan = await api.tool("contextory_cleanup_plan", {
+      paths: [],
+    });
+    assert.ok(cleanupPlan.id.startsWith("clean-"));
+    assert.ok(Array.isArray(cleanupPlan.nodes));
+    await vscode.commands.executeCommand("contextory.projects.focus");
+    result.checks.push(
+      "bundled portfolio, dependency graph, checkout discovery and read-only cleanup plan share the authenticated service; Projects view opens",
+    );
+    const waitForViews = async (expected) => {
+      const deadline = Date.now() + 5000;
+      while (Date.now() < deadline) {
+        if (JSON.stringify(api.sidebarViews()) === JSON.stringify(expected))
+          return;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      assert.deepEqual(api.sidebarViews(), expected);
+    };
+    assert.equal(
+      await vscode.commands.executeCommand("contextory.restoreSidebar"),
+      true,
+    );
+    await waitForViews({ projects: true, work: true });
+    await vscode.commands.executeCommand("vscode.moveViews", {
+      viewIds: ["contextory.projects"],
+      destinationId: "workbench.view.explorer",
+    });
+    await waitForViews({ projects: true, work: false });
+    const serviceBeforeRestack = await api.health();
+    await vscode.commands.executeCommand("contextory.restoreSidebar");
+    await waitForViews({ projects: true, work: true });
+    await vscode.commands.executeCommand("contextory.restoreSidebar");
+    await waitForViews({ projects: true, work: true });
+    assert.equal((await api.health()).instance, serviceBeforeRestack.instance);
+    result.checks.push(
+      "real native view movement to Explorer and repeated shared-sidebar restoration reveal both views without restarting the service",
+    );
     const portuguese = vscode.env.language.toLowerCase().startsWith("pt");
     const toolTabs = (label) =>
       vscode.window.tabGroups.all
@@ -167,6 +217,74 @@ exports.run = async function () {
     await vscode.commands.executeCommand("contextory.openArchitecture");
     await expectToolTab(portuguese ? "Arquitetura" : "Architecture");
     result.checks.push("Architecture command reuses a native editor tab");
+    const portfolioFile = path.join(
+      path.dirname(path.dirname(await api.storage())),
+      "portfolio",
+      "catalog.json",
+    );
+    const portfolioData = fs.existsSync(portfolioFile)
+      ? JSON.parse(fs.readFileSync(portfolioFile, "utf8"))
+      : {
+          version: 1,
+          projects: [],
+          groups: [],
+          placements: [],
+          dependencies: [],
+          discovery: { ignored: [], seen: [] },
+        };
+    const mappedProjects = ["Atlas", "Boreal"].map((title) => {
+      const folder = path.join(
+        path.dirname(root),
+        "mapped-" + title.toLowerCase(),
+      );
+      fs.mkdirSync(path.join(folder, ".lattix"), { recursive: true });
+      const metadata = {
+        schemaVersion: 1,
+        slug: title.toLowerCase(),
+        title,
+        description: "Native title fixture",
+      };
+      fs.writeFileSync(
+        path.join(folder, ".lattix", "project.json"),
+        JSON.stringify(metadata),
+      );
+      return {
+        id: crypto.randomUUID(),
+        metadata,
+        targets: [
+          {
+            id: crypto.randomUUID(),
+            kind: "folder",
+            key: process.platform === "win32" ? folder.toLowerCase() : folder,
+            uri: vscode.Uri.file(folder).toString(),
+            label: folder,
+          },
+        ],
+      };
+    });
+    portfolioData.projects.push(...mappedProjects);
+    fs.mkdirSync(path.dirname(portfolioFile), { recursive: true });
+    fs.writeFileSync(portfolioFile, JSON.stringify(portfolioData));
+    const detailsLabel = (name) =>
+      name + " · " + (portuguese ? "Detalhes do projeto" : "Project Details");
+    await api.openProjectDetails(mappedProjects[0].id);
+    await expectToolTab(detailsLabel("Atlas"));
+    await api.openProjectDetails(mappedProjects[0].id);
+    await expectToolTab(detailsLabel("Atlas"));
+    mappedProjects[0].metadata.title = "Atlas renamed";
+    fs.writeFileSync(
+      path.join(path.dirname(root), "mapped-atlas", ".lattix", "project.json"),
+      JSON.stringify(mappedProjects[0].metadata),
+    );
+    fs.writeFileSync(portfolioFile, JSON.stringify(portfolioData));
+    await expectToolTab(detailsLabel("Atlas renamed"));
+    assert.equal(toolTabs(detailsLabel("Atlas")).length, 0);
+    await api.openProjectDetails(mappedProjects[1].id);
+    await expectToolTab(detailsLabel("Boreal"));
+    assert.equal(toolTabs(detailsLabel("Atlas renamed")).length, 0);
+    result.checks.push(
+      "Project Details native tab uses the mapped project name, reuses the same project panel and follows saved renames and project changes",
+    );
     const architecture = await api.tool("contextory_code_architecture_get", {
       refresh: true,
     });

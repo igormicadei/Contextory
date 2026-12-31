@@ -10,10 +10,111 @@
   },
   "contextory.checks": [
     {
+      "id": "storage-routing",
+      "name": "Canonical workspace routing and reviewed cleanup boundaries",
+      "executable": "node",
+      "args": [
+        "--import",
+        "tsx",
+        "--test",
+        "--test-concurrency=2",
+        "tests/integration/workspace-folders.test.ts",
+        "tests/integration/workspace.test.ts",
+        "tests/integration/unification.test.ts"
+      ],
+      "category": "test",
+      "timeoutMs": 180000
+    },
+    {
+      "id": "storage-details-ui",
+      "name": "Project Details storage sorting and existing project UI behavior",
+      "executable": "node",
+      "args": [
+        "node_modules/@playwright/test/cli.js",
+        "test",
+        "tests/ui/portfolio-storage.spec.ts",
+        "tests/ui/portfolio-sync.spec.ts",
+        "tests/ui/projects.spec.ts",
+        "tests/ui/workspace.spec.ts"
+      ],
+      "category": "test",
+      "timeoutMs": 120000
+    },
+    {
+      "id": "workspace-routing-host",
+      "name": "Isolated multi-folder extension-host navigation and service routing",
+      "executable": "powershell",
+      "args": ["-NoProfile", "-File", "scripts/host-smoke.ps1", "-MultiRoot"],
+      "category": "integrity",
+      "timeoutMs": 240000
+    },
+    {
+      "id": "multiwindow-sync",
+      "name": "Cross-process project ownership, catalog notifications and refresh recovery",
+      "executable": "node",
+      "args": [
+        "--import",
+        "tsx",
+        "--test",
+        "--test-concurrency=2",
+        "tests/integration/portfolio-coordination.test.ts",
+        "tests/integration/portfolio-project-refresh.test.ts",
+        "tests/integration/portfolio-catalog.test.ts",
+        "tests/integration/portfolio-metadata.test.ts"
+      ],
+      "category": "test",
+      "timeoutMs": 180000
+    },
+    {
+      "id": "multiwindow-ui",
+      "name": "Preserved editable fields when another editor window updates a project",
+      "executable": "node",
+      "args": [
+        "node_modules/@playwright/test/cli.js",
+        "test",
+        "tests/ui/portfolio-sync.spec.ts"
+      ],
+      "category": "test",
+      "timeoutMs": 120000
+    },
+    {
+      "id": "service-connection",
+      "name": "Idle service streams, complete RPC responses and native recovery",
+      "executable": "node",
+      "args": [
+        "--import",
+        "tsx",
+        "--test",
+        "--test-concurrency=2",
+        "tests/core/reconnect.test.ts",
+        "tests/integration/rpc-timeout.test.ts",
+        "tests/integration/service.test.ts",
+        "tests/integration/headless.test.ts",
+        "tests/integration/registration.test.ts"
+      ],
+      "category": "test",
+      "timeoutMs": 180000
+    },
+    {
+      "id": "unification-design",
+      "name": "Contextory and Lattix design links and interactive preview",
+      "executable": "node",
+      "args": ["--test", "tests/documentation/unification-preview.test.mjs"],
+      "timeoutMs": 120000,
+      "category": "documentation"
+    },
+    {
       "id": "embedded-documentation",
       "name": "Bundled documentation runtime, provenance, source maintenance and Carbon site",
       "executable": "node",
-      "args": ["--import", "tsx", "--test", "--test-concurrency=2", "tests/integration/documentation.test.ts", "tests/documentation/embedded.test.mjs"],
+      "args": [
+        "--import",
+        "tsx",
+        "--test",
+        "--test-concurrency=2",
+        "tests/integration/documentation.test.ts",
+        "tests/documentation/embedded.test.mjs"
+      ],
       "timeoutMs": 180000
     },
     {
@@ -70,22 +171,14 @@
       "id": "codebase-evaluation",
       "name": "Deterministic retrieval and graph evaluation",
       "executable": "node",
-      "args": [
-        "--import",
-        "tsx",
-        "scripts/evaluate-codebase.ts",
-        "--stdout"
-      ],
+      "args": ["--import", "tsx", "scripts/evaluate-codebase.ts", "--stdout"],
       "timeoutMs": 120000
     },
     {
       "id": "portable-skills",
       "name": "Canonical skill drift",
       "executable": "node",
-      "args": [
-        "scripts/package-skills.mjs",
-        "--check"
-      ],
+      "args": ["scripts/package-skills.mjs", "--check"],
       "timeoutMs": 30000
     },
     {
@@ -104,10 +197,7 @@
       "id": "typecheck",
       "name": "TypeScript typecheck",
       "executable": "node",
-      "args": [
-        "node_modules/typescript/bin/tsc",
-        "--noEmit"
-      ],
+      "args": ["node_modules/typescript/bin/tsc", "--noEmit"],
       "timeoutMs": 120000
     },
     {
@@ -123,7 +213,8 @@
         "tests/integration/*.test.ts",
         "tests/analysis/*.test.ts"
       ],
-      "timeoutMs": 600000
+      "timeoutMs": 1800000,
+      "category": "test"
     },
     {
       "id": "recipe-validation",
@@ -154,38 +245,30 @@
       "id": "documentation",
       "name": "Complete documentation build and link validation",
       "executable": "node",
-      "args": [
-        "scripts/docs.mjs"
-      ],
-      "timeoutMs": 180000
+      "args": ["scripts/docs.mjs"],
+      "timeoutMs": 180000,
+      "category": "documentation"
     },
     {
       "id": "documentation-source-map",
       "name": "Reviewed documentation source map and audit fingerprint",
       "executable": "node",
-      "args": [
-        "scripts/docs.mjs",
-        "validate"
-      ],
-      "timeoutMs": 180000
+      "args": ["scripts/docs.mjs", "validate"],
+      "timeoutMs": 180000,
+      "category": "documentation"
     },
     {
       "id": "visual-exploration",
       "name": "Visual exploration navigation and UI regression",
       "executable": "node",
-      "args": [
-        "node_modules/@playwright/test/cli.js",
-        "test"
-      ],
+      "args": ["node_modules/@playwright/test/cli.js", "test"],
       "timeoutMs": 180000
     },
     {
       "id": "release-publication",
       "name": "Published release assets, orphan branch and full Pages documentation",
       "executable": "node",
-      "args": [
-        "scripts/verify-release.mjs"
-      ],
+      "args": ["scripts/verify-release.mjs"],
       "timeoutMs": 180000
     },
     {
@@ -255,9 +338,13 @@
       "name": "Disk audits, Git exclusions, build cleanup and verified release retention",
       "executable": "node",
       "args": [
-        "--import", "tsx", "--test",
-        "--test-name-pattern", "disk|Git ignores|storage|retention|collection",
-        "tests/integration/storage-maintenance.test.ts", "tests/integration/headless.test.ts"
+        "--import",
+        "tsx",
+        "--test",
+        "--test-name-pattern",
+        "disk|Git ignores|storage|retention|collection",
+        "tests/integration/storage-maintenance.test.ts",
+        "tests/integration/headless.test.ts"
       ],
       "timeoutMs": 120000
     },
@@ -266,7 +353,10 @@
       "name": "Request intake isolation, exact handoff and optional Lattix scope",
       "executable": "node",
       "args": [
-        "--import", "tsx", "--test", "--test-concurrency=2",
+        "--import",
+        "tsx",
+        "--test",
+        "--test-concurrency=2",
         "tests/integration/intake.test.ts",
         "tests/integration/lattix.test.ts",
         "tests/integration/agent-interaction.test.ts"
@@ -277,8 +367,55 @@
       "id": "request-intake-ui",
       "name": "Independent request queue and active Agents composer",
       "executable": "node",
-      "args": ["node_modules/@playwright/test/cli.js", "test", "tests/ui/agent-runs.spec.ts"],
+      "args": [
+        "node_modules/@playwright/test/cli.js",
+        "test",
+        "tests/ui/agent-runs.spec.ts"
+      ],
       "timeoutMs": 120000
+    },
+    {
+      "id": "unification-backend",
+      "name": "Unified portfolio migration, checkout ownership, cleanup and release integration",
+      "executable": "node",
+      "args": [
+        "--import",
+        "tsx",
+        "--test",
+        "--test-concurrency=2",
+        "tests/integration/unification.test.ts",
+        "tests/integration/dependency-graph.test.ts",
+        "tests/integration/portfolio-*.test.ts"
+      ],
+      "category": "migration",
+      "timeoutMs": 300000
+    },
+    {
+      "id": "unification-host",
+      "name": "Isolated extension-host qualification",
+      "executable": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "scripts/host-smoke.ps1"
+      ],
+      "category": "integrity",
+      "timeoutMs": 240000
+    },
+    {
+      "id": "unification-doc-site",
+      "name": "Bilingual site, schema contracts and preserved design links",
+      "executable": "node",
+      "args": [
+        "--test",
+        "tests/documentation/site.test.mjs",
+        "tests/documentation/release-docs-check.test.mjs",
+        "tests/documentation/unification-preview.test.mjs"
+      ],
+      "category": "documentation",
+      "timeoutMs": 180000
     }
   ]
 }

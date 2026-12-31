@@ -18,8 +18,10 @@ import type { Workflow } from "../core/workflow";
 import { digest, type Ledger } from "../storage/ledger";
 import { workspaceFiles, workspacePath } from "../verification/workspace";
 
+import { Worktrees } from "../worktrees/manager";
+
 type Content = NonNullable<Input<"contextory_catalog_change">["content"]>;
-type Fingerprint = { path: string; hash: string };
+type Fingerprint = { path: string; hash: string; worktreeId?: string };
 type NativeApprovalSource = {
   provider: string;
   nativeSession: string;
@@ -40,6 +42,9 @@ export class Catalog {
   constructor(
     readonly ledger: Ledger,
     readonly workflow: Workflow,
+    readonly sourceScope: { root: string; worktreeId?: string } = {
+      root: ledger.root,
+    },
   ) {}
 
   private kind(id: string, kind: Entity["kind"]) {
@@ -105,8 +110,23 @@ export class Catalog {
       },
     );
   }
-  private async fingerprint(path: string): Promise<Fingerprint> {
-    const absolute = await workspacePath(this.ledger.root, path);
+  private async fingerprint(
+    path: string,
+    worktreeId = this.sourceScope.worktreeId,
+  ): Promise<Fingerprint> {
+    let root = this.sourceScope.root;
+    if (worktreeId && worktreeId !== this.sourceScope.worktreeId) {
+      const state = await new Worktrees(this.ledger).list(),
+        checkout = state.worktrees.find((w) => w.id === worktreeId);
+      if (checkout?.unavailable || !state.available)
+        throw new ContextoryError(
+          "WORKTREE_UNAVAILABLE",
+          "Catalog source checkout is unavailable.",
+        );
+      // Retired identities remain historical; an exact merged hash may be current in the primary checkout.
+      root = checkout?.root ?? this.ledger.root;
+    }
+    const absolute = await workspacePath(root, path);
     if (!(await stat(absolute)).isFile())
       throw new ContextoryError(
         "INVALID_PATH",
@@ -119,18 +139,22 @@ export class Catalog {
       );
     return {
       path: normalized(path),
+      ...(worktreeId ? { worktreeId } : {}),
       hash: createHash("sha256")
         .update(await readFile(absolute))
         .digest("hex"),
     };
   }
-  private async capture(content: Content) {
+  private async capture(
+    content: Content,
+    worktreeId = this.sourceScope.worktreeId,
+  ) {
     return Promise.all(
       [
         ...new Set(
           [...content.sources, ...content.tests].map((s) => normalized(s.path)),
         ),
-      ].map((path) => this.fingerprint(path)),
+      ].map((path) => this.fingerprint(path, worktreeId)),
     );
   }
   async freshness(
@@ -141,7 +165,9 @@ export class Catalog {
     const changed: string[] = [];
     for (const old of fingerprints) {
       try {
-        if ((await this.fingerprint(old.path)).hash !== old.hash)
+        if (
+          (await this.fingerprint(old.path, old.worktreeId)).hash !== old.hash
+        )
           changed.push(old.path);
       } catch {
         changed.push(old.path);
@@ -204,7 +230,11 @@ export class Catalog {
     )
       return record;
     try {
-      const fingerprints = await this.capture(record.data.content as Content);
+      const fingerprints = await this.capture(
+        record.data.content as Content,
+        (record.data.fingerprints as Fingerprint[] | undefined)?.[0]
+          ?.worktreeId,
+      );
       if (digest(fingerprints) === digest(record.data.fingerprints))
         return record;
       return this.ledger.transaction(

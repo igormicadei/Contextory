@@ -4,6 +4,7 @@ src/**
 resources/**
 tests/**
 docs-site/**
+docs/plans/**
 .documentation/site/**
 .documentation/legacy/**
 .documentation/REVIEW.md
@@ -30,6 +31,7 @@ CLAUDE.md
 .contextory-local/**
 artifacts/**
 .artifacts/**
+**/.worktrees/**
 test-results/**
 playwright-report/**
 playwright.config.ts

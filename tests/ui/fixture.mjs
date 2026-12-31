@@ -663,6 +663,188 @@ window.acquireVsCodeApi = () => ({
         requestId: message.requestId,
         result: { jobId: "JOB-docs", state: "running" },
       });
+    if (message.type === "tool") {
+      const wt = {
+        id: "wt-primary",
+        root: dashboard.root,
+        head: "a".repeat(40),
+        branch: "main",
+        primary: true,
+        detached: false,
+        protected: true,
+        files: [],
+        records: [],
+        sessions: [],
+        retirementBlockers: ["Primary checkout"],
+      };
+      const nodes = [
+        {
+          id: "runs",
+          path: ".artifacts/runs",
+          bytes: 8,
+          files: 2,
+          category: "generated",
+          eligible: true,
+          reason: "Disposable fixture output",
+        },
+        {
+          id: "nested",
+          parentId: "runs",
+          path: ".artifacts/runs/nested",
+          bytes: 5,
+          files: 1,
+          category: "generated",
+          eligible: true,
+          reason: "Disposable fixture output",
+        },
+        {
+          id: "evidence",
+          path: "artifacts/releases",
+          bytes: 17,
+          files: 1,
+          category: "protected",
+          eligible: false,
+          reason: "Retained release evidence",
+        },
+      ];
+      let result;
+      if (message.name === "contextory_worktree_get")
+        result = {
+          available: true,
+          worktrees: [
+            wt,
+            {
+              ...wt,
+              id: "wt-task",
+              root: "C:/Projects/Task",
+              branch: undefined,
+              detached: true,
+              primary: false,
+              protected: false,
+              records: [
+                {
+                  id: "SPEC-done",
+                  kind: "spec",
+                  state: "completed",
+                  title: "Finished task",
+                },
+              ],
+              sessions: [
+                {
+                  id: "SES-fixture",
+                  revision: 1,
+                  provider: "codex",
+                  nativeSessionId: "exact-chat",
+                  state: "active",
+                },
+              ],
+              retirementBlockers: ["An associated native session is active."],
+            },
+          ],
+        };
+      if (message.name === "contextory_cleanup_plan")
+        result = {
+          id: "clean-fixture",
+          revision: 1,
+          root: dashboard.root,
+          nodes,
+          expiresAt: Date.now() + 60000,
+          results: [],
+          volume: { availableBytes: 1024 },
+        };
+      if (message.name === "contextory_cleanup_change")
+        result = {
+          id: "clean-fixture",
+          revision: 3,
+          root: dashboard.root,
+          nodes,
+          results: message.arguments.selected.map((id) => ({
+            id,
+            path: nodes.find((n) => n.id === id).path,
+            state: "removed",
+            bytes: nodes.find((n) => n.id === id).bytes,
+          })),
+          audit: {
+            removedLogicalBytes: 8,
+            remaining: [{ path: ".artifacts/runs", exists: false }],
+            worktrees: { worktrees: [wt] },
+          },
+        };
+      if (message.name === "contextory_worktree_change")
+        result = {
+          id: message.arguments.sessionId ?? message.arguments.recordId,
+        };
+      if (message.name === "contextory_release_integrations_get")
+        result = {
+          head: "a".repeat(40),
+          fingerprint: "b".repeat(64),
+          worktrees: [
+            {
+              ...wt,
+              id: "wt-done",
+              primary: false,
+              eligible: true,
+              branch: "finished-feature",
+              integrationBlockers: [],
+            },
+          ],
+        };
+      if (message.name === "contextory_release_integrations_change")
+        result = { integrated: message.arguments.worktreeIds };
+      if (message.name === "lattix_projects_list")
+        result = {
+          projects: [
+            {
+              id: "11111111-1111-4111-8111-111111111111",
+              metadata: { title: "Taskwright", description: "Shared library" },
+              targets: [{ kind: "folder", label: dashboard.root }],
+            },
+          ],
+          total: 1,
+          offset: 0,
+        };
+      if (message.name === "lattix_dependencies_list") result = [];
+      if (message.name === "lattix_dependency_graph_get")
+        result = {
+          nodes: [
+            { id: "11111111-1111-4111-8111-111111111111", title: "Taskwright" },
+            { id: "app", title: "Consumer app" },
+            { id: "shell", title: "Shell" },
+          ],
+          edges: [
+            {
+              consumerId: "app",
+              providerId: "11111111-1111-4111-8111-111111111111",
+              evidence: [
+                {
+                  kind: "declared",
+                  path: "package.json",
+                  detail: "taskwright: ^1",
+                },
+              ],
+            },
+            {
+              consumerId: "shell",
+              providerId: "app",
+              evidence: [
+                {
+                  kind: "recorded",
+                  path: "C:/Projects/Shell",
+                  detail: "Existing install",
+                },
+              ],
+            },
+          ],
+          gaps: [],
+          observedAt: time,
+        };
+      if (result !== undefined) {
+        queueMicrotask(() =>
+          send({ type: "toolResult", requestId: message.requestId, result }),
+        );
+        return;
+      }
+    }
     queueMicrotask(() => {
       if (
         message.type === "tool" &&

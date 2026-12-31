@@ -1,0 +1,104 @@
+@font-face {
+  font-family: "Lattix Material Icons";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("./material-icons-latin-400-normal.woff2") format("woff2");
+}
+.lattix-material-icon {
+  display: inline-block;
+  direction: ltr;
+  font-family: "Lattix Material Icons";
+  font-feature-settings: "liga";
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+}
+.project-avatar .lattix-material-icon {
+  font-size: 19px;
+}
+.project-header .project-avatar .lattix-material-icon {
+  font-size: 27px;
+}
+.project-avatar-svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+  overflow: visible;
+}
+.project-header .project-avatar-svg {
+  width: 25px;
+  height: 25px;
+}
+
+@supports (appearance: base-select) {
+  select,
+  select::picker(select) {
+    appearance: base-select;
+  }
+
+  select {
+    align-items: center;
+    border-radius: 6px;
+    cursor: pointer;
+    gap: 8px;
+    padding-inline: 8px;
+  }
+  select:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+  select:open {
+    border-color: var(--vscode-focusBorder);
+  }
+  select::picker-icon {
+    color: var(--vscode-descriptionForeground);
+  }
+  select:open::picker-icon {
+    transform: rotate(180deg);
+  }
+
+  select::picker(select) {
+    max-block-size: min(42dvh, 280px);
+    max-inline-size: calc(100vw - 12px);
+    margin-block: 4px;
+    padding: 4px;
+    border: 1px solid
+      var(
+        --vscode-menu-border,
+        var(--vscode-contrastBorder, var(--vscode-panel-border, transparent))
+      );
+    border-radius: 7px;
+    background: var(
+      --vscode-menu-background,
+      var(--vscode-editorWidget-background)
+    );
+    color: var(--vscode-menu-foreground, var(--vscode-foreground));
+    box-shadow: 0 4px 14px var(--vscode-widget-shadow);
+  }
+  select option {
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    min-block-size: 26px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  select option:hover,
+  select option:focus-visible {
+    border-color: var(--vscode-menu-selectionBorder, transparent);
+    background: var(
+      --vscode-menu-selectionBackground,
+      var(--vscode-list-hoverBackground)
+    );
+    color: var(--vscode-menu-selectionForeground, var(--vscode-foreground));
+  }
+  select option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+  }
+}

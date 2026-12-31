@@ -29,6 +29,126 @@ import {
 import { hookCommand } from "../../src/providers/registration";
 import { hookEvents } from "../../src/providers/clients";
 
+test("two editor windows share one project service and receive changes after one window detaches", async (t) => {
+  const f = await fixture(t);
+  const service = await startService({ ...f, headless: true });
+  f.cleanups.push(() => service.close());
+  const events: Record<string, unknown>[][] = [[], []];
+  const clients = events.map(
+    (received) =>
+      new ServiceClient(
+        f.root,
+        f.storage,
+        resolve("."),
+        process.execPath,
+        f.embeddingDirectory,
+        (event) => received.push(event),
+        () => {},
+      ),
+  );
+  for (const client of clients) f.cleanups.push(() => client.close());
+  await Promise.all(clients.map((client) => client.start()));
+  const waitFor = async (check: () => boolean) => {
+    const deadline = Date.now() + 5000;
+    while (!check()) {
+      assert.ok(
+        Date.now() < deadline,
+        "Editor window did not receive the shared service event",
+      );
+      await delay(20);
+    }
+  };
+  await waitFor(() =>
+    events.every((list) => list.some((event) => event.type === "connected")),
+  );
+  const [a, b] = await Promise.all(
+    clients.map((client) => client.call<{ instance: string }>("health")),
+  );
+  assert.equal(a.instance, b.instance);
+  assert.notEqual(clients[0].id, clients[1].id);
+  const change = async (client: ServiceClient) => {
+    await client.call("tools/call", {
+      name: "contextory_request_change",
+      arguments: {
+        action: "create",
+        operationId: operationId(),
+        title: "Shared change",
+        description: "Observed in each attached editor.",
+      },
+    });
+    return service.app.ledger.sequence();
+  };
+  const first = await change(clients[0]);
+  await waitFor(() =>
+    events.every((list) =>
+      list.some(
+        (event) => event.type === "changed" && Number(event.sequence) >= first,
+      ),
+    ),
+  );
+  await clients[0].close();
+  const next = await change(clients[1]);
+  await waitFor(() =>
+    events[1].some(
+      (event) => event.type === "changed" && Number(event.sequence) >= next,
+    ),
+  );
+  assert.equal(
+    (await clients[1].call<{ instance: string }>("health")).instance,
+    a.instance,
+  );
+});
+
+test("idle editor event streams receive keepalives without ledger changes and close on shutdown", async (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  const f = await fixture(t);
+  const service = await startService({ ...f, headless: true });
+  f.cleanups.push(() => service.close());
+  // Let initial source/release observations finish before exercising an idle stream.
+  await delay(1000);
+  const descriptor = service.descriptors.get("ui")!;
+  const controller = new AbortController();
+  f.cleanups.push(async () => controller.abort());
+  const response = await fetch(descriptor.url.replace("/rpc", "/events"), {
+    headers: { authorization: `Bearer ${descriptor.token}` },
+    signal: controller.signal,
+  });
+  assert.equal(response.status, 200);
+  const reader = response.body!.getReader();
+  assert.match(
+    new TextDecoder().decode((await reader.read()).value),
+    /"type":"connected"/,
+  );
+  const sequence = service.app.ledger.sequence();
+  for (let i = 0; i < 3; i++) {
+    t.mock.timers.tick(15_000);
+    const packet = await Promise.race([
+      reader.read(),
+      delay(1500, undefined, { ref: false }).then(() => {
+        throw new Error("Idle editor event stream received no keepalive");
+      }),
+    ]);
+    assert.match(new TextDecoder().decode(packet.value), /^: keep-alive\n\n$/);
+    assert.equal(service.app.ledger.sequence(), sequence);
+  }
+  await rpc(join(f.storage, "codex.json"), "tools/call", {
+    name: "contextory_request_change",
+    arguments: {
+      action: "create",
+      operationId: operationId(),
+      title: "Observe a live event",
+      description: "Normal changes still reach an idle connected editor.",
+    },
+  });
+  const change = await reader.read();
+  assert.match(new TextDecoder().decode(change.value), /"type":"changed"/);
+  assert.ok(service.app.ledger.sequence() > sequence);
+  await service.close();
+  assert.equal((await reader.read()).done, true);
+  reader.releaseLock();
+  t.mock.timers.tick(60_000);
+});
+
 test("a legacy editor ledger, project knowledge and source mapping survive a rename and a copied-directory move", async (t) => {
   const f = await fixture(t);
   const projects = join(f.storage, "projects");

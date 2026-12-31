@@ -33,6 +33,9 @@ function recipeFingerprint(recipe: CheckRecipe) {
 
 export class CheckRunner {
   readonly running = new Map<string, AbortController>();
+  resolveExecution?: (
+    id: string,
+  ) => Promise<{ root: string; worktreeId?: string; repositoryId?: string }>;
   constructor(
     private workflow: Workflow,
     private artifactRoot: string,
@@ -79,9 +82,10 @@ export class CheckRunner {
     const allowedRecipeIds: string[] = [];
     const staleRecipeIds: string[] = [];
     for (const [id, fingerprint] of Object.entries(policy.allowed)) {
-      (current.get(id) === fingerprint ? allowedRecipeIds : staleRecipeIds).push(
-        id,
-      );
+      (current.get(id) === fingerprint
+        ? allowedRecipeIds
+        : staleRecipeIds
+      ).push(id);
     }
     return {
       revision: policy.revision,
@@ -172,7 +176,9 @@ export class CheckRunner {
     actor: Actor,
     snapshot: SourceSnapshot,
   ) {
-    const recipe = this.recipes.find((candidate) => candidate.id === a.recipeId);
+    const recipe = this.recipes.find(
+      (candidate) => candidate.id === a.recipeId,
+    );
     if (!recipe || recipe.category !== "test")
       throw new ContextoryError(
         "NON_SKIPPABLE_CHECK",
@@ -197,7 +203,11 @@ export class CheckRunner {
     });
   }
 
-  start(a: Input<"contextory_check_run">, actor: Actor) {
+  start(
+    a: Input<"contextory_check_run">,
+    actor: Actor,
+    execution?: { root: string; worktreeId?: string; repositoryId?: string },
+  ) {
     const ledger = this.workflow.ledger;
     const result = ledger.transaction(a.operationId, actor, "check", a, () => {
       const spec = this.workflow.assertLease(a.specId, a.leaseId, actor);
@@ -218,6 +228,7 @@ export class CheckRunner {
           contract: spec.data.contract,
           generation: spec.data.generation,
           recipe,
+          ...(execution ?? {}),
         }),
       );
       ledger.audit("check.queued", spec.id, actor, {
@@ -256,6 +267,9 @@ export class CheckRunner {
       contract: string;
       generation: number;
       recipe: CheckRecipe;
+      root?: string;
+      worktreeId?: string;
+      repositoryId?: string;
     },
   ) {
     const ledger = this.workflow.ledger;
@@ -269,13 +283,19 @@ export class CheckRunner {
     let exitCode: number | null = null;
     const startedAt = new Date().toISOString();
     try {
-      before = await sourceSnapshot(ledger.root);
+      const execution =
+        job.worktreeId && this.resolveExecution
+          ? await this.resolveExecution(job.worktreeId)
+          : { root: ledger.root };
+      if (job.root && execution.root !== job.root)
+        throw new Error("The checkout moved after this check was queued.");
+      before = await sourceSnapshot(execution.root, job);
       if (controller.signal.aborted)
         throw new Error("Check was cancelled before execution.");
       const output = await new Promise<{ text: string; code: number | null }>(
         (resolve, reject) => {
           const child = spawn(job.recipe.executable, job.recipe.args, {
-            cwd: ledger.root,
+            cwd: execution.root,
             shell: false,
             windowsHide: true,
             stdio: ["ignore", "pipe", "pipe"],
@@ -316,7 +336,9 @@ export class CheckRunner {
           });
         },
       );
-      after = await sourceSnapshot(ledger.root);
+      if (job.worktreeId && this.resolveExecution)
+        await this.resolveExecution(job.worktreeId);
+      after = await sourceSnapshot(execution.root, job);
       detail = output.text;
       exitCode = output.code;
       result = controller.signal.aborted
@@ -375,14 +397,18 @@ export class CheckRunner {
   cancel(id: string) {
     const running = this.running.get(id);
     if (!running)
-      throw new ContextoryError("NOT_RUNNING", "This job is no longer running.");
+      throw new ContextoryError(
+        "NOT_RUNNING",
+        "This job is no longer running.",
+      );
     running.abort();
   }
   job(id: string): { state: string; data: unknown } {
     const row = this.workflow.ledger.db
       .prepare("SELECT * FROM jobs WHERE id=?")
       .get(id);
-    if (!row) throw new ContextoryError("NOT_FOUND", "Check job was not found.");
+    if (!row)
+      throw new ContextoryError("NOT_FOUND", "Check job was not found.");
     return { state: String(row.state), data: JSON.parse(String(row.data)) };
   }
   async close() {

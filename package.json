@@ -16,7 +16,7 @@
     "url": "https://github.com/igormicadei/Contextory/issues"
   },
   "engines": {
-    "vscode": "^1.96.0",
+    "vscode": "^1.104.0",
     "node": ">=24.0.0"
   },
   "categories": [
@@ -50,6 +50,13 @@
     "views": {
       "contextory": [
         {
+          "id": "contextory.projects",
+          "name": "%projects.view%",
+          "contextualTitle": "Lattix",
+          "icon": "media/portfolio/lattix.png",
+          "type": "webview"
+        },
+        {
           "type": "webview",
           "id": "contextory.tasks",
           "name": "%contributes.views.contextory.0.name%",
@@ -58,6 +65,11 @@
       ]
     },
     "commands": [
+      {
+        "command": "contextory.restoreSidebar",
+        "title": "%command.contextory.restoreSidebar.title%",
+        "icon": "$(layout-sidebar-left)"
+      },
       {
         "command": "contextory.restartAgentExtensions",
         "title": "%command.contextory.restartAgentExtensions.title%"
@@ -129,6 +141,69 @@
       {
         "command": "contextory.exportReport",
         "title": "%command.contextory.exportReport.title%"
+      },
+      {
+        "command": "contextory.projects.addProject",
+        "title": "%contextory.projects.addProject%",
+        "category": "Contextory Projects",
+        "icon": "$(add)"
+      },
+      {
+        "command": "contextory.projects.newProject",
+        "title": "%contextory.projects.newProject%",
+        "category": "Contextory Projects"
+      },
+      {
+        "command": "contextory.projects.importProjects",
+        "title": "%contextory.projects.importProjects%",
+        "category": "Contextory Projects"
+      },
+      {
+        "command": "contextory.projects.cloneProject",
+        "title": "%contextory.projects.cloneProject%",
+        "category": "Contextory Projects"
+      },
+      {
+        "command": "contextory.projects.importContextoryProjects",
+        "title": "%contextory.projects.importContextoryProjects%",
+        "category": "Contextory Projects",
+        "enablement": "config.contextory.projects.contextoryEnabled"
+      },
+      {
+        "command": "contextory.projects.defaultFolder",
+        "title": "%contextory.projects.defaultFolder%",
+        "category": "Contextory Projects"
+      },
+      {
+        "command": "contextory.projects.rescan",
+        "title": "%contextory.projects.rescan%",
+        "category": "Contextory Projects",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "contextory.projects.newGroup",
+        "title": "%contextory.projects.newGroup%",
+        "category": "Contextory Projects"
+      },
+      {
+        "command": "contextory.projects.projectMenu",
+        "title": "%contextory.projects.projectMenu%",
+        "category": "Contextory Projects"
+      },
+      {
+        "command": "contextory.projects.copyAgentWorkflow",
+        "title": "%contextory.projects.copyAgentWorkflow%",
+        "category": "Contextory Projects"
+      },
+      {
+        "command": "contextory.projects.copyMcpConfig",
+        "title": "%contextory.projects.copyMcpConfig%",
+        "category": "Contextory Projects"
+      },
+      {
+        "command": "contextory.projects.importLegacyCatalog",
+        "title": "%contextory.projects.importLegacyCatalog%",
+        "category": "Contextory Projects"
       }
     ],
     "configuration": {
@@ -263,6 +338,121 @@
               }
             }
           }
+        },
+        "contextory.projects.discoveryDepth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8,
+          "default": 1,
+          "scope": "application",
+          "description": "%config.lattix.discoveryDepth%"
+        },
+        "contextory.projects.pythonExecutable": {
+          "type": "string",
+          "default": "python",
+          "scope": "machine",
+          "description": "%config.lattix.pythonExecutable%"
+        },
+        "contextory.projects.nodeExecutable": {
+          "type": "string",
+          "default": "node",
+          "scope": "machine",
+          "description": "%config.lattix.nodeExecutable%"
+        },
+        "contextory.projects.agentPriority": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(codex|claude|bob|vscode(:[^/]+/.+)?)$"
+          },
+          "uniqueItems": true,
+          "default": [
+            "codex",
+            "claude",
+            "bob",
+            "vscode"
+          ],
+          "scope": "application",
+          "description": "%config.lattix.agentPriority%"
+        },
+        "contextory.projects.agentModels": {
+          "type": "object",
+          "scope": "application",
+          "propertyNames": {
+            "enum": [
+              "codex",
+              "claude",
+              "bob",
+              "vscode"
+            ]
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "description": "%config.lattix.agentModels.model%"
+              },
+              "reasoningEffort": {
+                "type": "string",
+                "description": "%config.lattix.agentModels.reasoningEffort%"
+              }
+            },
+            "additionalProperties": false
+          },
+          "default": {
+            "codex": {
+              "model": "gpt-6-luna",
+              "reasoningEffort": "xhigh"
+            },
+            "claude": {
+              "model": "claude-haiku-5-5",
+              "reasoningEffort": "xhigh"
+            }
+          },
+          "description": "%config.lattix.agentModels%"
+        },
+        "contextory.projects.refreshDocumentationAutomatically": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "%config.lattix.refreshDocumentationAutomatically%"
+        },
+        "contextory.projects.codexExecutable": {
+          "type": "string",
+          "default": "codex",
+          "scope": "machine",
+          "description": "%config.lattix.codexExecutable%"
+        },
+        "contextory.projects.claudeExecutable": {
+          "type": "string",
+          "default": "claude",
+          "scope": "machine",
+          "description": "%config.lattix.claudeExecutable%"
+        },
+        "contextory.projects.bobExecutable": {
+          "type": "string",
+          "default": "bob",
+          "scope": "machine",
+          "description": "%config.lattix.bobExecutable%"
+        },
+        "contextory.projects.contextoryEnabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "%config.lattix.contextoryEnabled%"
+        },
+        "contextory.projects.checkUpdatesAutomatically": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "%config.lattix.checkUpdatesAutomatically%"
+        },
+        "contextory.cleanup.handleExecutable": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "%contextory.cleanup.handleExecutable.description%"
         }
       }
     },
@@ -272,6 +462,48 @@
           "command": "contextory.traceFlowFromHere",
           "when": "editorTextFocus",
           "group": "navigation@20"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "contextory.restoreSidebar",
+          "when": "view == contextory.projects || view == contextory.tasks",
+          "group": "navigation@3"
+        },
+        {
+          "command": "contextory.projects.addProject",
+          "when": "view == contextory.projects",
+          "group": "navigation@1"
+        },
+        {
+          "command": "contextory.projects.newProject",
+          "when": "view == contextory.projects",
+          "group": "lattix@1"
+        },
+        {
+          "command": "contextory.projects.importProjects",
+          "when": "view == contextory.projects",
+          "group": "lattix@2"
+        },
+        {
+          "command": "contextory.projects.importContextoryProjects",
+          "when": "config.contextory.projects.contextoryEnabled && (view == contextory.projects)",
+          "group": "lattix@2"
+        },
+        {
+          "command": "contextory.projects.cloneProject",
+          "when": "view == contextory.projects",
+          "group": "lattix@3"
+        },
+        {
+          "command": "contextory.projects.defaultFolder",
+          "when": "view == contextory.projects",
+          "group": "lattix@4"
+        },
+        {
+          "command": "contextory.projects.rescan",
+          "when": "view == contextory.projects",
+          "group": "lattix@5"
         }
       ]
     }
@@ -289,7 +521,7 @@
     "watch": "node scripts/build.mjs --watch",
     "typecheck": "tsc --noEmit",
     "preview": "npm run build && node scripts/preview.mjs",
-    "test": "node --import tsx --test tests/core/*.test.ts tests/integration/*.test.ts tests/analysis/*.test.ts",
+    "test": "node --import tsx --test --test-concurrency=2 tests/core/*.test.ts tests/integration/*.test.ts tests/analysis/*.test.ts",
     "test:ui": "playwright test",
     "test:host": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/host-smoke.ps1",
     "benchmark": "node --import tsx scripts/benchmark.ts",
@@ -303,18 +535,22 @@
     "docs:map": "node scripts/docs.mjs map",
     "docs:migrate": "node scripts/docs.mjs migrate",
     "docs:validate": "node scripts/docs.mjs validate",
-    "docs:check": "npm run docs:validate && npm run docs:build && node --test tests/documentation/site.test.mjs tests/documentation/release-docs-check.test.mjs",
+    "docs:check": "npm run docs:validate && npm run docs:build && node --test tests/documentation/site.test.mjs tests/documentation/release-docs-check.test.mjs tests/documentation/unification-preview.test.mjs",
     "docs:integrations": "node scripts/docs.mjs integrations",
     "release:verify": "node scripts/verify-release.mjs",
     "release:finish": "node scripts/verify-release.mjs --finish && npm run build:clean",
     "release:retain": "node scripts/retain-release.mjs",
-    "i18n:check": "node scripts/check-localization.mjs"
+    "i18n:check": "node scripts/check-localization.mjs",
+    "dev": "node scripts/dev.mjs",
+    "debug": "node scripts/dev.mjs --debug"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1",
     "@types/markdown-it": "14.2.0",
     "@types/node": "^24.0.0",
-    "@types/vscode": "1.96.0",
+    "@types/proper-lockfile": "^4.1.4",
+    "@types/semver": "^7.7.0",
+    "@types/vscode": "1.104.0",
     "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "^4.1.0",
     "esbuild": "^0.25.12",
@@ -328,8 +564,12 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
+    "dompurify": "^3.5.1",
+    "fflate": "^0.8.3",
     "jsonc-parser": "3.3.1",
     "markdown-it": "15.0.3",
+    "proper-lockfile": "^4.1.2",
+    "semver": "^7.8.6",
     "smol-toml": "1.9.1",
     "typescript": "^5.9.3",
     "zod": "4.6.7"

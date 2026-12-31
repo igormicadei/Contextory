@@ -139,14 +139,16 @@ for (const size of [
       "data-layout",
       "horizontal",
     );
-    const work = (await page.locator(".overview-work").boundingBox())!;
-    const focus = (await page.locator(".focus-work").boundingBox())!;
+    const work = (await page.locator(".daily-requests").boundingBox())!;
+    const focus = (await page.locator(".daily-focus").boundingBox())!;
     expect(work.y).toBeCloseTo(focus.y, 0);
     expect(work.x).toBeGreaterThan(focus.x + focus.width);
     expect((await page.locator(".app-header").boundingBox())!.y).toBeCloseTo(
       (await page.locator(".main-nav").boundingBox())!.y,
       0,
     );
+    await expect(page.locator(".work-row")).toHaveCount(5);
+    await page.getByRole("button", { name: "Show all 8 requests" }).click();
     await expect(page.locator(".work-row")).toHaveCount(8);
     await expect(page.locator(".activity li")).toHaveCount(0);
     await expect(page.locator(".app-header .workspace-name")).toHaveText(

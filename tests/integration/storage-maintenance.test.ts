@@ -18,6 +18,34 @@ import { auditProjects, diskUsage } from "../../src/storage/disk-usage.mjs";
 
 const exec = promisify(execFile);
 
+test("storage package listing excludes linked checkout copies and their private data", async (t) => {
+  const { root } = await fixture(t);
+  await copyFile(resolve(".vscodeignore"), join(root, ".vscodeignore"));
+  await writeFile(join(root, "package.json"), JSON.stringify({
+    name: "package-storage-fixture", publisher: "contextory-test",
+    version: "1.0.0", engines: { vscode: "^1.95.0" },
+  }));
+  const files = [
+    "dist/extension.js",
+    "README.md",
+    ".worktrees/task/notes.md",
+    ".worktrees/task/node_modules/dependency/index.js",
+    ".worktrees/task/.contextory-local/private.json",
+    "modules/demo/.worktrees/task/private.json",
+  ];
+  for (const file of files) {
+    await mkdir(resolve(root, file, ".."), { recursive: true });
+    await writeFile(join(root, file), "fixture");
+  }
+  const { stdout } = await exec(process.execPath, [
+    resolve("node_modules/@vscode/vsce/vsce"), "ls", "--no-dependencies",
+  ], { cwd: root, windowsHide: true });
+  const listed = stdout.trim().split(/\r?\n/).map((file) => file.replaceAll("\\", "/"));
+  assert.ok(listed.includes("dist/extension.js"));
+  assert.ok(listed.includes("README.md"));
+  assert.deepEqual(listed.filter((file) => file.split("/").includes(".worktrees")), []);
+});
+
 test("Git ignores generated storage roots and keeps application binaries out of the index", async () => {
   const git = (...args: string[]) => exec("git", args, { windowsHide: true });
   const paths = [

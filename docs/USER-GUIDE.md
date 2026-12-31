@@ -38,6 +38,24 @@ After a verified move, Contextory can carry the user's existing Codex folder tru
 
 Requests in a horizontal editor Panel.
 
+<a id="daily-work"></a>
+
+## See what is done and what remains
+
+Start in Work for daily use. The summary totals the planned steps across open requests and separates Done, In progress and Left. Completed requests remain available through the history/details link. New requests without specifications are identified as still needing a plan. Canceled steps are shown separately, and completed steps with waivers keep that distinction. Counts describe tracked steps, not hours, effort or an estimated finish date.
+
+Expand Milestones below the overall bar to see a compact progress card for every open milestone, including upcoming work beyond the five visible request summaries. Cards name their request and show completed, active and remaining planned steps. Milestones needing a plan stay visible without a fabricated percentage. Completed milestones remain visible for 10 minutes with a completed label, then hide automatically without a refresh, including after their request closes. Their completion time stays fixed across later Git synchronization. Older completed milestones and canceled work remain in request history. A full bar on an open milestone can still show closure pending. Select a milestone title to inspect its plan. Expansion survives refreshes and navigation within the project and resets when changing projects.
+
+Happening now shows a concise active task; Needs attention links to blocking findings. Each request shows its own completed/active/remaining steps. Active and blocked requests appear first; show all requests or collapse the list without leaving Work. A request whose steps are complete stays marked as waiting for closure until its recorded state is completed. Criterion verification remains a separate measure in the task and detailed request view.
+
+1. Choose + New request in Work to queue your original request text. Follow drafting and native pickup from Queued for planning in the same view.
+2. Use the review alert or Approvals for exact decisions. Choose Projects for the mapped collection. Open work details for the plan, issues, checks and history.
+3. Use Keep Projects and Work together, or Contextory: Restore Shared Sidebar in the Command Palette or either view title, to bring the two native views into one Contextory tab. Other view placements and the service stay intact.
+
+![Daily Work overview with completed, active and remaining steps](../.documentation/assets/work-overview.png)
+
+Rendered sample: overall step progress, concise active work, actionable blockers and per-request progress remain in the daily Work view.
+
 <a id="prepare-the-connection-at-startup"></a>
 
 ## Prepare connections at startup
@@ -169,6 +187,46 @@ Open Tools > Help and expand a guide topic. The bundled guides cover getting sta
 
 Ask your agent to use contextory-plan for a substantial request. It traces the current source, reproduces regressions, compares approaches and plans scoped refactoring with behavior-based checks. Ask the implementation agent to use contextory-implement with the same tracked plan. It records the implementation and executes the acceptance and regression checks. The same native session can take both roles.
 
+<a id="collection"></a>
+
+## One collection and project workspace
+
+The Contextory activity view combines the project collection with Current work. Open project details for metadata, locations, documentation, dependencies, artifacts and activity; use the shared navigation for Development, Documentation, Dependencies, Storage, Releases and Worktrees. Existing request, specification, approval and release screens retain their workflows.
+
+Contextory keeps its extension identity. There is one service, native-agent runtime, documentation pipeline and setup. The imported Lattix modules retain their source provenance and compatibility names. The standalone Lattix broker, MCP server and skill installer are not included.
+
+A Project Details editor tab starts with the mapped project name, followed by Project Details. Reopening the same project reveals its existing panel. Saved project-name changes update the native tab title while the form preserves unsaved edits and its reload warning.
+
+<a id="cleanup"></a>
+
+## Classify and select project cleanup
+
+Project Details > Folder storage offers sortable Folder, Size and Share headers for the first-level and nested-folder tables. Activate a header twice to switch ascending/descending order, using a mouse or Enter/Space. Sizes and shares compare bytes rather than formatted text. Analyze cleanup routes to the opened workspace folder even when Windows path casing differs; distinct worktrees remain separate.
+
+In Storage, choose the checkout and optionally a project-relative folder, then Analyze cleanup. A folder tree separates generated, reinstallable, protected and unknown content. Only verified eligible candidate IDs can be selected; parent selections count descendants once. Review selected shows exact removal units before Clean selected. Agents use the same contextory_cleanup_plan and contextory_cleanup_change executor with explicit user authorization, plan revision and operation ID. The older disk-usage/audit commands remain read-only.
+
+contextory.storage.json schemaVersion 1 declares generated entries with path, kind (generated or reinstallable), reason and recreate command. A familiar folder name alone never authorizes removal. Tracked files, pinned evidence, private state, retained releases, nested repositories, junctions, symlinks, changed contents and unknown consumers remain protected. Windows requires a locally usable Sysinternals Handle executable configured in contextory.cleanup.handleExecutable; Unix uses lsof. Contextory never accepts tool licenses, elevates, changes ACLs or stops processes.
+
+Plans expire and revalidate contents, file identities, Git ownership, retention and OS consumers before removal. Per-unit results distinguish removed, partial and blocked states. The final residual/worktree audit reports remaining content and logical removed bytes separately from free-volume change, which may be affected by other activity. Exact retries return retained results and never delete recreated data.
+
+<a id="worktrees"></a>
+
+## Track work and exact chat sessions by checkout
+
+Worktrees are verified through Git common-directory identity, not folder-name similarity. Associate requests, milestones and specifications with verified checkout IDs. A spec lease claimed with worktreeId binds source retrieval, independent checks, evidence, outcomes and commits to that checkout. Worktree source projections remain separate while project workflow history is shared. Moving or unavailable checkouts block mutations; unverified associations never redirect a native chat.
+
+Associate only the exact Contextory session returned by session_attach and retain a hook-supplied nativeSessionId when available. Active sessions cannot be reassigned elsewhere. End checkout use records that the session is finished using that folder after all leases end; it does not stop a conversation or process. Unknown native sessions are not proof of inactivity. Independently opened sibling workspaces with their own existing ledgers are preserved; automatic ledger fusion is not performed.
+
+<a id="integration"></a>
+
+## Integrate finished work before preparing a release
+
+In Releases, Review finished work previews exact worktree heads and blockers. Integrate selected work retains detached source branches and follows normal milestone ? request ? main readiness and verified merges. Active leases/sessions/jobs, unfinished work, dirty files, unrelated histories, moved refs and conflicts block unsafe integration. Preparing a release pauses while eligible finished work awaits integration. Re-run final checks, then prepare the ordinary release plan from the resulting main HEAD. No tag or publication occurs during integration.
+
+Cleanup inspects every linked checkout, including inactive detached tasks. A checkout is retired only after unique commits and every required tracked, untracked and ignored path are integrated, already present or safely retained, and OS consumers are absent. Unknown or dirty content remains blocked with its inventory. Git retains a named source branch, removes only a clean retired worktree without force and verifies that its registration is gone. Active source and live service/deployment checkouts stay separate.
+
+Request readiness can exclude a fully canceled archived milestone when every spec remains canceled and inactive, its source branch is not checked out, all required refs agree and are already preserved in the request, and recorded commits remain reachable. Its original criteria and findings stay in history with their original states; they are not reported as passed or resolved. Required production work still needs completed verified milestones and resolved blockers. Missing, divergent, unique or active work and requests containing only canceled work remain blocked. The readiness checks run again before a merge.
+
 ## Sources
 
 - src/webview/versions.ts
@@ -225,3 +283,15 @@ Ask your agent to use contextory-plan for a substantial request. It traces the c
 - src/webview/tools.ts
 - tests/ui/theme.spec.ts
 - tests/ui/tools.spec.ts
+- src/projects/service.ts
+- src/projects/migration.ts
+- src/projects/dependency-graph.ts
+- src/projects/lattix/intake-panel.ts
+- src/webview/projects.ts
+- src/webview/dependency-graph.ts
+- src/storage/cleanup.ts
+- src/worktrees/manager.ts
+- src/service/application.ts
+- tests/integration/unification.test.ts
+- tests/integration/dependency-graph.test.ts
+- tests/ui/projects.spec.ts

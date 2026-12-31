@@ -37,6 +37,7 @@ export async function findAgentLaunch(options: {
   configured?: string;
   bundled?: string;
   searchPath?: string;
+  commandName?: string;
 }) {
   const {
     provider,
@@ -72,7 +73,10 @@ export async function findAgentLaunch(options: {
     const result = await locate(bundled);
     if (result) return result;
   }
-  const cli = `${provider}${process.platform === "win32" ? ".exe" : ""}`;
+  const commandName = options.commandName ?? provider;
+  if (!/^[a-zA-Z0-9_-]+(?:\.exe)?$/.test(commandName))
+    throw new Error("Invalid native executable name.");
+  const cli = `${commandName}${process.platform === "win32" && !commandName.toLowerCase().endsWith(".exe") ? ".exe" : ""}`;
   for (const path of [...new Set(searchPath.split(delimiter))]) {
     if (!isAbsolute(path) || inProject(cwd, path)) continue;
     const result = await locate(join(path, cli));

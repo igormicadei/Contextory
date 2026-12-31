@@ -130,6 +130,18 @@ export async function startService(options: ServiceOptions) {
       clients.delete(id);
       app.workspace.detach(id);
       app.lattix.configure(id, undefined);
+      app.portfolio.configure(id, undefined);
+      for (const [requestId, pending] of pendingPortfolio)
+        if (pending.clientId === id) {
+          clearTimeout(pending.timer);
+          pending.reject(
+            new ContextoryError(
+              "EDITOR_UNAVAILABLE",
+              "The originating portfolio editor detached. Inspect its plan before retrying.",
+            ),
+          );
+          pendingPortfolio.delete(requestId);
+        }
       // Directory watchers can keep a folder from being renamed on Windows.
       // Keep the service available during its normal reconnect grace period.
       if (options.editorProject && !clients.size) stopWatching?.();
@@ -172,6 +184,40 @@ export async function startService(options: ServiceOptions) {
         }, input.limits?.timeoutMs ?? 2000);
         pendingEditor.set(id, { resolve, reject, timer });
         notify({ type: "editor.trace", id, input });
+      });
+    const pendingPortfolio = new Map<
+      string,
+      {
+        clientId: string;
+        resolve: (value: unknown) => void;
+        reject: (error: Error) => void;
+        timer: NodeJS.Timeout;
+      }
+    >();
+    app.portfolio.editorInvoke = (clientId, name, args) =>
+      new Promise((resolve, reject) => {
+        if (!clients.has(clientId) || !streams.size) {
+          reject(
+            new ContextoryError(
+              "EDITOR_UNAVAILABLE",
+              "The portfolio editor is not connected.",
+            ),
+          );
+          return;
+        }
+        const id = randomUUID();
+        const timer = setTimeout(() => {
+          pendingPortfolio.delete(id);
+          reject(
+            new ContextoryError(
+              "EDITOR_TIMEOUT",
+              "The portfolio operation did not respond. Inspect its exact plan before retrying.",
+            ),
+          );
+        }, 55000);
+        timer.unref();
+        pendingPortfolio.set(id, { clientId, resolve, reject, timer });
+        notify({ type: "portfolio.call", id, clientId, name, args });
       });
     const invoke = async (
       role: string,
@@ -226,7 +272,9 @@ export async function startService(options: ServiceOptions) {
           params.arguments && typeof params.arguments === "object"
             ? (params.arguments as Record<string, unknown>)
             : {};
-        const projectId = args.projectId;
+        const projectId = String(params.name).startsWith("lattix_")
+          ? args.contextoryProjectId
+          : args.projectId;
         const workspaceId = args.workspaceId;
         for (const value of [projectId, workspaceId])
           if (
@@ -411,11 +459,16 @@ export async function startService(options: ServiceOptions) {
             typeof params.codebaseId === "string"
               ? params.codebaseId
               : undefined,
+            typeof params.worktreeId === "string"
+              ? params.worktreeId
+              : undefined,
           );
         case "analysis.invalidate":
           app.analysis.graphs.clear();
           return { invalidated: true };
         case "configure":
+          if (typeof params.cleanupHandleExecutable === "string")
+            app.cleanup.handleExecutable = params.cleanupHandleExecutable;
           if (typeof params.uiLanguage === "string")
             ledger.db
               .prepare(
@@ -467,6 +520,40 @@ export async function startService(options: ServiceOptions) {
           pendingEditor.clear();
           await app.analysis.close();
           return { cancelled: true };
+        case "portfolio.configure": {
+          const clientId = String(params.clientId);
+          if (
+            !clients.has(clientId) ||
+            typeof params.directory !== "string" ||
+            !isAbsolute(params.directory)
+          )
+            throw new ContextoryError(
+              "INVALID_ARGUMENT",
+              "Attach the editor and provide its absolute portfolio storage directory.",
+            );
+          app.portfolio.configure(clientId, params.directory);
+          return { configured: true };
+        }
+        case "portfolio.response": {
+          const pending = pendingPortfolio.get(String(params.id));
+          if (
+            !pending ||
+            pending.clientId !== params.clientId ||
+            !clients.has(String(params.clientId))
+          )
+            return { ignored: true };
+          clearTimeout(pending.timer);
+          pendingPortfolio.delete(String(params.id));
+          if (params.error)
+            pending.reject(
+              new ContextoryError(
+                "PORTFOLIO_OPERATION_FAILED",
+                String(params.error),
+              ),
+            );
+          else pending.resolve(params.result);
+          return { received: true };
+        }
         case "editor.response": {
           const p = pendingEditor.get(String(params.id));
           if (!p) return { ignored: true };
@@ -517,7 +604,16 @@ export async function startService(options: ServiceOptions) {
         });
         response.write(`data: {"type":"connected"}\n\n`);
         streams.add(response);
-        request.on("close", () => streams.delete(response));
+        // HTTP clients impose body inactivity limits even on a healthy SSE
+        // connection. Comments keep it alive without changing project state.
+        const keepalive = setInterval(() => {
+          response.write(": keep-alive\n\n");
+        }, 15000);
+        keepalive.unref();
+        response.on("close", () => {
+          clearInterval(keepalive);
+          streams.delete(response);
+        });
         return;
       }
       if (request.url !== "/rpc" || request.method !== "POST") {
@@ -601,6 +697,16 @@ export async function startService(options: ServiceOptions) {
         );
       }
       pendingEditor.clear();
+      for (const p of pendingPortfolio.values()) {
+        clearTimeout(p.timer);
+        p.reject(
+          new ContextoryError(
+            "SERVICE_STOPPED",
+            "The portfolio service stopped.",
+          ),
+        );
+      }
+      pendingPortfolio.clear();
       for (const stream of streams) stream.end();
       streams.clear();
       http.closeAllConnections();

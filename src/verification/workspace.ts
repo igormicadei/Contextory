@@ -100,7 +100,10 @@ export async function workspaceFiles(
 /** PT-BR: Assina os arquivos completos com buffer limitado e recusa mudanças durante a leitura.
  * EN: Hash complete files with a bounded buffer and reject changes during a read.
  */
-export async function sourceSnapshot(root: string): Promise<SourceSnapshot> {
+export async function sourceSnapshot(
+  root: string,
+  scope?: { worktreeId?: string; repositoryId?: string },
+): Promise<SourceSnapshot> {
   const hash = createHash("sha256");
   const files = await workspaceFiles(root);
   let count = 0;
@@ -154,10 +157,14 @@ export async function sourceSnapshot(root: string): Promise<SourceSnapshot> {
     () => undefined,
   );
   hash.update(gitHead ?? "no-head");
+  if (scope?.worktreeId) hash.update("\0checkout:").update(scope.worktreeId);
   return {
     hash: hash.digest("hex"),
     files: count,
     gitHead,
     capturedAt: new Date().toISOString(),
+    ...(scope?.worktreeId
+      ? { worktreeId: scope.worktreeId, repositoryId: scope.repositoryId }
+      : {}),
   };
 }

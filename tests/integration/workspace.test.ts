@@ -191,7 +191,11 @@ test("workspace calls isolate records, symbols and project IDs while preserving 
     { code: "FORBIDDEN" },
   );
   for (const tool of toolDefinitions()) {
-    assert.ok(tool.inputSchema.properties.projectId);
+    assert.ok(
+      tool.inputSchema.properties[
+        tool.name.startsWith("lattix_") ? "contextoryProjectId" : "projectId"
+      ],
+    );
     assert.ok(tool.inputSchema.properties.workspaceId);
   }
 });

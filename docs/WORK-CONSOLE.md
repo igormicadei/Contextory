@@ -1,14 +1,14 @@
 # Work console and connection recovery
 
-The work console has **Work**, **Requests** and **Approvals** destinations. Work starts with the current specification and a compact request queue. Open a request to see one plan at a time. Its brief and export/history actions expand on demand. Choose a specification and use **Specification details** for its plan, issues, decisions, evidence, outcome, usage or history.
+The work console has **Work**, **Requests** and **Approvals** destinations. Work summarizes completed, active and remaining planned steps across open requests, concise current work and actionable blockers. Queue a new request and follow its draft in Work; open details when you need the full plan or evidence. Open a request to see one plan at a time. Its brief and export/history actions expand on demand. Choose a specification and use **Specification details** for its plan, issues, decisions, evidence, outcome, usage or history.
 
-Use **Tools** to open **Documentation**, **Knowledge**, **Versions & Releases**, **Agents**, **History**, **Code map**, **Architecture**, or **Help** in its own VS Code editor tab. Choosing a tool again reveals its existing tab. Open several tools together, move them between editor groups, or close them like other tabs. Project tools follow the selected workspace project and adapt when their editor group narrows.
+Use **Tools** to open **Documentation**, **Knowledge**, **Versions & Releases**, **History**, **Code map**, **Architecture**, or **Help** in its own VS Code editor tab. Choosing a tool again reveals its existing tab. Open several tools together, move them between editor groups, or close them like other tabs. Project tools follow the selected workspace project and adapt when their editor group narrows.
 
 In **Versions & Releases**, select a version to see its tagged notes, Git commits, and matching files from `artifacts/` and `dist/`. Contextory reads `docs/releases/<tag>.md` or the matching section of the configured changelog from the recorded tag commit. If neither is present, the commit list still shows the changes. Click a local file to open it. Right-click or use its action button to open it beside the tab, pick an editor, reveal it in File Explorer, open the containing directory in Windows Terminal, or copy the file or its path. Release plans and unreleased commits are available in the same tab.
 
 In **Help**, expand a topic to find its guides, or search **Skills, agents and commands** by name or description. The bundled guides and reference are available independently of the project connection.
 
-In **Agents**, select Codex, Claude Code or IBM Bob and send a prompt from the selected project. Continue in the same conversation, stop it, or start a new one. Review permission requests in the tab. **Prepare release with agent** in **Versions & Releases** opens an editable prompt for reviewing unreleased changes and drafting notes. For runtime and sign-in requirements, see [Start an agent conversation](USER-GUIDE.md#start-an-agent-conversation).
+Continue coding conversations in your native Codex, Claude Code or IBM Bob client. Use **+ New request** in Work or Requests to queue the original text for a separate draft; inspect **Queued for planning** and copy the pickup prompt when ready. **Prepare release with agent** creates a prompt for the native conversation. See [Start an agent conversation](USER-GUIDE.md#start-an-agent-conversation).
 
 The same view stacks in a narrow sidebar and splits work and details in a wide, shallow panel. Moving the view keeps the project, specification, drafts, expanded details and scroll positions. Native editor themes and keyboard controls remain active.
 
@@ -18,15 +18,24 @@ The shared tokens and the separation between Lattix visual references and Contex
 
 Work, Requests and Approvals share the Lattix UI visual language. Colors come from the active VS Code theme: the sidebar uses sidebar tokens, the horizontal panel uses panel tokens, and editor-tab tools use editor tokens. Text, borders, inputs, buttons and status colors use their corresponding VS Code tokens. Cards and controls use subtle foreground tints so they remain distinct across themes.
 
-The console uses the system UI font with the editor font for project identifiers, 20px page titles, 16px section headings and 11px uppercase labels. It uses 6px, 8px, 10px and 14px corner radii with a 4px-to-20px spacing scale. Work presents the current specification as a focus card with compact request rows; Requests keeps search, the selected request and progressive specification details together; Approvals keeps review decisions and optional baseline browsing in separate cards. Primary actions stay prominent while secondary actions use quiet controls. List actions remain easy to find by pointer and keyboard.
+The console uses the system UI font with the editor font for project identifiers, 20px page titles, 16px section headings and 11px uppercase labels. It uses 6px, 8px, 10px and 14px corner radii with a 4px-to-20px spacing scale. Work presents a planned-step summary, compact current task and blockers, with an expandable request list; Requests keeps search, the selected request and progressive specification details together; Approvals keeps review decisions and optional baseline browsing in separate cards. Primary actions stay prominent while secondary actions use quiet controls. List actions remain easy to find by pointer and keyboard.
 
 Project selection and identity badges use the same tokens and compact control shapes. Selecting a project still scopes its records and source, distinguishes duplicate project names, and ignores delayed responses from another project. The Lattix Projects manager and editable project-details screen are visual references; Contextory continues to use its existing workspace project selector and request/review workflows.
 
 ## Understand progress
 
-The current-work card and specification plan show criteria with recorded passing independent checks, reported evidence, missing evidence, running checks, blockers and the latest meaningful work record. When available, the attempt start time comes from the actual lease-claim audit event.
+Work counts completed, active and remaining planned specifications across open requests. Canceled steps are separate, completed-with-waivers stays explicit, and requests without planned steps are labeled. A completed step is not the same as a closed request: the dashboard keeps closure pending until the ledger records completion. Active and blocked requests appear first; expand the list for other work.
 
-These are recorded facts, not a percentage of implementation time or a finish estimate. A long implementation can have no check evidence yet. Agents should retain meaningful findings and decisions as work advances and split large deliverables into independently verifiable specifications. Evidence is matched to the current contract and attempt; its source freshness is rechecked at completion. Only a completed specification is complete.
+Expand **Milestones** below the overall bar for compact progress cards covering every open milestone, including upcoming milestones beyond the five visible request summaries. Each card names its request and shows completed, active and remaining steps. Milestones without specifications are visible as needing a plan and have no percentage; completed milestones remain visible with their completed status for 10 minutes, then hide automatically even when the dashboard is idle or their request closes. Older completed and canceled milestones stay in request history. The recorded completion time remains fixed through Git synchronization. A full bar can still say **milestone closure pending**. Select a milestone title to inspect its plan. Expansion survives refreshes and navigation within the project and resets when switching projects.
+
+Criterion verification remains separate from implementation progress. A long implementation can have no passing check evidence yet. Use **Open work details** for independent/reported evidence, waivers, running checks, blockers and source freshness. Counts are recorded steps, not an estimate of hours, effort or finish date. Split large deliverables into meaningful independently verifiable steps for useful progress.
+
+![Daily work sample](../.documentation/assets/work-overview.png)
+
+## Keep the two sidebar views together
+
+Run **Contextory: Restore Shared Sidebar** from the Command Palette or either view title, or use **Keep Projects and Work together** in Work. It moves only Projects and Current work to the shared Contextory container and expands both. The command preserves other layouts and the running service. When separated, the Projects activity entry uses the **Lattix** contextual name and icon; its extension owner remains Contextory.
+
 
 ## Review knowledge
 

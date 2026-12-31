@@ -1,4 +1,9 @@
 export const toolLabels = {
+  project: "Overview",
+  development: "Development",
+  storage: "Storage & cleanup",
+  worktrees: "Worktrees",
+  dependencies: "Dependencies",
   documentation: "Documentation",
   catalog: "Knowledge",
   versions: "Versions & Releases",
