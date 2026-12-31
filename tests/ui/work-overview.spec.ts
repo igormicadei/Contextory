@@ -224,3 +224,210 @@ for (const [width, height, locale] of [
       await expect(page.locator(".daily-counts")).toContainText("Concluído");
   });
 }
+
+async function addMilestones(page: Page) {
+  await page.evaluate(() => {
+    const d = (window as any).dailyDashboard;
+    const base = d.entities[0];
+    const add = (
+      id: string,
+      kind: string,
+      title: string,
+      state: string,
+      parentId: string,
+    ) =>
+      d.entities.push({ ...base, id, kind, title, state, parentId, data: {} });
+    add("future", "milestone", "Prepare the next release", "ready", "r1");
+    add("future-a", "spec", "Package", "ready", "future");
+    add("future-b", "spec", "Publish", "ready", "future");
+    add("empty", "milestone", "Plan reports <next>", "ready", "r3");
+    add("later", "milestone", "Later request milestone", "ready", "r8");
+    add("later-a", "spec", "Later task", "ready", "later");
+    add("closed", "milestone", "Closed milestone", "completed", "r1");
+    add("closed-a", "spec", "Closed task", "completed", "closed");
+    add("retired", "milestone", "Retired milestone", "cancelled", "r1");
+    add("retired-a", "spec", "Retired task", "ready", "retired");
+    add(
+      "closed-request",
+      "milestone",
+      "Closed request milestone",
+      "active",
+      "r-completed",
+    );
+    add(
+      "cancelled-request",
+      "milestone",
+      "Cancelled request milestone",
+      "active",
+      "r-cancelled",
+    );
+    d.sequence++;
+    window.postMessage({ type: "restore", dashboard: d }, "*");
+  });
+}
+
+test("milestone overview includes upcoming and unplanned work beyond the compact request list", async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 420, height: 1100 });
+  await loadWork(page);
+  await addMilestones(page);
+  const card = page.locator(".daily-milestones");
+  await expect(card).not.toHaveAttribute("open");
+  const summary = card.locator("summary");
+  await expect(summary).toHaveText("Open milestones (5)");
+  await summary.focus();
+  await summary.press("Enter");
+  await expect(card).toHaveAttribute("open", "");
+  await expect(card.locator(".daily-milestone")).toHaveCount(5);
+  const first = card.locator('.daily-milestone[data-id="m1"]');
+  const progress = first.getByRole("progressbar", {
+    name: "Plan",
+    exact: true,
+  });
+  await expect(progress).toHaveAttribute("value", "2");
+  await expect(progress).toHaveAttribute("max", "5");
+  await expect(first).toContainText("1 active");
+  await expect(first).toContainText("2 left");
+  await expect(first).toContainText("1 canceled");
+  await expect(first).toContainText("1 completed with waivers");
+  await expect(card.locator('.daily-milestone[data-id="m2"]')).toContainText(
+    "milestone closure pending",
+  );
+  await expect(
+    card.locator('.daily-milestone[data-id="future"] progress'),
+  ).toHaveAttribute("max", "2");
+  await expect(
+    card.locator('.daily-milestone[data-id="later"] progress'),
+  ).toHaveAttribute("max", "1");
+  const empty = card.locator('.daily-milestone[data-id="empty"]');
+  await expect(empty).toContainText("Plan reports <next>");
+  await expect(empty).toContainText("No planned steps yet.");
+  await expect(empty.locator("progress")).toHaveCount(0);
+  await expect(
+    page.getByText("Milestones needing a plan: 1", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    card.locator(".daily-milestone").filter({
+      hasText:
+        /Closed milestone|Retired milestone|Closed request milestone|Cancelled request milestone/,
+    }),
+  ).toHaveCount(0);
+  await expect(page.locator(".daily-request")).toHaveCount(5);
+  await page.locator(".daily-summary").scrollIntoViewIfNeeded();
+  await testInfo.attach("milestone-overview", {
+    body: await page.screenshot({
+      path: testInfo.outputPath("milestone-overview.png"),
+    }),
+    contentType: "image/png",
+  });
+  await card.locator('.daily-milestone[data-id="future"] button').click();
+  await expect(
+    page.locator('details[data-milestone="future"]'),
+  ).toHaveAttribute("open", "");
+});
+
+test("milestone expansion resets for another project and rejects late replies", async ({
+  page,
+}) => {
+  await loadWork(page);
+  await addMilestones(page);
+  await page.evaluate(() => {
+    const d = (window as any).dailyDashboard;
+    d.workspace = {
+      id: "two-projects",
+      projects: [
+        { id: "demo", name: "Demo", root: "C:/demo" },
+        { id: "other", name: "Other", root: "C:/other" },
+      ],
+    };
+    window.postMessage(
+      { type: "restore", dashboard: { ...d, sequence: ++d.sequence } },
+      "*",
+    );
+  });
+  const card = page.locator(".daily-milestones");
+  await card.locator("summary").click();
+  await expect(card).toHaveAttribute("open", "");
+  await page.getByLabel("Project", { exact: true }).selectOption("other");
+  await page.evaluate(() => {
+    const d = (window as any).dailyDashboard;
+    const other = { ...d, projectId: "other", root: "C:/other", sequence: 1 };
+    window.postMessage(
+      { type: "restore", projectId: "other", dashboard: other },
+      "*",
+    );
+  });
+  await expect(card).not.toHaveAttribute("open");
+  await page.evaluate(() => {
+    const d = (window as any).dailyDashboard;
+    window.postMessage(
+      {
+        type: "restore",
+        projectId: "demo",
+        dashboard: { ...d, sequence: 999 },
+      },
+      "*",
+    );
+  });
+  await expect(page.getByLabel("Project", { exact: true })).toHaveValue(
+    "other",
+  );
+  await expect(card).not.toHaveAttribute("open");
+});
+
+for (const [width, height, locale] of [
+  [320, 900, "en"],
+  [1000, 550, "en"],
+  [420, 1000, "pt-BR"],
+] as const) {
+  test(`milestone overview preserves expansion and updates progress at ${width}px ${locale}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await loadWork(page, locale);
+    await addMilestones(page);
+    const card = page.locator(".daily-milestones");
+    await card.locator("summary").click();
+    if (locale === "pt-BR")
+      await expect(card.locator("summary")).toHaveText("Marcos abertos (5)");
+    await page.evaluate(() => {
+      const d = (window as any).dailyDashboard;
+      d.entities.find((e: any) => e.id === "future-a").state = "completed";
+      window.postMessage(
+        { type: "restore", dashboard: { ...d, sequence: ++d.sequence } },
+        "*",
+      );
+    });
+    await expect(card).toHaveAttribute("open", "");
+    await expect(
+      card.locator('.daily-milestone[data-id="future"] progress'),
+    ).toHaveAttribute("value", "1");
+    await expect(page.locator(".daily-summary > progress")).toHaveAttribute(
+      "value",
+      "5",
+    );
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    ).toBe(true);
+    await page
+      .locator('[data-action="navigate"][data-screen="requests"]')
+      .first()
+      .click();
+    await page
+      .locator('[data-action="navigate"][data-screen="overview"]')
+      .first()
+      .click();
+    await expect(card).toHaveAttribute("open", "");
+    await card.locator("summary").click();
+    await page
+      .getByRole("button", {
+        name: locale === "en" ? "+ New request" : "+ Novo pedido",
+        exact: true,
+      })
+      .click();
+    await expect(card).not.toHaveAttribute("open");
+  });
+}

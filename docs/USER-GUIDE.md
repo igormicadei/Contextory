@@ -44,6 +44,8 @@ Requests in a horizontal editor Panel.
 
 Start in Work for daily use. The summary totals the planned steps across open requests and separates Done, In progress and Left. Completed requests remain available through the history/details link. New requests without specifications are identified as still needing a plan. Canceled steps are shown separately, and completed steps with waivers keep that distinction. Counts describe tracked steps, not hours, effort or an estimated finish date.
 
+Expand Open milestones below the overall bar to see a compact progress card for every open milestone, including upcoming work beyond the five visible request summaries. Cards name their request and show completed, active and remaining planned steps. Milestones needing a plan stay visible without a fabricated percentage. Completed and canceled milestones remain in request history; a full bar can still show milestone closure pending. Select a milestone title to inspect its plan. Expansion survives refreshes and navigation within the project and resets when changing projects.
+
 Happening now shows a concise active task; Needs attention links to blocking findings. Each request shows its own completed/active/remaining steps. Active and blocked requests appear first; show all requests or collapse the list without leaving Work. A request whose steps are complete stays marked as waiting for closure until its recorded state is completed. Criterion verification remains a separate measure in the task and detailed request view.
 
 1. Choose + New request in Work to queue your original request text. Follow drafting and native pickup from Queued for planning in the same view.
@@ -192,6 +194,8 @@ Ask your agent to use contextory-plan for a substantial request. It traces the c
 The Contextory activity view combines the project collection with Current work. Open project details for metadata, locations, documentation, dependencies, artifacts and activity; use the shared navigation for Development, Documentation, Dependencies, Storage, Releases and Worktrees. Existing request, specification, approval and release screens retain their workflows.
 
 Contextory keeps its extension identity. There is one service, native-agent runtime, documentation pipeline and setup. The imported Lattix modules retain their source provenance and compatibility names. The standalone Lattix broker, MCP server and skill installer are not included.
+
+A Project Details editor tab starts with the mapped project name, followed by Project Details. Reopening the same project reveals its existing panel. Saved project-name changes update the native tab title while the form preserves unsaved edits and its reload warning.
 
 <a id="cleanup"></a>
 

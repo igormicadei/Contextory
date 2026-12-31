@@ -1021,5 +1021,12 @@
   "Queued": "Na fila",
   "· Steps complete · request closure pending": "· Etapas concluídas · encerramento do pedido pendente",
   "· {0} canceled · {1} completed with waivers": "· {0} canceladas · {1} concluídas com dispensas",
-  "{0} completed requests": "{0} pedidos concluídos"
+  "{0} completed requests": "{0} pedidos concluídos",
+  "Milestones needing a plan: {0}": "Marcos que precisam de um plano: {0}",
+  "Open milestones ({0})": "Marcos abertos ({0})",
+  "Open milestones": "Marcos abertos",
+  "Current and upcoming milestones across open requests.": "Marcos atuais e futuros dos pedidos abertos.",
+  "{0} active · {1} left": "{0} ativas · {1} restantes",
+  "No remaining planned steps.": "Nenhuma etapa planejada restante.",
+  "Steps complete · milestone closure pending": "Etapas concluídas · encerramento do marco pendente"
 }

@@ -2342,6 +2342,7 @@ export async function activate(context: vscode.ExtensionContext) {
       projects: portfolio?.isVisible() ?? false,
       work: view?.visible ?? false,
     }),
+    openProjectDetails: (projectId: string) => portfolio?.project(projectId),
     operationId: () => randomUUID(),
   };
 }
