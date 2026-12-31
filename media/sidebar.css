@@ -4298,6 +4298,62 @@ body[data-layout="horizontal"] .workspace-console .connection {
   font-size: 11px;
   margin: 10px 0 0;
 }
+.daily-milestones {
+  margin-top: 12px;
+  border-top: 1px solid var(--lx-line);
+  padding-top: 10px;
+}
+.daily-milestones > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 12px;
+}
+.daily-milestone-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 8px;
+  max-height: 420px;
+  overflow: auto;
+  margin-top: 10px;
+  padding: 2px;
+}
+.daily-milestone {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-r2);
+}
+.daily-milestone .section-heading {
+  align-items: flex-start;
+}
+.daily-milestone button {
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.daily-milestone .daily-phase {
+  flex-shrink: 0;
+  max-width: 100px;
+}
+.daily-milestone-request {
+  margin: 5px 0 8px;
+  color: var(--lx-muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.daily-milestone-counts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px 8px;
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--lx-muted);
+}
+.daily-milestone .daily-note {
+  margin-top: 5px;
+}
 .daily-main,
 .daily-focus {
   display: grid;

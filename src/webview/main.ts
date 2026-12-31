@@ -446,6 +446,7 @@ function overview() {
     checks: dashboard?.checks,
     composer: requestComposer(),
     expanded: drafts.workExpanded === "true",
+    milestonesExpanded: drafts.workMilestonesOpen === "true",
     completedRequests: requests.filter((r) => completedState(requestState(r)))
       .length,
     queue:
@@ -2330,6 +2331,8 @@ app.addEventListener(
       drafts.requestBriefOpen = String(d.open);
     if (d.classList.contains("documentation-maintenance"))
       drafts.docsMaintenanceOpen = String(d.open);
+    if (d.classList.contains("daily-milestones"))
+      drafts.workMilestonesOpen = String(d.open);
     if (d.dataset.milestone) {
       if (d.open) openMilestones.add(d.dataset.milestone);
       else openMilestones.delete(d.dataset.milestone);

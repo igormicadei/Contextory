@@ -14,10 +14,38 @@ export function requestWorkProgress(
   const all = entities.filter(
     (e) => e.kind === "spec" && milestones.has(e.parentId ?? ""),
   );
+  return {
+    request,
+    ...plannedWorkProgress(
+      all,
+      entities,
+      checks,
+      (s) => milestones.get(s.parentId!)?.state === "cancelled",
+    ),
+  };
+}
+
+export function milestoneWorkProgress(
+  milestone: Entity,
+  entities: Entity[],
+  checks: Dashboard["checks"] = [],
+) {
+  return plannedWorkProgress(
+    entities.filter((e) => e.kind === "spec" && e.parentId === milestone.id),
+    entities,
+    checks,
+    () => milestone.state === "cancelled",
+  );
+}
+
+function plannedWorkProgress(
+  all: Entity[],
+  entities: Entity[],
+  checks: Dashboard["checks"],
+  cancelledParent: (spec: Entity) => boolean | undefined,
+) {
   const cancelled = all.filter(
-    (s) =>
-      s.state === "cancelled" ||
-      milestones.get(s.parentId!)?.state === "cancelled",
+    (s) => s.state === "cancelled" || cancelledParent(s),
   );
   const steps = all
     .filter((s) => !cancelled.includes(s))
@@ -40,7 +68,6 @@ export function requestWorkProgress(
   const current =
     active.find((s) => s.progress.running.length) ?? active[0] ?? blocked[0];
   return {
-    request,
     steps,
     done,
     active: active.length,

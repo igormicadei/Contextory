@@ -217,6 +217,74 @@ exports.run = async function () {
     await vscode.commands.executeCommand("contextory.openArchitecture");
     await expectToolTab(portuguese ? "Arquitetura" : "Architecture");
     result.checks.push("Architecture command reuses a native editor tab");
+    const portfolioFile = path.join(
+      path.dirname(path.dirname(await api.storage())),
+      "portfolio",
+      "catalog.json",
+    );
+    const portfolioData = fs.existsSync(portfolioFile)
+      ? JSON.parse(fs.readFileSync(portfolioFile, "utf8"))
+      : {
+          version: 1,
+          projects: [],
+          groups: [],
+          placements: [],
+          dependencies: [],
+          discovery: { ignored: [], seen: [] },
+        };
+    const mappedProjects = ["Atlas", "Boreal"].map((title) => {
+      const folder = path.join(
+        path.dirname(root),
+        "mapped-" + title.toLowerCase(),
+      );
+      fs.mkdirSync(path.join(folder, ".lattix"), { recursive: true });
+      const metadata = {
+        schemaVersion: 1,
+        slug: title.toLowerCase(),
+        title,
+        description: "Native title fixture",
+      };
+      fs.writeFileSync(
+        path.join(folder, ".lattix", "project.json"),
+        JSON.stringify(metadata),
+      );
+      return {
+        id: crypto.randomUUID(),
+        metadata,
+        targets: [
+          {
+            id: crypto.randomUUID(),
+            kind: "folder",
+            key: process.platform === "win32" ? folder.toLowerCase() : folder,
+            uri: vscode.Uri.file(folder).toString(),
+            label: folder,
+          },
+        ],
+      };
+    });
+    portfolioData.projects.push(...mappedProjects);
+    fs.mkdirSync(path.dirname(portfolioFile), { recursive: true });
+    fs.writeFileSync(portfolioFile, JSON.stringify(portfolioData));
+    const detailsLabel = (name) =>
+      name + " · " + (portuguese ? "Detalhes do projeto" : "Project Details");
+    await api.openProjectDetails(mappedProjects[0].id);
+    await expectToolTab(detailsLabel("Atlas"));
+    await api.openProjectDetails(mappedProjects[0].id);
+    await expectToolTab(detailsLabel("Atlas"));
+    mappedProjects[0].metadata.title = "Atlas renamed";
+    fs.writeFileSync(
+      path.join(path.dirname(root), "mapped-atlas", ".lattix", "project.json"),
+      JSON.stringify(mappedProjects[0].metadata),
+    );
+    fs.writeFileSync(portfolioFile, JSON.stringify(portfolioData));
+    await expectToolTab(detailsLabel("Atlas renamed"));
+    assert.equal(toolTabs(detailsLabel("Atlas")).length, 0);
+    await api.openProjectDetails(mappedProjects[1].id);
+    await expectToolTab(detailsLabel("Boreal"));
+    assert.equal(toolTabs(detailsLabel("Atlas renamed")).length, 0);
+    result.checks.push(
+      "Project Details native tab uses the mapped project name, reuses the same project panel and follows saved renames and project changes",
+    );
     const architecture = await api.tool("contextory_code_architecture_get", {
       refresh: true,
     });

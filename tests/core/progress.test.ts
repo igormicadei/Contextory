@@ -1,6 +1,76 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { specProgress, requestWorkProgress } from "../../src/webview/progress";
+import {
+  milestoneWorkProgress,
+  specProgress,
+  requestWorkProgress,
+} from "../../src/webview/progress";
+
+test("milestone progress shares request rules and includes future steps without inventing a plan", () => {
+  const make = (
+    id: string,
+    kind: Entity["kind"],
+    state: string,
+    parentId?: string,
+  ): Entity => ({
+    id,
+    kind,
+    state,
+    parentId,
+    title: id,
+    revision: 1,
+    data: {},
+    createdAt: "2026-12-31T00:00:00Z",
+    updatedAt: "2026-12-31T00:00:00Z",
+  });
+  const request = make("request", "request", "active");
+  const current = make("current", "milestone", "active", request.id);
+  const future = make("future", "milestone", "ready", request.id);
+  const empty = make("empty", "milestone", "ready", request.id);
+  const retired = make("retired", "milestone", "cancelled", request.id);
+  const records = [
+    request,
+    current,
+    future,
+    empty,
+    retired,
+    make("done", "spec", "completed", current.id),
+    make("waived", "spec", "completed_with_waivers", current.id),
+    make("active", "spec", "implementing", current.id),
+    make("blocked", "spec", "blocked", current.id),
+    make("cancelled", "spec", "cancelled", current.id),
+    make("next", "spec", "ready", future.id),
+    make("retired-step", "spec", "ready", retired.id),
+  ];
+  const a = milestoneWorkProgress(current, records);
+  const b = milestoneWorkProgress(future, records);
+  const overall = requestWorkProgress(request, records);
+  assert.deepEqual(
+    [a.steps.length, a.done, a.active, a.remaining, a.cancelled, a.waived],
+    [4, 2, 1, 1, 1, 1],
+  );
+  assert.deepEqual(
+    [b.steps.length, b.done, b.active, b.remaining, b.phase],
+    [1, 0, 0, 1, "Queued"],
+  );
+  assert.equal(overall.steps.length, a.steps.length + b.steps.length);
+  assert.equal(overall.done, a.done + b.done);
+  assert.equal(overall.cancelled, 2);
+  assert.equal(milestoneWorkProgress(empty, records).steps.length, 0);
+  assert.equal(milestoneWorkProgress(empty, records).phase, "Planning");
+  assert.equal(milestoneWorkProgress(retired, records).steps.length, 0);
+  assert.equal(milestoneWorkProgress(retired, records).cancelled, 1);
+  const finishing = milestoneWorkProgress(
+    future,
+    records.map((r) => (r.id === "next" ? { ...r, state: "completed" } : r)),
+  );
+  assert.equal(finishing.phase, "Finishing");
+  assert.equal(
+    future.state,
+    "ready",
+    "step completion never closes the milestone",
+  );
+});
 import type { Entity } from "../../src/contracts/model";
 
 test("a newer failed or stale run removes older passing progress for the same recipe", () => {

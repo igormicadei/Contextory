@@ -215,6 +215,7 @@ export class IntakePanel implements vscode.Disposable {
     const current = data.projects.find(
       (project) => project.id === session.baseline!.id,
     );
+    if (current) session.panel.title = this.detailsTitle(current.metadata);
     if (
       !isDeepStrictEqual(current, session.baseline) &&
       !session.externalChange
@@ -263,6 +264,10 @@ export class IntakePanel implements vscode.Disposable {
       resourceRoots,
     });
     return session;
+  }
+
+  private detailsTitle(metadata: Metadata): string {
+    return projectText(metadata, "title") + " · " + t("Project Details");
   }
 
   private post(session: Session, data: IntakeMessage): void {
@@ -369,7 +374,10 @@ export class IntakePanel implements vscode.Disposable {
     } catch {
       /* Keep Project Details available when a linked target needs repair. */
     }
-    const session = this.open(t("Project Details"), resourceRoots);
+    const session = this.open(
+      this.detailsTitle(baseline.metadata),
+      resourceRoots,
+    );
     session.baseline = baseline;
     session.startDraft = options.startDraft;
     session.initialTab = options.initialTab;

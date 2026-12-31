@@ -40,6 +40,8 @@ Lattix agent support includes native Codex, Claude Code and IBM Bob metadata dra
 
 Projects and Current work share one Contextory sidebar tab. Run Contextory: Restore Shared Sidebar from the Command Palette or either view title, or Keep Projects and Work together in Work, to restore saved split/hidden placements. The command moves only these two native views and expands both. Drag the divider to resize them. When Projects is moved to its own activity entry, its contextual title and icon identify it as Lattix while it remains part of the Contextory extension. Other view locations and the running service are preserved.
 
+A Project Details editor tab starts with the mapped project name, followed by Project Details. Reopening the same project reveals its existing panel. Saved project-name changes update the native tab title while the form preserves unsaved edits and its reload warning.
+
 <a id="migration"></a>
 
 ## Import an existing Lattix collection
