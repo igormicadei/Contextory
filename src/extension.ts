@@ -17,6 +17,7 @@ import { ReconnectLoop } from "./service/reconnect";
 import { configureProvider } from "./providers/registration";
 import { VisibleQueue, type VisibleQueueStarter } from "./editor/visible-queue";
 import { workspaceFolderForRoot } from "./editor/workspace-folders";
+import { restoreSharedSidebar } from "./editor/sidebar-layout";
 import { draftRequest } from "./editor/intake";
 import { queuePickup, type IntakeNotice } from "./contracts/intake";
 import type { Entity } from "./contracts/model";
@@ -1333,6 +1334,14 @@ export async function activate(context: vscode.ExtensionContext) {
   const receive = async (raw: unknown, sender?: vscode.Webview) => {
     if (!raw || typeof raw !== "object") return;
     const message = raw as Record<string, unknown>;
+    if (message.type === "showProjects" || message.type === "restoreSidebar") {
+      await vscode.commands.executeCommand(
+        message.type === "showProjects"
+          ? "contextory.projects.focus"
+          : "contextory.restoreSidebar",
+      );
+      return;
+    }
     if (message.type === "intakeAction") {
       const project =
         workspaceState?.type === "restore"
@@ -1994,6 +2003,21 @@ export async function activate(context: vscode.ExtensionContext) {
       },
     }),
   );
+  context.subscriptions.push(
+    vscode.commands.registerCommand("contextory.restoreSidebar", async () => {
+      try {
+        await restoreSharedSidebar((id, ...args) =>
+          vscode.commands.executeCommand(id, ...args),
+        );
+        return true;
+      } catch (error) {
+        void vscode.window.showErrorMessage(
+          ui`Could not restore the shared sidebar: ${error instanceof Error ? error.message : String(error)}`,
+        );
+        return false;
+      }
+    }),
+  );
   const command = (id: string, handler: () => Promise<unknown>) =>
     context.subscriptions.push(
       vscode.commands.registerCommand(id, () => run(handler)),
@@ -2314,6 +2338,10 @@ export async function activate(context: vscode.ExtensionContext) {
     openSource,
     refresh,
     storage: async () => (await service()).storage,
+    sidebarViews: () => ({
+      projects: portfolio?.isVisible() ?? false,
+      work: view?.visible ?? false,
+    }),
     operationId: () => randomUUID(),
   };
 }

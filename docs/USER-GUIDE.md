@@ -38,6 +38,22 @@ After a verified move, Contextory can carry the user's existing Codex folder tru
 
 Requests in a horizontal editor Panel.
 
+<a id="daily-work"></a>
+
+## See what is done and what remains
+
+Start in Work for daily use. The summary totals the planned steps across open requests and separates Done, In progress and Left. Completed requests remain available through the history/details link. New requests without specifications are identified as still needing a plan. Canceled steps are shown separately, and completed steps with waivers keep that distinction. Counts describe tracked steps, not hours, effort or an estimated finish date.
+
+Happening now shows a concise active task; Needs attention links to blocking findings. Each request shows its own completed/active/remaining steps. Active and blocked requests appear first; show all requests or collapse the list without leaving Work. A request whose steps are complete stays marked as waiting for closure until its recorded state is completed. Criterion verification remains a separate measure in the task and detailed request view.
+
+1. Choose + New request in Work to queue your original request text. Follow drafting and native pickup from Queued for planning in the same view.
+2. Use the review alert or Approvals for exact decisions. Choose Projects for the mapped collection. Open work details for the plan, issues, checks and history.
+3. Use Keep Projects and Work together, or Contextory: Restore Shared Sidebar in the Command Palette or either view title, to bring the two native views into one Contextory tab. Other view placements and the service stay intact.
+
+![Daily Work overview with completed, active and remaining steps](../.documentation/assets/work-overview.png)
+
+Rendered sample: overall step progress, concise active work, actionable blockers and per-request progress remain in the daily Work view.
+
 <a id="prepare-the-connection-at-startup"></a>
 
 ## Prepare connections at startup

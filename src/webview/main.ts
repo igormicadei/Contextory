@@ -49,7 +49,8 @@ import {
   restoreMapViewports,
 } from "./explorer";
 import { clients, clientIds } from "../providers/clients";
-import { specProgress } from "./progress";
+import { specProgress, requestWorkProgress } from "./progress";
+import { dailyWorkView } from "./work";
 import contextoryIcon from "../../media/contextory.svg";
 import type { UsageSummary } from "../contracts/usage";
 declare function acquireVsCodeApi(): {
@@ -337,42 +338,17 @@ const requestSpecs = (id: string) =>
   children(id, "milestone").flatMap((m) => children(m.id, "spec"));
 const completedState = (state: string) =>
   state === "completed" || state === "completed_with_waivers";
-const gitMergePresent = (entity: Entity, key: "mergeSha" | "baseMergeSha") => {
-  const git = entity.data.git as
-    | { status?: string; mergeSha?: string; baseMergeSha?: string }
-    | undefined;
-  return !git || git.status === "unavailable" || Boolean(git[key]);
-};
 const requestState = (r: Entity) => {
   if (completedState(r.state) || r.state === "cancelled") return r.state;
-  const milestones = children(r.id, "milestone");
-  const specs = milestones.flatMap((m) => children(m.id, "spec"));
-  const terminal = (state: string) =>
-    completedState(state) || state === "cancelled";
-  const milestonesReady =
-    milestones.length > 0 &&
-    milestones.every((m) => {
-      const milestoneSpecs = children(m.id, "spec");
-      const workDone =
-        terminal(m.state) ||
-        (milestoneSpecs.length > 0 &&
-          milestoneSpecs.every((s) => terminal(s.state)));
-      return workDone && gitMergePresent(m, "mergeSha");
-    });
-  if (milestonesReady && gitMergePresent(r, "baseMergeSha")) {
-    if (
-      milestones.some((m) => m.state === "cancelled") ||
-      specs.some((s) => s.state === "cancelled")
-    )
-      return "cancelled";
-    return specs.some((s) => s.state === "completed_with_waivers")
-      ? "completed_with_waivers"
-      : "completed";
-  }
-  return specs.some((s) => s.state === "implementing")
-    ? "implementing"
-    : specs.some((s) => s.state === "blocked")
-      ? "blocked"
+  const progress = requestWorkProgress(
+    r,
+    dashboard?.entities ?? [],
+    dashboard?.checks,
+  );
+  return progress.blocked.length
+    ? "blocked"
+    : progress.active
+      ? "implementing"
       : "open";
 };
 function connections() {
@@ -408,12 +384,12 @@ function rebuildHooksButton() {
   );
 }
 function requestProgress(request: Entity) {
-  const specs = requestSpecs(request.id);
-  const done = specs.filter((s) => completedState(s.state)).length;
-  const waived = specs.filter(
-    (s) => s.state === "completed_with_waivers",
-  ).length;
-  return ui`<small class="muted">${done} / ${specs.length} specs complete${waived ? ui` · ${waived} with waivers` : ""}${specs.some((s) => s.state === "implementing") ? " · Work in progress" : ""}</small>`;
+  const p = requestWorkProgress(
+    request,
+    dashboard?.entities ?? [],
+    dashboard?.checks,
+  );
+  return ui`<small class="muted">${p.steps.length ? ui`${p.done} / ${p.steps.length} steps complete` : tx("No planned steps yet.")}${p.active ? ui` · ${p.active} active` : ""}${p.cancelled || p.waived ? ui` · ${p.cancelled} canceled · ${p.waived} completed with waivers` : ""}${p.phase === "Finishing" && !completedState(request.state) ? ui` · Steps complete · request closure pending` : ""}</small>`;
 }
 function reviewCount() {
   const catalog =
@@ -453,18 +429,30 @@ function workStatus(spec: Entity, compact = false) {
 function activity(events: Audit[], full = false) {
   return ui`<ol class="activity">${events.map((e) => ui`<li><span class="activity-dot"></span><div><strong>${escape(e.presentation ? (e.presentation.native ? `${e.presentation.subject} ${tx(e.presentation.action)}${e.presentation.detail ? `: ${e.presentation.detail}` : ""}` : `${tx(e.presentation.action)}: ${e.presentation.subject}`) : (e.title ?? e.type.replaceAll(".", " ")))}</strong>${e.context?.length ? ui`<div class="history-links">${e.context.map((c) => button("select", escape(c.title), ui`data-id="${escape(c.id)}" title="${escape(c.kind)} ${escape(c.id)}"`, "text-button")).join(ui('<span aria-hidden="true"> / </span>'))}</div>` : ui`<span class="muted">${escape(e.entityId)}</span>`}<span class="muted">${escape(e.actor)}${full ? ui` \u00b7 event ${e.sequence}` : ""}</span></div><time datetime="${e.time}">${new Date(e.time).toLocaleString(language(), full ? {} : { hour: "2-digit", minute: "2-digit" })}</time></li>`).join("") || ui('<li class="muted">No project activity yet.</li>')}</ol>`;
 }
+function requestComposer() {
+  if (drafts.showRequest !== "true") return "";
+  return ui`<form id="request-form" class="new-request ${drafts.showRequest === "true" ? "" : "hidden"}"><label>What should change?<textarea id="requestDescription" name="requestDescription" maxlength="${maxRequestPrompt}" required ${intakeSubmission ? "disabled" : ""}>${escape(drafts.requestDescription)}</textarea></label>${workspace && workspace.projects.length > 1 ? ui`<fieldset class="request-projects"><legend>Projects affected</legend>${workspace.projects.map((p) => ui`<label><input type="checkbox" name="requestProject" value="${escape(p.id)}" ${p.id === currentProjectId || requestProjects.has(p.id) ? "checked" : ""} ${p.id === currentProjectId ? "disabled" : ""}>${escape(projectName(p))}</label>`).join("")}<small class="muted">Each project keeps its own specifications and evidence.</small></fieldset>` : ""}<button type="submit" class="primary" ${intakeSubmission ? "disabled" : ""}>Queue request</button></form>`;
+}
 function overview() {
-  const specs = dashboard?.entities.filter((e) => e.kind === "spec") ?? [];
   const requests =
     dashboard?.entities.filter((e) => e.kind === "request") ?? [];
   const open = requests.filter(
     (r) => !completedState(requestState(r)) && requestState(r) !== "cancelled",
   );
-  const current =
-    specs.find((s) => s.state === "implementing") ??
-    specs.find((s) => s.state === "blocked") ??
-    specs.find((s) => s.state === "submitted");
-  return ui`<div class="workbench"><section class="focus-work" data-scroll="focus" aria-label="Current specification" tabindex="0"><div class="section-heading"><span class="eyebrow">Happening now</span>${current ? badge(current.state) : ""}</div>${current ? ui`<p class="focus-request">${escape(requestOf(current.id)?.title)}</p><h1>${escape(current.title)}</h1>${workStatus(current, true)}${button("select", tx("Open work details →"), `data-id="${current.id}"`, "primary")}` : ui`<h1>Room for your next idea.</h1><p>Describe a change in your native conversation, or create a request to plan the work.</p>${button("newRequest", tx("+ New request"), "", "primary")}`}</section><section class="overview-work"><div class="section-heading"><div><span class="eyebrow">Work queue</span><h2 id="work-heading">${open.length} open requests</h2></div>${button("navigate", tx("All requests"), 'data-screen="requests"', "text-button")}</div><div class="work-list" data-scroll="work" role="region" aria-labelledby="work-heading" tabindex="0">${open.map((r) => ui`<button class="work-row" data-action="select" data-id="${r.id}"><div><strong>${escape(r.title)}</strong>${requestProgress(r)}</div>${badge(requestState(r))}<span aria-hidden="true">›</span></button>`).join("") || ui('<p class="muted">Your queue is clear.</p>')}</div></section></div>`;
+  const intake = dashboard?.intake ?? [];
+  return dailyWorkView({
+    requests: open,
+    entities: dashboard?.entities ?? [],
+    checks: dashboard?.checks,
+    composer: requestComposer(),
+    expanded: drafts.workExpanded === "true",
+    completedRequests: requests.filter((r) => completedState(requestState(r)))
+      .length,
+    queue:
+      intake.length || intakeError
+        ? ui`<details class="daily-intake" ${drafts.workQueueOpen === "true" || intakeError ? "open" : ""}><summary>Queued for planning (${intake.length})</summary>${requestQueueView(intake, intakeError)}</details>`
+        : "",
+  });
 }
 function requestCard(r: Entity) {
   const inline = !horizontalLayout();
@@ -535,7 +523,7 @@ function requestTree() {
   const visibleSpec = matching.some((r) => r.id === requestOf(selected)?.id)
     ? entitiesById.get(selected)
     : undefined;
-  return ui`<div class="requests-view"><div class="requests-toolbar"><div class="section-heading"><h1>Requests</h1>${button("newRequest", tx("+ New request"), "", "primary")}</div><form id="search-form"><label class="sr-only" for="query">Filter requests and their history</label><div class="search-box"><input type="search" id="query" name="query" placeholder="Search requests, changes, decisions..." value="${escape(drafts.query)}"><button type="submit" class="small">Search history</button></div></form><p class="muted search-hint">${matching.length} of ${requests.length} requests &middot; Includes milestones, specs, issues and decisions.</p></div><div class="requests-layout"><div class="request-list" data-scroll="requests" role="region" aria-label="Request list" tabindex="0"><form id="request-form" class="new-request ${drafts.showRequest === "true" ? "" : "hidden"}"><label>What should change?<textarea id="requestDescription" name="requestDescription" maxlength="${maxRequestPrompt}" required ${intakeSubmission ? "disabled" : ""}>${escape(drafts.requestDescription)}</textarea></label>${workspace && workspace.projects.length > 1 ? ui`<fieldset class="request-projects"><legend>Projects affected</legend>${workspace.projects.map((p) => ui`<label><input type="checkbox" name="requestProject" value="${escape(p.id)}" ${p.id === currentProjectId || requestProjects.has(p.id) ? "checked" : ""} ${p.id === currentProjectId ? "disabled" : ""}>${escape(projectName(p))}</label>`).join("")}<small class="muted">Each project keeps its own specifications and evidence.</small></fieldset>` : ""}<button type="submit" class="primary" ${intakeSubmission ? "disabled" : ""}>Queue request</button></form>${requestQueueView(dashboard?.intake ?? [], intakeError)}${
+  return ui`<div class="requests-view"><div class="requests-toolbar"><div class="section-heading"><h1>Requests</h1>${button("newRequest", tx("+ New request"), "", "primary")}</div><form id="search-form"><label class="sr-only" for="query">Filter requests and their history</label><div class="search-box"><input type="search" id="query" name="query" placeholder="Search requests, changes, decisions..." value="${escape(drafts.query)}"><button type="submit" class="small">Search history</button></div></form><p class="muted search-hint">${matching.length} of ${requests.length} requests &middot; Includes milestones, specs, issues and decisions.</p></div><div class="requests-layout"><div class="request-list" data-scroll="requests" role="region" aria-label="Request list" tabindex="0">${requestComposer()}${requestQueueView(dashboard?.intake ?? [], intakeError)}${
     !requests.length
       ? empty(
           tx("A clear plan starts here"),
@@ -1599,6 +1587,14 @@ function action(element: Element) {
       notice = "";
       render();
       break;
+    case "expandWork":
+      drafts.workExpanded = drafts.workExpanded === "true" ? "false" : "true";
+      render();
+      break;
+    case "showProjects":
+    case "restoreSidebar":
+      send({ type: data.action });
+      break;
     case "newRequest":
       drafts.showRequest = drafts.showRequest === "true" ? "false" : "true";
       render();
@@ -1908,6 +1904,7 @@ window.addEventListener("message", (event) => {
   ) {
     intakeSubmission = "";
     drafts.showRequest = "false";
+    drafts.workQueueOpen = "true";
     drafts.requestDescription = "";
     requestProjects.clear();
     render();

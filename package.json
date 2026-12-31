@@ -52,6 +52,8 @@
         {
           "id": "contextory.projects",
           "name": "%projects.view%",
+          "contextualTitle": "Lattix",
+          "icon": "media/portfolio/lattix.png",
           "type": "webview"
         },
         {
@@ -63,6 +65,11 @@
       ]
     },
     "commands": [
+      {
+        "command": "contextory.restoreSidebar",
+        "title": "%command.contextory.restoreSidebar.title%",
+        "icon": "$(layout-sidebar-left)"
+      },
       {
         "command": "contextory.restartAgentExtensions",
         "title": "%command.contextory.restartAgentExtensions.title%"
@@ -458,6 +465,11 @@
         }
       ],
       "view/title": [
+        {
+          "command": "contextory.restoreSidebar",
+          "when": "view == contextory.projects || view == contextory.tasks",
+          "group": "navigation@3"
+        },
         {
           "command": "contextory.projects.addProject",
           "when": "view == contextory.projects",

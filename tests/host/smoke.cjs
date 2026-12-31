@@ -129,6 +129,7 @@ exports.run = async function () {
     const commands = await vscode.commands.getCommands(true);
     for (const command of [
       "contextory.refresh",
+      "contextory.restoreSidebar",
       "contextory.restartAgentExtensions",
       "contextory.checkConnections",
       "contextory.rebuildHooks",
@@ -163,6 +164,34 @@ exports.run = async function () {
     await vscode.commands.executeCommand("contextory.projects.focus");
     result.checks.push(
       "bundled portfolio, dependency graph, checkout discovery and read-only cleanup plan share the authenticated service; Projects view opens",
+    );
+    const waitForViews = async (expected) => {
+      const deadline = Date.now() + 5000;
+      while (Date.now() < deadline) {
+        if (JSON.stringify(api.sidebarViews()) === JSON.stringify(expected))
+          return;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      assert.deepEqual(api.sidebarViews(), expected);
+    };
+    assert.equal(
+      await vscode.commands.executeCommand("contextory.restoreSidebar"),
+      true,
+    );
+    await waitForViews({ projects: true, work: true });
+    await vscode.commands.executeCommand("vscode.moveViews", {
+      viewIds: ["contextory.projects"],
+      destinationId: "workbench.view.explorer",
+    });
+    await waitForViews({ projects: true, work: false });
+    const serviceBeforeRestack = await api.health();
+    await vscode.commands.executeCommand("contextory.restoreSidebar");
+    await waitForViews({ projects: true, work: true });
+    await vscode.commands.executeCommand("contextory.restoreSidebar");
+    await waitForViews({ projects: true, work: true });
+    assert.equal((await api.health()).instance, serviceBeforeRestack.instance);
+    result.checks.push(
+      "real native view movement to Explorer and repeated shared-sidebar restoration reveal both views without restarting the service",
     );
     const portuguese = vscode.env.language.toLowerCase().startsWith("pt");
     const toolTabs = (label) =>

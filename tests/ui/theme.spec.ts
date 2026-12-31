@@ -89,6 +89,7 @@ test("progress, flow and relationships follow custom and contrast theme tokens",
 }) => {
   await page.goto("/sidebar.html?theme=custom");
   const theme = await changeTheme(page, "custom");
+  await page.getByRole("button", { name: "Open work details →" }).click();
   await expect(page.locator(".criterion-segments .check").first()).toHaveCSS(
     "background-color",
     rgb(theme.green),

@@ -461,6 +461,10 @@ export class Portfolio implements vscode.Disposable {
     }
   }
 
+  isSidebarVisible(): boolean {
+    return [...this.views].some((view) => view.visible);
+  }
+
   private async resolveView(view: vscode.WebviewView): Promise<void> {
     this.views.add(view);
     const { webview } = view;

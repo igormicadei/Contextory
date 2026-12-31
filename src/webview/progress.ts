@@ -1,6 +1,67 @@
 import { tx } from "../i18n";
 import type { Dashboard, Entity } from "../contracts/model";
 
+export function requestWorkProgress(
+  request: Entity,
+  entities: Entity[],
+  checks: Dashboard["checks"] = [],
+) {
+  const milestones = new Map(
+    entities
+      .filter((e) => e.kind === "milestone" && e.parentId === request.id)
+      .map((e) => [e.id, e]),
+  );
+  const all = entities.filter(
+    (e) => e.kind === "spec" && milestones.has(e.parentId ?? ""),
+  );
+  const cancelled = all.filter(
+    (s) =>
+      s.state === "cancelled" ||
+      milestones.get(s.parentId!)?.state === "cancelled",
+  );
+  const steps = all
+    .filter((s) => !cancelled.includes(s))
+    .map((spec) => ({ spec, progress: specProgress(spec, entities, checks) }));
+  const completed = (s: Entity) =>
+    ["completed", "completed_with_waivers"].includes(s.state);
+  const done = steps.filter(({ spec }) => completed(spec)).length;
+  const blocked = steps.filter(
+    ({ spec, progress }) =>
+      !completed(spec) &&
+      (spec.state === "blocked" || progress.blockers.length > 0),
+  );
+  const active = steps.filter(
+    (step) =>
+      !completed(step.spec) &&
+      !blocked.includes(step) &&
+      (["implementing", "submitted"].includes(step.spec.state) ||
+        step.progress.running.length > 0),
+  );
+  const current =
+    active.find((s) => s.progress.running.length) ?? active[0] ?? blocked[0];
+  return {
+    request,
+    steps,
+    done,
+    active: active.length,
+    remaining: steps.length - done - active.length,
+    blocked,
+    current,
+    cancelled: cancelled.length,
+    waived: steps.filter(({ spec }) => spec.state === "completed_with_waivers")
+      .length,
+    phase: !steps.length
+      ? "Planning"
+      : done === steps.length
+        ? "Finishing"
+        : blocked.length
+          ? "Needs attention"
+          : active.length
+            ? "In progress"
+            : "Queued",
+  };
+}
+
 /** A recorded-evidence summary, never an estimate of time or eligibility to complete. */
 export function specProgress(
   spec: Entity,
