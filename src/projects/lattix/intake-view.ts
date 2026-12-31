@@ -32,6 +32,10 @@ const working = {
   projectAction: false,
 };
 const checked = new Set<string>();
+const folderTableSorts = new Map<
+  string,
+  { column: number; descending: boolean }
+>();
 let revision = 0;
 let controls: (() => void) | undefined;
 let applyDraft:
@@ -391,40 +395,91 @@ function showProject(
     entries: FolderStorageEntry[],
     omitted: number,
     total: number,
+    rootLabel: string,
   ): HTMLElement | undefined => {
     if (!entries.length) return;
     const section = el("section", "", "folder-storage-list");
     section.append(el("h3", t(title)));
     const table = el("table", "", "folder-storage-table");
+    table.setAttribute("aria-label", t(title));
     const head = el("thead");
     const headerRow = el("tr");
-    headerRow.append(
-      el("th", t("Folder")),
-      el("th", t("Size")),
-      el("th", t("Share")),
-    );
-    head.append(headerRow);
     const body = el("tbody");
-    for (const folder of entries) {
-      const row = el("tr");
-      const name = el("td", "", "folder-storage-name");
-      const dot = el("span", "", "folder-storage-dot");
-      dot.dataset.category = folder.category;
-      dot.setAttribute("aria-hidden", "true");
-      name.append(
-        dot,
-        el(
-          "span",
-          folder.path === "." ? t("Files in project root") : folder.path,
-        ),
+    const key = JSON.stringify([preview?.target.key, rootLabel, title]);
+    const collator = new Intl.Collator(locale(), {
+      numeric: true,
+      sensitivity: "base",
+    });
+    const headers = [t("Folder"), t("Size"), t("Share")].map(
+      (label, column) => {
+        const header = el("th");
+        header.scope = "col";
+        const arrow = el("span");
+        arrow.setAttribute("aria-hidden", "true");
+        const control = button(
+          label,
+          () => {
+            const previous = folderTableSorts.get(key);
+            folderTableSorts.set(key, {
+              column,
+              descending:
+                previous?.column === column ? !previous.descending : false,
+            });
+            renderRows();
+          },
+          "folder-storage-sort",
+        );
+        control.append(arrow);
+        header.append(control);
+        headerRow.append(header);
+        return { header, arrow };
+      },
+    );
+    const renderRows = () => {
+      const sort = folderTableSorts.get(key);
+      headers.forEach(({ header, arrow }, column) => {
+        const active = sort?.column === column;
+        header.setAttribute(
+          "aria-sort",
+          active ? (sort.descending ? "descending" : "ascending") : "none",
+        );
+        arrow.textContent = active ? (sort.descending ? "↓" : "↑") : "↕";
+      });
+      const ordered = entries.map((folder, index) => ({ folder, index }));
+      if (sort)
+        ordered.sort((a, b) => {
+          const delta =
+            sort.column === 0
+              ? collator.compare(a.folder.path, b.folder.path)
+              : a.folder.bytes - b.folder.bytes;
+          // A table has one total, so share order is exactly its raw byte order.
+          return (sort.descending ? -delta : delta) || a.index - b.index;
+        });
+      body.replaceChildren(
+        ...ordered.map(({ folder }) => {
+          const row = el("tr");
+          const name = el("td", "", "folder-storage-name");
+          const dot = el("span", "", "folder-storage-dot");
+          dot.dataset.category = folder.category;
+          dot.setAttribute("aria-hidden", "true");
+          name.append(
+            dot,
+            el(
+              "span",
+              folder.path === "." ? t("Files in project root") : folder.path,
+            ),
+          );
+          row.append(
+            name,
+            el("td", formatBytes(folder.bytes)),
+            el("td", shareText(folder.bytes, total)),
+          );
+          return row;
+        }),
       );
-      row.append(
-        name,
-        el("td", formatBytes(folder.bytes)),
-        el("td", shareText(folder.bytes, total)),
-      );
-      body.append(row);
-    }
+    };
+    head.append(headerRow);
+    renderRows();
     table.append(head, body);
     section.append(table);
     if (omitted)
@@ -594,12 +649,14 @@ function showProject(
         summary.firstLevel,
         summary.firstLevelOmitted,
         summary.totalBytes,
+        root.label,
       );
       const nested = folderTable(
         "Largest nested folders",
         summary.nested,
         summary.nestedOmitted,
         summary.totalBytes,
+        root.label,
       );
       if (firstLevel) section.append(firstLevel);
       if (nested) section.append(nested);

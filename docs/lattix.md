@@ -82,6 +82,20 @@ Install the updated extension and reload every participating VS Code window so t
 
 The actual Project Details webview retains an unsaved title while showing a shared-data change notice; records are test examples.
 
+<a id="folder-storage"></a>
+
+## Sort project storage and open cleanup
+
+In Projects, open Project Details and choose Folder storage. Click Folder, Size or Share in either table to sort ascending; click the same header again to reverse the order. Tab to a header and press Enter or Space to use the keyboard. The arrow and screen-reader sort state identify the selected order.
+
+Folder names use natural ordering, such as cache2 before cache10. Sizes and shares use the original byte values, so MiB and GiB sort correctly; equal values keep their previous scan order. Each linked folder and table keeps its own choice when results refresh or you return to the project while this details view remains open. Sorting applies to the displayed rows; the omitted-folder count still describes the scan limits.
+
+Choose Analyze cleanup to open the project’s reviewed storage routine. Contextory recognizes the workspace folder despite Windows drive-letter casing or a canonical folder alias. Distinct projects and worktrees stay separate. An unknown folder is never redirected to another project. Sorting does not select files or run cleanup.
+
+![Project Details storage tables with Share sorted descending](../.documentation/assets/project-storage-sort.png)
+
+Rendered sample data: the first table keeps descending numeric share order after refresh; the nested and linked-folder tables keep independent orders.
+
 ## Sources
 
 - src/service/lattix.ts
@@ -100,3 +114,8 @@ The actual Project Details webview retains an unsaved title while showing a shar
 - tests/integration/unification.test.ts
 - tests/integration/dependency-graph.test.ts
 - tests/ui/projects.spec.ts
+- src/editor/workspace-folders.ts
+- src/extension.ts
+- src/projects/lattix/intake-view.ts
+- tests/integration/workspace-folders.test.ts
+- tests/ui/portfolio-storage.spec.ts
