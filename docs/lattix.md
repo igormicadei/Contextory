@@ -62,6 +62,26 @@ lattix_dependency_graph_get combines retained install relationships with current
 
 The legacy lattix_* tools remain available through Contextory. Their projectId is a portfolio UUID; optional contextoryProjectId selects the Contextory service, and workspaceId disambiguates editor contexts. Contextory workflow tools retain their own projectId. Do not exchange these namespaces. Headless catalog and graph reads work without an editor; editor-only operations report their capability gap and use the existing preview/confirmation flow when connected. The canonical contextory-projects skill describes this unified lifecycle; established retrieval/workflow/storage entry points remain compatible with older clients.
 
+<a id="shared-window-workers"></a>
+
+## Share updates across VS Code windows
+
+VS Code windows on the same extension host using the same Contextory collection share automatic project updates. One worker owns each canonical project for the complete metadata/documentation or dependency check, including its save. Other windows skip that job while it is owned; unrelated projects can progress independently. The existing per-project service continues to share tracked work, checks and ledger events with its attached windows.
+
+Ownership renews while a job runs. A live or unverifiable owner is preserved even when a heartbeat is old, so a slow worker is not duplicated. Cancellation releases ownership after the running job unwinds; an exited owner can be replaced, with abandoned locks expiring after 30 seconds. Automatic source scans share a 30-second interval. Completed input fingerprints stay coalesced; failed or interrupted documentation attempts can retry after the existing five-minute cooldown. Drafts still verify their source snapshot and current metadata before saving.
+
+Every window observes saved collection changes, including atomic replacement and the first legacy import. Collections and mapped dependency graphs refresh automatically; periodic details checks also pick up direct project-manifest edits. An open editable Project Details form keeps its input and offers Reload project when its saved data changes. Reloading asks for confirmation before replacing unsaved fields; ordinary saves retain optimistic conflict checks. Closing one window does not disconnect the others from their shared project service.
+
+Install the updated extension and reload every participating VS Code window so they all use this coordination protocol. Existing collection data and old refresh receipts remain readable. Different profiles need the same collection storage, and remote windows must connect to the same extension host; this is local coordination, not cloud replication. Workspace selection, native conversations and unsaved forms remain scoped to their own window.
+
+1. Open Contextory in two VS Code windows that share the same collection, and keep automatic documentation or dependency checks enabled in an eligible trusted window.
+2. Change a mapped project source or save its metadata. One eligible worker handles the update; observe the saved result appear in the other window.
+3. If Project Details is open, keep your unsaved input or choose Reload project and confirm replacement when ready to load the new saved values.
+
+![Project Details with an unsaved local title and a persistent notice offering Reload project.](../.documentation/assets/project-window-sync.png)
+
+The actual Project Details webview retains an unsaved title while showing a shared-data change notice; records are test examples.
+
 ## Sources
 
 - src/service/lattix.ts

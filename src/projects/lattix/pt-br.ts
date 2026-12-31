@@ -788,5 +788,10 @@ const portuguese: Record<string, string> = {
     "Falha ao solicitar a documentação ({0}).",
   "{0} {1} was processed by the VS Code installer.":
     "{0} {1} foi processado pelo instalador do VS Code.",
+  "Project details changed. Your edits have been kept.":
+    "Os detalhes do projeto foram alterados. Suas edições foram preservadas.",
+  "Reload project": "Recarregar projeto",
+  "Reload project details? Unsaved edits in this view will be replaced.":
+    "Recarregar os detalhes do projeto? As edições não salvas nesta visualização serão substituídas.",
 };
 export default portuguese;

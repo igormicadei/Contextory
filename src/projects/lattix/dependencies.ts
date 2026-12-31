@@ -707,7 +707,11 @@ export class Dependencies {
     }
   }
 
-  async refresh(record: Dependency): Promise<void> {
+  async refresh(
+    record: Dependency,
+    beforeWrite?: () => Promise<void>,
+  ): Promise<void> {
+    await beforeWrite?.();
     const checkedAt = new Date().toISOString();
     let status: Dependency["status"] = "unknown";
     let available: string | undefined;
@@ -737,7 +741,8 @@ export class Dependencies {
     } catch {
       /* An offline or unavailable target keeps a distinct status. */
     }
-    await this.catalog.change((data) => {
+    await this.catalog.change(async (data) => {
+      await beforeWrite?.();
       const item = data.dependencies.find(
         (candidate) => candidate.id === record.id,
       );

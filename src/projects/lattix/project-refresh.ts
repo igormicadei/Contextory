@@ -11,7 +11,19 @@ import type { ProjectSources } from "./project-sources";
 
 const cooldown = 5 * 60_000;
 const settleTime = 10_000;
-type Observation = { fingerprint: string; attemptedAt?: number };
+type Observation = {
+  fingerprint: string;
+  attemptedAt?: number;
+  status?: "pending" | "complete" | "failed";
+};
+
+function observationFile(directory: string, folderKey: string) {
+  return path.join(
+    directory,
+    "documentation-refresh",
+    createHash("sha256").update(folderKey).digest("hex") + ".json",
+  );
+}
 
 async function readObservation(file: string): Promise<Observation | undefined> {
   try {
@@ -35,17 +47,15 @@ export async function claimDocumentationRefresh(
     sources.modifiedAt > now - settleTime
   )
     return false;
-  const parent = path.join(directory, "documentation-refresh");
-  const file = path.join(
-    parent,
-    createHash("sha256").update(folderKey).digest("hex") + ".json",
-  );
+  const file = observationFile(directory, folderKey);
   const canObserve = (previous?: Observation) =>
-    previous?.fingerprint !== sources.fingerprint &&
+    (previous?.fingerprint !== sources.fingerprint ||
+      previous.status === "failed" ||
+      previous.status === "pending") &&
     (previous?.attemptedAt === undefined ||
       now - previous.attemptedAt >= cooldown);
   if (!canObserve(await readObservation(file))) return false;
-  await mkdir(parent, { recursive: true });
+  await mkdir(path.dirname(file), { recursive: true });
   const release = await lockfile.lock(file, {
     realpath: false,
     retries: { retries: 5, minTimeout: 25, maxTimeout: 200 },
@@ -54,12 +64,37 @@ export async function claimDocumentationRefresh(
     const previous = await readObservation(file);
     if (!canObserve(previous)) return false;
     const stale = previous ? true : await staleOnFirstScan();
-    // Record the attempted input before calling an agent so failures, cancellation and other windows cannot repeat it.
+    // A full-job project owner guards execution; this receipt preserves cooldown
+    // across windows and lets a failed or exited owner retry after that cooldown.
     await writeAtomic(file, {
       fingerprint: sources.fingerprint,
       attemptedAt: stale ? now : undefined,
+      status: stale ? "pending" : "complete",
     });
     return stale;
+  } finally {
+    await release();
+  }
+}
+
+export async function finishDocumentationRefresh(
+  directory: string,
+  folderKey: string,
+  fingerprint: string,
+  succeeded: boolean,
+) {
+  const file = observationFile(directory, folderKey);
+  const release = await lockfile.lock(file, {
+    realpath: false,
+    retries: { retries: 5, minTimeout: 25, maxTimeout: 200 },
+  });
+  try {
+    const current = await readObservation(file);
+    if (current?.fingerprint === fingerprint)
+      await writeAtomic(file, {
+        ...current,
+        status: succeeded ? "complete" : "failed",
+      });
   } finally {
     await release();
   }
