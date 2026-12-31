@@ -10,6 +10,35 @@
   },
   "contextory.checks": [
     {
+      "id": "multiwindow-sync",
+      "name": "Cross-process project ownership, catalog notifications and refresh recovery",
+      "executable": "node",
+      "args": [
+        "--import",
+        "tsx",
+        "--test",
+        "--test-concurrency=2",
+        "tests/integration/portfolio-coordination.test.ts",
+        "tests/integration/portfolio-project-refresh.test.ts",
+        "tests/integration/portfolio-catalog.test.ts",
+        "tests/integration/portfolio-metadata.test.ts"
+      ],
+      "category": "test",
+      "timeoutMs": 180000
+    },
+    {
+      "id": "multiwindow-ui",
+      "name": "Preserved editable fields when another editor window updates a project",
+      "executable": "node",
+      "args": [
+        "node_modules/@playwright/test/cli.js",
+        "test",
+        "tests/ui/portfolio-sync.spec.ts"
+      ],
+      "category": "test",
+      "timeoutMs": 120000
+    },
+    {
       "id": "service-connection",
       "name": "Idle service streams, complete RPC responses and native recovery",
       "executable": "node",

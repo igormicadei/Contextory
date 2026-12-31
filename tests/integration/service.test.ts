@@ -29,6 +29,76 @@ import {
 import { hookCommand } from "../../src/providers/registration";
 import { hookEvents } from "../../src/providers/clients";
 
+test("two editor windows share one project service and receive changes after one window detaches", async (t) => {
+  const f = await fixture(t);
+  const service = await startService({ ...f, headless: true });
+  f.cleanups.push(() => service.close());
+  const events: Record<string, unknown>[][] = [[], []];
+  const clients = events.map(
+    (received) =>
+      new ServiceClient(
+        f.root,
+        f.storage,
+        resolve("."),
+        process.execPath,
+        f.embeddingDirectory,
+        (event) => received.push(event),
+        () => {},
+      ),
+  );
+  for (const client of clients) f.cleanups.push(() => client.close());
+  await Promise.all(clients.map((client) => client.start()));
+  const waitFor = async (check: () => boolean) => {
+    const deadline = Date.now() + 5000;
+    while (!check()) {
+      assert.ok(
+        Date.now() < deadline,
+        "Editor window did not receive the shared service event",
+      );
+      await delay(20);
+    }
+  };
+  await waitFor(() =>
+    events.every((list) => list.some((event) => event.type === "connected")),
+  );
+  const [a, b] = await Promise.all(
+    clients.map((client) => client.call<{ instance: string }>("health")),
+  );
+  assert.equal(a.instance, b.instance);
+  assert.notEqual(clients[0].id, clients[1].id);
+  const change = async (client: ServiceClient) => {
+    await client.call("tools/call", {
+      name: "contextory_request_change",
+      arguments: {
+        action: "create",
+        operationId: operationId(),
+        title: "Shared change",
+        description: "Observed in each attached editor.",
+      },
+    });
+    return service.app.ledger.sequence();
+  };
+  const first = await change(clients[0]);
+  await waitFor(() =>
+    events.every((list) =>
+      list.some(
+        (event) => event.type === "changed" && Number(event.sequence) >= first,
+      ),
+    ),
+  );
+  await clients[0].close();
+  const next = await change(clients[1]);
+  await waitFor(() =>
+    events[1].some(
+      (event) => event.type === "changed" && Number(event.sequence) >= next,
+    ),
+  );
+  assert.equal(
+    (await clients[1].call<{ instance: string }>("health")).instance,
+    a.instance,
+  );
+});
+
 test("idle editor event streams receive keepalives without ledger changes and close on shutdown", async (t) => {
   t.mock.timers.enable({ apis: ["setInterval"] });
   const f = await fixture(t);

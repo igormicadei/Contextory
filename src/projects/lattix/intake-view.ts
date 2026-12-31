@@ -1447,6 +1447,20 @@ window.addEventListener("message", (event: MessageEvent<IntakeMessage>) => {
     working[data.action] = data.active;
     if (!data.active && data.action === "draft" && draftingNotice) status("");
     controls?.();
+  } else if (data.type === "project-changed" && revision === data.revision) {
+    if (!app.querySelector(".project-sync-notice")) {
+      const update = el("div", "", "notice project-sync-notice");
+      update.setAttribute("role", "status");
+      update.setAttribute("aria-live", "polite");
+      update.append(
+        el("span", t("Project details changed. Your edits have been kept.")),
+        " ",
+        button(t("Reload project"), () =>
+          send({ type: "reload-project", revision }),
+        ),
+      );
+      notice.after(update);
+    }
   } else if (data.type === "start-draft" && revision === data.revision)
     startDraft?.();
   else if (data.type === "project-actions" && revision === data.revision)

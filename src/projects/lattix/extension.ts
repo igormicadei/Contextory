@@ -9,6 +9,7 @@ import { backgroundProgress } from "./background-progress";
 import { Catalog, validatedMetadata, writeAtomic } from "./catalog";
 import { pinKey } from "./collection";
 import { Dependencies } from "./dependencies";
+import { ProjectWorkers } from "./coordination";
 import type { DependencyPlan } from "./dependencies";
 import {
   cloneRepository,
@@ -48,6 +49,7 @@ import { projectVersion } from "./project-facts";
 import { readProjectSources } from "./project-sources";
 import {
   claimDocumentationRefresh,
+  finishDocumentationRefresh,
   initiallyStale,
   refreshedDocumentation,
 } from "./project-refresh";
@@ -193,6 +195,8 @@ export class Portfolio implements vscode.Disposable {
   private readonly agents: Agents;
   private readonly intake: IntakePanel;
   private readonly dependencies: Dependencies;
+  private readonly workers: ProjectWorkers;
+  private readonly stopCatalogWatch: () => void;
   private readonly views = new Set<vscode.WebviewView>();
   private readonly plans = new Map<string, Operation>();
   private readonly timer: NodeJS.Timeout;
@@ -208,6 +212,7 @@ export class Portfolio implements vscode.Disposable {
   ) {
     useLocale(vscode.env.language);
     this.catalog = new Catalog(context.globalStorageUri.fsPath);
+    this.workers = new ProjectWorkers(this.catalog.directory);
     this.agents = new Agents(context, host.projectTool);
     this.dependencies = new Dependencies(this.catalog, () =>
       settings().get("nodeExecutable", "node"),
@@ -228,8 +233,9 @@ export class Portfolio implements vscode.Disposable {
         workspace: (root, section) => host.openWorkspace(root, section),
       },
     );
+    this.stopCatalogWatch = this.catalog.watch(() => this.synchronizeViews());
     this.timer = setInterval(() => {
-      this.refreshViews();
+      this.synchronizeViews();
       if (
         settings().get("checkUpdatesAutomatically", true) &&
         vscode.workspace.isTrusted
@@ -351,6 +357,7 @@ export class Portfolio implements vscode.Disposable {
 
   dispose(): void {
     clearInterval(this.timer);
+    this.stopCatalogWatch();
     this.documentationRefresh.abort();
     this.intake.dispose();
     this.organizer.dispose();
@@ -567,6 +574,19 @@ export class Portfolio implements vscode.Disposable {
       });
   }
 
+  private synchronizeViews(): void {
+    this.refreshViews();
+    // The periodic call also catches direct manifest edits outside the catalog.
+    void this.intake
+      .catalogChanged()
+      .catch((error) =>
+        console.warn(
+          "Contextory project synchronization:",
+          errorMessage(error),
+        ),
+      );
+  }
+
   private canRefreshDocumentation(): boolean {
     return (
       !this.documentationRefresh.signal.aborted &&
@@ -593,94 +613,122 @@ export class Portfolio implements vscode.Disposable {
         try {
           const root = await projectRoot(target).catch(() => undefined);
           if (!root) continue;
-          const manifest = await readMetadata(root);
-          const baseline = manifest
-            ? { ...project, metadata: manifest }
-            : project;
-          const sources = await readProjectSources(
+          await this.workers.run(
             root,
-            baseline.metadata,
-            stopped,
-          );
-          if (
-            !this.canRefreshDocumentation() ||
-            this.intake.hasPendingDetails(project.id, target.key)
-          )
-            continue;
-          if (
-            !(await claimDocumentationRefresh(
-              this.catalog.directory,
-              target.key,
-              sources,
-              async () => {
-                const observed = baseline.metadata.version
-                  ? await projectVersion(root)
-                  : undefined;
-                return initiallyStale(root, baseline, sources, observed);
-              },
-            ))
-          )
-            continue;
-          const title = projectText(baseline.metadata, "title");
-          const cancel = new AbortController();
-          const signal = AbortSignal.any([cancel.signal, stopped]);
-          const draft = await backgroundProgress(
-            t("Refreshing Lattix documentation for {0}", title),
-            async () => {
+            async (worker) => {
+              if (
+                !this.canRefreshDocumentation() ||
+                this.intake.hasPendingDetails(project.id, target.key)
+              )
+                return;
+              const currentProject = (await this.catalog.read()).projects.find(
+                (p) => p.id === project.id,
+              );
+              if (!currentProject) return;
+              const manifest = await readMetadata(root);
+              const baseline = manifest
+                ? { ...currentProject, metadata: manifest }
+                : currentProject;
+              const sources = await readProjectSources(
+                root,
+                baseline.metadata,
+                worker.signal,
+              );
+              if (
+                !this.canRefreshDocumentation() ||
+                this.intake.hasPendingDetails(project.id, target.key)
+              )
+                return;
+              if (
+                !(await claimDocumentationRefresh(
+                  this.catalog.directory,
+                  target.key,
+                  sources,
+                  async () => {
+                    const observed = baseline.metadata.version
+                      ? await projectVersion(root)
+                      : undefined;
+                    return initiallyStale(root, baseline, sources, observed);
+                  },
+                ))
+              )
+                return;
+              let succeeded = false;
               try {
-                signal.throwIfAborted();
-                const summary =
-                  baseline.summary?.translations ??
-                  (baseline.summary
-                    ? { [locale()]: baseline.summary.text }
-                    : {});
-                const result = await this.agents.backgroundDraft(
+                const title = projectText(baseline.metadata, "title");
+                const cancel = new AbortController();
+                const signal = AbortSignal.any([cancel.signal, worker.signal]);
+                const draft = await backgroundProgress(
+                  t("Refreshing Lattix documentation for {0}", title),
+                  async () => {
+                    try {
+                      signal.throwIfAborted();
+                      const summary =
+                        baseline.summary?.translations ??
+                        (baseline.summary
+                          ? { [locale()]: baseline.summary.text }
+                          : {});
+                      const result = await this.agents.backgroundDraft(
+                        root,
+                        baseline.metadata,
+                        summary,
+                        signal,
+                        sources,
+                      );
+                      const current = await readProjectSources(
+                        root,
+                        baseline.metadata,
+                        signal,
+                      );
+                      return !signal.aborted &&
+                        current.complete &&
+                        current.fingerprint === sources.fingerprint
+                        ? result
+                        : undefined;
+                    } catch (error) {
+                      if (!signal.aborted) throw error;
+                    }
+                  },
+                  { label: t("Cancel Refresh"), run: () => cancel.abort() },
+                );
+                if (
+                  !draft ||
+                  !this.canRefreshDocumentation() ||
+                  this.intake.hasPendingDetails(project.id, target.key)
+                )
+                  return;
+                const metadata = await refreshedDocumentation(
                   root,
-                  baseline.metadata,
-                  summary,
-                  signal,
+                  baseline,
+                  draft,
                   sources,
                 );
-                const current = await readProjectSources(
-                  root,
-                  baseline.metadata,
-                  signal,
+                const summary = {
+                  text: draft.summary.en,
+                  translations: draft.summary,
+                  sources: draft.evidence,
+                  generatedAt: new Date().toISOString(),
+                };
+                await this.catalog.edit(project.id, metadata, {
+                  baseline,
+                  summary,
+                  manifest: manifest ?? null,
+                  beforeWrite: worker.assertCurrent,
+                });
+                succeeded = true;
+                this.refreshViews();
+              } finally {
+                await finishDocumentationRefresh(
+                  this.catalog.directory,
+                  target.key,
+                  sources.fingerprint,
+                  succeeded,
                 );
-                return !signal.aborted &&
-                  current.complete &&
-                  current.fingerprint === sources.fingerprint
-                  ? result
-                  : undefined;
-              } catch (error) {
-                if (!signal.aborted) throw error;
               }
             },
-            { label: t("Cancel Refresh"), run: () => cancel.abort() },
+            stopped,
+            30_000,
           );
-          if (
-            !draft ||
-            !this.canRefreshDocumentation() ||
-            this.intake.hasPendingDetails(project.id, target.key)
-          )
-            continue;
-          const metadata = await refreshedDocumentation(
-            root,
-            baseline,
-            draft,
-            sources,
-          );
-          const summary = {
-            text: draft.summary.en,
-            translations: draft.summary,
-            sources: draft.evidence,
-            generatedAt: new Date().toISOString(),
-          };
-          await this.catalog.edit(project.id, metadata, {
-            baseline,
-            summary,
-            manifest: manifest ?? null,
-          });
-          this.refreshViews();
         } catch (error) {
           if (!stopped.aborted)
             console.warn(
@@ -1392,7 +1440,26 @@ export class Portfolio implements vscode.Disposable {
           !item.checkedAt ||
           Date.now() - Date.parse(item.checkedAt) > 30 * 60000,
       );
-      for (const item of candidates) await this.dependencies.refresh(item);
+      for (const item of candidates) {
+        if (this.documentationRefresh.signal.aborted) return;
+        await this.workers.run(
+          item.root,
+          async (worker) => {
+            const current = (await this.catalog.read()).dependencies.find(
+              (d) => d.id === item.id,
+            );
+            if (!current || current.checkedAt !== item.checkedAt) return;
+            if (
+              !force &&
+              current.checkedAt &&
+              Date.now() - Date.parse(current.checkedAt) <= 30 * 60000
+            )
+              return;
+            await this.dependencies.refresh(current, worker.assertCurrent);
+          },
+          this.documentationRefresh.signal,
+        );
+      }
     } finally {
       this.updating = false;
       this.refreshViews();

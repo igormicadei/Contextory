@@ -11,6 +11,7 @@ import {
 } from "../../src/projects/lattix/project-facts";
 import {
   claimDocumentationRefresh,
+  finishDocumentationRefresh,
   initiallyStale,
   refreshedDocumentation,
 } from "../../src/projects/lattix/project-refresh";
@@ -83,6 +84,7 @@ test("deployment and documentation changes can claim one automatic draft after t
     ),
   );
   assert.deepEqual(attempts.sort(), [false, true]);
+  await finishDocumentationRefresh(storage, root, deployed.fingerprint, true);
 
   const later = firstAttempt + 5 * 60_000;
   await utimes(workflow, new Date(), new Date());

@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path, { dirname, join } from "node:path";
 import lockfile from "proper-lockfile";
+import { watchFile, unwatchFile, type Stats } from "node:fs";
 import { inside, metadataMaxBytes, projectRoot, readMetadata } from "./host";
 import { nextGroupColor } from "./group-colors";
 import {
@@ -56,6 +57,21 @@ export class Catalog {
   readonly path: string;
   constructor(readonly directory: string) {
     this.path = join(directory, "catalog.json");
+  }
+
+  watch(changed: () => void, interval = 500): () => void {
+    const listener = (current: Stats, previous: Stats) => {
+      if (
+        current.mtimeMs !== previous.mtimeMs ||
+        current.ctimeMs !== previous.ctimeMs ||
+        current.size !== previous.size ||
+        current.ino !== previous.ino
+      )
+        changed();
+    };
+    // Stat polling survives atomic replacement and also observes a first import.
+    watchFile(this.path, { persistent: false, interval }, listener);
+    return () => unwatchFile(this.path, listener);
   }
 
   async read(): Promise<CatalogData> {
@@ -176,6 +192,7 @@ export class Catalog {
       summary?: Summary;
       manifest?: Metadata | null;
       targetId?: string;
+      beforeWrite?: () => Promise<void>;
     },
   ): Promise<Project> {
     return this.change(async (data) => {
@@ -202,6 +219,7 @@ export class Catalog {
       if (options?.targetId && !target)
         throw new Error(t("A project folder target is required."));
       const next = validatedMetadata(data, metadata, id);
+      await options?.beforeWrite?.();
       const expected =
         options?.manifest === undefined && target?.id === owner?.id
           ? options?.baseline.metadata

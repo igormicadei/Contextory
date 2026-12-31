@@ -58,6 +58,7 @@ const request = z.discriminatedUnion("type", [
     projectId: z.string().uuid(),
   }),
   z.object({ type: z.literal("ready") }),
+  z.object({ type: z.literal("reload-project"), revision: z.number() }),
   z.object({ type: z.literal("cancel") }),
   z.object({ type: z.literal("cancel-draft"), revision: z.number() }),
   z.object({ type: z.literal("project-actions"), revision: z.number() }),
@@ -162,6 +163,7 @@ type Session = {
   acting?: boolean;
   selecting?: boolean;
   saving?: boolean;
+  externalChange?: boolean;
 };
 type DetailsOptions = {
   startDraft?: boolean;
@@ -194,6 +196,32 @@ export class IntakePanel implements vscode.Disposable {
     return (
       this.session?.baseline?.id === projectId || this.drafts.has(targetKey)
     );
+  }
+
+  async catalogChanged(): Promise<void> {
+    const session = this.session;
+    const state = session?.state;
+    if (!session?.baseline || state?.type !== "project" || session.saving)
+      return;
+    const data = await this.organizer.catalog.read();
+    if (this.session !== session || session.state !== state || session.saving)
+      return;
+    this.post(session, {
+      type: "project-dependencies",
+      revision: state.revision,
+      focusId: session.baseline.id,
+      graph: await dependencyGraph(data),
+    });
+    const current = data.projects.find(
+      (project) => project.id === session.baseline!.id,
+    );
+    if (
+      !isDeepStrictEqual(current, session.baseline) &&
+      !session.externalChange
+    ) {
+      session.externalChange = true;
+      this.post(session, { type: "project-changed", revision: state.revision });
+    }
   }
 
   dispose(): void {
@@ -407,6 +435,7 @@ export class IntakePanel implements vscode.Disposable {
     locations: WorkspaceLocation[],
     target?: Target,
   ): Promise<void> {
+    session.externalChange = false;
     session.folderStorageScan?.abort();
     session.folderStorageScan = undefined;
     session.folderStorage = undefined;
@@ -689,6 +718,55 @@ export class IntakePanel implements vscode.Disposable {
       return;
     }
     if (!state || session.saving) return;
+    if (
+      input.type === "reload-project" &&
+      state.type === "project" &&
+      state.revision === input.revision &&
+      session.baseline &&
+      !session.acting
+    ) {
+      const choice = t("Reload project");
+      if (
+        (await vscode.window.showWarningMessage(
+          t(
+            "Reload project details? Unsaved edits in this view will be replaced.",
+          ),
+          { modal: true },
+          choice,
+        )) !== choice ||
+        this.session !== session ||
+        session.state !== state
+      )
+        return;
+      const current = (await this.organizer.catalog.read()).projects.find(
+        (project) => project.id === session.baseline!.id,
+      );
+      if (!current) throw new Error(t("This project is no longer in Lattix."));
+      const target = projectMetadataTarget(current);
+      if (!target) return;
+      const resourceRoots = [this.extension, this.globalStorage];
+      try {
+        resourceRoots.push(
+          ...(await projectDocumentationRoots(target)).map((root) =>
+            vscode.Uri.file(root),
+          ),
+        );
+      } catch {
+        // Keep metadata available when the newly linked documentation is offline.
+      }
+      if (this.session !== session || session.state !== state) return;
+      session.panel.webview.options = {
+        ...session.panel.webview.options,
+        localResourceRoots: resourceRoots,
+      };
+      session.draft?.controller.abort();
+      session.projectDocumentation?.abort();
+      if (state.preview) this.drafts.delete(state.preview.target.key);
+      session.baseline = current;
+      session.startDraft = false;
+      await this.project(session, state.locations, target);
+      return;
+    }
     if (
       input.type === "open-mapped-project" &&
       state.revision === input.revision

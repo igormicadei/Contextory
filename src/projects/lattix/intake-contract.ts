@@ -87,6 +87,7 @@ export type IntakeFields = {
 };
 
 export type IntakeMessage =
+  | { type: "project-changed"; revision: number }
   | {
       type: "project-dependencies";
       revision: number;
