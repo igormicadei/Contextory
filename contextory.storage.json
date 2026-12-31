@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "generated": [
+    {
+      "path": "dist",
+      "kind": "generated",
+      "reason": "Compiled extension and bundled runtime; preserve while any editor or service consumes it.",
+      "recreate": "npm run build"
+    },
+    {
+      "path": ".artifacts/runs",
+      "kind": "generated",
+      "reason": "Disposable run output; retained or pinned evidence and active consumers remain protected.",
+      "recreate": "Run the owning validation or documentation command."
+    },
+    {
+      "path": "test-results",
+      "kind": "generated",
+      "reason": "Playwright run output.",
+      "recreate": "npm run test:ui"
+    },
+    {
+      "path": "playwright-report",
+      "kind": "generated",
+      "reason": "Generated browser validation report.",
+      "recreate": "npm run test:ui"
+    },
+    {
+      "path": "coverage",
+      "kind": "generated",
+      "reason": "Generated coverage output.",
+      "recreate": "Run the owning coverage command."
+    },
+    {
+      "path": "node_modules",
+      "kind": "reinstallable",
+      "reason": "Lockfile-managed development and runtime dependencies.",
+      "recreate": "npm ci"
+    }
+  ]
+}

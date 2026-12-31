@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lattix project metadata",
+  "type": "object",
+  "required": ["schemaVersion", "slug", "title", "description"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "projectId": { "type": "string", "format": "uuid" },
+    "slug": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 2048 },
+    "description": { "type": "string", "maxLength": 12000 },
+    "translations": {
+      "type": "object",
+      "properties": {
+        "en": { "$ref": "#/$defs/projectTranslation" },
+        "pt-BR": { "$ref": "#/$defs/projectTranslation" }
+      }
+    },
+    "version": { "$ref": "#/$defs/version" },
+    "icon": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["type", "name"],
+          "properties": {
+            "type": { "const": "material" },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[a-z0-9_]+$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "markup"],
+          "properties": {
+            "type": { "const": "svg" },
+            "markup": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8192,
+              "pattern": "^<[sS][vV][gG](?:\\s|>)"
+            }
+          }
+        }
+      ],
+      "description": "Optional avatar icon: a Google Material Icons ligature name or inline SVG markup."
+    },
+    "tags": {
+      "type": "array",
+      "maxItems": 50,
+      "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+    },
+    "repository": {
+      "type": "object",
+      "required": ["url"],
+      "properties": { "url": { "$ref": "#/$defs/gitUrl" } }
+    },
+    "documentation": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "required": ["label", "format"],
+        "oneOf": [{ "required": ["path"] }, { "required": ["url"] }],
+        "properties": {
+          "label": { "type": "string", "minLength": 1, "maxLength": 2048 },
+          "format": { "enum": ["markdown", "text"] },
+          "locale": { "type": "string", "minLength": 2, "maxLength": 30 },
+          "path": { "$ref": "#/$defs/relativePath" },
+          "url": { "$ref": "#/$defs/https" }
+        }
+      }
+    },
+    "install": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["manager", "name"],
+            "properties": {
+              "manager": { "const": "npm" },
+              "name": {
+                "type": "string",
+                "maxLength": 214,
+                "pattern": "^(?:@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*$"
+              },
+              "registry": { "$ref": "#/$defs/https" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["manager", "name"],
+            "properties": {
+              "manager": { "const": "pip" },
+              "name": {
+                "type": "string",
+                "maxLength": 214,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+              },
+              "index": { "$ref": "#/$defs/https" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["manager", "url"],
+            "properties": {
+              "manager": { "const": "git" },
+              "url": { "$ref": "#/$defs/gitUrl" },
+              "ref": {
+                "type": "object",
+                "required": ["kind", "value"],
+                "properties": {
+                  "kind": { "enum": ["branch", "tag", "commit"] },
+                  "value": { "type": "string", "maxLength": 180 }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "localPackages": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "required": ["manager", "name", "path"],
+        "properties": {
+          "manager": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Provider or build tool used by the component."
+          },
+          "language": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Language or framework used by the component."
+          },
+          "name": { "type": "string", "minLength": 1, "maxLength": 214 },
+          "path": {
+            "anyOf": [{ "const": "." }, { "$ref": "#/$defs/relativePath" }]
+          },
+          "version": { "$ref": "#/$defs/version" },
+          "artifact": { "$ref": "#/$defs/relativePath" },
+          "instructions": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "required": ["label", "url"],
+        "properties": {
+          "label": { "type": "string", "minLength": 1, "maxLength": 2048 },
+          "url": { "$ref": "#/$defs/https" },
+          "locale": { "type": "string", "minLength": 2, "maxLength": 30 }
+        }
+      }
+    },
+    "extension": {
+      "type": "object",
+      "required": ["vsix"],
+      "properties": {
+        "vsix": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "allOf": [
+              { "$ref": "#/$defs/relativePath" },
+              { "pattern": "\\.[vV][sS][iI][xX]$" }
+            ]
+          }
+        }
+      }
+    },
+    "changelog": {
+      "anyOf": [{ "$ref": "#/$defs/https" }, { "$ref": "#/$defs/relativePath" }]
+    }
+  },
+  "$defs": {
+    "projectTranslation": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "description": { "type": "string", "maxLength": 12000 }
+      }
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[0-9a-zA-Z][0-9a-zA-Z+._!-]*$"
+    },
+    "https": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://[^/@]+(?:[/?#]|$)"
+    },
+    "gitUrl": {
+      "type": "string",
+      "maxLength": 2048,
+      "pattern": "^(?:https://|ssh://|file://|git@[^:]+:)"
+    },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^(?!.*(?:^|/)\\.\\.?(/|$))[^/:\\\\]+(?:/[^/:\\\\]+)*$"
+    }
+  }
+}

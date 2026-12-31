@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { maxRequestPrompt } from "./intake";
+import { projectTools } from "./project-tools";
 const id = z.string().min(1).max(160);
 const text = z.string().min(1).max(12000);
 const operationId = z.string().min(8).max(160);
@@ -58,6 +59,7 @@ const limits = z
   })
   .optional();
 export const tools = {
+  ...projectTools,
   contextory_docs_get: {
     description:
       "Read project documentation without Python or a separate plugin. sections returns bounded bilingual natural-language explanations with stable IDs, source freshness and associated Contextory records; filter by query/path/recordId/pageId. overview reports coverage and missing/stale content. guidance pages the bundled documentation/Carbon resources (resource selects a listed text path). job reads an on-demand runtime operation. Documentation is authored explanation, never inferred human approval. Carry project identity; references are not writable projects.",
@@ -756,7 +758,9 @@ export function toolDefinitions() {
     name,
     description:
       tool.description +
-      " Optional projectId selects an active workspace project from contextory_workspace_get for this call only; omission/current stays on this server's project. Keep project identity with all records, source IDs and citations. workspaceId disambiguates multiple editor workspace contexts. Unknown projects fail; no project is inferred from an ID or the UI selection." +
+      (name.startsWith("lattix_")
+        ? " Optional contextoryProjectId selects an active Contextory workspace project; projectId remains a portfolio UUID."
+        : " Optional projectId selects an active workspace project from contextory_workspace_get for this call only; omission/current stays on this server's project. Keep project identity with all records, source IDs and citations. workspaceId disambiguates multiple editor workspace contexts. Unknown projects fail; no project is inferred from an ID or the UI selection.") +
       (scopedCodeTools.includes(name)
         ? " Optional codebaseId selects an isolated reference from contextory_codebase_list; omission/current selects the active workspace. Paths and IDs belong to that codebase. Keep returned codebase identity with citations; reference knowledge does not authorize current-project changes."
         : ""),
@@ -766,8 +770,27 @@ export function toolDefinitions() {
         ...schema,
         properties: {
           ...schema.properties,
-          projectId: { type: "string", minLength: 1, maxLength: 160 },
+          ...(name.startsWith("lattix_")
+            ? {
+                contextoryProjectId: {
+                  type: "string",
+                  minLength: 1,
+                  maxLength: 160,
+                },
+              }
+            : { projectId: { type: "string", minLength: 1, maxLength: 160 } }),
           workspaceId: { type: "string", minLength: 1, maxLength: 160 },
+          ...(!name.startsWith("lattix_")
+            ? {
+                worktreeId: {
+                  type: "string",
+                  minLength: 1,
+                  maxLength: 160,
+                  description:
+                    "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific.",
+                },
+              }
+            : {}),
           __contextoryNativePermit: {
             type: "string",
             minLength: 36,
@@ -775,11 +798,21 @@ export function toolDefinitions() {
             description:
               "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually.",
           },
-        },
+        } as Record<string, any>,
       };
     })(),
     annotations: {
       readOnlyHint: [
+        "contextory_worktree_get",
+        "contextory_cleanup_plan",
+        "contextory_release_integrations_get",
+        "lattix_dependency_graph_get",
+        "lattix_projects_list",
+        "lattix_project_get",
+        "lattix_metadata_preview",
+        "lattix_dependencies_list",
+        "lattix_change_context_get",
+        "lattix_operation_get",
         "contextory_docs_get",
         "contextory_workspace_get",
         "contextory_context_get",
@@ -801,7 +834,7 @@ export function toolDefinitions() {
         "contextory_flow_trace",
         "contextory_flow_expand",
       ].includes(name),
-      destructiveHint: false,
+      destructiveHint: name === "contextory_cleanup_change",
       openWorldHint:
         name === "contextory_release_change" || name === "contextory_docs_run",
     },

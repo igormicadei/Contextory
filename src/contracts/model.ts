@@ -79,6 +79,7 @@ export interface CodebaseInfo {
 }
 export interface SourceRef {
   projectId?: string;
+  worktreeId?: string;
   codebaseId?: string;
   path: string;
   line?: number;
@@ -115,6 +116,8 @@ export interface SourceSnapshot {
   files: number;
   gitHead?: string;
   capturedAt: string;
+  worktreeId?: string;
+  repositoryId?: string;
 }
 export interface Descriptor {
   schema: 1;

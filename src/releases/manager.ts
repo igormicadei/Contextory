@@ -129,8 +129,12 @@ function validateReleaseNotes(
     );
   const lower = notes.toLowerCase();
   if (
-    commits.some((commit) => lower.includes(commit.hash.slice(0, 7).toLowerCase())) ||
-    /\b(?:req|ms|spec|ses|kn|kch|ev|out|dec|fnd|fix|art)-[a-f0-9]{8}\b/i.test(notes) ||
+    commits.some((commit) =>
+      lower.includes(commit.hash.slice(0, 7).toLowerCase()),
+    ) ||
+    /\b(?:req|ms|spec|ses|kn|kch|ev|out|dec|fnd|fix|art)-[a-f0-9]{8}\b/i.test(
+      notes,
+    ) ||
     (branch && branch.length >= 8 && lower.includes(branch.toLowerCase()))
   )
     fail(
@@ -147,6 +151,7 @@ const page = <T>(items: T[], offset: number, limit: number) => ({
 
 /** One serialized controller per service. Git mutations also take a repository lock. */
 export class ReleaseManager {
+  beforePrepare?: () => Promise<void>;
   readonly git: ReleaseGit;
   private queue: Promise<unknown> = Promise.resolve();
   private unreleased: GitCommit[] = [];
@@ -233,7 +238,14 @@ export class ReleaseManager {
       const head = await this.git
         .run(["rev-parse", "--verify", `refs/tags/${tag}^{commit}`])
         .catch(() => undefined);
-      if (head) tags.push({ tag, version, object, head, taggedAt: taggedAt || undefined });
+      if (head)
+        tags.push({
+          tag,
+          version,
+          object,
+          head,
+          taggedAt: taggedAt || undefined,
+        });
     }
     return tags.sort((a, b) => compare(a.version, b.version));
   }
@@ -263,11 +275,13 @@ export class ReleaseManager {
           const drift =
             data(knownRelease).tagObject &&
             (data(knownRelease).tagObject !== tag.object ||
-              (data(knownRelease).releaseCommit ?? data(knownRelease).head) !== tag.head);
+              (data(knownRelease).releaseCommit ?? data(knownRelease).head) !==
+                tag.head);
           if (
             data(knownRelease).tagObject &&
             (data(knownRelease).tagObject !== tag.object ||
-              (data(knownRelease).releaseCommit ?? data(knownRelease).head) !== tag.head)
+              (data(knownRelease).releaseCommit ?? data(knownRelease).head) !==
+                tag.head)
           )
             gaps.push(
               `Tag ${tag.tag} moved; retained historical membership was not overwritten.`,
@@ -294,7 +308,11 @@ export class ReleaseManager {
               },
             );
           }
-          if (!drift && !shallow && data(knownRelease).membershipComplete === false) {
+          if (
+            !drift &&
+            !shallow &&
+            data(knownRelease).membershipComplete === false
+          ) {
             let base: string | undefined;
             for (const previous of tags.slice(0, i).reverse())
               if (await this.git.ancestor(previous.head, tag.head)) {
@@ -317,10 +335,15 @@ export class ReleaseManager {
                     membershipComplete: true,
                   },
                 });
-                this.ledger.audit("release.reconciled", knownRelease.id, observer, {
-                  tag: tag.tag,
-                  head: tag.head,
-                });
+                this.ledger.audit(
+                  "release.reconciled",
+                  knownRelease.id,
+                  observer,
+                  {
+                    tag: tag.tag,
+                    head: tag.head,
+                  },
+                );
                 return next;
               },
             );
@@ -583,24 +606,33 @@ export class ReleaseManager {
         if (
           !tag ||
           tag !== `${config.tagPrefix}${current.version}` ||
-          (await this.git.run(["check-ref-format", `refs/tags/${tag}`]).catch(
-            () => undefined,
-          )) === undefined
+          (await this.git
+            .run(["check-ref-format", `refs/tags/${tag}`])
+            .catch(() => undefined)) === undefined
         )
-          fail("INVALID_RELEASE", "The stored release tag is not supported by the current configuration.");
+          fail(
+            "INVALID_RELEASE",
+            "The stored release tag is not supported by the current configuration.",
+          );
         if (!config.remote || current.remote !== config.remote)
           fail(
             "REMOTE_CHANGED",
             "The configured release remote differs from the remote recorded for this release.",
           );
-        if ((await this.git.run(["rev-parse", "--is-shallow-repository"])) === "true")
+        if (
+          (await this.git.run(["rev-parse", "--is-shallow-repository"])) ===
+          "true"
+        )
           fail(
             "INCOMPLETE_HISTORY",
             "Fetch full Git history before reconciling release membership.",
           );
         const configuredPushUrl = await this.pushUrl(config.remote);
         const remoteIdentity = digest(configuredPushUrl);
-        if (!current.remoteIdentity || current.remoteIdentity !== remoteIdentity)
+        if (
+          !current.remoteIdentity ||
+          current.remoteIdentity !== remoteIdentity
+        )
           fail(
             "REMOTE_CHANGED",
             "The release push URL differs from the one recorded for this release.",
@@ -736,6 +768,7 @@ export class ReleaseManager {
           () => null,
         );
       return this.lock(async () => {
+        await this.beforePrepare?.();
         const status = await this.sync();
         if (!status.available) fail("GIT_UNAVAILABLE", status.reason!);
         if (await this.git.trackedDirty())
@@ -1117,13 +1150,11 @@ export class ReleaseManager {
       .split("\0")
       .filter(Boolean)
       .sort();
-    const expectedChanged = d.files!
-      .filter((file) => file.before !== file.after)
+    const expectedChanged = d
+      .files!.filter((file) => file.before !== file.after)
       .map((file) => file.path.replaceAll("\\", "/"))
       .sort();
-    if (
-      JSON.stringify(changed) !== JSON.stringify(expectedChanged)
-    )
+    if (JSON.stringify(changed) !== JSON.stringify(expectedChanged))
       fail(
         "RELEASE_COMMIT_CHANGED",
         "A Git hook or concurrent operation changed the release commit paths. Inspect it before recovery.",
@@ -1238,8 +1269,8 @@ export class ReleaseManager {
         .split("\0")
         .filter(Boolean)
         .sort();
-      const expectedStaged = d.files!
-        .filter((file) => file.before !== file.after)
+      const expectedStaged = d
+        .files!.filter((file) => file.before !== file.after)
         .map((file) => file.path.replaceAll("\\", "/"))
         .sort();
       if (JSON.stringify(staged) !== JSON.stringify(expectedStaged))

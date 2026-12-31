@@ -105,7 +105,21 @@ export async function releasePath(root: string, path: string) {
     );
   const absolute = resolve(root, path),
     base = await realpath(root);
-  const parent = await realpath(dirname(absolute));
+  let ancestor = dirname(absolute),
+    parent: string;
+  for (;;) {
+    try {
+      parent = await realpath(ancestor);
+      break;
+    } catch (e) {
+      if (
+        (e as NodeJS.ErrnoException).code !== "ENOENT" ||
+        dirname(ancestor) === ancestor
+      )
+        throw e;
+      ancestor = dirname(ancestor);
+    }
+  }
   const rel = relative(base, parent);
   if (rel.startsWith("..") || isAbsolute(rel))
     throw new ContextoryError(

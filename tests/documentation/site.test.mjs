@@ -6,7 +6,10 @@ import { resolve, extname, sep } from "node:path";
 import { chromium } from "@playwright/test";
 
 test("default documentation works in both locales under a repository subpath", async (t) => {
-  const root = resolve(".documentation/site");
+  const config = JSON.parse(
+    await readFile(resolve(".documentation/project.json"), "utf8"),
+  );
+  const root = resolve(config.siteOutput ?? ".documentation/site");
   const types = {
     ".html": "text/html; charset=utf-8",
     ".js": "application/javascript",
@@ -122,7 +125,7 @@ test("default documentation works in both locales under a repository subpath", a
         await readFile(resolve(".documentation/tool-contracts.json"), "utf8"),
       );
       assert.equal(
-        await page.locator("h2[id^=contextory-]").count(),
+        await page.locator("h2[id^=contextory-], h2[id^=lattix-]").count(),
         contracts.tools.length,
       );
       for (const tool of contracts.tools)

@@ -3,9 +3,9 @@
   "configurations": [{
     "name": "Contextory Companion", "type": "extensionHost", "request": "launch",
     "noDebug": true,
-    "runtimeExecutable": "${workspaceFolder}/.contextory-local/debug-runtime/code",
-    "windows": { "runtimeExecutable": "${workspaceFolder}/.contextory-local/debug-runtime/Code.exe" },
-    "osx": { "runtimeExecutable": "${workspaceFolder}/.contextory-local/debug-runtime/Visual Studio Code.app/Contents/MacOS/Electron" },
+    "runtimeExecutable": "${workspaceFolder}/.contextory-local/debug-runtime-1.145.3/code",
+    "windows": { "runtimeExecutable": "${workspaceFolder}/.contextory-local/debug-runtime-1.145.3/Code.exe" },
+    "osx": { "runtimeExecutable": "${workspaceFolder}/.contextory-local/debug-runtime-1.145.3/Visual Studio Code.app/Contents/MacOS/Electron" },
     "args": [
       "--new-window",
       "--extensionDevelopmentPath=${workspaceFolder}",

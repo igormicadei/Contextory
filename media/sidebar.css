@@ -4491,3 +4491,195 @@ body[data-layout="horizontal"] .workspace-console .connection {
     height: calc(100vh - 120px);
   }
 }
+/* Project portfolio, checkout context and the shared maintenance pages. */
+.project-destinations {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--vscode-panel-border);
+  margin-bottom: 18px;
+}
+.project-destinations button {
+  white-space: nowrap;
+}
+.project-maintenance {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.checkout-scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0;
+}
+.checkout-scope select {
+  max-width: 100%;
+  flex: 1;
+  min-width: 180px;
+}
+.checkout-scope .muted {
+  flex-basis: 100%;
+  font-size: 12px;
+}
+.cleanup-filter {
+  display: block;
+  max-width: 520px;
+  margin: 15px 0;
+}
+.cleanup-filter input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.cleanup-tree,
+.cleanup-review,
+.worktree-card,
+.release-integrations {
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 8px;
+  padding: 16px;
+  margin: 16px 0;
+  background: var(--vscode-editor-background);
+}
+.cleanup-node {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.cleanup-node label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+}
+.cleanup-node input {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.cleanup-path {
+  font-family: var(--vscode-editor-font-family);
+  overflow-wrap: anywhere;
+}
+.cleanup-kind {
+  font-size: 11px;
+  color: var(--vscode-descriptionForeground);
+}
+.cleanup-children {
+  margin-left: 16px;
+  padding-left: 14px;
+  border-left: 1px solid var(--vscode-panel-border);
+}
+.cleanup-leaf,
+.cleanup-branch {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--vscode-panel-border);
+}
+.cleanup-reason {
+  font-size: 12px;
+  margin: 5px 0 0 25px;
+  overflow-wrap: anywhere;
+}
+.cleanup-branch > summary {
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+.cleanup-selection {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 16px 0;
+}
+.cleanup-selection strong {
+  margin-right: auto;
+}
+.cleanup-review .actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.worktree-card code {
+  overflow-wrap: anywhere;
+}
+.worktree-card h3 {
+  margin-top: 16px;
+}
+.worktree-card label {
+  display: block;
+  margin-bottom: 8px;
+}
+.worktree-card select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+}
+.worktree-card details {
+  margin-top: 14px;
+}
+.integration-choice {
+  display: flex;
+  align-items: start;
+  gap: 9px;
+  margin: 12px 0;
+}
+.integration-choice small {
+  display: block;
+  color: var(--vscode-descriptionForeground);
+}
+.project-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.project-summary-grid article {
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 8px;
+  padding: 18px;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+@media (max-width: 560px) {
+  .checkout-scope {
+    align-items: stretch;
+  }
+  .checkout-scope select {
+    flex-basis: 100%;
+  }
+  .cleanup-selection {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .cleanup-children {
+    margin-left: 4px;
+    padding-left: 8px;
+  }
+}
+
+.dependency-graph-scroll {
+  overflow: auto;
+  max-height: 65vh;
+  border: 1px solid var(--vscode-panel-border, #555);
+  margin: 1rem 0;
+}
+.dependency-graph {
+  display: block;
+  width: 100%;
+  min-width: 650px;
+}
+.dependency-graph g[role="button"] {
+  cursor: pointer;
+}
+.dependency-graph g:focus rect {
+  stroke: var(--vscode-focusBorder, #69f);
+  stroke-width: 3;
+}
+.mapped-dependency-graph select {
+  max-width: 100%;
+}

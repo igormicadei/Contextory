@@ -138,11 +138,32 @@ exports.run = async function () {
       "contextory.connectNativeBob",
       "contextory.connectGenericMcp",
       "contextory.openArchitecture",
+      "contextory.projects.addProject",
+      "contextory.projects.importLegacyCatalog",
     ])
       assert.ok(commands.includes(command), command);
     const health = await api.health();
     assert.ok(Number(health.node.split(".")[0]) >= 24);
     result.checks.push("isolated Node 24 workspace service");
+    const portfolio = await api.tool("lattix_projects_list", {
+      offset: 0,
+      limit: 1,
+    });
+    assert.ok(Array.isArray(portfolio.projects));
+    const dependencyGraph = await api.tool("lattix_dependency_graph_get", {});
+    assert.ok(Array.isArray(dependencyGraph.nodes));
+    assert.ok(Array.isArray(dependencyGraph.edges));
+    const checkouts = await api.tool("contextory_worktree_get", {});
+    assert.equal(typeof checkouts.available, "boolean");
+    const cleanupPlan = await api.tool("contextory_cleanup_plan", {
+      paths: [],
+    });
+    assert.ok(cleanupPlan.id.startsWith("clean-"));
+    assert.ok(Array.isArray(cleanupPlan.nodes));
+    await vscode.commands.executeCommand("contextory.projects.focus");
+    result.checks.push(
+      "bundled portfolio, dependency graph, checkout discovery and read-only cleanup plan share the authenticated service; Projects view opens",
+    );
     const portuguese = vscode.env.language.toLowerCase().startsWith("pt");
     const toolTabs = (label) =>
       vscode.window.tabGroups.all

@@ -62,6 +62,14 @@ contextory.release.json supports schemaVersion, initialVersion, tagPrefix, remot
 
 Semantic records associated between release cutoffs remain interval associations, not proof they shipped in a commit. Release revisions and history remain exportable.
 
+<a id="integration"></a>
+
+## Integrate finished work before preparing a release
+
+In Releases, Review finished work previews exact worktree heads and blockers. Integrate selected work retains detached source branches and follows normal milestone ? request ? main readiness and verified merges. Active leases/sessions/jobs, unfinished work, dirty files, unrelated histories, moved refs and conflicts block unsafe integration. Preparing a release pauses while eligible finished work awaits integration. Re-run final checks, then prepare the ordinary release plan from the resulting main HEAD. No tag or publication occurs during integration.
+
+Cleanup inspects every linked checkout, including inactive detached tasks. A checkout is retired only after unique commits and every required tracked, untracked and ignored path are integrated, already present or safely retained, and OS consumers are absent. Unknown or dirty content remains blocked with its inventory. Git retains a named source branch, removes only a clean retired worktree without force and verifies that its registration is gone. Active source and live service/deployment checkouts stay separate.
+
 ## Sources
 
 - src/releases/manager.ts
@@ -82,3 +90,6 @@ Semantic records associated between release cutoffs remain interval associations
 - src/core/history.ts
 - src/agents/instructions.ts
 - tests/integration/headless.test.ts
+- src/worktrees/manager.ts
+- src/service/application.ts
+- tests/integration/unification.test.ts

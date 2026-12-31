@@ -7,6 +7,7 @@ import { lstat, mkdir, realpath } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative } from "node:path";
 import { spawn } from "node:child_process";
 import { ServiceClient } from "./service/client";
+import { activatePortfolio } from "./projects/host";
 import {
   resolveEditorProjectStorage,
   sameProjectPath,
@@ -88,6 +89,7 @@ export async function deactivate() {
   active = undefined;
 }
 export async function activate(context: vscode.ExtensionContext) {
+  let portfolio: ReturnType<typeof activatePortfolio> | undefined;
   setLanguage(vscode.env.language);
   const output = vscode.window.createOutputChannel(tx("Contextory"));
   context.subscriptions.push(output);
@@ -407,6 +409,7 @@ export async function activate(context: vscode.ExtensionContext) {
         recipes: settings.get("checks", []),
         pythonExecutable: settings.get("pythonExecutable", "python"),
         uiLanguage: vscode.env.language,
+        cleanupHandleExecutable: settings.get("cleanup.handleExecutable", ""),
       });
       configurationErrors.delete(client.root);
     } catch (error) {
@@ -504,7 +507,29 @@ export async function activate(context: vscode.ExtensionContext) {
             error: error.message,
           }),
       );
-    else if (event.type === "disconnected") {
+    else if (event.type === "portfolio.call" && event.clientId === client.id) {
+      void (
+        portfolio
+          ? portfolio.call(
+              String(event.name),
+              event.args as Record<string, unknown>,
+            )
+          : Promise.reject(new Error("Portfolio is starting."))
+      ).then(
+        (result) =>
+          client.call("portfolio.response", {
+            id: event.id,
+            clientId: client.id,
+            result,
+          }),
+        (error) =>
+          client.call("portfolio.response", {
+            id: event.id,
+            clientId: client.id,
+            error: error.message,
+          }),
+      );
+    } else if (event.type === "disconnected") {
       if (failedClients.has(client)) return;
       failedClients.add(client);
       const folder = clientFolders.get(client);
@@ -574,6 +599,11 @@ export async function activate(context: vscode.ExtensionContext) {
           );
       }
       await configureClient(client, folder);
+      if (portfolio)
+        await client.call("portfolio.configure", {
+          clientId: client.id,
+          directory: portfolio.directory,
+        });
       try {
         await prepareStartupAgents(client, true);
       } catch (error) {
@@ -1188,6 +1218,7 @@ export async function activate(context: vscode.ExtensionContext) {
     panel.webview.html = document(panel.webview, tool);
   };
   const openSource = async (source: {
+    worktreeId?: string;
     codebaseId?: string;
     path: string;
     line?: number;
@@ -1203,6 +1234,7 @@ export async function activate(context: vscode.ExtensionContext) {
     const path = await client.call<string>("source.resolve", {
       path: source.path,
       codebaseId: source.codebaseId,
+      worktreeId: source.worktreeId,
     });
     const uri = vscode.Uri.file(path);
     const document = await vscode.workspace.openTextDocument(uri);
@@ -1700,7 +1732,8 @@ export async function activate(context: vscode.ExtensionContext) {
           if (
             current.projectId !== message.projectId ||
             !current.checkSkipPolicy ||
-            current.checkSkipPolicy.revision !== Number(message.expectedRevision)
+            current.checkSkipPolicy.revision !==
+              Number(message.expectedRevision)
           )
             break;
           let recipeIds = [...(current.checkSkipPolicy.allowedRecipeIds ?? [])];
@@ -1791,6 +1824,18 @@ export async function activate(context: vscode.ExtensionContext) {
           }
           break;
         }
+        case "portfolioProject":
+          if (typeof message.portfolioProjectId === "string")
+            await portfolio?.project(message.portfolioProjectId);
+          break;
+        case "portfolioDetails":
+          await portfolio?.details((await service()).root);
+          break;
+        case "portfolioDependencies":
+          await vscode.commands.executeCommand(
+            "contextory.projects.projectMenu",
+          );
+          break;
         case "tool": {
           let projectId = message.projectId;
           try {
@@ -2089,7 +2134,14 @@ export async function activate(context: vscode.ExtensionContext) {
               "contextory.pythonExecutable",
               folder.uri,
             ) ||
-            event.affectsConfiguration("contextory.lattixEnabled", folder.uri)
+            event.affectsConfiguration(
+              "contextory.lattixEnabled",
+              folder.uri,
+            ) ||
+            event.affectsConfiguration(
+              "contextory.cleanup.handleExecutable",
+              folder.uri,
+            )
           ) {
             await configureClient(client, folder);
           }
@@ -2180,6 +2232,51 @@ export async function activate(context: vscode.ExtensionContext) {
         });
     }),
   );
+  portfolio = activatePortfolio(context, {
+    openWorkspace: async (folderRoot, section) => {
+      if (
+        !vscode.workspace.workspaceFolders?.some((folder) =>
+          sameProjectPath(folder.uri.fsPath, folderRoot),
+        )
+      ) {
+        if (
+          !vscode.workspace.updateWorkspaceFolders(
+            vscode.workspace.workspaceFolders?.length ?? 0,
+            0,
+            { uri: vscode.Uri.file(folderRoot) },
+          )
+        )
+          throw new Error(
+            tx("Could not add the project folder to this workspace."),
+          );
+        const deadline = Date.now() + 10000;
+        while (
+          !vscode.workspace.workspaceFolders?.some((folder) =>
+            sameProjectPath(folder.uri.fsPath, folderRoot),
+          ) &&
+          Date.now() < deadline
+        )
+          await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      await selectProjectRoot(folderRoot);
+      if (isEditorTool(section)) showTool(section);
+    },
+    projectTool: async (folderRoot, name, args) =>
+      (await service(folderRoot)).call<Record<string, unknown>>("tools/call", {
+        name,
+        arguments: args,
+      }),
+    copyMcp: async () => {
+      await vscode.commands.executeCommand("contextory.connectGenericMcp");
+    },
+  });
+  for (const client of running)
+    void client
+      .call("portfolio.configure", {
+        clientId: client.id,
+        directory: portfolio.directory,
+      })
+      .catch((error) => output.appendLine(error.message));
   return {
     ready,
     projects: async () => {

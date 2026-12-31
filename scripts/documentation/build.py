@@ -52,7 +52,7 @@ def write_managed(site, relative, content):
 
     EN: Write an artifact inside the site and return its byte hash.
     """
-    target = core.safe_path(ROOT, ".documentation/site/" + relative)
+    target = core.safe_path(ROOT, core.SITE + "/" + relative)
     target.parent.mkdir(parents=True, exist_ok=True)
     payload = content.encode("utf-8") if isinstance(content, str) else content
     target.write_bytes(payload)
@@ -95,6 +95,18 @@ def compatibility():
     """
     site = ROOT / core.SITE
     manifest = core.verify_build(ROOT)
+    # PT-BR: Permite quebra de identificadores longos sem alterar o tema fornecido.
+    # EN: Wrap long API identifiers without modifying the vendored theme.
+    manifest["files"]["assets/identifier-wrap.css"] = write_managed(
+        site, "assets/identifier-wrap.css", "h2,h3,.toc a{overflow-wrap:anywhere}\n"
+    )
+    for relative in list(manifest["files"]):
+        if relative.endswith(".html"):
+            target = site / relative
+            content = target.read_text(encoding="utf-8")
+            prefix = "../" * len(Path(relative).parent.parts)
+            content = content.replace("</head>", "<link rel='stylesheet' href='" + prefix + "assets/identifier-wrap.css'></head>", 1)
+            manifest["files"][relative] = write_managed(site, relative, content)
     redirects = core.read_json(ROOT / ".documentation/redirects.json")
     aliases = core.read_json(ROOT / ".documentation/aliases.json")
     for old, page in redirects.items():
@@ -205,7 +217,22 @@ def consumer_bundle():
     EN: Generate the query bundle and include the distributed runtime's MIT license.
     """
     from consumer import integrations
-    result = integrations(ROOT)
+    original_safe_path = core.safe_path
+
+    def consumer_path(root, relative):
+        """PT-BR: Encaminha o corpus legado ao site selecionado e verificado.
+
+        EN: Route the legacy corpus input to the explicitly selected verified site.
+        """
+        if str(relative) == ".documentation/site/corpus.json":
+            relative = core.SITE + "/corpus.json"
+        return original_safe_path(root, relative)
+
+    core.safe_path = consumer_path
+    try:
+        result = integrations(ROOT)
+    finally:
+        core.safe_path = original_safe_path
     output = Path(result["bundle"])
     license_bytes = (VENDOR / "LICENSE").read_bytes()
     (output / "LICENSE").write_bytes(license_bytes)
@@ -231,6 +258,12 @@ def main():
     parser.add_argument("command", choices=("map", "migrate", "validate", "build", "export", "integrations", "preview"), default="build", nargs="?")
     parser.add_argument("--port", type=int, default=4173)
     args = parser.parse_args()
+    output = core.load_project(ROOT).get("siteOutput", core.SITE)
+    if output != ".documentation/site" and not re.fullmatch(r"\.artifacts/runs/[a-zA-Z0-9_-]+/site", output):
+        raise ValueError("siteOutput must be .documentation/site or .artifacts/runs/<name>/site")
+    destination = core.safe_path(ROOT, output)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    core.SITE = output
     verify_vendor()
     if args.command == "map":
         result = core.map_project(ROOT)

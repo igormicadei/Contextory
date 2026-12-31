@@ -17,7 +17,8 @@ const runtimeRoot =
   process.platform === "darwin"
     ? resolve(dirname(executable), "../../..")
     : dirname(executable);
-const link = join(local, "debug-runtime");
+// Keep historical or dangling links intact; the pinned runtime has its own alias.
+const link = join(local, `debug-runtime-${version}`);
 try {
   const info = await lstat(link);
   const actual = await realpath(link);
@@ -26,7 +27,7 @@ try {
     actual.toLowerCase() !== (await realpath(runtimeRoot)).toLowerCase()
   ) {
     throw new Error(
-      "The existing .contextory-local/debug-runtime points elsewhere. Keep it intact and choose a new runtime link before changing the pinned version.",
+      "The existing pinned debug-runtime alias points elsewhere. Keep it intact and inspect the conflicting alias before launch.",
     );
   }
 } catch (error) {

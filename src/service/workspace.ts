@@ -197,10 +197,10 @@ export class WorkspaceProjects {
         "Select an active workspace project from contextory_workspace_get.",
       );
     // Remove projectId before dispatch: the target never forwards the same call again.
-    const { projectId: _project, ...arguments_ } = args as Record<
-      string,
-      unknown
-    >;
+    const arguments_ = { ...args } as Record<string, unknown>;
+    delete arguments_[
+      name.startsWith("lattix_") ? "contextoryProjectId" : "projectId"
+    ];
     return this.callPeer(
       project,
       actor.human ? "ui" : actor.provider!,
