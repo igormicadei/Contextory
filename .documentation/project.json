@@ -18,7 +18,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "4aea2f1124c662733d252afff790154fe795e3ff53eee489045a95563899d5f9"
+    "reviewedSourceFingerprint": "5892b7e6c6065acb66d97d5e464362acc3e7060f53cfea41eac7f4b0dd1d5a49"
   },
   "features": [
     {
@@ -2263,8 +2263,8 @@
             {
               "type": "paragraph",
               "text": {
-                "en": "Expand Open milestones below the overall bar to see a compact progress card for every open milestone, including upcoming work beyond the five visible request summaries. Cards name their request and show completed, active and remaining planned steps. Milestones needing a plan stay visible without a fabricated percentage. Completed and canceled milestones remain in request history; a full bar can still show milestone closure pending. Select a milestone title to inspect its plan. Expansion survives refreshes and navigation within the project and resets when changing projects.",
-                "pt-BR": "Expanda Marcos abertos abaixo da barra geral para ver um cartão compacto de progresso de cada marco aberto, incluindo trabalho futuro além dos cinco pedidos visíveis. Os cartões identificam o pedido e mostram etapas planejadas concluídas, ativas e restantes. Marcos que precisam de um plano continuam visíveis sem uma porcentagem inventada. Marcos concluídos e cancelados ficam no histórico do pedido; uma barra completa ainda pode indicar encerramento do marco pendente. Selecione o título para consultar o plano. A expansão é preservada nas atualizações e na navegação do projeto e reiniciada ao trocar de projeto."
+                "en": "Expand Milestones below the overall bar to see a compact progress card for every open milestone, including upcoming work beyond the five visible request summaries. Cards name their request and show completed, active and remaining planned steps. Milestones needing a plan stay visible without a fabricated percentage. Completed milestones remain visible for 10 minutes with a completed label, then hide automatically without a refresh, including after their request closes. Their completion time stays fixed across later Git synchronization. Older completed milestones and canceled work remain in request history. A full bar on an open milestone can still show closure pending. Select a milestone title to inspect its plan. Expansion survives refreshes and navigation within the project and resets when changing projects.",
+                "pt-BR": "Expanda Marcos abaixo da barra geral para ver um cartão compacto de progresso de cada marco aberto, incluindo trabalho futuro além dos cinco pedidos visíveis. Os cartões identificam o pedido e mostram etapas planejadas concluídas, ativas e restantes. Marcos que precisam de um plano continuam visíveis sem uma porcentagem inventada. Marcos concluídos ficam visíveis por 10 minutos com o estado de conclusão e depois são ocultados automaticamente, sem atualizar a tela, mesmo após o encerramento do pedido. O horário de conclusão é preservado em sincronizações posteriores do Git. Marcos antigos e trabalho cancelado continuam no histórico. Uma barra completa em um marco aberto ainda pode indicar encerramento pendente. Selecione o título para consultar o plano. A expansão é preservada nas atualizações e na navegação do projeto e reiniciada ao trocar de projeto."
               }
             },
             {

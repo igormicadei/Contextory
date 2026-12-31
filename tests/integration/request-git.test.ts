@@ -229,6 +229,18 @@ test("requests and milestones get exact refs, completed specs get pushed commits
     milestoneMerge.mergeSha,
   );
   assert.equal(f.ledger.get(work.milestone.id).state, "completed");
+  const completionTime = f.ledger.get(work.milestone.id).data.completedAt;
+  assert.equal(typeof completionTime, "string");
+  assert.ok(Number.isFinite(Date.parse(String(completionTime))));
+  await f.call("contextory_git_change", {
+    operationId: operationId(),
+    action: "sync",
+    targetId: work.milestone.id,
+  });
+  assert.equal(
+    f.ledger.get(work.milestone.id).data.completedAt,
+    completionTime,
+  );
 
   const duplicate = (await f.call("contextory_spec_change", {
     operationId: operationId(),

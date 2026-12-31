@@ -387,7 +387,17 @@ export class RequestGitWorkflow {
       return current;
     const updated = this.ledger.update(current, current.revision, {
       state: nextState,
-      data: { ...current.data, git: gitState },
+      data: {
+        ...current.data,
+        git: gitState,
+        ...(completed(nextState)
+          ? {
+              completedAt: completed(current.state)
+                ? (current.data.completedAt ?? current.updatedAt)
+                : new Date().toISOString(),
+            }
+          : {}),
+      },
     });
     this.ledger.audit(event, updated.id, actor, {
       revision: updated.revision,

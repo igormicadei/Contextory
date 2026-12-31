@@ -1,6 +1,58 @@
 import { tx } from "../i18n";
 import type { Dashboard, Entity } from "../contracts/model";
 
+export const completedMilestoneRetentionMs = 10 * 60_000;
+const completedState = (state: string) =>
+  state === "completed" || state === "completed_with_waivers";
+
+export function completedMilestoneExpiry(milestone: Entity, now: number) {
+  if (!completedState(milestone.state)) return undefined;
+  const at = Date.parse(
+    String(milestone.data.completedAt ?? milestone.updatedAt),
+  );
+  const expiry = at + completedMilestoneRetentionMs;
+  return Number.isFinite(at) && at <= now && expiry > now ? expiry : undefined;
+}
+
+export function workMilestones(
+  entities: Entity[],
+  checks: Dashboard["checks"] = [],
+  now = Date.now(),
+) {
+  const requests = new Map(
+    entities
+      .filter((e) => e.kind === "request" && e.state !== "cancelled")
+      .map((e) => [e.id, e]),
+  );
+  return entities.flatMap((milestone) => {
+    if (milestone.kind !== "milestone" || milestone.state === "cancelled")
+      return [];
+    const request = requests.get(milestone.parentId ?? "");
+    if (!request) return [];
+    const completed = completedState(milestone.state);
+    const expiresAt = completedMilestoneExpiry(milestone, now);
+    if (completed ? expiresAt === undefined : completedState(request.state))
+      return [];
+    const progress = milestoneWorkProgress(milestone, entities, checks);
+    return [
+      {
+        request,
+        milestone,
+        completed,
+        expiresAt,
+        progress: {
+          ...progress,
+          phase: completed
+            ? milestone.state === "completed_with_waivers"
+              ? "Completed with waivers"
+              : "Completed"
+            : progress.phase,
+        },
+      },
+    ];
+  });
+}
+
 export function requestWorkProgress(
   request: Entity,
   entities: Entity[],
