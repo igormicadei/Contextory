@@ -18,6 +18,8 @@
 
 The editor probes service health every 20 seconds with a five-second timeout. Lost streams, including clean closure, trigger reconnection after 1, 2, 4, 8, 16 and at most 30 seconds. The view labels retained data and offers Retry now. Recovery never replays failed mutations.
 
+The service sends an SSE keepalive comment every 15 seconds so an idle editor stream stays active without changing the ledger or refreshing the interface. The request timeout covers both response headers and body: an interrupted body reports SERVICE_UNAVAILABLE, while a stalled body reports REQUEST_TIMEOUT. An application error keeps its original code. After a disconnect, use Retry now or Contextory: Refresh Workspace; Output > Contextory records connection diagnostics. Contextory: Check Native Connections checks native MCP and hook observations separately. If a warning mentions a retry limit, retain its exact text and originating output channel before attributing it to the service or a model provider.
+
 REQUEST_TIMEOUT means an operation exceeded its request budget; it does not establish SERVICE_UNAVAILABLE. Ordinary tools allow 120 seconds and release operations have their separate five-minute budget. For an uncertain mutation response, recover with the exact original operation ID and input.
 
 For invalid contextory.checks, use Auto-fix safe issues in the sidebar or run Contextory: Auto-fix Check Settings. The routine applies deterministic repairs only; review the displayed remaining issues and use Review settings for missing executables, malformed commands or unsupported fields. The connection and last valid recipes stay available while invalid settings are corrected.

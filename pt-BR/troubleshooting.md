@@ -18,6 +18,8 @@
 
 O editor verifica o serviço a cada 20 segundos, com limite de cinco segundos. Perda do fluxo, inclusive encerramento normal, dispara reconexão após 1, 2, 4, 8, 16 e no máximo 30 segundos. A interface identifica dados retidos e oferece Retry now. A recuperação não repete mutações com falha.
 
+O serviço envia um comentário de keepalive SSE a cada 15 segundos para manter o fluxo do editor ativo durante a ociosidade, sem alterar o registro nem atualizar a interface. O limite da requisição cobre cabeçalhos e corpo da resposta: um corpo interrompido informa SERVICE_UNAVAILABLE, enquanto um corpo paralisado informa REQUEST_TIMEOUT. Erros da aplicação preservam o código original. Após uma desconexão, use Retry now ou Contextory: Atualizar workspace; Saída > Contextory registra os diagnósticos. Contextory: Verificar conexões nativas consulta separadamente as observações de MCP e hooks. Se um aviso mencionar limite de tentativas, preserve o texto exato e o canal de saída de origem antes de atribuí-lo ao serviço ou a um provedor de modelos.
+
 REQUEST_TIMEOUT indica que a operação excedeu seu limite; não comprova SERVICE_UNAVAILABLE. Ferramentas comuns permitem 120 segundos e releases têm limite separado de cinco minutos. Se a resposta de uma mutação for incerta, recupere com o ID de operação e a entrada originais exatos.
 
 Para contextory.checks inv?lido, escolha Auto-fix safe issues na barra lateral ou execute Contextory: Corrigir configura??es de verifica??es. A rotina aplica somente corre??es determin?sticas; revise os problemas exibidos e use Review settings para execut?veis ausentes, comandos malformados ou campos n?o suportados. A conex?o e as ?ltimas receitas v?lidas permanecem dispon?veis enquanto a configura??o ? corrigida.

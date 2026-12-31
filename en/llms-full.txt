@@ -1,8 +1,8 @@
 # Contextory (en)
 
-Version: 0.20.0
-Source revision: 002d8a75fd5e48d62bac9c7a95efe48685f45811
-Source fingerprint: 8ca8f0e479425c01984084b5c7ca030782757db670bdeaf89f0d7b0b03b9cec1
+Version: 0.21.0
+Source revision: 5f574960338c02857c00da4f86e08b355b401c6f
+Source fingerprint: eb33ca8acfd60ac57df74890053ea9137869e05f9d9da3374295b9dc33f3d44c
 
 # Contextory
 
@@ -10,7 +10,9 @@ Source fingerprint: 8ca8f0e479425c01984084b5c7ca030782757db670bdeaf89f0d7b0b03b9
 
 Contextory connects requests, specifications, source code, decisions and verification evidence in a local project ledger. Work in the native Codex, Claude Code or IBM Bob chat, then use Contextory to recover what was requested, what changed and why.
 
-This guide covers Contextory 0.20.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation.
+The Projects workspace now combines portfolio management, dependency relationships and tracked development in a single extension. Open Storage for reviewed cleanup and Worktrees for checkout/session associations.
+
+This guide covers Contextory 0.21.0. The preview is for trusted local folders on Windows in VS Code and IBM Bob. The extension needs Node.js 24+. Python 3.10+ is optional for Python analysis. Your agent supplies its own account, model and conversation.
 
 [Install Contextory](install.md)
 
@@ -360,6 +362,22 @@ After a verified move, Contextory can carry the user's existing Codex folder tru
 
 Requests in a horizontal editor Panel.
 
+## See what is done and what remains
+
+Start in Work for daily use. The summary totals the planned steps across open requests and separates Done, In progress and Left. Completed requests remain available through the history/details link. New requests without specifications are identified as still needing a plan. Canceled steps are shown separately, and completed steps with waivers keep that distinction. Counts describe tracked steps, not hours, effort or an estimated finish date.
+
+Expand Milestones below the overall bar to see a compact progress card for every open milestone, including upcoming work beyond the five visible request summaries. Cards name their request and show completed, active and remaining planned steps. Milestones needing a plan stay visible without a fabricated percentage. Completed milestones remain visible for 10 minutes with a completed label, then hide automatically without a refresh, including after their request closes. Their completion time stays fixed across later Git synchronization. Older completed milestones and canceled work remain in request history. A full bar on an open milestone can still show closure pending. Select a milestone title to inspect its plan. Expansion survives refreshes and navigation within the project and resets when changing projects.
+
+Happening now shows a concise active task; Needs attention links to blocking findings. Each request shows its own completed/active/remaining steps. Active and blocked requests appear first; show all requests or collapse the list without leaving Work. A request whose steps are complete stays marked as waiting for closure until its recorded state is completed. Criterion verification remains a separate measure in the task and detailed request view.
+
+1. Choose + New request in Work to queue your original request text. Follow drafting and native pickup from Queued for planning in the same view.
+2. Use the review alert or Approvals for exact decisions. Choose Projects for the mapped collection. Open work details for the plan, issues, checks and history.
+3. Use Keep Projects and Work together, or Contextory: Restore Shared Sidebar in the Command Palette or either view title, to bring the two native views into one Contextory tab. Other view placements and the service stay intact.
+
+![Daily Work overview with completed, active and remaining steps](../assets/work-overview.png)
+
+Rendered sample: overall step progress, concise active work, actionable blockers and per-request progress remain in the daily Work view.
+
 ## Prepare connections at startup
 
 Service startup and native bridge preparation run when the extension activates, even while Explorer or another sidebar is visible. Trust, folder, installed-agent and repaired runtime changes enter the same recovery path. Auto-connect pauses remain respected.
@@ -469,6 +487,38 @@ Open Tools > Help and expand a guide topic. The bundled guides cover getting sta
 
 Ask your agent to use contextory-plan for a substantial request. It traces the current source, reproduces regressions, compares approaches and plans scoped refactoring with behavior-based checks. Ask the implementation agent to use contextory-implement with the same tracked plan. It records the implementation and executes the acceptance and regression checks. The same native session can take both roles.
 
+## One collection and project workspace
+
+The Contextory activity view combines the project collection with Current work. Open project details for metadata, locations, documentation, dependencies, artifacts and activity; use the shared navigation for Development, Documentation, Dependencies, Storage, Releases and Worktrees. Existing request, specification, approval and release screens retain their workflows.
+
+Contextory keeps its extension identity. There is one service, native-agent runtime, documentation pipeline and setup. The imported Lattix modules retain their source provenance and compatibility names. The standalone Lattix broker, MCP server and skill installer are not included.
+
+A Project Details editor tab starts with the mapped project name, followed by Project Details. Reopening the same project reveals its existing panel. Saved project-name changes update the native tab title while the form preserves unsaved edits and its reload warning.
+
+## Classify and select project cleanup
+
+Project Details > Folder storage offers sortable Folder, Size and Share headers for the first-level and nested-folder tables. Activate a header twice to switch ascending/descending order, using a mouse or Enter/Space. Sizes and shares compare bytes rather than formatted text. Analyze cleanup routes to the opened workspace folder even when Windows path casing differs; distinct worktrees remain separate.
+
+In Storage, choose the checkout and optionally a project-relative folder, then Analyze cleanup. A folder tree separates generated, reinstallable, protected and unknown content. Only verified eligible candidate IDs can be selected; parent selections count descendants once. Review selected shows exact removal units before Clean selected. Agents use the same contextory_cleanup_plan and contextory_cleanup_change executor with explicit user authorization, plan revision and operation ID. The older disk-usage/audit commands remain read-only.
+
+contextory.storage.json schemaVersion 1 declares generated entries with path, kind (generated or reinstallable), reason and recreate command. A familiar folder name alone never authorizes removal. Tracked files, pinned evidence, private state, retained releases, nested repositories, junctions, symlinks, changed contents and unknown consumers remain protected. Windows requires a locally usable Sysinternals Handle executable configured in contextory.cleanup.handleExecutable; Unix uses lsof. Contextory never accepts tool licenses, elevates, changes ACLs or stops processes.
+
+Plans expire and revalidate contents, file identities, Git ownership, retention and OS consumers before removal. Per-unit results distinguish removed, partial and blocked states. The final residual/worktree audit reports remaining content and logical removed bytes separately from free-volume change, which may be affected by other activity. Exact retries return retained results and never delete recreated data.
+
+## Track work and exact chat sessions by checkout
+
+Worktrees are verified through Git common-directory identity, not folder-name similarity. Associate requests, milestones and specifications with verified checkout IDs. A spec lease claimed with worktreeId binds source retrieval, independent checks, evidence, outcomes and commits to that checkout. Worktree source projections remain separate while project workflow history is shared. Moving or unavailable checkouts block mutations; unverified associations never redirect a native chat.
+
+Associate only the exact Contextory session returned by session_attach and retain a hook-supplied nativeSessionId when available. Active sessions cannot be reassigned elsewhere. End checkout use records that the session is finished using that folder after all leases end; it does not stop a conversation or process. Unknown native sessions are not proof of inactivity. Independently opened sibling workspaces with their own existing ledgers are preserved; automatic ledger fusion is not performed.
+
+## Integrate finished work before preparing a release
+
+In Releases, Review finished work previews exact worktree heads and blockers. Integrate selected work retains detached source branches and follows normal milestone ? request ? main readiness and verified merges. Active leases/sessions/jobs, unfinished work, dirty files, unrelated histories, moved refs and conflicts block unsafe integration. Preparing a release pauses while eligible finished work awaits integration. Re-run final checks, then prepare the ordinary release plan from the resulting main HEAD. No tag or publication occurs during integration.
+
+Cleanup inspects every linked checkout, including inactive detached tasks. A checkout is retired only after unique commits and every required tracked, untracked and ignored path are integrated, already present or safely retained, and OS consumers are absent. Unknown or dirty content remains blocked with its inventory. Git retains a named source branch, removes only a clean retired worktree without force and verifies that its registration is gone. Active source and live service/deployment checkouts stay separate.
+
+Request readiness can exclude a fully canceled archived milestone when every spec remains canceled and inactive, its source branch is not checked out, all required refs agree and are already preserved in the request, and recorded commits remain reachable. Its original criteria and findings stay in history with their original states; they are not reported as passed or resolved. Required production work still needs completed verified milestones and resolved blockers. Missing, divergent, unique or active work and requests containing only canceled work remain blocked. The readiness checks run again before a merge.
+
 ## Sources
 
 - src/webview/versions.ts
@@ -525,6 +575,18 @@ Ask your agent to use contextory-plan for a substantial request. It traces the c
 - src/webview/tools.ts
 - tests/ui/theme.spec.ts
 - tests/ui/tools.spec.ts
+- src/projects/service.ts
+- src/projects/migration.ts
+- src/projects/dependency-graph.ts
+- src/projects/lattix/intake-panel.ts
+- src/webview/projects.ts
+- src/webview/dependency-graph.ts
+- src/storage/cleanup.ts
+- src/worktrees/manager.ts
+- src/service/application.ts
+- tests/integration/unification.test.ts
+- tests/integration/dependency-graph.test.ts
+- tests/ui/projects.spec.ts
 
 
 ---
@@ -838,9 +900,11 @@ Missing Python affects generator jobs only. Configure its executable and start a
 
 ---
 
-# Lattix integration and UI reference
+# Project portfolio and Lattix compatibility
 
 ## Use optional Lattix project context
+
+The portfolio is now bundled. The historical optional-enrichment interface below remains a compatibility read for exact-root metadata; it does not describe a required second extension.
 
 Contextory can read catalog metadata and up to 40 dependency observations from Lattix through a trusted VS Code extension host. The project setting contextory.lattixEnabled controls the optional connection. Link the exact repository folder in Lattix and ask the agent to use contextory_lattix_get. The integration validates that returned projects and dependencies belong to the active project folder and performs no Lattix mutations.
 
@@ -856,12 +920,89 @@ Contextory uses Lattix layout and visual design as a reference for Work, Request
 
 During an authorized release, review repository-owned Lattix documentation only when the project has Lattix-specific source, configuration or behavior. Update it for release-relevant changes and keep required locale pairs together. If that project has no canonical Lattix page, add one to its existing documentation corpus or create and link docs/lattix.md. Do not add Lattix documentation to unrelated projects, whether or not the Lattix extension or MCP is installed. When no Lattix behavior or configuration changes, leave the accurate page alone instead of adding duplicate content.
 
+## One collection and project workspace
+
+The Contextory activity view combines the project collection with Current work. Open project details for metadata, locations, documentation, dependencies, artifacts and activity; use the shared navigation for Development, Documentation, Dependencies, Storage, Releases and Worktrees. Existing request, specification, approval and release screens retain their workflows.
+
+Contextory keeps its extension identity. There is one service, native-agent runtime, documentation pipeline and setup. The imported Lattix modules retain their source provenance and compatibility names. The standalone Lattix broker, MCP server and skill installer are not included.
+
+Find the mapped-project collection in the Projects view beneath the Contextory activity icon, alongside Current work. If hidden, use View: Open View and select Projects. Existing Lattix entries appear after running Contextory Projects: Import Legacy Lattix Collection and confirming its preview; an empty collection before import does not mean the legacy projects were lost.
+
+Lattix agent support includes native Codex, Claude Code and IBM Bob metadata drafts, VS Code language models, provider priority and model/effort preferences, source-backed bilingual metadata and automatic documentation refresh. Shared native discovery and JSON-lines transport live in Contextory. The canonical contextory-projects skill covers the unified lifecycle, lattix-projects preserves compatible project/dependency guidance, and contextory-project-metadata incorporates the legacy lattix-documetation rules. These adapters and skills use native client conversations; they do not create a separate coding agent.
+
+Projects and Current work share one Contextory sidebar tab. Run Contextory: Restore Shared Sidebar from the Command Palette or either view title, or Keep Projects and Work together in Work, to restore saved split/hidden placements. The command moves only these two native views and expands both. Drag the divider to resize them. When Projects is moved to its own activity entry, its contextual title and icon identify it as Lattix while it remains part of the Contextory extension. Other view locations and the running service are preserved.
+
+A Project Details editor tab starts with the mapped project name, followed by Project Details. Reopening the same project reveals its existing panel. Saved project-name changes update the native tab title while the form preserves unsaved edits and its reload warning.
+
+## Import an existing Lattix collection
+
+Run Contextory Projects: Import Legacy Lattix Collection. Review the source and counts before applying. The importer fingerprints both catalogs, serializes destination writes, retains the original catalog as provenance and journals successful import. Metadata, custom fields, project IDs, placements, groups, dependency history and layout survive; the legacy catalog and project ledgers are never deleted. A populated destination or changed preview is a conflict requiring reconciliation.
+
+New settings use contextory.projects.*. Explicit lattix.* preferences are fallback values until you choose a canonical setting. Legacy command aliases register only when the standalone extension is absent. Independently owned client files and skills are preserved. Uninstalling or disabling the other extension is a separate user action.
+
+## See who uses a mapped library
+
+Open Taskwright in project details to see Uses and Used by. The directed graph follows consumer ? provider and includes transitive connections and cycles. Focus a node or select All mapped projects; Open project navigates to its details. The evidence list provides a text alternative to the graph.
+
+lattix_dependency_graph_get combines retained install relationships with current root package.json, pyproject.toml, requirements.txt, requirements-dev.txt and .gitmodules declarations, plus explicit localPackages paths. npm aliases and normalized Python names are matched only to unique mapped providers. It never installs packages or scans arbitrary folders. Unavailable roots, ambiguous names and unsupported declarations remain coverage gaps. Historical installs and declared dependencies do not prove runtime use; unmapped libraries and unlisted monorepo paths are outside coverage.
+
+## Use one MCP connection with explicit identities
+
+The legacy lattix_* tools remain available through Contextory. Their projectId is a portfolio UUID; optional contextoryProjectId selects the Contextory service, and workspaceId disambiguates editor contexts. Contextory workflow tools retain their own projectId. Do not exchange these namespaces. Headless catalog and graph reads work without an editor; editor-only operations report their capability gap and use the existing preview/confirmation flow when connected. The canonical contextory-projects skill describes this unified lifecycle; established retrieval/workflow/storage entry points remain compatible with older clients.
+
+## Share updates across VS Code windows
+
+VS Code windows on the same extension host using the same Contextory collection share automatic project updates. One worker owns each canonical project for the complete metadata/documentation or dependency check, including its save. Other windows skip that job while it is owned; unrelated projects can progress independently. The existing per-project service continues to share tracked work, checks and ledger events with its attached windows.
+
+Ownership renews while a job runs. A live or unverifiable owner is preserved even when a heartbeat is old, so a slow worker is not duplicated. Cancellation releases ownership after the running job unwinds; an exited owner can be replaced, with abandoned locks expiring after 30 seconds. Automatic source scans share a 30-second interval. Completed input fingerprints stay coalesced; failed or interrupted documentation attempts can retry after the existing five-minute cooldown. Drafts still verify their source snapshot and current metadata before saving.
+
+Every window observes saved collection changes, including atomic replacement and the first legacy import. Collections and mapped dependency graphs refresh automatically; periodic details checks also pick up direct project-manifest edits. An open editable Project Details form keeps its input and offers Reload project when its saved data changes. Reloading asks for confirmation before replacing unsaved fields; ordinary saves retain optimistic conflict checks. Closing one window does not disconnect the others from their shared project service.
+
+Install the updated extension and reload every participating VS Code window so they all use this coordination protocol. Existing collection data and old refresh receipts remain readable. Different profiles need the same collection storage, and remote windows must connect to the same extension host; this is local coordination, not cloud replication. Workspace selection, native conversations and unsaved forms remain scoped to their own window.
+
+1. Open Contextory in two VS Code windows that share the same collection, and keep automatic documentation or dependency checks enabled in an eligible trusted window.
+2. Change a mapped project source or save its metadata. One eligible worker handles the update; observe the saved result appear in the other window.
+3. If Project Details is open, keep your unsaved input or choose Reload project and confirm replacement when ready to load the new saved values.
+
+![Project Details with an unsaved local title and a persistent notice offering Reload project.](../assets/project-window-sync.png)
+
+The actual Project Details webview retains an unsaved title while showing a shared-data change notice; records are test examples.
+
+## Sort project storage and open cleanup
+
+In Projects, open Project Details and choose Folder storage. Click Folder, Size or Share in either table to sort ascending; click the same header again to reverse the order. Tab to a header and press Enter or Space to use the keyboard. The arrow and screen-reader sort state identify the selected order.
+
+Folder names use natural ordering, such as cache2 before cache10. Sizes and shares use the original byte values, so MiB and GiB sort correctly; equal values keep their previous scan order. Each linked folder and table keeps its own choice when results refresh or you return to the project while this details view remains open. Sorting applies to the displayed rows; the omitted-folder count still describes the scan limits.
+
+Choose Analyze cleanup to open the project’s reviewed storage routine. Contextory recognizes the workspace folder despite Windows drive-letter casing or a canonical folder alias. Distinct projects and worktrees stay separate. An unknown folder is never redirected to another project. Sorting does not select files or run cleanup.
+
+![Project Details storage tables with Share sorted descending](../assets/project-storage-sort.png)
+
+Rendered sample data: the first table keeps descending numeric share order after refresh; the nested and linked-folder tables keep independent orders.
+
 ## Sources
 
 - src/service/lattix.ts
 - src/contracts/tools.ts
 - package.json
 - media/sidebar.css
+- src/projects/service.ts
+- src/projects/migration.ts
+- src/projects/dependency-graph.ts
+- src/projects/lattix/intake-panel.ts
+- src/webview/projects.ts
+- src/webview/dependency-graph.ts
+- src/storage/cleanup.ts
+- src/worktrees/manager.ts
+- src/service/application.ts
+- tests/integration/unification.test.ts
+- tests/integration/dependency-graph.test.ts
+- tests/ui/projects.spec.ts
+- src/editor/workspace-folders.ts
+- src/extension.ts
+- src/projects/lattix/intake-view.ts
+- tests/integration/workspace-folders.test.ts
+- tests/ui/portfolio-storage.spec.ts
 
 
 ---
@@ -904,7 +1045,7 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 
 > Implementing software or rewriting documentation does not authorize releasing the repository. Release publication and a live editor installation remain separate user actions.
 
-[Read the 0.20.0 release notes](release-v0-20-0.md)
+[Read the 0.21.0 release notes](release-v0-21-0.md)
 
 [Read the 0.19.5 release notes](release-v0-19-5.md)
 
@@ -917,6 +1058,12 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 contextory.release.json supports schemaVersion, initialVersion, tagPrefix, remote, optional branch, changelogPath and versionFiles. JSON adapters select key paths; text adapters use bounded prefix/suffix replacements. Use repository-relative ordinary files. Plans bind the exact source/configuration state and preserve unrelated changes.
 
 Semantic records associated between release cutoffs remain interval associations, not proof they shipped in a commit. Release revisions and history remain exportable.
+
+## Integrate finished work before preparing a release
+
+In Releases, Review finished work previews exact worktree heads and blockers. Integrate selected work retains detached source branches and follows normal milestone ? request ? main readiness and verified merges. Active leases/sessions/jobs, unfinished work, dirty files, unrelated histories, moved refs and conflicts block unsafe integration. Preparing a release pauses while eligible finished work awaits integration. Re-run final checks, then prepare the ordinary release plan from the resulting main HEAD. No tag or publication occurs during integration.
+
+Cleanup inspects every linked checkout, including inactive detached tasks. A checkout is retired only after unique commits and every required tracked, untracked and ignored path are integrated, already present or safely retained, and OS consumers are absent. Unknown or dirty content remains blocked with its inventory. Git retains a named source branch, removes only a clean retired worktree without force and verifies that its registration is gone. Active source and live service/deployment checkouts stay separate.
 
 ## Sources
 
@@ -938,6 +1085,9 @@ Semantic records associated between release cutoffs remain interval associations
 - src/core/history.ts
 - src/agents/instructions.ts
 - tests/integration/headless.test.ts
+- src/worktrees/manager.ts
+- src/service/application.ts
+- tests/integration/unification.test.ts
 
 
 ---
@@ -1091,6 +1241,12 @@ Contextory stores concise project explanations and observed metadata rather than
 
 [Read storage and settings details](reference.md)
 
+## Track work and exact chat sessions by checkout
+
+Worktrees are verified through Git common-directory identity, not folder-name similarity. Associate requests, milestones and specifications with verified checkout IDs. A spec lease claimed with worktreeId binds source retrieval, independent checks, evidence, outcomes and commits to that checkout. Worktree source projections remain separate while project workflow history is shared. Moving or unavailable checkouts block mutations; unverified associations never redirect a native chat.
+
+Associate only the exact Contextory session returned by session_attach and retain a hook-supplied nativeSessionId when available. Active sessions cannot be reassigned elsewhere. End checkout use records that the session is finished using that folder after all leases end; it does not stop a conversation or process. Unknown native sessions are not proof of inactivity. Independently opened sibling workspaces with their own existing ledgers are preserved; automatic ledger fusion is not performed.
+
 ## Sources
 
 - src/providers/interaction/runs.ts
@@ -1110,6 +1266,18 @@ Contextory stores concise project explanations and observed metadata rather than
 - src/editor/intake.ts
 - src/editor/visible-queue.ts
 - src/core/intake.ts
+- src/projects/service.ts
+- src/projects/migration.ts
+- src/projects/dependency-graph.ts
+- src/projects/lattix/intake-panel.ts
+- src/webview/projects.ts
+- src/webview/dependency-graph.ts
+- src/storage/cleanup.ts
+- src/worktrees/manager.ts
+- src/service/application.ts
+- tests/integration/unification.test.ts
+- tests/integration/dependency-graph.test.ts
+- tests/ui/projects.spec.ts
 
 
 ---
@@ -1333,6 +1501,8 @@ Yes. The built-in interface supports English and Brazilian Portuguese using vsco
 
 The editor probes service health every 20 seconds with a five-second timeout. Lost streams, including clean closure, trigger reconnection after 1, 2, 4, 8, 16 and at most 30 seconds. The view labels retained data and offers Retry now. Recovery never replays failed mutations.
 
+The service sends an SSE keepalive comment every 15 seconds so an idle editor stream stays active without changing the ledger or refreshing the interface. The request timeout covers both response headers and body: an interrupted body reports SERVICE_UNAVAILABLE, while a stalled body reports REQUEST_TIMEOUT. An application error keeps its original code. After a disconnect, use Retry now or Contextory: Refresh Workspace; Output > Contextory records connection diagnostics. Contextory: Check Native Connections checks native MCP and hook observations separately. If a warning mentions a retry limit, retain its exact text and originating output channel before attributing it to the service or a model provider.
+
 REQUEST_TIMEOUT means an operation exceeded its request budget; it does not establish SERVICE_UNAVAILABLE. Ordinary tools allow 120 seconds and release operations have their separate five-minute budget. For an uncertain mutation response, recover with the exact original operation ID and input.
 
 For invalid contextory.checks, use Auto-fix safe issues in the sidebar or run Contextory: Auto-fix Check Settings. The routine applies deterministic repairs only; review the displayed remaining issues and use Review settings for missing executables, malformed commands or unsupported fields. The connection and last valid recipes stay available while invalid settings are corrected.
@@ -1466,7 +1636,7 @@ The published root opens the default English overview directly, without a langua
 
 After reviewing changed source, set audit.reviewedSourceFingerprint to the current docs:map value. Builds refuse stale reviews; the build never approves source changes automatically. Use docs:migrate to inspect source drift. It previews supported versioned migration and refuses unknown schemas.
 
-Generated output is .documentation/site/. The managed manifest detects stale inputs and protects unrelated output files. Existing URLs are kept by .documentation/redirects.json; old fragments remain usable on compatibility pages. Original English guides, plans, skills and release records are preserved under .documentation/legacy and published as archive downloads. Current guides under docs/ are managed English exports of the same corpus.
+Generated output follows siteOutput in the authored project configuration; this checkout uses .artifacts/runs/documentation/site/. The managed manifest detects stale inputs and protects unrelated output files. Existing URLs are kept by .documentation/redirects.json; old fragments remain usable on compatibility pages. Original English guides, plans, skills and release records are preserved under .documentation/legacy and published as archive downloads. Current guides under docs/ are managed English exports of the same corpus.
 
 The existing documentation workflow builds relevant main-branch changes and updates gh-pages. A local build does not publish it. Review current hashes and the orphan branch history before any authorized deployment, then verify the live artifact. README links describe the intended site URL until deployment is verified.
 
@@ -1481,6 +1651,8 @@ npm run package:vsix
 Packaging stages its runtime separately and leaves one versioned qualification VSIX and checksum under .contextory-local/package/. Use Extensions > Install from VSIX to test that package. Development uses the runtime under dist/. Close the development host and headless tools before running npm run build:clean. If the active VS Code window or shared ledger must remain open, use an isolated release checkout with no active consumers and run cleanup there with normal user-level write access. Resolve any pending Contextory review gate before mutating generated output; it is separate from the host filesystem prompt. If the OS denies access, preserve the output and report the exact path; do not change ACLs or stop a process unless the user authorized an exact, positively identified dedicated preview/build consumer. Never stop VS Code, the Contextory service/shared-ledger owner, the project application or an unknown process. Host smoke runs keep a JSON report and remove their temporary profiles on exit.
 
 [Review qualification evidence](validation.md)
+
+For request merges, required production milestones must be verified, merged and free of blocking findings. A nonempty canceled milestone is an archival exception only when every child remains canceled with no active lease or job, its branch is not checked out, local/remote refs agree and are already reachable from the request, and every recorded spec or failed-push commit is preserved. The original canceled criteria and findings remain unchanged in history and do not count as verified work. At least one completed merged milestone is still required, and the conditions are checked again during the merge.
 
 ## Measure and clean generated storage
 
@@ -1525,6 +1697,14 @@ return ui`<h1>Requests</h1><p>${escape(record.title)}</p>`;
 
 Add the matching Portuguese message to src/i18n/pt-BR.json and preserve numbered numbered substitution markers. npm run i18n:check extracts declared messages and checks Portuguese coverage, substitution marker parity and manifest catalogs; npm run check includes it. New UI-facing agent prose follows contextory_context_get.uiLanguage. English source keys and protocol/schema identifiers remain stable. Activity presentation separates the localized action from the untouched record subject.
 
+## Launch, debug and distribute from the repository root
+
+Use npm ci, then npm run dev to compile and launch an isolated Extension Development Host. npm run debug launches with extension-host inspection on localhost:9333; attach a Node debugger there. Both use the pinned portable editor and separate user/extension directories under .contextory-local. Add -- --dry-run to verify the launch command without opening a window. Existing F5 and npm run prepare:debug remain available.
+
+npm run build produces dist runtime resources. npm run package:vsix builds the distributable and SHA-256 file in .contextory-local/package. To launch the built extension after explicit installation authorization, run code --install-extension <verified-vsix> and reopen VS Code. Development and host checks do not install into the live editor. Stable releases are published separately through the verified release workflow.
+
+The documentation corpus explicitly selects .artifacts/runs/documentation/site as an independent managed build output. The previous inaccessible .documentation/site is preserved. Generator, reader, preview and consumer-bundle checks use the selected output without changing vendored runtime bytes or filesystem permissions.
+
 ## Sources
 
 - package.json
@@ -1565,6 +1745,10 @@ Add the matching Portuguese message to src/i18n/pt-BR.json and preserve numbered
 - skills/project-hygiene/scripts/audit-layout.mjs
 - tests/integration/project-hygiene.test.ts
 - AGENTS.md
+- scripts/dev.mjs
+- scripts/documentation/build.py
+- contextory.storage.json
+- package.json
 
 
 ---
@@ -1646,21 +1830,21 @@ Checks cover locale normalization/fallback, static message and manifest coverage
 
 ## Contextory 0.20.0
 
-Contextory 0.20.0 adds a portable, read-only project layout audit and cleanup workflow for Python, Rust, web and other projects. It reports documentation, tests, generated and retained outputs, deployment configuration and worktrees without moving files. Managed Git operations preserve unrelated untracked files and reconcile an external merge only when its source, parents and resulting tree can be verified. Cleanup guidance reuses the current checkout, reconciles detached changes and evidence into it, and retires safe inactive worktrees through Git. The cleanup script checks for consumers before traversing generated output and stops only operating-system-verified processes after explicit PID confirmation, while protecting editors, services and ledger owners. The v0.19.5 bilingual release page and redirects are restored. Existing project paths are not migrated automatically.
+Contextory 0.21.0 brings the Lattix project collection and daily development workflow into one extension. Browse mapped projects, follow library dependencies, review project storage and keep track of work across requests, milestones and Git worktrees.
 
-Version 0.17.0 adds a project-scoped Agents tab for Codex, Claude Code and IBM Bob, plus a release preparation prompt in Versions & Releases.
+Contextory 0.21.0 brings the Lattix project collection and daily development workflow into one extension. Browse mapped projects, follow library dependencies, review project storage and keep track of work across requests, milestones and Git worktrees.
 
-Version 0.16.0 groups the Help guides by topic, improves the layouts of the Contextory editor tabs and combines version history with tagged release notes and local release files.
+Contextory 0.21.0 brings the Lattix project collection and daily development workflow into one extension. Browse mapped projects, follow library dependencies, review project storage and keep track of work across requests, milestones and Git worktrees.
 
-Version 0.15.0 carries existing Codex folder trust across verified workspace moves, reconnects a selected saved chat at the new path, and adds a Releases tab for local packages and checksums.
+Contextory 0.21.0 brings the Lattix project collection and daily development workflow into one extension. Browse mapped projects, follow library dependencies, review project storage and keep track of work across requests, milestones and Git worktrees.
 
-Version 0.14.0 gives the six workspace tools dedicated, responsive editor tabs and retains an existing project’s storage when its folder moves within the same editor profile. Native hook setup and repair remove stale managed entries.
+Contextory 0.21.0 brings the Lattix project collection and daily development workflow into one extension. Browse mapped projects, follow library dependencies, review project storage and keep track of work across requests, milestones and Git worktrees.
 
-Version 0.13.0 adds actionable check-recipe validation and a user-invoked safe repair command, request/milestone Git synchronization with readiness-gated merges, audited criterion waivers and truthful cancellation reporting. Approval continuation retains exact-session safeguards and the Approvals UI fallback. Earlier release pages remain preserved below.
+Contextory 0.21.0 brings the Lattix project collection and daily development workflow into one extension. Browse mapped projects, follow library dependencies, review project storage and keep track of work across requests, milestones and Git worktrees.
 
 [Install the latest stable package](install.md)
 
-[Read the 0.20.0 release notes](release-v0-20-0.md)
+[Read the 0.21.0 release notes](release-v0-21-0.md)
 
 [Read the 0.19.5 release notes](release-v0-19-5.md)
 
@@ -1701,6 +1885,8 @@ The original changelog, release notes, implementation plans, validation records 
 # MCP API reference
 
 ## Read the advertised contract
+
+The JSON Schemas below are generated from the shared advertised contracts, including the bundled portfolio. For lattix_* calls projectId remains a portfolio UUID; optional contextoryProjectId selects the service. Other tools use Contextory projectId. Checkout-aware source/workflow calls accept worktreeId. Editor-only capabilities require a connected host.
 
 The following Contextory MCP tool schemas were extracted from saved TypeScript source without executing the application. They preserve required and optional fields, defaults and ranges. The running MCP tools/list response is authoritative for the installed client version. contextory_catalog_review remains human-UI-only even when its contract is visible.
 
@@ -1778,38 +1964,167 @@ Read a record before editing. Existing records require current expectedRevision.
 
 Repair one provider’s managed hooks; requires a reachable service and preserves native trust.
 
-Input schema ? src/contracts/tools.ts:127
+Advertised input schema
 
-```typescript
-z.object({
-      operationId,
-      provider: z.enum(["codex", "claude", "bob"]),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "provider": {
+      "type": "string",
+      "enum": [
+        "codex",
+        "claude",
+        "bob"
+      ]
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "provider"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Workspace get
 
 Discover project/workspace identities and optional coordinated-request status.
 
-Input schema ? src/contracts/tools.ts:135
+Advertised input schema
 
-```typescript
-z.object({ groupId: id.optional() })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "groupId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "additionalProperties": false
+}
 ```
 
 ## Workspace request create
 
 Create linked local requests for selected projects with recoverable partial creation.
 
-Input schema ? src/contracts/tools.ts:140
+Advertised input schema
 
-```typescript
-z.object({
-      operationId,
-      projectIds: z.array(id).min(2).max(16),
-      title: z.string().trim().min(1).max(300),
-      description: text,
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "projectIds": {
+      "minItems": 2,
+      "maxItems": 16,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      }
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "projectIds",
+    "title",
+    "description"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Version get
@@ -1818,14 +2133,59 @@ Read repository-wide version state, included Git commits, semantic records, and 
 
 Tag time is the annotated tagger timestamp; publication time is recorded only after the exact remote tag is verified. Do not invent missing historical times.
 
-Input schema ? src/contracts/tools.ts:150
+Advertised input schema
 
-```typescript
-z.object({
-      releaseId: id.optional(),
-      offset: z.number().int().nonnegative().default(0),
-      limit: z.number().int().min(1).max(50).default(20),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "releaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "offset": {
+      "default": 0,
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "limit": {
+      "default": 20,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "offset",
+    "limit"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Release prepare
@@ -1834,747 +2194,3188 @@ Prepare a concrete release plan without source edits; no spec lease is needed.
 
 Before preparing, review repository-owned Lattix documentation only when the project has Lattix-specific source, configuration or behavior. Update it for release-relevant changes and keep required locale pairs together. If that project has no canonical Lattix page, add one to its existing corpus or create docs/lattix.md and link it. Do not add Lattix documentation to unrelated projects. Update current-version install/download instructions and each affected version, release, package and generated-documentation file. releaseNotes is required: write natural-language notes from the exact included commits and keep hashes, branches and commit inventories in metadata.
 
-Input schema ? src/contracts/tools.ts:159
+Advertised input schema
 
-```typescript
-z.object({
-      operationId,
-      bump: z.enum(["auto", "patch", "minor", "major"]).default("auto"),
-      releaseNotes: z.string().trim().min(40).max(12000),
-      version: z.string().max(100).optional(),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "bump": {
+      "default": "auto",
+      "type": "string",
+      "enum": [
+        "auto",
+        "patch",
+        "minor",
+        "major"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "releaseNotes": {
+      "type": "string",
+      "minLength": 40,
+      "maxLength": 12000
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "bump",
+    "releaseNotes"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Release change
 
 Apply, publish, recover or cancel an authorized release plan using its current revision.
 
-Input schema ? src/contracts/tools.ts:168
+Advertised input schema
 
-```typescript
-z.object({
-      operationId,
-      id,
-      expectedRevision: z.number().int().positive(),
-      action: z.enum(["apply", "publish", "recover", "cancel"]),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "expectedRevision": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "apply",
+        "publish",
+        "recover",
+        "cancel"
+      ]
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "id",
+    "expectedRevision",
+    "action"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Reconcile release history
 
 Reconcile a tagged/published record only after verifying the expected annotated tag object and commit against the local tag and configured push remote. Append an audited revision without writing Git refs.
 
-Input schema · src/contracts/tools.ts:178
+Advertised input schema
 
-```typescript
-z.object({
-      operationId,
-      id,
-      expectedRevision: z.number().int().positive(),
-      expectedTagObject: z.string().regex(/^[a-f0-9]{40,64}$/),
-      expectedCommit: z.string().regex(/^[a-f0-9]{40,64}$/),
-      reason: text.trim().min(1),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "expectedRevision": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "expectedTagObject": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40,64}$"
+    },
+    "expectedCommit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40,64}$"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "id",
+    "expectedRevision",
+    "expectedTagObject",
+    "expectedCommit",
+    "reason"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Project export
 
 Page stored datasets for documentation, retaining sequence, snapshots and provenance.
 
-Input schema ? src/contracts/tools.ts:178
+Advertised input schema
 
-```typescript
-z.object({
-      section: z
-        .enum([
-          "overview",
-          "records",
-          "revisions",
-          "history",
-          "relationships",
-          "code_files",
-          "code_nodes",
-          "code_edges",
-          "code_imports",
-          "jobs",
-          "usage",
-          "artifacts",
-        ])
-        .default("overview"),
-      entityId: id.optional(),
-      artifact: z.string().min(1).max(200).optional(),
-      offset: z.number().int().nonnegative().default(0),
-      limit: z.number().int().min(1).max(50).default(20),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "section": {
+      "default": "overview",
+      "type": "string",
+      "enum": [
+        "overview",
+        "records",
+        "revisions",
+        "history",
+        "relationships",
+        "code_files",
+        "code_nodes",
+        "code_edges",
+        "code_imports",
+        "jobs",
+        "usage",
+        "artifacts"
+      ]
+    },
+    "entityId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "artifact": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "offset": {
+      "default": 0,
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "limit": {
+      "default": 20,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "section",
+    "offset",
+    "limit"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Catalog get
 
 Read catalog definitions, pending proposals, source freshness and optional file inventory.
 
-Input schema ? src/contracts/tools.ts:204
+Advertised input schema
 
-```typescript
-z.object({
-      category: category.optional(),
-      path: z.string().max(2000).optional(),
-      query: z.string().max(4000).optional(),
-      inventory: z.boolean().default(false),
-      pendingOnly: z.boolean().default(false),
-      offset: z.number().int().nonnegative().default(0),
-      limit: z.number().int().min(1).max(50).default(20),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "enum": [
+        "file",
+        "rule",
+        "feature",
+        "ui"
+      ]
+    },
+    "path": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "query": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "inventory": {
+      "default": false,
+      "type": "boolean"
+    },
+    "pendingOnly": {
+      "default": false,
+      "type": "boolean"
+    },
+    "offset": {
+      "default": 0,
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "limit": {
+      "default": 20,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "inventory",
+    "pendingOnly",
+    "offset",
+    "limit"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Catalog change
 
 Compatible maintenance needs no new human decision. Agents may auto-approve implementation conflicts too, with an explicit conflict assessment, rationale, source/test links and validation. Conflicts involving process rules or results, changed approved behavior, retirements and uncertain conflicts require human review before implementation. New observations have optional baseline review and do not trigger mandatory approval alerts.
 
-Input schema ? src/contracts/tools.ts:217
+Advertised input schema
 
-```typescript
-z.object({
-      operationId,
-      ...lease,
-      action: z.enum(["create", "revise", "retire"]),
-      id: id.optional(),
-      expectedRevision,
-      content: catalogContent.optional(),
-      reason: text.trim().min(1),
-      migrationId: id.optional(),
-      compatibility: z
-        .enum(["preserved", "changed", "conflicting", "unknown"])
-        .default("unknown"),
-      impact: z
-        .enum(["implementation", "process", "outcome", "unknown"])
-        .default("unknown"),
-      autoApprove: z.boolean().default(false),
-      decisionIds: z.array(id).max(30).default([]),
-      explanation: z
-        .object({
-          change: text.trim().min(1),
-          approvalReason: text.trim().min(1),
-          behavior: text.trim().min(1),
-        })
-        .optional(),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "specId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "leaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "create",
+        "revise",
+        "retire"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "expectedRevision": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "content": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "enum": [
+            "file",
+            "rule",
+            "feature",
+            "ui"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "sources": {
+          "minItems": 1,
+          "maxItems": 30,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "character": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "symbol": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "tests": {
+          "default": [],
+          "maxItems": 30,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "character": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "symbol": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "testGap": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "ui": {
+          "type": "object",
+          "properties": {
+            "location": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 12000
+            },
+            "element": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 12000
+            },
+            "trigger": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 12000
+            },
+            "behavior": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 12000
+            },
+            "states": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 12000
+            }
+          },
+          "required": [
+            "location",
+            "element",
+            "trigger",
+            "behavior",
+            "states"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "category",
+        "title",
+        "description",
+        "sources",
+        "tests"
+      ],
+      "additionalProperties": false
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "migrationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "compatibility": {
+      "default": "unknown",
+      "type": "string",
+      "enum": [
+        "preserved",
+        "changed",
+        "conflicting",
+        "unknown"
+      ]
+    },
+    "impact": {
+      "default": "unknown",
+      "type": "string",
+      "enum": [
+        "implementation",
+        "process",
+        "outcome",
+        "unknown"
+      ]
+    },
+    "autoApprove": {
+      "default": false,
+      "type": "boolean"
+    },
+    "decisionIds": {
+      "default": [],
+      "maxItems": 30,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      }
+    },
+    "explanation": {
+      "type": "object",
+      "properties": {
+        "change": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "approvalReason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "behavior": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        }
+      },
+      "required": [
+        "change",
+        "approvalReason",
+        "behavior"
+      ],
+      "additionalProperties": false
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "specId",
+    "leaseId",
+    "action",
+    "reason",
+    "compatibility",
+    "impact",
+    "autoApprove",
+    "decisionIds"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Catalog review
 
 Human UI only. Approve/reject an exact revision without a required comment, or send feedback with update instructions. Source snapshots refresh automatically without approval. The legacy refresh action remains compatible. Requested changes keep implementation blocked until the agent revises the proposal and receives another decision.
 
-Input schema ? src/contracts/tools.ts:246
+Advertised input schema
 
-```typescript
-z
-      .object({
-        operationId,
-        id,
-        expectedRevision: z.number().int().positive(),
-        action: z.enum(["approve", "reject", "feedback", "refresh"]),
-        reason: z.string().max(12000).trim().default(""),
-      })
-      .refine((p) => p.action !== "feedback" || p.reason.length > 0, {
-        message: "Describe the update you want the agent to make.",
-        path: ["reason"],
-      })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "expectedRevision": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "approve",
+        "reject",
+        "feedback",
+        "refresh"
+      ]
+    },
+    "reason": {
+      "default": "",
+      "type": "string",
+      "maxLength": 12000
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "id",
+    "expectedRevision",
+    "action",
+    "reason"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Catalog migrate
 
 Bootstrap file descriptions in resumable batches; scanned candidates still need semantic review.
 
-Input schema ? src/contracts/tools.ts:262
+Advertised input schema
 
-```typescript
-z.object({
-      operationId,
-      ...lease,
-      migrationId: id.optional(),
-      limit: z.number().int().min(1).max(50).default(20),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "specId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "leaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "migrationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "limit": {
+      "default": 20,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "specId",
+    "leaseId",
+    "limit"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Context get
 
 Read workspace contracts, active work, check recipes and guidance before implementation.
 
-Input schema ? src/contracts/tools.ts:272
-
-```typescript
-z.object({ specId: id.optional() })
-```
-
 The response includes uiLanguage (en or pt-BR) and contentLanguageInstruction from the editor-configured project. Use it for all newly authored UI-facing prose; preserve stored history and exact protocol/source identifiers. Standalone projects default to English unless an editor configured their ledger.
+
+Advertised input schema
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "specId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "additionalProperties": false
+}
+```
 
 ## Entity get
 
 Read a current or immutable record revision, child page, job or artifact page.
 
-Input schema ? src/contracts/tools.ts:277
+Advertised input schema
 
-```typescript
-z.object({
-      id,
-      revision: z.number().int().positive().optional(),
-      offset: z.number().int().nonnegative().default(0),
-      limit: z.number().int().min(1).max(50).default(20),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "revision": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "offset": {
+      "default": 0,
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "limit": {
+      "default": 20,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "id",
+    "offset",
+    "limit"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## History get
 
 Page audit history; pass nextBefore as before to continue.
 
-Input schema ? src/contracts/tools.ts:287
+Advertised input schema
 
-```typescript
-z.object({
-      entityId: id.optional(),
-      before: z.number().int().positive().optional(),
-      limit: z.number().int().min(1).max(100).default(40),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "entityId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "before": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "limit": {
+      "default": 40,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "limit"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Request change
 
 Create or revise an authorized implementation request while preserving original intent.
 
-Input schema ? src/contracts/tools.ts:296
+Advertised input schema
 
-```typescript
-z
-      .object({
-        operationId,
-        action: z.enum(["create", "revise", "cancel"]),
-        id: id.optional(),
-        expectedRevision,
-        title: z.string().min(1).max(300).optional(),
-        description: text.optional(),
-        reason: text.optional(),
-      })
-      .superRefine((p, ctx) => {
-        if (p.action !== "cancel" && (!p.title || !p.description))
-          ctx.addIssue({
-            code: "custom",
-            message: "Create and revise need a title and description.",
-          });
-        if (p.action !== "create" && (!p.id || !p.expectedRevision))
-          ctx.addIssue({
-            code: "custom",
-            message: "Revision and cancellation need id and expectedRevision.",
-          });
-        if (p.action !== "create" && !p.reason)
-          ctx.addIssue({
-            code: "custom",
-            message: "Revision and cancellation need an audit reason.",
-          });
-      })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "create",
+        "revise",
+        "cancel"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "expectedRevision": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "action"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Spec change
 
 Create milestones/specs, revise/reopen/block/cancel work or explicitly request verified completion.
 
-Input schema ? src/contracts/tools.ts:327
+Advertised input schema
 
-```typescript
-z.object({
-      operationId,
-      action: z.enum([
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "action": {
+      "type": "string",
+      "enum": [
         "milestone",
         "create",
         "revise",
         "reopen",
         "complete",
         "block",
-        "cancel",
-      ]),
-      id: id.optional(),
-      parentId: id.optional(),
-      expectedRevision,
-      title: z.string().min(1).max(300).optional(),
-      description: text.optional(),
-      criteria: z.array(z.string().min(1).max(2000)).min(1).max(50).optional(),
-      paths: z.array(z.string().max(2000)).max(100).optional(),
-      dependencies: z.array(id).max(50).optional(),
-      reason: text.optional(),
-    })
+        "cancel"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "parentId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "expectedRevision": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "criteria": {
+      "minItems": 1,
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      }
+    },
+    "paths": {
+      "maxItems": 100,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 2000
+      }
+    },
+    "dependencies": {
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      }
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "action"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Waive a criterion
 
 Create or revoke an auditable waiver under the active spec lease. A waiver is not passing evidence and is only for a requirement that cannot be met or checked with available inputs.
 
-Input schema ? src/contracts/tools.ts:352
+Advertised input schema
 
-```typescript
-z
-      .object({
-        operationId,
-        ...lease,
-        action: z.enum(["waive", "revoke"]).default("waive"),
-        criterionId: id,
-        waiverId: id.optional(),
-        reason: text,
-        approvalId: id.optional(),
-      })
-      .superRefine((p, ctx) => {
-        if (p.action === "revoke" && !p.waiverId)
-          ctx.addIssue({
-            code: "custom",
-            message: "Revoking a waiver needs its waiverId.",
-            path: ["waiverId"],
-          });
-        if (p.action === "waive" && p.waiverId)
-          ctx.addIssue({
-            code: "custom",
-            message: "Create a new waiver without waiverId.",
-            path: ["waiverId"],
-          });
-      })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "specId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "leaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "action": {
+      "default": "waive",
+      "type": "string",
+      "enum": [
+        "waive",
+        "revoke"
+      ]
+    },
+    "criterionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "waiverId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "approvalId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "specId",
+    "leaseId",
+    "action",
+    "criterionId",
+    "reason"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Synchronize tracked-work branches
 
 Read or synchronize request/milestone branches, record exact-head agent readiness, or merge a verified branch. Remote pushes are exact fast-forwards; merges require completed children, a clean worktree and current readiness.
 
-Input schema ? src/contracts/tools.ts:380
+Advertised input schema
 
-```typescript
-z
-      .object({
-        operationId,
-        action: z.enum(["status", "sync", "ready", "merge"]),
-        targetId: id,
-        expectedRevision,
-        headSha: z
-          .string()
-          .regex(/^[a-f0-9]{40,64}$/)
-          .optional(),
-        ready: z.boolean().optional(),
-        summary: z.string().max(4000).trim().optional(),
-      })
-      .superRefine((p, ctx) => {
-        if (p.action === "ready") {
-          if (
-            !p.expectedRevision ||
-            !p.headSha ||
-            p.ready === undefined ||
-            !p.summary
-          )
-            ctx.addIssue({
-              code: "custom",
-              message:
-                "Readiness needs expectedRevision, exact headSha, ready, and a summary.",
-            });
-        }
-        if (p.action === "merge" && (!p.expectedRevision || !p.headSha))
-          ctx.addIssue({
-            code: "custom",
-            message:
-              "Merge needs expectedRevision and the headSha that received readiness.",
-          });
-      })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "status",
+        "sync",
+        "ready",
+        "merge"
+      ]
+    },
+    "targetId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "expectedRevision": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "headSha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40,64}$"
+    },
+    "ready": {
+      "type": "boolean"
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "action",
+    "targetId"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Session attach
 
 Register an agent session; use the exact hook-supplied nativeSessionId or omit it.
 
-Input schema ? src/contracts/tools.ts:418
+Advertised input schema
 
-```typescript
-z.object({ operationId, nativeSessionId: id.optional() })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "nativeSessionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Usage get
 
 Read observed models/token metadata; unavailable counts stay unavailable.
 
-Input schema ? src/contracts/tools.ts:423
+Advertised input schema
 
-```typescript
-z.object({
-      entityId: id.optional(),
-      provider: z.enum(["codex", "claude", "bob"]).optional(),
-      nativeSessionId: z.string().min(1).max(200).optional(),
-      offset: z.number().int().nonnegative().default(0),
-      limit: z.number().int().min(1).max(50).default(20),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "entityId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "provider": {
+      "type": "string",
+      "enum": [
+        "codex",
+        "claude",
+        "bob"
+      ]
+    },
+    "nativeSessionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "offset": {
+      "default": 0,
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "limit": {
+      "default": 20,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "offset",
+    "limit"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Spec lease
 
 Claim, renew or release one specification’s implementation lease with an attached session.
 
-Input schema ? src/contracts/tools.ts:434
+Advertised input schema
 
-```typescript
-z.object({
-      operationId,
-      specId: id,
-      expectedRevision,
-      action: z.enum(["claim", "renew", "release"]),
-      sessionId: id,
-      leaseId: id.optional(),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "specId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "expectedRevision": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "claim",
+        "renew",
+        "release"
+      ]
+    },
+    "sessionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "leaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "specId",
+    "action",
+    "sessionId"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Finding record
 
 Record an issue, impact and resolution; unresolved blocking findings prevent completion.
 
-Input schema ? src/contracts/tools.ts:446
+Advertised input schema
 
-```typescript
-z.object({
-      operationId,
-      ...lease,
-      id: id.optional(),
-      expectedRevision,
-      title: z.string().min(1).max(300),
-      observation: text,
-      impact: text,
-      resolution: text.optional(),
-      status: z.enum(["open", "resolved", "deferred"]),
-      blocking: z.boolean().default(true),
-      sources: z.array(source).max(30).default([]),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "specId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "leaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "expectedRevision": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "observation": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "impact": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "resolution": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "resolved",
+        "deferred"
+      ]
+    },
+    "blocking": {
+      "default": true,
+      "type": "boolean"
+    },
+    "sources": {
+      "default": [],
+      "maxItems": 30,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "character": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "symbol": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "specId",
+    "leaseId",
+    "title",
+    "observation",
+    "impact",
+    "status",
+    "blocking",
+    "sources"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Decision record
 
 Record impact and concise decision rationale. Implementation-to-implementation supersession auto-reviews; process/outcome or unclassified conflicts require the exact human-approved proposal approvalId with matching decisionIds and replacement description before implementation. Prior decisions retain their original content and supersedes links across specs.
 
-Input schema ? src/contracts/tools.ts:463
+Advertised input schema
 
-```typescript
-z.object({
-      operationId,
-      ...lease,
-      title: z.string().min(1).max(300),
-      choice: text,
-      rationale: text,
-      alternatives: z.string().max(12000).default("None material"),
-      consequences: text,
-      supersedes: id.optional(),
-      impact: z
-        .enum(["implementation", "process", "outcome", "unknown"])
-        .default("unknown"),
-      approvalId: id.optional(),
-      sources: z.array(source).max(30).default([]),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "specId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "leaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "choice": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "alternatives": {
+      "default": "None material",
+      "type": "string",
+      "maxLength": 12000
+    },
+    "consequences": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "supersedes": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "impact": {
+      "default": "unknown",
+      "type": "string",
+      "enum": [
+        "implementation",
+        "process",
+        "outcome",
+        "unknown"
+      ]
+    },
+    "approvalId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "sources": {
+      "default": [],
+      "maxItems": 30,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "character": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "symbol": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "specId",
+    "leaseId",
+    "title",
+    "choice",
+    "rationale",
+    "alternatives",
+    "consequences",
+    "impact",
+    "sources"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Evidence record
 
 Record reported external/manual evidence; it remains separate from independent checks.
 
-Input schema ? src/contracts/tools.ts:482
+Advertised input schema
 
-```typescript
-z.object({
-      operationId,
-      ...lease,
-      title: z.string().min(1).max(300),
-      detail: text,
-      criteria: z.array(id).min(1).max(50),
-      result: z.enum(["passed", "failed", "not_run"]),
-      command: z.string().max(4000).optional(),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "specId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "leaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "detail": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "criteria": {
+      "minItems": 1,
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      }
+    },
+    "result": {
+      "type": "string",
+      "enum": [
+        "passed",
+        "failed",
+        "not_run"
+      ]
+    },
+    "command": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "specId",
+    "leaseId",
+    "title",
+    "detail",
+    "criteria",
+    "result"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Check run
 
 Run a configured recipe independently and return a job to poll.
 
-Input schema ? src/contracts/tools.ts:495
+Advertised input schema
 
-```typescript
-z.object({
-      operationId,
-      ...lease,
-      recipeId: id,
-      criteria: z.array(id).min(1).max(50),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "specId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "leaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "recipeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "criteria": {
+      "minItems": 1,
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      }
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "specId",
+    "leaseId",
+    "recipeId",
+    "criteria"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Outcome submit
 
 Submit every criterion exactly once with current passing evidence or one active waiver. A waiver is not passing evidence; completing a request with waivers remains explicitly marked.
 
-Input schema ? src/contracts/tools.ts:505
+Advertised input schema
 
-```typescript
-z.object({
-      operationId,
-      ...lease,
-      expectedRevision: z.number().int().positive(),
-      summary: text,
-      issuesSummary: text,
-      decisionsSummary: text,
-      limitations: text,
-      report: text,
-      changelog: z.string().min(1).max(2000),
-      catalog: z
-        .object({ recordIds: z.array(id).max(200), explanation: text })
-        .optional(),
-      criteria: z
-        .array(
-          z
-            .object({
-              criterionId: id,
-              evidenceIds: z.array(id).max(30).default([]),
-              waiverId: id.optional(),
-            })
-            .superRefine((p, ctx) => {
-              if (p.evidenceIds.length > 0 === Boolean(p.waiverId))
-                ctx.addIssue({
-                  code: "custom",
-                  message:
-                    "Map a criterion to passing evidence or one waiver, exactly once.",
-                });
-            }),
-        )
-        .min(1)
-        .max(50),
-      commits: z
-        .array(z.string().regex(/^[a-f0-9]{40,64}$/))
-        .max(100)
-        .default([]),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "specId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "leaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "expectedRevision": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "issuesSummary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "decisionsSummary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "limitations": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "report": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "changelog": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "catalog": {
+      "type": "object",
+      "properties": {
+        "recordIds": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        }
+      },
+      "required": [
+        "recordIds",
+        "explanation"
+      ],
+      "additionalProperties": false
+    },
+    "criteria": {
+      "minItems": 1,
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "criterionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "evidenceIds": {
+            "default": [],
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          "waiverId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "criterionId",
+          "evidenceIds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "commits": {
+      "default": [],
+      "maxItems": 100,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{40,64}$"
+      }
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "specId",
+    "leaseId",
+    "expectedRevision",
+    "summary",
+    "issuesSummary",
+    "decisionsSummary",
+    "limitations",
+    "report",
+    "changelog",
+    "criteria",
+    "commits"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Search
 
 Search source and project memory using lexical, semantic or hybrid retrieval.
 
-Input schema ? src/contracts/tools.ts:546
+Advertised input schema
 
-```typescript
-z.object({
-      codebaseId: id.optional(),
-      query: z.string().min(1).max(4000),
-      mode: z.enum(["lexical", "semantic", "hybrid"]).default("hybrid"),
-      limit: z.number().int().min(1).max(20).default(5),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "codebaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "query": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "mode": {
+      "default": "hybrid",
+      "type": "string",
+      "enum": [
+        "lexical",
+        "semantic",
+        "hybrid"
+      ]
+    },
+    "limit": {
+      "default": 5,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "query",
+    "mode",
+    "limit"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Code context get
 
 Retrieve ranked current source/task context with paths and a bounded estimated-token budget.
 
-Input schema ? src/contracts/tools.ts:556
+Advertised input schema
 
-```typescript
-z.object({
-      codebaseId: id.optional(),
-      query: z.string().min(1).max(4000),
-      paths: z.array(z.string().max(2000)).max(20).default([]),
-      specId: id.optional(),
-      budgetTokens: z.number().int().min(512).max(6000).default(3000),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "codebaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "query": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "paths": {
+      "default": [],
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 2000
+      }
+    },
+    "specId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "budgetTokens": {
+      "default": 3000,
+      "type": "integer",
+      "minimum": 512,
+      "maximum": 6000
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "query",
+    "paths",
+    "budgetTokens"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Code architecture get
 
 Read subsystems, dependencies, entry points and coverage; refresh defaults to true.
 
-Input schema ? src/contracts/tools.ts:567
+Advertised input schema
 
-```typescript
-z.object({
-      codebaseId: id.optional(),
-      refresh: z.boolean().default(true),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "codebaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "refresh": {
+      "default": true,
+      "type": "boolean"
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "refresh"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Code path get
 
 Explain a bounded indexed path between two source/record roots.
 
-Input schema ? src/contracts/tools.ts:575
+Advertised input schema
 
-```typescript
-z.object({
-      codebaseId: id.optional(),
-      from: z.string().min(1).max(2500),
-      to: z.string().min(1).max(2500),
-      direction: z.enum(["forward", "both"]).default("both"),
-      maxDepth: z.number().int().min(1).max(10).default(6),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "codebaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "from": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2500
+    },
+    "to": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2500
+    },
+    "direction": {
+      "default": "both",
+      "type": "string",
+      "enum": [
+        "forward",
+        "both"
+      ]
+    },
+    "maxDepth": {
+      "default": 6,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "from",
+    "to",
+    "direction",
+    "maxDepth"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Code index refresh
 
 Refresh source projection or validate/import optional Graphify data.
 
-Input schema ? src/contracts/tools.ts:586
+Advertised input schema
 
-```typescript
-z.object({
-      codebaseId: id.optional(),
-      graphifyPath: z.string().min(1).max(2000).optional(),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "codebaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "graphifyPath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "additionalProperties": false
+}
 ```
 
 ## Codebase list
 
 List the current project and its isolated read-only reference registrations.
 
-Input schema ? src/contracts/tools.ts:594
+Advertised input schema
 
-```typescript
-z.object({})
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "additionalProperties": false
+}
 ```
 
 ## Codebase change
 
 Register or detach an authorized local reference; source files remain untouched.
 
-Input schema ? src/contracts/tools.ts:599
+Advertised input schema
 
-```typescript
-z
-      .object({
-        operationId,
-        action: z.enum(["add", "remove"]),
-        root: z.string().min(1).max(2000).optional(),
-        name: z.string().trim().min(1).max(100).optional(),
-        codebaseId: id.optional(),
-      })
-      .refine(
-        (p) => (p.action === "add" ? Boolean(p.root) : Boolean(p.codebaseId)),
-        "Add requires root; remove requires codebaseId.",
-      )
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "add",
+        "remove"
+      ]
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "codebaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "action"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Relationship change
 
 Link project records or source locations with a typed relationship and rationale.
 
-Input schema ? src/contracts/tools.ts:615
+Advertised input schema
 
-```typescript
-z.object({
-      operationId,
-      from: id,
-      to: id.optional(),
-      source: source.optional(),
-      kind: z.enum(["implements", "resolves", "validated_by", "related_to"]),
-      rationale: text,
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "from": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "to": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "character": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "symbol": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "implements",
+        "resolves",
+        "validated_by",
+        "related_to"
+      ]
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "from",
+    "kind",
+    "rationale"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Impact get
 
 Traverse source/record relationships with explicit direction, depth and size bounds.
 
-Input schema ? src/contracts/tools.ts:627
+Advertised input schema
 
-```typescript
-z.object({
-      codebaseId: id.optional(),
-      id: z.string().min(1).max(2500),
-      direction: z.enum(["forward", "reverse", "both"]).default("reverse"),
-      depth: z.number().int().min(1).max(10).default(5),
-      limit: z.number().int().min(1).max(200).default(50),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "codebaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2500
+    },
+    "direction": {
+      "default": "reverse",
+      "type": "string",
+      "enum": [
+        "forward",
+        "reverse",
+        "both"
+      ]
+    },
+    "depth": {
+      "default": 5,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "limit": {
+      "default": 50,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "id",
+    "direction",
+    "depth",
+    "limit"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Flow trace
 
 Trace bounded calls/control flow from a symbol or source position.
 
-Input schema ? src/contracts/tools.ts:638
+Advertised input schema
 
-```typescript
-z.object({
-      codebaseId: id.optional(),
-      root: z.object({
-        path: z.string().min(1).max(2000),
-        position: z
-          .object({
-            line: z.number().int().nonnegative(),
-            character: z.number().int().nonnegative(),
-          })
-          .optional(),
-        symbol: z.string().max(500).optional(),
-        start: z.enum(["cursor", "function"]).optional(),
-      }),
-      view: z.enum(["calls", "flow"]).default("calls"),
-      direction: z.enum(["outgoing", "incoming"]).default("outgoing"),
-      limits,
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "codebaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "root": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "position": {
+          "type": "object",
+          "properties": {
+            "line": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "character": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "line",
+            "character"
+          ],
+          "additionalProperties": false
+        },
+        "symbol": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "start": {
+          "type": "string",
+          "enum": [
+            "cursor",
+            "function"
+          ]
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "view": {
+      "default": "calls",
+      "type": "string",
+      "enum": [
+        "calls",
+        "flow"
+      ]
+    },
+    "direction": {
+      "default": "outgoing",
+      "type": "string",
+      "enum": [
+        "outgoing",
+        "incoming"
+      ]
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "callDepth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "nodes": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 500
+        },
+        "edges": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 1000
+        },
+        "targetsPerCall": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 10000
+        }
+      },
+      "additionalProperties": false
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "root",
+    "view",
+    "direction"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Flow expand
 
 Page a stored graph or expand a frontier while validating its source snapshot.
 
-Input schema ? src/contracts/tools.ts:659
+Advertised input schema
 
-```typescript
-z.object({
-      codebaseId: id.optional(),
-      graphId: id,
-      snapshotId: id,
-      nodeId: id.optional(),
-      offset: z.number().int().nonnegative().default(0),
-      limit: z.number().int().min(1).max(50).default(30),
-      limits,
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "codebaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "graphId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "snapshotId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "nodeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "offset": {
+      "default": 0,
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "limit": {
+      "default": 30,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "callDepth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "nodes": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 500
+        },
+        "edges": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 1000
+        },
+        "targetsPerCall": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 10000
+        }
+      },
+      "additionalProperties": false
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "graphId",
+    "snapshotId",
+    "offset",
+    "limit"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Report export
 
 Export one request’s report, completed-work changelog or JSON through an artifact handle.
 
-Input schema ? src/contracts/tools.ts:672
+Advertised input schema
 
-```typescript
-z.object({
-      format: z.enum(["report", "changelog", "json"]).default("report"),
-      requestId: id,
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "format": {
+      "default": "report",
+      "type": "string",
+      "enum": [
+        "report",
+        "changelog",
+        "json"
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "format",
+    "requestId"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Read project documentation
 
 Read paired explanations by query/path/record, source freshness, bundled guidance or a runtime job. Pagination remains explicit.
 
-Input schema ? src/contracts/tools.ts:61
+Advertised input schema
 
-```typescript
-z.object({
-      section: z
-        .enum(["overview", "sections", "guidance", "job"])
-        .default("overview"),
-      query: z.string().max(4000).default(""),
-      path: z.string().max(2000).optional(),
-      recordId: id.optional(),
-      pageId: id.optional(),
-      sectionId: id.optional(),
-      resource: z.string().max(2000).optional(),
-      jobId: id.optional(),
-      locale: z.enum(["en", "pt-BR"]).default("en"),
-      offset: z.number().int().nonnegative().default(0),
-      limit: z.number().int().min(1).max(50).default(10),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "section": {
+      "default": "overview",
+      "type": "string",
+      "enum": [
+        "overview",
+        "sections",
+        "guidance",
+        "job"
+      ]
+    },
+    "query": {
+      "default": "",
+      "type": "string",
+      "maxLength": 4000
+    },
+    "path": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "recordId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "pageId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "sectionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "resource": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "jobId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "locale": {
+      "default": "en",
+      "type": "string",
+      "enum": [
+        "en",
+        "pt-BR"
+      ]
+    },
+    "offset": {
+      "default": 0,
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "limit": {
+      "default": 10,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "section",
+    "query",
+    "locale",
+    "offset",
+    "limit"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Run bundled documentation operations
 
 Queue any upstream documentation operation on demand; mutating operations need a lease and Pages publication needs explicit authorization plus publish=true. Poll the durable job and inspect its result.
 
-Input schema ? src/contracts/tools.ts:80
+Advertised input schema
 
-```typescript
-z.object({
-      operationId,
-      action: z.enum([
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "action": {
+      "type": "string",
+      "enum": [
         "map",
         "init",
         "validate",
@@ -2584,98 +5385,1283 @@ z.object({
         "readme",
         "pages_plan",
         "pages_publish",
-        "pages_status",
-      ]),
-      specId: id.optional(),
-      leaseId: id.optional(),
-      name: z.string().trim().min(1).max(300).optional(),
-      kind: z.enum(["application", "library", "plugin"]).optional(),
-      sourceRoots: z
-        .array(z.string().min(1).max(2000))
-        .min(1)
-        .max(30)
-        .optional(),
-      apply: z.boolean().default(false),
-      siteUrl: z.string().max(2000).optional(),
-      remote: z.string().max(300).optional(),
-      publish: z.boolean().default(false),
-      offset: z.number().int().nonnegative().default(0),
-      limit: z.number().int().min(1).max(1000).default(100),
-    })
+        "pages_status"
+      ]
+    },
+    "specId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "leaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "application",
+        "library",
+        "plugin"
+      ]
+    },
+    "sourceRoots": {
+      "minItems": 1,
+      "maxItems": 30,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      }
+    },
+    "apply": {
+      "default": false,
+      "type": "boolean"
+    },
+    "siteUrl": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "remote": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "publish": {
+      "default": false,
+      "type": "boolean"
+    },
+    "offset": {
+      "default": 0,
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "limit": {
+      "default": 100,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "action",
+    "apply",
+    "publish",
+    "offset",
+    "limit"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Associate a reviewed explanation
 
 Record a source-hash-bound observed association to local records after review, preserving revisions and history; this does not approve requirements.
 
-Input schema ? src/contracts/tools.ts:114
+Advertised input schema
 
-```typescript
-z.object({
-      operationId,
-      ...lease,
-      pageId: id,
-      sectionId: id,
-      corpusFingerprint: z.string().length(64),
-      recordIds: z.array(id).max(30),
-      reason: text,
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "specId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "leaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "pageId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "sectionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "corpusFingerprint": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "recordIds": {
+      "maxItems": 30,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      }
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "specId",
+    "leaseId",
+    "pageId",
+    "sectionId",
+    "corpusFingerprint",
+    "recordIds",
+    "reason"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Disk usage get
 
 Read free space and bounded logical file sizes for common generated paths and dot-prefixed project folders. Optional workspace-relative paths narrow the scan. The tool marks partial scans and skips Git metadata, linked directories and nested checkouts. Confirm the directory's purpose before using measurements to plan cleanup.
 
-Input schema · src/contracts/tools.ts:680
+Advertised input schema
 
-```typescript
-z.object({
-      paths: z.array(z.string().min(1).max(240)).min(1).max(12).optional(),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "paths": {
+      "minItems": 1,
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 240
+      }
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "additionalProperties": false
+}
 ```
 
 ## Request queue status
 
 List up to 30 queued requests for the selected project with their drafting states and IDs. Ready entries can be taken during handoff.
 
-Input schema · src/contracts/tools.ts:687
+Advertised input schema
 
-```typescript
-z.object({})
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "additionalProperties": false
+}
 ```
 
 ## Take the next ready request
 
 Use the ID of the first ready entry after work and reviews finish. This creates a tracked request from the original user text and independent draft. Retrying an already taken entry returns the same request.
 
-Input schema · src/contracts/tools.ts:692
+Advertised input schema
 
-```typescript
-z.object({ id })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Queue a separate user request
 
 While implementing a tracked spec, use the current lease and a new operation ID to queue a clearly independent user request. Pass its original text. Keep related steering and $priority messages in the current chat. After a successful save, continue the active assignment.
 
-Input schema · src/contracts/tools.ts:697
+Advertised input schema
 
-```typescript
-z.object({
-      operationId,
-      ...lease,
-      prompt: z.string().trim().min(1).max(maxRequestPrompt),
-    })
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "specId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "leaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 6000
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "specId",
+    "leaseId",
+    "prompt"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Read optional Lattix context
 
 Read matching project metadata and up to 40 dependency observations for the exact Contextory folder via the trusted editor. Status describes a connected, unmatched, unsupported or unavailable integration. Partial results identify limited coverage.
 
-Input schema · src/contracts/tools.ts:706
+Advertised input schema
 
-```typescript
-z.object({})
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+## lattix_dependency_graph_get
+
+Read a directed graph of all mapped portfolio projects and observed consumers/providers, including retained installs and current npm, Python and Git manifest declarations. Arrows are consumer to provider. Returns evidence and coverage gaps; ambiguous names are never guessed. projectId is the portfolio focus UUID; contextoryProjectId selects the owning service. Optional contextoryProjectId selects an active Contextory workspace project; projectId remains a portfolio UUID.
+
+Advertised input schema
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "projectId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "contextoryProjectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+## contextory_worktree_get
+
+Discover verified linked Git checkouts for this project and inspect every checkout's source head, branch, tracked/untracked/ignored files, request/milestone/spec associations, exact session links, jobs and retirement blockers. Missing, active or unpreserved checkouts remain protected. Omission of worktreeId keeps this server's original checkout. Optional projectId selects an active workspace project from contextory_workspace_get for this call only; omission/current stays on this server's project. Keep project identity with all records, source IDs and citations. workspaceId disambiguates multiple editor workspace contexts. Unknown projects fail; no project is inferred from an ID or the UI selection.
+
+Advertised input schema
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+## contextory_worktree_change
+
+Associate project-owned requests, milestones, specs or the exact attached Contextory session with a verified worktree; preserve detached commits through retain. Supply current record revision. A spec checkout changes only between attempts; claim a lease with worktreeId for execution. Session IDs must come from session_attach; never guess another chat. end-session records the end of checkout use after all its leases finish; it never stops the native conversation or a process. Only the human UI changes protection. No deletion occurs here. Optional projectId selects an active workspace project from contextory_workspace_get for this call only; omission/current stays on this server's project. Keep project identity with all records, source IDs and citations. workspaceId disambiguates multiple editor workspace contexts. Unknown projects fail; no project is inferred from an ID or the UI selection.
+
+Advertised input schema
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": [
+        "associate",
+        "session",
+        "end-session",
+        "protect",
+        "retain"
+      ]
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "recordId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "sessionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "expectedRevision": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "protected": {
+      "type": "boolean"
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "action",
+    "worktreeId",
+    "operationId"
+  ],
+  "additionalProperties": false
+}
+```
+
+## contextory_cleanup_plan
+
+Read-only classification and exact cleanup preview for a verified checkout. Uses project-owned contextory.storage.json output declarations, Git tracked-file and nested-checkout checks, retained evidence/pins and OS consumer inspection. Unknown or partial content is not selectable. Returns a hierarchy of candidate IDs and logical bytes; keep its plan ID/revision. Also reconciles every linked checkout for safe Git retirement. This does not delete or stop processes. Optional projectId selects an active workspace project from contextory_workspace_get for this call only; omission/current stays on this server's project. Keep project identity with all records, source IDs and citations. workspaceId disambiguates multiple editor workspace contexts. Unknown projects fail; no project is inferred from an ID or the UI selection.
+
+Advertised input schema
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "paths": {
+      "maxItems": 100,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000
+      }
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+## contextory_cleanup_change
+
+Apply only an explicitly user-authorized current cleanup plan with selected candidate IDs, exact revision, operationId and a natural-language authorization scope. UI and agent routines share this executor. Revalidates identity, contents, refs, retention and consumers before removal; overlapping selections count once. Worktrees are removed only through Git after reconciliation and branch retention. Protected/unknown targets, stale plans and denied access fail safely. Never stops processes, elevates or changes ACLs. get reads progress; retries reuse exact input/operation ID. Optional projectId selects an active workspace project from contextory_workspace_get for this call only; omission/current stays on this server's project. Keep project identity with all records, source IDs and citations. workspaceId disambiguates multiple editor workspace contexts. Unknown projects fail; no project is inferred from an ID or the UI selection.
+
+Advertised input schema
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": [
+        "get",
+        "apply"
+      ]
+    },
+    "planId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "expectedRevision": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "selected": {
+      "maxItems": 1000,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      }
+    },
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "authorization": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "action",
+    "planId"
+  ],
+  "additionalProperties": false
+}
+```
+
+## contextory_release_integrations_get
+
+Preview completed-worktree integration before an authorized release. Reports exact heads, completed tracked work, sessions/files and blockers. Active, dirty, unknown, unrelated or deployed checkouts remain separate. Preparing a release itself never merges refs. Optional projectId selects an active workspace project from contextory_workspace_get for this call only; omission/current stays on this server's project. Keep project identity with all records, source IDs and citations. workspaceId disambiguates multiple editor workspace contexts. Unknown projects fail; no project is inferred from an ID or the UI selection.
+
+Advertised input schema
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+## contextory_release_integrations_change
+
+Integrate selected eligible finished worktrees for an explicitly authorized release using the exact preview fingerprint and expected primary HEAD. Retains detached source branches and uses normal milestone/request readiness and verified merges. Moved refs, conflicts, missing checks or live work stop integration. Does not tag, publish, remove a worktree or discard files; reprepare the ordinary release plan only after final integration checks. Optional projectId selects an active workspace project from contextory_workspace_get for this call only; omission/current stays on this server's project. Keep project identity with all records, source IDs and citations. workspaceId disambiguates multiple editor workspace contexts. Unknown projects fail; no project is inferred from an ID or the UI selection.
+
+Advertised input schema
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "fingerprint": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "expectedHead": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40,64}$"
+    },
+    "worktreeIds": {
+      "minItems": 1,
+      "maxItems": 100,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      }
+    },
+    "authorization": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "fingerprint",
+    "expectedHead",
+    "worktreeIds",
+    "authorization",
+    "operationId"
+  ],
+  "additionalProperties": false
+}
+```
+
+## lattix_projects_list
+
+Compatibility portfolio read: list bundled Lattix projects, groups, placements and target IDs. project IDs are portfolio IDs; contextoryProjectId, when needed, selects the owning Contextory service separately. Optional contextoryProjectId selects an active Contextory workspace project; projectId remains a portfolio UUID.
+
+Advertised input schema
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "query": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "contextoryProjectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+## lattix_project_get
+
+Compatibility read of a portfolio project, metadata, documentation context and artifacts. projectId is the original Lattix UUID, not a Contextory ledger ID. Optional contextoryProjectId selects an active Contextory workspace project; projectId remains a portfolio UUID.
+
+Advertised input schema
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "projectId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "contextoryProjectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "projectId"
+  ],
+  "additionalProperties": false
+}
+```
+
+## lattix_metadata_preview
+
+Validate portfolio metadata and return its current/proposed values without writing. Metadata editing retains the project editor's confirmation flow. Optional contextoryProjectId selects an active Contextory workspace project; projectId remains a portfolio UUID.
+
+Advertised input schema
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "projectId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "metadata": {},
+    "evidence": {
+      "maxItems": 40,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 500
+      }
+    },
+    "contextoryProjectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "projectId",
+    "metadata"
+  ],
+  "additionalProperties": false
+}
+```
+
+## lattix_dependencies_list
+
+Read bundled Lattix provider/consumer dependency observations, optionally scoped to a portfolio project UUID. Optional contextoryProjectId selects an active Contextory workspace project; projectId remains a portfolio UUID.
+
+Advertised input schema
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "projectId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "contextoryProjectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+## lattix_change_context_get
+
+Read the retained version observations, changes and operation history for one Lattix dependency relationship. Optional contextoryProjectId selects an active Contextory workspace project; projectId remains a portfolio UUID.
+
+Advertised input schema
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "relationshipId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "contextoryProjectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "relationshipId"
+  ],
+  "additionalProperties": false
+}
+```
+
+## lattix_operation_plan
+
+Preview a typed portfolio mutation with original Lattix inputs. Applying remains a distinct user-confirmed editor operation. Native/headless callers without a connected capable editor receive an explicit capability error. Optional contextoryProjectId selects an active Contextory workspace project; projectId remains a portfolio UUID.
+
+Advertised input schema
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "edit",
+        "place",
+        "add",
+        "create",
+        "saveMetadata",
+        "dependency"
+      ]
+    },
+    "projectId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "providerId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "targetId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "groupId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "metadata": {},
+    "location": {
+      "type": "string",
+      "maxLength": 4096
+    },
+    "sourceIndex": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "version": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "interpreter": {
+      "type": "string",
+      "maxLength": 4096
+    },
+    "destination": {
+      "type": "string",
+      "maxLength": 4096
+    },
+    "contextoryProjectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "additionalProperties": false
+}
+```
+
+## lattix_operation_apply
+
+Request the connected project editor's confirmation for an exact current Lattix plan. Poll operation_get. No native or Contextory approval is fabricated. Optional contextoryProjectId selects an active Contextory workspace project; projectId remains a portfolio UUID.
+
+Advertised input schema
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "planId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "contextoryProjectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "planId"
+  ],
+  "additionalProperties": false
+}
+```
+
+## lattix_operation_get
+
+Read a bundled Lattix operation's planned, review, running, done, declined or failed state. Editor-only operations require their originating editor window. Optional contextoryProjectId selects an active Contextory workspace project; projectId remains a portfolio UUID.
+
+Advertised input schema
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "planId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "contextoryProjectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "planId"
+  ],
+  "additionalProperties": false
+}
+```
+
+## contextory_check_skip
+
+Record an audited skip for an exact configured test recipe only when a human enabled that unchanged recipe in the project UI. Requires a reason, an active spec lease and the affected criteria; creates a source-bound waiver for each criterion, never passing evidence. Documentation, security, integrity, migration, release and storage recipes cannot be skipped. Optional projectId selects an active workspace project from contextory_workspace_get for this call only; omission/current stays on this server's project. Keep project identity with all records, source IDs and citations. workspaceId disambiguates multiple editor workspace contexts. Unknown projects fail; no project is inferred from an ID or the UI selection.
+
+Advertised input schema
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "specId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "leaseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "recipeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "criteria": {
+      "minItems": 1,
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      }
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "worktreeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Verified checkout within this project; omission stays on the connected session's original checkout. Source and execution evidence remain checkout-specific."
+    },
+    "__contextoryNativePermit": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Internal one-use value injected by the trusted Claude Code hook. Never set or copy manually."
+    }
+  },
+  "required": [
+    "operationId",
+    "specId",
+    "leaseId",
+    "recipeId",
+    "criteria",
+    "reason"
+  ],
+  "additionalProperties": false
+}
 ```
 
 ## Modules, classes, methods and functions
@@ -2760,7 +6746,7 @@ compatibility()
 
 Preserve legacy URLs and files without changing the default Carbon shell.
 
-### scripts/documentation/build.py:128 — check_links
+### scripts/documentation/build.py:140 — check_links
 
 Signature and location
 
@@ -2770,7 +6756,7 @@ check_links()
 
 Check pages, images, exports and local anchors in the completed site.
 
-### scripts/documentation/build.py:159 — export_markdown
+### scripts/documentation/build.py:171 — export_markdown
 
 Signature and location
 
@@ -2780,7 +6766,7 @@ export_markdown()
 
 Update only explicitly managed guides while preserving originals in the archive.
 
-### scripts/documentation/build.py:174 — export_markdown.repository_link
+### scripts/documentation/build.py:186 — export_markdown.repository_link
 
 Signature and location
 
@@ -2790,7 +6776,7 @@ repository_link(match)
 
 Adjust export links for the guide's repository location.
 
-### scripts/documentation/build.py:202 — consumer_bundle
+### scripts/documentation/build.py:214 — consumer_bundle
 
 Signature and location
 
@@ -2800,7 +6786,17 @@ consumer_bundle()
 
 Generate the query bundle and include the distributed runtime's MIT license.
 
-### scripts/documentation/build.py:225 — main
+### scripts/documentation/build.py:222 — consumer_bundle.consumer_path
+
+Signature and location
+
+```python
+consumer_path(root, relative)
+```
+
+Route the legacy corpus input to the explicitly selected verified site.
+
+### scripts/documentation/build.py:252 — main
 
 Signature and location
 
@@ -2832,6 +6828,7 @@ Run mapping/validation/build/export/preview without publishing or approving sour
 - tests/ui/agent-runs.spec.ts
 - src/service/lattix.ts
 - tests/integration/lattix.test.ts
+- src/contracts/project-tools.ts
 
 
 ---
@@ -4018,6 +8015,49 @@ Release instructions now keep current-version download links and Lattix document
 
 ---
 
+# Release v0.21.0
+
+## Release summary
+
+Contextory 0.21.0 brings the Lattix project collection and daily development workflow into one extension. Browse mapped projects, follow library dependencies, review project storage and keep track of work across requests, milestones and Git worktrees.
+
+## Projects and development together
+
+- Find mapped projects in Projects beside Current work. Project Details editor tabs show the project name. Follow Uses and Used by to explore direct and transitive dependencies between mapped projects.
+- Associate requests, milestones, specifications and native chat sessions with verified worktrees. Review finished worktree integration before release and retire completed checkouts through cleanup once their content is preserved.
+- Analyze project garbage in Storage, review the classified folder tree, select eligible items and preview the exact cleanup. Agents use the same cleanup routine; unknown, retained and active content stays protected.
+- Use one MCP setup, documentation pipeline and portable skill collection. The bundled Lattix metadata agents retain native provider preferences and source-backed bilingual drafts.
+
+## Clearer daily progress
+
+- Work shows completed, active and remaining planned steps, current work and actionable blockers. Expand Milestones for compact progress cards covering current and upcoming work; milestones needing a plan stay visible without an invented percentage.
+- Completed milestones remain visible for ten minutes, then hide automatically. Their history stays available, and drafts, disclosure state and keyboard focus are preserved as cards expire.
+- Run Contextory: Restore Shared Sidebar to bring Projects and Current work into one sidebar tab. A separated Projects view has a distinct Lattix title and icon.
+
+## Reliability and usability
+
+- Editor windows share saved project updates and background ownership so only one worker updates a project at a time.
+- Idle service streams stay alive, interrupted responses report a recoverable connection error, and cleanup recognizes opened Windows folders despite path-casing differences.
+- Sort Project Details storage tables by folder, size or share using the mouse or keyboard.
+- Release readiness preserves fully canceled, inactive design history when all its Git work is already retained. Required production blockers and verified merge requirements remain enforced.
+
+## Upgrading
+
+Download the VSIX and matching SHA-256 file from this release, verify the checksum and install through Extensions > Install from VSIX. Reload participating VS Code windows so they use the same coordination protocol. Node.js 24+ and VS Code 1.96+ or IBM Bob remain required; the qualified environment is Windows with trusted local folders.
+
+Contextory keeps its extension identity. Import an existing collection with Contextory Projects: Import Legacy Lattix Collection and review the preview; the legacy catalog remains preserved. If the views were moved apart, run Contextory: Restore Shared Sidebar after updating.
+
+Progress counts recorded planned specifications; it does not estimate time or work size. Dependency graphs show mapped projects and observed declarations, rather than proof of runtime use. No breaking changes are introduced.
+
+[Download the v0.21.0 release](https://github.com/igormicadei/Contextory/releases/tag/v0.21.0)
+
+## Sources
+
+- docs/releases/v0.21.0.md
+
+
+---
+
 ## Documented symbols
 
 ### scripts/documentation/build.py:1 — <module>
@@ -4080,7 +8120,7 @@ PT-BR: Preserva URLs e arquivos legados sem alterar o shell Carbon padrão.
 
 EN: Preserve legacy URLs and files without changing the default Carbon shell.
 
-### scripts/documentation/build.py:128 — check_links
+### scripts/documentation/build.py:140 — check_links
 
 check_links()
 
@@ -4088,7 +8128,7 @@ PT-BR: Confere páginas, imagens, exports e âncoras locais com o site já gerad
 
 EN: Check pages, images, exports and local anchors in the completed site.
 
-### scripts/documentation/build.py:159 — export_markdown
+### scripts/documentation/build.py:171 — export_markdown
 
 export_markdown()
 
@@ -4096,7 +8136,7 @@ PT-BR: Atualiza apenas guias explicitamente gerenciados e preserva os originais 
 
 EN: Update only explicitly managed guides while preserving originals in the archive.
 
-### scripts/documentation/build.py:174 — export_markdown.repository_link
+### scripts/documentation/build.py:186 — export_markdown.repository_link
 
 repository_link(match)
 
@@ -4104,7 +8144,7 @@ PT-BR: Ajusta links do export para o caminho do guia no repositório.
 
 EN: Adjust export links for the guide's repository location.
 
-### scripts/documentation/build.py:202 — consumer_bundle
+### scripts/documentation/build.py:214 — consumer_bundle
 
 consumer_bundle()
 
@@ -4112,7 +8152,15 @@ PT-BR: Gera o bundle de consulta e inclui a licença MIT do runtime distribuído
 
 EN: Generate the query bundle and include the distributed runtime's MIT license.
 
-### scripts/documentation/build.py:225 — main
+### scripts/documentation/build.py:222 — consumer_bundle.consumer_path
+
+consumer_path(root, relative)
+
+PT-BR: Encaminha o corpus legado ao site selecionado e verificado.
+
+EN: Route the legacy corpus input to the explicitly selected verified site.
+
+### scripts/documentation/build.py:252 — main
 
 main()
 

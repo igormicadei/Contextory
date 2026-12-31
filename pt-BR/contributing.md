@@ -45,7 +45,7 @@ A raiz publicada abre diretamente a visão geral padrão em inglês, sem seletor
 
 Depois de revisar fontes alteradas, defina audit.reviewedSourceFingerprint com o valor atual de docs:map. O build recusa revisões obsoletas; ele nunca aprova alterações automaticamente. Use docs:migrate para inspecionar drift. Ele mostra a migração versionada suportada e recusa schemas desconhecidos.
 
-A saída gerada é .documentation/site/. O manifesto gerenciado detecta entradas obsoletas e protege arquivos alheios. URLs existentes são mantidas por .documentation/redirects.json; fragmentos antigos continuam utilizáveis nas páginas de compatibilidade. Guias, planos, skills e registros de release originais em inglês ficam preservados em .documentation/legacy e são publicados como arquivos históricos para download. Os guias atuais em docs/ são exportações gerenciadas em inglês do mesmo corpus.
+A saída gerada segue siteOutput na configuração autoral do projeto; este checkout usa .artifacts/runs/documentation/site/. O manifesto gerenciado detecta entradas desatualizadas e protege arquivos não relacionados. As URLs existentes são mantidas por .documentation/redirects.json, e fragmentos antigos continuam disponíveis nas páginas de compatibilidade. Guias, planos, skills e registros originais em inglês são preservados em .documentation/legacy e publicados como arquivos para download. Os guias atuais em docs/ são exportações gerenciadas em inglês do mesmo corpus.
 
 O workflow existente gera mudanças relevantes de main e atualiza gh-pages. Um build local não publica o site. Revise hashes atuais e o histórico da branch órfã antes de uma implantação autorizada e verifique o artefato no ar. Links no README indicam a URL pretendida até a implantação ser verificada.
 
@@ -60,6 +60,8 @@ npm run package:vsix
 O empacotamento prepara o runtime em uma área temporária e deixa um VSIX versionado de qualificação e seu checksum em .contextory-local/package/. Use Extensions > Install from VSIX para testar esse pacote. O desenvolvimento usa o runtime em dist/. Feche o host de desenvolvimento e as ferramentas headless antes de executar npm run build:clean. Se a janela ativa do VS Code ou o ledger compartilhado precisar permanecer aberto, use um checkout de release isolado e sem consumidores ativos, com acesso normal de gravação do usuário para a limpeza. Resolva qualquer gate de revisão pendente do Contextory antes de alterar saídas geradas; ele é separado do prompt do host para permissão no sistema de arquivos. Se o sistema negar acesso, preserve a sa?da e informe o caminho exato; n?o altere ACLs nem encerre um processo, exceto um consumidor dedicado de pr?via/build, identificado pelo PID e com interrup??o autorizada pelo usu?rio. Nunca encerre o VS Code, o servi?o do Contextory/propriet?rio do ledger compartilhado, o aplicativo do projeto ou um processo desconhecido. Os testes de host guardam um relatório JSON e removem seus perfis temporários ao terminar.
 
 [Consultar evidências de qualificação](validation.md)
+
+Para integrar pedidos, os marcos de produção exigidos precisam estar verificados, integrados e sem ocorrências bloqueadoras. Um marco cancelado com especificações só pode ser tratado como arquivo histórico quando todas permanecem canceladas e sem lease ou trabalho ativo, seu branch não está em um checkout, as referências locais e remotas concordam e são alcançáveis pelo pedido e todos os commits registrados, inclusive de pushes que falharam, estão preservados. Critérios e ocorrências cancelados permanecem inalterados no histórico e não contam como trabalho verificado. Continua obrigatório haver ao menos um marco concluído e integrado, e as condições são verificadas novamente durante a integração.
 
 ## Meça e limpe o armazenamento gerado
 
@@ -104,6 +106,14 @@ return ui`<h1>Requests</h1><p>${escape(record.title)}</p>`;
 
 Adicione a mensagem correspondente a src/i18n/pt-BR.json e preserve os marcadores de substitui??o numerados. npm run i18n:check extrai as mensagens declaradas e verifica a cobertura em português, a correspondência dos marcadores de substitui??o e os catálogos do manifesto; npm run check o inclui. Novos textos de agentes na interface seguem contextory_context_get.uiLanguage. Chaves de origem em inglês e identificadores de protocolos/schemas permanecem estáveis. A apresentação de atividades separa a ação localizada do assunto do registro preservado.
 
+## Executar, depurar e distribuir pela raiz do repositório
+
+Use npm ci e npm run dev para compilar e abrir um Extension Development Host isolado. npm run debug habilita inspeção em localhost:9333; conecte um depurador Node nessa porta. Ambos usam o editor portátil fixado e diretórios separados em .contextory-local. Adicione -- --dry-run para verificar o comando sem abrir janela. F5 e npm run prepare:debug continuam disponíveis.
+
+npm run build gera recursos em dist. npm run package:vsix produz o VSIX e SHA-256 em .contextory-local/package. Após autorização explícita para instalar, execute code --install-extension <vsix-verificado> e reabra o editor. Desenvolvimento e testes não instalam no editor em uso. Versões estáveis são publicadas separadamente pelo fluxo de release verificado.
+
+O corpus seleciona .artifacts/runs/documentation/site como saída independente gerenciada. A pasta anterior inacessível .documentation/site é preservada. Gerador, leitor, prévia e bundle consumidor usam a saída selecionada sem alterar bytes do runtime fornecido ou permissões.
+
 ## Fontes
 
 - package.json
@@ -144,4 +154,8 @@ Adicione a mensagem correspondente a src/i18n/pt-BR.json e preserve os marcadore
 - skills/project-hygiene/scripts/audit-layout.mjs
 - tests/integration/project-hygiene.test.ts
 - AGENTS.md
+- scripts/dev.mjs
+- scripts/documentation/build.py
+- contextory.storage.json
+- package.json
 

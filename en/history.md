@@ -2,21 +2,21 @@
 
 ## Contextory 0.20.0
 
-Contextory 0.20.0 adds a portable, read-only project layout audit and cleanup workflow for Python, Rust, web and other projects. It reports documentation, tests, generated and retained outputs, deployment configuration and worktrees without moving files. Managed Git operations preserve unrelated untracked files and reconcile an external merge only when its source, parents and resulting tree can be verified. Cleanup guidance reuses the current checkout, reconciles detached changes and evidence into it, and retires safe inactive worktrees through Git. The cleanup script checks for consumers before traversing generated output and stops only operating-system-verified processes after explicit PID confirmation, while protecting editors, services and ledger owners. The v0.19.5 bilingual release page and redirects are restored. Existing project paths are not migrated automatically.
+Contextory 0.21.0 brings the Lattix project collection and daily development workflow into one extension. Browse mapped projects, follow library dependencies, review project storage and keep track of work across requests, milestones and Git worktrees.
 
-Version 0.17.0 adds a project-scoped Agents tab for Codex, Claude Code and IBM Bob, plus a release preparation prompt in Versions & Releases.
+Contextory 0.21.0 brings the Lattix project collection and daily development workflow into one extension. Browse mapped projects, follow library dependencies, review project storage and keep track of work across requests, milestones and Git worktrees.
 
-Version 0.16.0 groups the Help guides by topic, improves the layouts of the Contextory editor tabs and combines version history with tagged release notes and local release files.
+Contextory 0.21.0 brings the Lattix project collection and daily development workflow into one extension. Browse mapped projects, follow library dependencies, review project storage and keep track of work across requests, milestones and Git worktrees.
 
-Version 0.15.0 carries existing Codex folder trust across verified workspace moves, reconnects a selected saved chat at the new path, and adds a Releases tab for local packages and checksums.
+Contextory 0.21.0 brings the Lattix project collection and daily development workflow into one extension. Browse mapped projects, follow library dependencies, review project storage and keep track of work across requests, milestones and Git worktrees.
 
-Version 0.14.0 gives the six workspace tools dedicated, responsive editor tabs and retains an existing project’s storage when its folder moves within the same editor profile. Native hook setup and repair remove stale managed entries.
+Contextory 0.21.0 brings the Lattix project collection and daily development workflow into one extension. Browse mapped projects, follow library dependencies, review project storage and keep track of work across requests, milestones and Git worktrees.
 
-Version 0.13.0 adds actionable check-recipe validation and a user-invoked safe repair command, request/milestone Git synchronization with readiness-gated merges, audited criterion waivers and truthful cancellation reporting. Approval continuation retains exact-session safeguards and the Approvals UI fallback. Earlier release pages remain preserved below.
+Contextory 0.21.0 brings the Lattix project collection and daily development workflow into one extension. Browse mapped projects, follow library dependencies, review project storage and keep track of work across requests, milestones and Git worktrees.
 
 [Install the latest stable package](install.md)
 
-[Read the 0.20.0 release notes](release-v0-20-0.md)
+[Read the 0.21.0 release notes](release-v0-21-0.md)
 
 [Read the 0.19.5 release notes](release-v0-19-5.md)
 

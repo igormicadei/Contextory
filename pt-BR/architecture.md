@@ -32,6 +32,12 @@ O Contextory armazena explicações concisas e metadados observados, não transc
 
 [Consultar detalhes de armazenamento e configurações](reference.md)
 
+## Rastrear trabalho e conversas exatas por checkout
+
+Worktrees são verificados pela identidade do diretório comum do Git. Associe pedidos, marcos e especificações aos IDs verificados. Uma licença obtida com worktreeId vincula consulta de fontes, verificações, evidências, resultados e commits ao checkout. As projeções de fontes ficam separadas, enquanto o histórico do projeto é compartilhado. Checkouts movidos ou indisponíveis bloqueiam mutações; associações não verificadas nunca redirecionam uma conversa nativa.
+
+Associe apenas a sessão Contextory exata retornada por session_attach e preserve o nativeSessionId fornecido pelo hook. Sessões ativas não podem ser transferidas. Encerrar uso do checkout registra o fim do uso após todas as licenças terminarem, sem encerrar conversa ou processo. Sessões nativas desconhecidas não provam inatividade. Áreas irmãs com registros próprios são preservadas; não há fusão automática de registros.
+
 ## Fontes
 
 - src/providers/interaction/runs.ts
@@ -51,4 +57,16 @@ O Contextory armazena explicações concisas e metadados observados, não transc
 - src/editor/intake.ts
 - src/editor/visible-queue.ts
 - src/core/intake.ts
+- src/projects/service.ts
+- src/projects/migration.ts
+- src/projects/dependency-graph.ts
+- src/projects/lattix/intake-panel.ts
+- src/webview/projects.ts
+- src/webview/dependency-graph.ts
+- src/storage/cleanup.ts
+- src/worktrees/manager.ts
+- src/service/application.ts
+- tests/integration/unification.test.ts
+- tests/integration/dependency-graph.test.ts
+- tests/ui/projects.spec.ts
 

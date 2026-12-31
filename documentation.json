@@ -1,5 +1,5 @@
 {
-  "version": "0.20.0",
+  "version": "0.21.0",
   "pages": [
     "changelog.html",
     "docs/CODEBASE-INTELLIGENCE-PLAN.html",
@@ -32,6 +32,7 @@
     "docs/releases/v0.2.5.html",
     "docs/releases/v0.2.6.html",
     "docs/releases/v0.20.0.html",
+    "docs/releases/v0.21.0.html",
     "docs/releases/v0.3.0.html",
     "docs/releases/v0.3.1.html",
     "docs/releases/v0.4.0.html",
@@ -77,6 +78,7 @@
     "en/release-v0-2-5.html",
     "en/release-v0-2-6.html",
     "en/release-v0-20-0.html",
+    "en/release-v0-21-0.html",
     "en/release-v0-3-0.html",
     "en/release-v0-3-1.html",
     "en/release-v0-4-0.html",
@@ -134,6 +136,7 @@
     "pt-BR/release-v0-2-5.html",
     "pt-BR/release-v0-2-6.html",
     "pt-BR/release-v0-20-0.html",
+    "pt-BR/release-v0-21-0.html",
     "pt-BR/release-v0-3-0.html",
     "pt-BR/release-v0-3-1.html",
     "pt-BR/release-v0-4-0.html",
@@ -210,6 +213,7 @@
     "docs/releases/v0.19.3.html": "release-v0-19-3",
     "docs/releases/v0.19.4.html": "release-v0-19-4",
     "docs/releases/v0.19.5.html": "release-v0-19-5",
-    "docs/releases/v0.20.0.html": "release-v0-20-0"
+    "docs/releases/v0.20.0.html": "release-v0-20-0",
+    "docs/releases/v0.21.0.html": "release-v0-21-0"
   }
 }

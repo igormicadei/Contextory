@@ -32,6 +32,12 @@ Contextory stores concise project explanations and observed metadata rather than
 
 [Read storage and settings details](reference.md)
 
+## Track work and exact chat sessions by checkout
+
+Worktrees are verified through Git common-directory identity, not folder-name similarity. Associate requests, milestones and specifications with verified checkout IDs. A spec lease claimed with worktreeId binds source retrieval, independent checks, evidence, outcomes and commits to that checkout. Worktree source projections remain separate while project workflow history is shared. Moving or unavailable checkouts block mutations; unverified associations never redirect a native chat.
+
+Associate only the exact Contextory session returned by session_attach and retain a hook-supplied nativeSessionId when available. Active sessions cannot be reassigned elsewhere. End checkout use records that the session is finished using that folder after all leases end; it does not stop a conversation or process. Unknown native sessions are not proof of inactivity. Independently opened sibling workspaces with their own existing ledgers are preserved; automatic ledger fusion is not performed.
+
 ## Sources
 
 - src/providers/interaction/runs.ts
@@ -51,4 +57,16 @@ Contextory stores concise project explanations and observed metadata rather than
 - src/editor/intake.ts
 - src/editor/visible-queue.ts
 - src/core/intake.ts
+- src/projects/service.ts
+- src/projects/migration.ts
+- src/projects/dependency-graph.ts
+- src/projects/lattix/intake-panel.ts
+- src/webview/projects.ts
+- src/webview/dependency-graph.ts
+- src/storage/cleanup.ts
+- src/worktrees/manager.ts
+- src/service/application.ts
+- tests/integration/unification.test.ts
+- tests/integration/dependency-graph.test.ts
+- tests/ui/projects.spec.ts
 

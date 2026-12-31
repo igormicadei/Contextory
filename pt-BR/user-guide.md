@@ -16,6 +16,22 @@ Quando o Contextory confirma a mudança de pasta, ele pode aplicar ao novo camin
 
 Pedidos no Panel horizontal do editor.
 
+## Veja o que foi concluído e o que falta
+
+Use Trabalho no dia a dia. O resumo reúne as etapas planejadas dos pedidos abertos e separa Concluído, Em andamento e Restante. Pedidos encerrados continuam disponíveis pelo link de histórico e detalhes. Pedidos sem especificações aparecem como ainda precisando de um plano. Etapas canceladas são exibidas separadamente, e as concluídas com dispensas preservam essa informação. A contagem representa etapas registradas, não horas, esforço ou uma previsão de término.
+
+Expanda Marcos abaixo da barra geral para ver um cartão compacto de progresso de cada marco aberto, incluindo trabalho futuro além dos cinco pedidos visíveis. Os cartões identificam o pedido e mostram etapas planejadas concluídas, ativas e restantes. Marcos que precisam de um plano continuam visíveis sem uma porcentagem inventada. Marcos concluídos ficam visíveis por 10 minutos com o estado de conclusão e depois são ocultados automaticamente, sem atualizar a tela, mesmo após o encerramento do pedido. O horário de conclusão é preservado em sincronizações posteriores do Git. Marcos antigos e trabalho cancelado continuam no histórico. Uma barra completa em um marco aberto ainda pode indicar encerramento pendente. Selecione o título para consultar o plano. A expansão é preservada nas atualizações e na navegação do projeto e reiniciada ao trocar de projeto.
+
+Acontecendo agora mostra a tarefa ativa de forma breve; Precisa de atenção leva aos problemas que bloqueiam o trabalho. Cada pedido mostra suas etapas concluídas, ativas e restantes. Pedidos ativos e bloqueados aparecem primeiro; expanda todos os pedidos ou recolha a lista sem sair de Trabalho. Quando as etapas terminam, o pedido continua indicando o encerramento pendente até seu estado registrado ser concluído. A verificação dos critérios permanece uma medida separada na tarefa e nos detalhes do pedido.
+
+1. Escolha + Novo pedido em Trabalho para colocar o texto original na fila. Acompanhe o rascunho e o encaminhamento ao agente em Na fila para planejamento na mesma tela.
+2. Use o aviso de revisão ou Aprovações para decisões específicas. Escolha Projetos para a coleção mapeada. Abra os detalhes do trabalho para consultar plano, problemas, verificações e histórico.
+3. Use Manter Projetos e Trabalho juntos, ou Contextory: Reunir painéis na barra lateral na Paleta de Comandos ou no título de uma das visualizações, para reunir os dois painéis nativos em uma aba Contextory. As posições dos outros painéis e o serviço são preservados.
+
+![Visão de Trabalho com etapas concluídas, ativas e restantes](../assets/work-overview.png)
+
+Exemplo renderizado: progresso das etapas, trabalho ativo resumido, bloqueios acionáveis e progresso por pedido ficam na visão diária de Trabalho.
+
 ## Prepare conexões na inicialização
 
 O serviço e a preparação das conexões nativas iniciam na ativação da extensão, mesmo com Explorer ou outra barra lateral visível. Mudanças de confiança, pastas, agentes instalados e runtime reparado usam a mesma recuperação. Pausas de Auto-connect continuam respeitadas.
@@ -125,6 +141,38 @@ Abra Ferramentas > Ajuda e expanda um assunto. Os guias incluem primeiros passos
 
 Peça ao agente para usar contextory-plan em um pedido que exige investigação. A skill examina o código atual, reproduz regressões, compara abordagens e planeja a refatoração do trecho afetado com verificações baseadas no comportamento. Peça ao agente de implementação para usar contextory-implement com o mesmo plano rastreado. Ele registra a implementação e executa as verificações de aceitação e regressão. A mesma sessão nativa pode assumir os dois papéis.
 
+## Uma coleção e área de trabalho por projeto
+
+A atividade Contextory reúne a coleção de projetos e o trabalho atual. Abra os detalhes para consultar metadados, locais, documentação, dependências, artefatos e atividade. A navegação compartilhada oferece Desenvolvimento, Documentação, Dependências, Armazenamento, Versões e Worktrees, preservando os fluxos existentes de pedidos, especificações e aprovações.
+
+O Contextory mantém a identidade da extensão. Há um serviço, runtime de agentes nativos, pipeline de documentação e configuração. Os módulos importados do Lattix preservam proveniência e nomes de compatibilidade; o broker, servidor MCP e instalador de skills independentes não são incluídos.
+
+A aba de Detalhes do projeto começa com o nome do projeto mapeado, seguido de Detalhes do projeto. Reabrir o mesmo projeto revela o painel existente. Mudanças salvas no nome atualizam o título nativo da aba, preservando alterações não salvas do formulário e seu aviso para recarregar.
+
+## Classificar e selecionar a limpeza do projeto
+
+Detalhes do projeto > Armazenamento da pasta oferece cabeçalhos Pasta, Tamanho e Proporção ordenáveis nas tabelas de primeiro nível e de pastas aninhadas. Ative o mesmo cabeçalho duas vezes para alternar entre crescente e decrescente, usando o mouse ou Enter/Espaço. Tamanhos e proporções comparam bytes, e não o texto formatado. Analisar limpeza usa a pasta aberta na área de trabalho mesmo quando a capitalização do caminho do Windows é diferente; worktrees distintos permanecem separados.
+
+Em Armazenamento, escolha o checkout e uma pasta relativa opcional e clique em Analisar limpeza. A árvore separa conteúdo gerado, reinstalável, protegido e desconhecido. Só candidatos elegíveis verificados podem ser selecionados; a pasta pai conta descendentes uma vez. Revisar seleção mostra as unidades exatas antes de Limpar seleção. Agentes usam contextory_cleanup_plan e contextory_cleanup_change com autorização explícita, revisão do plano e ID da operação. Os comandos anteriores de medição e auditoria continuam somente leitura.
+
+contextory.storage.json schemaVersion 1 declara entradas com path, kind (generated ou reinstallable), reason e comando recreate. Um nome de pasta conhecido não autoriza remoção. Arquivos rastreados, evidências fixadas, estado privado, versões preservadas, repositórios aninhados, junctions, links, conteúdo alterado e consumidores desconhecidos são protegidos. Windows exige Sysinternals Handle disponível localmente em contextory.cleanup.handleExecutable; Unix usa lsof. O Contextory não aceita licenças, não eleva privilégios, não altera ACLs nem encerra processos.
+
+Planos expiram e revalidam conteúdo, identidade, propriedade Git, retenção e consumidores antes da remoção. Resultados distinguem removido, parcial e bloqueado. A auditoria final de resíduos e worktrees informa conteúdo restante e bytes lógicos removidos separadamente da variação de espaço livre, afetada por outras atividades. Repetições exatas retornam resultados preservados e nunca apagam dados recriados.
+
+## Rastrear trabalho e conversas exatas por checkout
+
+Worktrees são verificados pela identidade do diretório comum do Git. Associe pedidos, marcos e especificações aos IDs verificados. Uma licença obtida com worktreeId vincula consulta de fontes, verificações, evidências, resultados e commits ao checkout. As projeções de fontes ficam separadas, enquanto o histórico do projeto é compartilhado. Checkouts movidos ou indisponíveis bloqueiam mutações; associações não verificadas nunca redirecionam uma conversa nativa.
+
+Associe apenas a sessão Contextory exata retornada por session_attach e preserve o nativeSessionId fornecido pelo hook. Sessões ativas não podem ser transferidas. Encerrar uso do checkout registra o fim do uso após todas as licenças terminarem, sem encerrar conversa ou processo. Sessões nativas desconhecidas não provam inatividade. Áreas irmãs com registros próprios são preservadas; não há fusão automática de registros.
+
+## Integrar trabalho concluído antes de preparar uma versão
+
+Em Versões, Revisar trabalho concluído mostra os HEADs e bloqueios. Integrar trabalho selecionado preserva branches das fontes destacadas e segue prontidão e merges normais de marco → pedido → main. Licenças, sessões ou jobs ativos, trabalho inacabado, arquivos alterados, históricos sem relação, referências movidas e conflitos bloqueiam integração insegura. A preparação aguarda trabalho concluído elegível. Execute verificações finais e prepare o plano a partir do HEAD resultante da main. A integração não cria tags nem publica versões.
+
+A limpeza examina todos os checkouts vinculados, incluindo tarefas destacadas inativas. Um checkout só é aposentado após seus commits únicos e todos os caminhos necessários rastreados, não rastreados e ignorados estarem integrados, já presentes ou preservados com segurança, sem consumidores. Conteúdo desconhecido ou alterado permanece bloqueado com inventário. O Git mantém uma branch da fonte, remove somente um worktree limpo sem força e verifica a remoção do registro. Checkouts ativos e de serviço ou implantação permanecem separados.
+
+A verificação para integrar um pedido pode excluir um marco arquivado totalmente cancelado quando todas as especificações permanecem canceladas e inativas, seu branch não está em uso em um checkout, as referências exigidas concordam e estão preservadas no pedido e os commits registrados continuam alcançáveis. Critérios e ocorrências originais ficam no histórico com seus estados originais; não são apresentados como aprovados ou resolvidos. O trabalho de produção exigido continua dependendo de marcos concluídos e verificados e bloqueios resolvidos. Trabalho ausente, divergente, exclusivo ou ativo e pedidos contendo apenas cancelamentos permanecem bloqueados. As verificações são repetidas antes da integração.
+
 ## Fontes
 
 - src/webview/versions.ts
@@ -181,4 +229,16 @@ Peça ao agente para usar contextory-plan em um pedido que exige investigação.
 - src/webview/tools.ts
 - tests/ui/theme.spec.ts
 - tests/ui/tools.spec.ts
+- src/projects/service.ts
+- src/projects/migration.ts
+- src/projects/dependency-graph.ts
+- src/projects/lattix/intake-panel.ts
+- src/webview/projects.ts
+- src/webview/dependency-graph.ts
+- src/storage/cleanup.ts
+- src/worktrees/manager.ts
+- src/service/application.ts
+- tests/integration/unification.test.ts
+- tests/integration/dependency-graph.test.ts
+- tests/ui/projects.spec.ts
 

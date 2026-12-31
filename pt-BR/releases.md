@@ -36,7 +36,7 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 
 > Implementar software ou reescrever documentação não autoriza lançar o repositório. Publicação de release e instalação em um editor ativo continuam sendo ações separadas do usuário.
 
-[Leia as notas da versão 0.20.0](release-v0-20-0.md)
+[Leia as notas da versão 0.21.0](release-v0-21-0.md)
 
 [Leia as notas da versão 0.19.5](release-v0-19-5.md)
 
@@ -49,6 +49,12 @@ node dist/contextory.mjs versions REL-ID --offset 0 --limit 20
 contextory.release.json aceita schemaVersion, initialVersion, tagPrefix, remote, branch opcional, changelogPath e versionFiles. Adaptadores JSON selecionam caminhos de chaves; adaptadores de texto usam substituições delimitadas por prefixo/sufixo. Use arquivos comuns relativos ao repositório. Planos vinculam o estado exato das fontes/configuração e preservam alterações alheias.
 
 Registros semânticos associados entre limites de releases continuam sendo associações de intervalo, não prova de inclusão em um commit. Revisões e histórico de releases continuam exportáveis.
+
+## Integrar trabalho concluído antes de preparar uma versão
+
+Em Versões, Revisar trabalho concluído mostra os HEADs e bloqueios. Integrar trabalho selecionado preserva branches das fontes destacadas e segue prontidão e merges normais de marco → pedido → main. Licenças, sessões ou jobs ativos, trabalho inacabado, arquivos alterados, históricos sem relação, referências movidas e conflitos bloqueiam integração insegura. A preparação aguarda trabalho concluído elegível. Execute verificações finais e prepare o plano a partir do HEAD resultante da main. A integração não cria tags nem publica versões.
+
+A limpeza examina todos os checkouts vinculados, incluindo tarefas destacadas inativas. Um checkout só é aposentado após seus commits únicos e todos os caminhos necessários rastreados, não rastreados e ignorados estarem integrados, já presentes ou preservados com segurança, sem consumidores. Conteúdo desconhecido ou alterado permanece bloqueado com inventário. O Git mantém uma branch da fonte, remove somente um worktree limpo sem força e verifica a remoção do registro. Checkouts ativos e de serviço ou implantação permanecem separados.
 
 ## Fontes
 
@@ -70,4 +76,7 @@ Registros semânticos associados entre limites de releases continuam sendo assoc
 - src/core/history.ts
 - src/agents/instructions.ts
 - tests/integration/headless.test.ts
+- src/worktrees/manager.ts
+- src/service/application.ts
+- tests/integration/unification.test.ts
 

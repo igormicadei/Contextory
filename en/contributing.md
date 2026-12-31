@@ -45,7 +45,7 @@ The published root opens the default English overview directly, without a langua
 
 After reviewing changed source, set audit.reviewedSourceFingerprint to the current docs:map value. Builds refuse stale reviews; the build never approves source changes automatically. Use docs:migrate to inspect source drift. It previews supported versioned migration and refuses unknown schemas.
 
-Generated output is .documentation/site/. The managed manifest detects stale inputs and protects unrelated output files. Existing URLs are kept by .documentation/redirects.json; old fragments remain usable on compatibility pages. Original English guides, plans, skills and release records are preserved under .documentation/legacy and published as archive downloads. Current guides under docs/ are managed English exports of the same corpus.
+Generated output follows siteOutput in the authored project configuration; this checkout uses .artifacts/runs/documentation/site/. The managed manifest detects stale inputs and protects unrelated output files. Existing URLs are kept by .documentation/redirects.json; old fragments remain usable on compatibility pages. Original English guides, plans, skills and release records are preserved under .documentation/legacy and published as archive downloads. Current guides under docs/ are managed English exports of the same corpus.
 
 The existing documentation workflow builds relevant main-branch changes and updates gh-pages. A local build does not publish it. Review current hashes and the orphan branch history before any authorized deployment, then verify the live artifact. README links describe the intended site URL until deployment is verified.
 
@@ -60,6 +60,8 @@ npm run package:vsix
 Packaging stages its runtime separately and leaves one versioned qualification VSIX and checksum under .contextory-local/package/. Use Extensions > Install from VSIX to test that package. Development uses the runtime under dist/. Close the development host and headless tools before running npm run build:clean. If the active VS Code window or shared ledger must remain open, use an isolated release checkout with no active consumers and run cleanup there with normal user-level write access. Resolve any pending Contextory review gate before mutating generated output; it is separate from the host filesystem prompt. If the OS denies access, preserve the output and report the exact path; do not change ACLs or stop a process unless the user authorized an exact, positively identified dedicated preview/build consumer. Never stop VS Code, the Contextory service/shared-ledger owner, the project application or an unknown process. Host smoke runs keep a JSON report and remove their temporary profiles on exit.
 
 [Review qualification evidence](validation.md)
+
+For request merges, required production milestones must be verified, merged and free of blocking findings. A nonempty canceled milestone is an archival exception only when every child remains canceled with no active lease or job, its branch is not checked out, local/remote refs agree and are already reachable from the request, and every recorded spec or failed-push commit is preserved. The original canceled criteria and findings remain unchanged in history and do not count as verified work. At least one completed merged milestone is still required, and the conditions are checked again during the merge.
 
 ## Measure and clean generated storage
 
@@ -104,6 +106,14 @@ return ui`<h1>Requests</h1><p>${escape(record.title)}</p>`;
 
 Add the matching Portuguese message to src/i18n/pt-BR.json and preserve numbered numbered substitution markers. npm run i18n:check extracts declared messages and checks Portuguese coverage, substitution marker parity and manifest catalogs; npm run check includes it. New UI-facing agent prose follows contextory_context_get.uiLanguage. English source keys and protocol/schema identifiers remain stable. Activity presentation separates the localized action from the untouched record subject.
 
+## Launch, debug and distribute from the repository root
+
+Use npm ci, then npm run dev to compile and launch an isolated Extension Development Host. npm run debug launches with extension-host inspection on localhost:9333; attach a Node debugger there. Both use the pinned portable editor and separate user/extension directories under .contextory-local. Add -- --dry-run to verify the launch command without opening a window. Existing F5 and npm run prepare:debug remain available.
+
+npm run build produces dist runtime resources. npm run package:vsix builds the distributable and SHA-256 file in .contextory-local/package. To launch the built extension after explicit installation authorization, run code --install-extension <verified-vsix> and reopen VS Code. Development and host checks do not install into the live editor. Stable releases are published separately through the verified release workflow.
+
+The documentation corpus explicitly selects .artifacts/runs/documentation/site as an independent managed build output. The previous inaccessible .documentation/site is preserved. Generator, reader, preview and consumer-bundle checks use the selected output without changing vendored runtime bytes or filesystem permissions.
+
 ## Sources
 
 - package.json
@@ -144,4 +154,8 @@ Add the matching Portuguese message to src/i18n/pt-BR.json and preserve numbered
 - skills/project-hygiene/scripts/audit-layout.mjs
 - tests/integration/project-hygiene.test.ts
 - AGENTS.md
+- scripts/dev.mjs
+- scripts/documentation/build.py
+- contextory.storage.json
+- package.json
 
