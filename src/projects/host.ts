@@ -61,6 +61,7 @@ export function activatePortfolio(
   );
   return {
     directory,
+    isVisible: () => portfolio.isSidebarVisible(),
     call: (name: string, args: Record<string, unknown>) =>
       portfolio.agentTool(name, args),
     details: (root: string) => portfolio.detailsForRoot(root),

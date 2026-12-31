@@ -18,7 +18,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "6f9629668e703f727690a200ddc9297def65523e587470b12d5e3cbf2fe442f3"
+    "reviewedSourceFingerprint": "a2ba3ca30ce47fd3a6039cd2c48300a554f49cb43f4307cb83835f52982b4855"
   },
   "features": [
     {
@@ -757,6 +757,43 @@
         }
       ],
       "pages": [
+        "lattix"
+      ]
+    },
+    {
+      "id": "daily-work",
+      "name": {
+        "en": "Daily work overview and shared sidebar restoration",
+        "pt-BR": "Visão geral do trabalho diário e reunião dos painéis"
+      },
+      "sources": [
+        {
+          "path": "src/webview/work.ts"
+        },
+        {
+          "path": "src/webview/progress.ts"
+        },
+        {
+          "path": "src/editor/sidebar-layout.ts"
+        },
+        {
+          "path": "src/extension.ts"
+        },
+        {
+          "path": "tests/core/progress.test.ts"
+        },
+        {
+          "path": "tests/core/sidebar-layout.test.ts"
+        },
+        {
+          "path": "tests/ui/work-overview.spec.ts"
+        },
+        {
+          "path": "tests/host/smoke.cjs"
+        }
+      ],
+      "pages": [
+        "user-guide",
         "lattix"
       ]
     }
@@ -2205,6 +2242,58 @@
               "alt": {
                 "pt-BR": "Lista de pedidos ao lado da especificação selecionada.",
                 "en": "Request list beside the selected specification."
+              }
+            }
+          ]
+        },
+        {
+          "id": "daily-work",
+          "title": {
+            "en": "See what is done and what remains",
+            "pt-BR": "Veja o que foi concluído e o que falta"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Start in Work for daily use. The summary totals the planned steps across open requests and separates Done, In progress and Left. Completed requests remain available through the history/details link. New requests without specifications are identified as still needing a plan. Canceled steps are shown separately, and completed steps with waivers keep that distinction. Counts describe tracked steps, not hours, effort or an estimated finish date.",
+                "pt-BR": "Use Trabalho no dia a dia. O resumo reúne as etapas planejadas dos pedidos abertos e separa Concluído, Em andamento e Restante. Pedidos encerrados continuam disponíveis pelo link de histórico e detalhes. Pedidos sem especificações aparecem como ainda precisando de um plano. Etapas canceladas são exibidas separadamente, e as concluídas com dispensas preservam essa informação. A contagem representa etapas registradas, não horas, esforço ou uma previsão de término."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Happening now shows a concise active task; Needs attention links to blocking findings. Each request shows its own completed/active/remaining steps. Active and blocked requests appear first; show all requests or collapse the list without leaving Work. A request whose steps are complete stays marked as waiting for closure until its recorded state is completed. Criterion verification remains a separate measure in the task and detailed request view.",
+                "pt-BR": "Acontecendo agora mostra a tarefa ativa de forma breve; Precisa de atenção leva aos problemas que bloqueiam o trabalho. Cada pedido mostra suas etapas concluídas, ativas e restantes. Pedidos ativos e bloqueados aparecem primeiro; expanda todos os pedidos ou recolha a lista sem sair de Trabalho. Quando as etapas terminam, o pedido continua indicando o encerramento pendente até seu estado registrado ser concluído. A verificação dos critérios permanece uma medida separada na tarefa e nos detalhes do pedido."
+              }
+            },
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Choose + New request in Work to queue your original request text. Follow drafting and native pickup from Queued for planning in the same view.",
+                  "pt-BR": "Escolha + Novo pedido em Trabalho para colocar o texto original na fila. Acompanhe o rascunho e o encaminhamento ao agente em Na fila para planejamento na mesma tela."
+                },
+                {
+                  "en": "Use the review alert or Approvals for exact decisions. Choose Projects for the mapped collection. Open work details for the plan, issues, checks and history.",
+                  "pt-BR": "Use o aviso de revisão ou Aprovações para decisões específicas. Escolha Projetos para a coleção mapeada. Abra os detalhes do trabalho para consultar plano, problemas, verificações e histórico."
+                },
+                {
+                  "en": "Use Keep Projects and Work together, or Contextory: Restore Shared Sidebar in the Command Palette or either view title, to bring the two native views into one Contextory tab. Other view placements and the service stay intact.",
+                  "pt-BR": "Use Manter Projetos e Trabalho juntos, ou Contextory: Reunir painéis na barra lateral na Paleta de Comandos ou no título de uma das visualizações, para reunir os dois painéis nativos em uma aba Contextory. As posições dos outros painéis e o serviço são preservados."
+                }
+              ]
+            },
+            {
+              "type": "image",
+              "src": "assets/work-overview.png",
+              "alt": {
+                "en": "Daily Work overview with completed, active and remaining steps",
+                "pt-BR": "Visão de Trabalho com etapas concluídas, ativas e restantes"
+              },
+              "caption": {
+                "en": "Rendered sample: overall step progress, concise active work, actionable blockers and per-request progress remain in the daily Work view.",
+                "pt-BR": "Exemplo renderizado: progresso das etapas, trabalho ativo resumido, bloqueios acionáveis e progresso por pedido ficam na visão diária de Trabalho."
               }
             }
           ]
@@ -3792,8 +3881,8 @@
             {
               "type": "paragraph",
               "text": {
-                "en": "Projects and Current work share the same Contextory sidebar tab as two native views. Expand both headings to stack them, drag the divider to resize them, and collapse either view when you need more space. If a view was moved or hidden, use View: Open View to show it, then drag its heading into Contextory or use Move View from the heading menu. Reset Location restores an individual view; View: Reset View Locations resets all view placements. Contextory preserves your saved layout and does not move views automatically.",
-                "pt-BR": "Projetos e Trabalho atual compartilham a mesma aba Contextory na barra lateral como duas visualizações nativas. Expanda os dois títulos para empilhá-las, arraste a divisória para redimensioná-las e recolha uma delas quando precisar de mais espaço. Se uma visualização foi movida ou ocultada, use Exibir: Abrir Exibição para mostrá-la e arraste seu título para Contextory ou use Mover Exibição no menu do título. Redefinir Local restaura uma visualização; Exibir: Redefinir Locais de Exibição restaura todas as posições. O Contextory preserva seu layout salvo e não move visualizações automaticamente."
+                "en": "Projects and Current work share one Contextory sidebar tab. Run Contextory: Restore Shared Sidebar from the Command Palette or either view title, or Keep Projects and Work together in Work, to restore saved split/hidden placements. The command moves only these two native views and expands both. Drag the divider to resize them. When Projects is moved to its own activity entry, its contextual title and icon identify it as Lattix while it remains part of the Contextory extension. Other view locations and the running service are preserved.",
+                "pt-BR": "Projetos e Trabalho atual compartilham uma aba Contextory na barra lateral. Execute Contextory: Reunir painéis na barra lateral na Paleta de Comandos ou no título de uma das visualizações, ou Manter Projetos e Trabalho juntos em Trabalho, para reunir posições separadas ou ocultas. O comando move somente esses dois painéis nativos e expande ambos. Arraste o divisor para redimensioná-los. Se Projetos for movido para uma entrada própria, o título e o ícone o identificam como Lattix, mantendo-o na extensão Contextory. As posições dos outros painéis e o serviço em execução são preservados."
               }
             }
           ]
